@@ -38,7 +38,7 @@ __pycache__/
 *.pyd
 .pytest_cache/
 venv/
-env/
+env*
 .venv/
 
 # Scratch, logs, outputs & temp files

@@ -1,0 +1,55 @@
+{% extends 'Client/layout.html' %}
+{% set titles = {'success': 'Payment successful', 'confirming': "We're confirming your payment",
+                 'cancel': 'Payment cancelled', 'failure': 'Payment failed'} %}
+{% set icons = {'success': '✓', 'confirming': '…', 'cancel': '!', 'failure': '✕'} %}
+
+{% block title %}{{ titles[kind] }} | TyresVision{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/quick-order-payment{% endblock %}
+
+{# No site navigation or footer on the payment pages. #}
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='quickpay/quickpay.css') }}?v=11">
+{% endblock %}
+
+{% block content %}
+<section class="qp-section">
+  <div class="wrap">
+    <div class="qp-result-brand"><a class="qp-logo" href="/" aria-label="TyresVision home"><img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}" alt="TyresVision" width="200" height="34"></a></div>
+    <div class="qp-card qp-result is-{{ kind }}">
+      <div class="qp-result-icon" aria-hidden="true">{{ icons[kind] }}</div>
+      <h1>{{ titles[kind] }}</h1>
+
+      {% if kind == 'success' %}
+        <p>Thank you. Your payment went through and your order is being processed. We've emailed your confirmation and our team will contact you shortly.</p>
+      {% elif kind == 'confirming' %}
+        <p>The payment provider hasn't sent the final confirmation yet. If your payment went through, you'll get a confirmation email shortly and our team will contact you. You don't need to pay again.</p>
+      {% elif kind == 'cancel' %}
+        <p>You cancelled the payment, so your order hasn't been placed and nothing was charged.</p>
+      {% else %}
+        <p>The payment couldn't be completed, so nothing was charged. {% if order and order.gateway == 'stripe' %}You can try again with the same or another card.{% else %}You can try again or choose the other payment method.{% endif %}</p>
+      {% endif %}
+
+      {% if reference %}
+        <dl class="qp-ref">
+          <div><dt>{{ label or 'Payment reference' }}</dt><dd>{{ reference }}</dd></div>
+          {% if order %}<div><dt>Amount</dt><dd>AED {{ '{:,.2f}'.format(order.amount|float) }}</dd></div>{% endif %}
+          {% if reason %}<div><dt>Reason</dt><dd>{{ reason|capitalize }}</dd></div>{% endif %}
+        </dl>
+      {% endif %}
+
+      <div class="qp-actions">
+        {% if kind in ('cancel', 'failure') %}
+          <a class="tv-contact-submit-btn" href="{{ retry_url or url_for('quickpay.form') }}">Try again</a>
+        {% endif %}
+        <a class="qp-link-btn" href="/">Back to TyresVision</a>
+        <a class="btn btn-wa" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, about my payment' ~ (' ' ~ reference if reference else '') ~ ' (' ~ titles[kind]|lower ~ ')')|urlencode }}" target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
+
+      <p class="qp-note">Keep the reference above handy if you contact our team.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

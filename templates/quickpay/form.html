@@ -1,0 +1,269 @@
+{% extends 'Client/layout.html' %}
+{% set card = page == 'card' %}
+
+{% block title %}{% if card %}Pay by Card | TyresVision{% else %}Pay with Tabby or Tamara | TyresVision{% endif %}{% endblock %}
+{% block meta_description %}{% if card %}Pay for your tyre order by credit or debit card. Enter the amount from your TyresVision quote and complete payment on Stripe's secure checkout.{% else %}Pay for your tyre order with Tabby or Tamara. Enter the amount from your TyresVision quote and complete payment on their secure checkout.{% endif %}{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/{{ 'quick-order-payment-card-stripe' if card else 'quick-order-payment' }}{% endblock %}
+
+{# No site navigation or footer on the payment pages. #}
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='quickpay/quickpay.css') }}?v=11">
+{% endblock %}
+
+{% macro error(name) -%}
+  {% if errors.get(name) %}<p class="qp-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro text_field(name, label, type='text', attrs='') -%}
+  <div class="tv-form-group">
+    <label for="{{ name }}" class="tv-form-label">{{ label }}</label>
+    <div class="tv-input-wrap">
+      <input type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ old.get(name, '') }}" required
+             class="tv-form-input qp-plain {{ 'is-invalid' if errors.get(name) }}"
+             {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %} {{ attrs|safe }}>
+    </div>
+    {{ error(name) }}
+  </div>
+{%- endmacro %}
+
+{% macro car_field(name, label, placeholder) -%}
+  {% set manual = old.get('car_entry_mode') == 'manual' %}
+  <div class="tv-form-group qp-car-field">
+    <label for="{{ name }}" class="tv-form-label">{{ label }}</label>
+    <div class="tv-input-wrap qp-car-select" {% if manual %}hidden{% endif %}>
+      <select id="{{ name }}" name="{{ name }}" class="tv-form-input tv-form-select qp-plain {{ 'is-invalid' if errors.get(name) }}"
+              data-selected="{{ old.get(name, '') }}" required {% if manual %}disabled{% endif %}>
+        <option value="">{{ placeholder }}</option>
+      </select>
+    </div>
+    <div class="tv-input-wrap qp-car-manual" {% if not manual %}hidden{% endif %}>
+      <input type="{{ 'number' if name == 'car_year' else 'text' }}" id="{{ name }}_manual" name="{{ name }}"
+             value="{{ old.get(name, '') }}" placeholder="Enter {{ label|lower }}" aria-label="{{ label }}"
+             class="tv-form-input qp-plain {{ 'is-invalid' if errors.get(name) }}"
+             {% if name == 'car_year' %}min="1950" max="2100" inputmode="numeric"{% endif %} required {% if not manual %}disabled{% endif %}>
+    </div>
+    {{ error(name) }}
+  </div>
+{%- endmacro %}
+
+{% block content %}
+<section class="qp-section">
+  <div class="wrap qp-result-brand">
+    <a class="qp-logo" href="/" aria-label="TyresVision home"><img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}" alt="TyresVision" width="200" height="34"></a>
+  </div>
+  <div class="wrap">
+
+    <div class="qp-card qp-form-card">
+      <h1 class="qp-card-title">Payment details</h1>
+      <p class="qp-sub">All fields are required.</p>
+
+      {% if errors.get('__general') %}<div class="qp-alert" role="alert">{{ errors['__general'] }}</div>{% endif %}
+
+      <form method="POST" action="{{ url_for('quickpay.pay') }}" class="tv-contact-form" id="qp-form" novalidate>
+        <div class="qp-row cols-2">
+        {% if methods|length == 1 %}
+        {% set only_key, only_label = (methods.items()|list)[0] %}
+        <div class="tv-form-group">
+          <span class="tv-form-label">Payment method</span>
+          <div class="qp-method-fixed">{{ only_label }}</div>
+          <input type="hidden" name="payment_method" value="{{ only_key }}">
+          {{ error('payment_method') }}
+        </div>
+        {% else %}
+        <div class="tv-form-group">
+          <label for="payment_method" class="tv-form-label">Payment method</label>
+          <div class="tv-input-wrap">
+            <select id="payment_method" name="payment_method" required
+                    class="tv-form-input tv-form-select qp-plain {{ 'is-invalid' if errors.get('payment_method') }}"
+                    {% if errors.get('payment_method') %}aria-invalid="true" aria-describedby="payment_method-error"{% endif %}>
+              <option value="">Select payment method</option>
+              {% for key, label in methods.items() %}
+                <option value="{{ key }}" {{ 'selected' if old.get('payment_method') == key }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {{ error('payment_method') }}
+        </div>
+        {% endif %}
+
+        <div class="tv-form-group">
+          <label for="amount" class="tv-form-label">Amount</label>
+          <div class="tv-input-wrap qp-amount-wrap">
+            <span class="qp-currency" aria-hidden="true">AED</span>
+            <input type="number" id="amount" name="amount" value="{{ old.get('amount', '') }}" min="10" max="{{ max_amount|int }}" step="0.01" inputmode="decimal" required
+                   class="tv-form-input {{ 'is-invalid' if errors.get('amount') }}" placeholder="0.00"
+                   {% if errors.get('amount') %}aria-invalid="true" aria-describedby="amount-error"{% endif %}>
+          </div>
+          {{ error('amount') }}
+        </div>
+        </div>
+
+        <div class="qp-row cols-2">
+          {{ text_field('first_name', 'Full name', 'text', 'autocomplete="name"') }}
+          {{ text_field('email', 'Email', 'email', 'autocomplete="email"') }}
+        </div>
+
+        <div class="qp-row cols-2">
+          {{ text_field('phone_number', 'Mobile', 'tel', 'autocomplete="tel" inputmode="tel" placeholder="05xxxxxxxx"') }}
+          <div class="tv-form-group">
+            <label for="city" class="tv-form-label">City</label>
+            <div class="tv-input-wrap">
+              <select id="city" name="city" required class="tv-form-input tv-form-select qp-plain {{ 'is-invalid' if errors.get('city') }}">
+                {% for city in cities %}
+                  <option value="{{ city }}" {{ 'selected' if (old.get('city') or 'Dubai') == city }}>{{ city }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            {{ error('city') }}
+          </div>
+        </div>
+
+        {{ text_field('car_plate', 'Car plate number') }}
+
+        <div class="qp-row cols-3">
+          {{ car_field('car_make', 'Car make', 'Select make') }}
+          {{ car_field('car_model', 'Car model', 'Select make first') }}
+          {{ car_field('car_year', 'Car year', 'Select model first') }}
+        </div>
+        <input type="hidden" name="car_entry_mode" id="car_entry_mode" value="{{ 'manual' if old.get('car_entry_mode') == 'manual' else 'select' }}">
+        <button type="button" class="qp-toggle" id="qp-car-toggle">
+          {{ 'Choose from the list instead' if old.get('car_entry_mode') == 'manual' else "Can't find your car? Type it in" }}
+        </button>
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="page" value="{{ page }}">
+        <div class="tv-contact-trust-note">{% if card %}You'll enter your card details on Stripe's secure page.{% else %}You'll finish the payment on Tabby's or Tamara's secure page.{% endif %}</div>
+        <button type="submit" class="tv-contact-submit-btn">Continue to payment</button>
+      </form>
+    </div>
+
+    <div class="qp-help qp-help-bottom">
+      <p>Need help or a quote first? Talk to our team.</p>
+      <a class="btn btn-wa btn-sm" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ 'Hi TyresVision, I need help with a quick payment.'|urlencode }}" target="_blank" rel="noopener">WhatsApp us</a>
+      <a class="btn btn-call btn-sm" href="{{ compyinfo.phone_url }}">Call {{ compyinfo.phone_number }}</a>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  'use strict';
+  // TyresVision's own vehicle search API (the same one the site's vehicle finder uses).
+  var vehicleApi = '/api/vehicle-search/';
+  var form = document.getElementById('qp-form');
+  var mode = document.getElementById('car_entry_mode');
+  var toggle = document.getElementById('qp-car-toggle');
+  var make = document.getElementById('car_make');
+  var model = document.getElementById('car_model');
+  var year = document.getElementById('car_year');
+
+  // Each list comes back as [{name, slug}]; years are plain strings.
+  function fetchList(kind, params) {
+    return fetch(vehicleApi + kind + '?' + new URLSearchParams(params || {}).toString())
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) {
+        return (Array.isArray(d.data) ? d.data : []).map(function (item) {
+          return typeof item === 'object' ? { name: item.name, slug: item.slug } : { name: String(item), slug: String(item) };
+        }).filter(function (item) { return item.name && item.slug; });
+      })
+      .catch(function () { return []; });
+  }
+
+  // The option value is the readable name (what the order records); the slug drives the next lookup.
+  function fill(select, items, placeholder, selected) {
+    select.innerHTML = '';
+    select.appendChild(new Option(placeholder, ''));
+    items.forEach(function (item) {
+      var opt = new Option(item.name, item.name, false, item.name === String(selected || ''));
+      opt.dataset.slug = item.slug;
+      select.appendChild(opt);
+    });
+    select.disabled = mode.value === 'manual' || items.length === 0;
+  }
+
+  function slugOf(select) {
+    var opt = select.options[select.selectedIndex];
+    return opt && opt.value ? opt.dataset.slug : '';
+  }
+
+  function loadModels(selected) {
+    fill(model, [], 'Select make first'); fill(year, [], 'Select model first');
+    if (!slugOf(make)) return Promise.resolve();
+    model.firstChild.textContent = 'Loading…';
+    return fetchList('models', { make: slugOf(make) }).then(function (items) { fill(model, items, 'Select model', selected); });
+  }
+
+  function loadYears(selected) {
+    fill(year, [], 'Select model first');
+    if (!slugOf(make) || !slugOf(model)) return Promise.resolve();
+    year.firstChild.textContent = 'Loading…';
+    return fetchList('years', { make: slugOf(make), model: slugOf(model) }).then(function (items) { fill(year, items, 'Select year', selected); });
+  }
+
+  make.addEventListener('change', function () { loadModels(); });
+  model.addEventListener('change', function () { loadYears(); });
+
+  fetchList('makes').then(function (items) {
+    fill(make, items, 'Select make', make.dataset.selected);
+    if (make.dataset.selected) {
+      loadModels(model.dataset.selected).then(function () {
+        if (model.dataset.selected) loadYears(year.dataset.selected);
+      });
+    }
+  });
+
+  function setManual(manual) {
+    mode.value = manual ? 'manual' : 'select';
+    document.querySelectorAll('.qp-car-field').forEach(function (field) {
+      var sel = field.querySelector('.qp-car-select'), man = field.querySelector('.qp-car-manual');
+      sel.hidden = manual; man.hidden = !manual;
+      sel.querySelector('select').disabled = manual;
+      man.querySelector('input').disabled = !manual;
+    });
+    if (!manual) {
+      make.disabled = make.options.length <= 1;
+      model.disabled = model.options.length <= 1;
+      year.disabled = year.options.length <= 1;
+    }
+    toggle.textContent = manual ? 'Choose from the list instead' : "Can't find your car? Type it in";
+  }
+  toggle.addEventListener('click', function () { setManual(mode.value !== 'manual'); });
+
+  ['input', 'change'].forEach(function (type) {
+    form.addEventListener(type, function (e) {
+      var el = e.target;
+      if (el.classList && el.classList.contains('is-invalid') && el.checkValidity()) {
+        el.classList.remove('is-invalid');
+        el.removeAttribute('aria-invalid');
+        var msg = document.getElementById(el.name + '-error');
+        if (msg) msg.hidden = true;
+      }
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    var firstInvalid = null;
+    form.querySelectorAll('input, select').forEach(function (el) {
+      if (el.disabled || el.type === 'hidden') return;
+      var ok = el.checkValidity();
+      if (el.type !== 'radio') el.classList.toggle('is-invalid', !ok);
+      if (!ok && !firstInvalid) firstInvalid = el;
+    });
+    if (firstInvalid) {
+      e.preventDefault();
+      firstInvalid.focus();
+      firstInvalid.reportValidity();
+    } else {
+      var btn = form.querySelector('.tv-contact-submit-btn');
+      btn.disabled = true; btn.textContent = 'Opening secure checkout…';
+    }
+  });
+})();
+</script>
+{% endblock %}
