@@ -29,6 +29,12 @@ DEFAULT_REVIEWER_SETTINGS = {
     }
 }
 
+# Margin added on top of Tyrescart's price during Product Sync (before VAT).
+DEFAULT_MARGIN_SETTINGS = {"margin_percent": 0.0}
+MARGIN_PERCENT_MIN = 0.0
+MARGIN_PERCENT_MAX = 500.0
+
+
 class Setting:
     TABLE = "settings"
 
@@ -126,6 +132,34 @@ class Setting:
             "role": role_val if isinstance(role_val, dict) else {"en": str(role_val), "ar": str(role_val)},
             "bio": bio_val if isinstance(bio_val, dict) else {"en": str(bio_val), "ar": str(bio_val)}
         }
+
+    @staticmethod
+    def parse_margin_percent(raw):
+        """A margin % as a float within the allowed range, or raise ValueError."""
+        try:
+            value = round(float(str(raw).strip().rstrip("%")), 2)
+        except (TypeError, ValueError):
+            raise ValueError("Margin must be a number.")
+        if value != value or not (MARGIN_PERCENT_MIN <= value <= MARGIN_PERCENT_MAX):
+            raise ValueError(f"Margin must be between {MARGIN_PERCENT_MIN:g}% and {MARGIN_PERCENT_MAX:g}%.")
+        return value
+
+    @classmethod
+    def get_margin_settings(cls) -> dict:
+        data = cls.get("margin_settings", DEFAULT_MARGIN_SETTINGS)
+        if not isinstance(data, dict):
+            data = DEFAULT_MARGIN_SETTINGS
+        try:
+            margin = cls.parse_margin_percent(data.get("margin_percent", 0))
+        except ValueError:
+            margin = DEFAULT_MARGIN_SETTINGS["margin_percent"]
+        return {"margin_percent": margin}
+
+    @classmethod
+    def set_margin_settings(cls, margin_percent) -> dict:
+        clean = {"margin_percent": cls.parse_margin_percent(margin_percent)}
+        cls.set("margin_settings", clean, group="margin")
+        return clean
 
     @classmethod
     def get_company_info(cls) -> dict:

@@ -496,6 +496,7 @@ def register_visionadmin_routes(app):
             section='content'
         )
 
+    @app.route('/visionadmin/settings/blog', methods=['GET'])
     @app.route('/visionadmin/marketing/reviewer-settings', methods=['GET'])
     @app.route('/visonadmin/marketing/reviewer-settings', methods=['GET'])
     @app.route('/visionadmin/reviewer-settings', methods=['GET'])
@@ -506,10 +507,21 @@ def register_visionadmin_routes(app):
     @app.route('/visonadmin/config', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_settings():
+        # Klever Settings > Blog Config (the blog "Reviewed By" expert card).
         return render_template(
-            'visionadmin/settings.html', 
-            page='reviewer_settings', 
-            section='marketing'
+            'visionadmin/settings.html',
+            page='blog_config',
+            section='klever_settings'
+        )
+
+    @app.route('/visionadmin/settings/margin', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_margin_settings():
+        # Klever Settings > Margin Config (margin % Product Sync adds to Tyrescart prices).
+        return render_template(
+            'visionadmin/margin_settings.html',
+            page='margin_config',
+            section='klever_settings'
         )
 
     @app.route('/visionadmin/enquiries', methods=['GET'])

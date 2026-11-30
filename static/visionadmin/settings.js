@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        showToast('Reviewer settings saved successfully!');
+        showToast('Blog config saved successfully!');
         updatePreview();
       } else {
         throw new Error(data.error || 'Failed to save configuration.');

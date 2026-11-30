@@ -34,6 +34,7 @@ from db import get_connection
 from i18n import parse_json_dict
 from models.brand import Brand
 from models.product import Product
+from models.setting import Setting
 from services.category_importer import CategoryImporter
 
 try:
@@ -43,8 +44,10 @@ except Exception:
 
 logger = logging.getLogger(__name__)
 
-GRAPHQL_URL = os.getenv('PRODUCT_SYNC_GRAPHQL_URL', 'https://www.tyrescart.ae/graphql')
+GRAPHQL_URL = os.getenv('PRODUCT_SYNC_GRAPHQL_URL', 'https://www.tyrescart.ae/graphql/')
 GRAPHQL_TOKEN = os.getenv('PRODUCT_SYNC_GRAPHQL_TOKEN', '')
+# Magento store view code, sent as the `Store` header; without it Tyrescart serves its default (en) view.
+GRAPHQL_STORE = os.getenv('PRODUCT_SYNC_GRAPHQL_STORE', 'tyresvision')
 PAGE_SIZE = 1000
 REQUEST_TIMEOUT = 120
 # Parts Category -> Tyrescart top-level category url_path. parts_category itself isn't a
@@ -76,8 +79,8 @@ def category_label(key):
             return label
     raise SyncError(f'Unknown parts category "{key}".')
 OPTION_CACHE_TTL = 30 * 60
-# Tyrescart's GraphQL price excludes UAE VAT; the local catalog stores ceil(price * 1.05).
-PRICE_MULTIPLIER = float(os.getenv('PRODUCT_SYNC_PRICE_MULTIPLIER', '1.05'))
+# The tyresvision store's GraphQL price already includes UAE VAT, so no VAT is added here:
+# the local catalog stores ceil(price * (1 + margin%)), margin% from Klever Settings > Margin Config.
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PRODUCT_UPLOAD_DIR = os.path.join(PROJECT_ROOT, 'static', 'uploads', 'products')
@@ -175,6 +178,8 @@ def _post(query, variables=None):
     headers = {'Content-Type': 'application/json', 'Accept': 'application/json'}
     if GRAPHQL_TOKEN:
         headers['Authorization'] = f'Bearer {GRAPHQL_TOKEN}'
+    if GRAPHQL_STORE:
+        headers['Store'] = GRAPHQL_STORE
     # Tyrescart intermittently resets connections or returns 5xx under load; retry those.
     resp = None
     for attempt in range(len(RETRY_DELAYS) + 1):
@@ -218,27 +223,39 @@ def fetch_option_maps(force=False):
         return maps
 
 
+def margin_percent():
+    """The admin-configured sync margin (Klever Settings > Margin Config), read fresh per fetch."""
+    try:
+        return Setting.get_margin_settings()['margin_percent']
+    except Exception as e:
+        # Never fall back to 0%: that would silently import under-priced products.
+        raise SyncError(f'Could not read the margin setting: {e}')
+
+
 def fetch_page(page, category=DEFAULT_CATEGORY, size=PAGE_SIZE):
     product_filter = category_filter(category)
     maps = fetch_option_maps(force=(page == 1))
+    margin = margin_percent()
     data = _post(PRODUCTS_QUERY, {'filter': product_filter, 'page': int(page), 'size': int(size)})
     products = data.get('products') or {}
     return {
         'total_count': products.get('total_count') or 0,
         'page_info': products.get('page_info') or {},
-        'items': [normalize_item(i, maps) for i in (products.get('items') or []) if i and i.get('sku')],
+        'margin_percent': margin,
+        'items': [normalize_item(i, maps, margin) for i in (products.get('items') or []) if i and i.get('sku')],
     }
 
 
 def fetch_by_skus(skus):
     """Fresh remote records for specific SKUs (used at import time)."""
     maps = fetch_option_maps()
+    margin = margin_percent()
     out = {}
     for i in range(0, len(skus), 100):
         batch = skus[i:i + 100]
         data = _post(PRODUCTS_QUERY, {'filter': {'sku': {'in': batch}}, 'page': 1, 'size': len(batch)})
         for item in (data.get('products') or {}).get('items') or []:
-            rec = normalize_item(item, maps)
+            rec = normalize_item(item, maps, margin)
             out[rec['sku']] = rec
     return out
 
@@ -388,10 +405,11 @@ def _existing_image(path):
     return path if os.path.isfile(full) else ''
 
 
-def _local_price(remote_value):
+def _local_price(remote_value, margin=0.0):
+    """ceil(Tyrescart price x (1 + margin%)). The price is VAT-inclusive already."""
     if remote_value is None:
         return None
-    return float(math.ceil(round(remote_value * PRICE_MULTIPLIER, 6)))
+    return float(math.ceil(round(remote_value * (1 + (margin or 0) / 100.0), 6)))
 
 
 def _year(v):
@@ -402,7 +420,7 @@ def _year(v):
         return None
 
 
-def normalize_item(item, maps):
+def normalize_item(item, maps, margin=0.0):
     lbl = lambda code: _label(maps, code, item.get(code))
     minimum = ((item.get('price_range') or {}).get('minimum_price') or {})
     final = minimum.get('final_price') or {}
@@ -435,7 +453,7 @@ def normalize_item(item, maps):
         'warranty_period': lbl('warranty_period'),
         'tyre_type': lbl('tyre_type'),
         'tyres_category': lbl('tyres_category'),
-        'price': _local_price(_num(final.get('value'))),
+        'price': _local_price(_num(final.get('value')), margin),
         'source_price': _num(final.get('value')),
         'regular_price': _num(regular.get('value')),
         'currency': final.get('currency') or 'AED',

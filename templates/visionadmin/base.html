@@ -282,6 +282,41 @@
       <!-- Main Navigation Menu -->
       <div class="space-y-2 text-xs sm:text-sm font-semibold">
 
+        <!-- 0. KLEVER SETTINGS (ACCORDION, PINNED TO TOP - BLOG CONFIG & MARGIN CONFIG) -->
+        {% set is_klever = page in ['blog_config', 'margin_config'] %}
+        <div class="space-y-1">
+          <button type="button" onclick="toggleSidebarAccordion('klever')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_klever %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+          <div class="flex items-center gap-3">
+            <svg class="w-4 h-4 {% if is_klever %}text-[#4B237B]{% else %}text-slate-500{% endif %}"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>Klever Settings</span>
+          </div>
+            <svg id="va-chevron-klever"
+              class="w-4 h-4 transition-transform duration-200 {% if is_klever %}rotate-180 text-[#4B237B]{% else %}text-slate-400{% endif %}"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          <div id="va-menu-klever" class="{% if not is_klever %}hidden{% endif %} pl-9 pr-2 py-1 space-y-1">
+            <a href="/visionadmin/settings/blog"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'blog_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Blog Config</span>
+              {% if page == 'blog_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+            <a href="/visionadmin/settings/margin"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'margin_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Margin Config</span>
+              {% if page == 'margin_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+          </div>
+        </div>
+
         <!-- 1. CATALOG (ACCORDION - IMAGE 1) -->
         {% set is_catalog = page in ['products', 'brands', 'categories', 'attributes', 'catalog'] %}
         <div class="space-y-1">
@@ -404,8 +439,8 @@
           </div>
         </div>
 
-        <!-- 3. MARKETING (ACCORDION - CART PRICE RULES, EMAIL TEMPLATES, REVIEWER SETTINGS) -->
-        {% set is_marketing = page in ['cart_price_rules', 'marketing', 'email_templates', 'email_template_form', 'reviewer_settings', 'settings'] %}
+        <!-- 3. MARKETING (ACCORDION - CART PRICE RULES, EMAIL TEMPLATES) -->
+        {% set is_marketing = page in ['cart_price_rules', 'marketing', 'email_templates', 'email_template_form'] %}
         <div class="space-y-1">
           <button type="button" onclick="toggleSidebarAccordion('marketing')"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_marketing %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
@@ -435,11 +470,6 @@
               class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page in ['email_templates', 'email_template_form'] %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
               <span>Email Templates</span>
               {% if page in ['email_templates', 'email_template_form'] %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/marketing/reviewer-settings"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page in ['reviewer_settings', 'settings'] %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Reviewer Settings</span>
-              {% if page in ['reviewer_settings', 'settings'] %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
             </a>
           </div>
         </div>
@@ -501,21 +531,6 @@
               <span>Staff Users</span>
             </div>
             {% if page == 'users' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-          </a>
-
-          <!-- Settings -->
-          <a href="/visionadmin/settings"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if page == 'settings' %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
-            <div class="flex items-center gap-3">
-              <svg class="w-4 h-4 {% if page == 'settings' %}text-[#4B237B]{% else %}text-slate-500{% endif %}"
-                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <circle cx="12" cy="12" r="3" />
-                <path
-                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-              <span>Settings</span>
-            </div>
-            {% if page == 'settings' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
           </a>
 
           <!-- Audit Trail -->
@@ -978,11 +993,11 @@
         </button>
       </div>
 
-      <!-- 2 Options: Reviewer & Admin User (Exact match user diagram) -->
+      <!-- Options: Blog Config & Margin Config (Klever Settings), Admin User -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-        <!-- Option 1: Reviewer -->
-        <a href="/visionadmin/settings"
+        <!-- Option 1: Blog Config -->
+        <a href="/visionadmin/settings/blog"
           class="group p-5 rounded-2xl border-2 border-slate-100 hover:border-[#4B237B] bg-slate-50/60 hover:bg-[#F8FAF7] transition-all duration-300 flex flex-col justify-between space-y-4 hover:shadow-lg hover:shadow-blue-500/10 cursor-pointer">
           <div class="space-y-3">
             <div
@@ -993,23 +1008,50 @@
               </svg>
             </div>
             <div>
-              <h4 class="text-base font-black text-[#0E1108] group-hover:text-[#2b1247] transition-colors">Reviewer</h4>
-              <p class="text-xs text-slate-500 font-medium mt-1 leading-relaxed">Reviewer settings, verification &amp;
-                content review configs.</p>
+              <h4 class="text-base font-black text-[#0E1108] group-hover:text-[#2b1247] transition-colors">Blog Config</h4>
+              <p class="text-xs text-slate-500 font-medium mt-1 leading-relaxed">The "Reviewed By" expert card shown on
+                blog articles.</p>
             </div>
           </div>
           <div
             class="flex items-center gap-1 text-xs font-bold text-[#4B237B] group-hover:translate-x-1 transition-transform">
-            <span>Open Reviewer</span>
+            <span>Open Blog Config</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </div>
         </a>
 
-        <!-- Option 2: Admin User -->
-        <a href="/visionadmin/users"
+        <!-- Option 2: Margin Config -->
+        <a href="/visionadmin/settings/margin"
           class="group p-5 rounded-2xl border-2 border-slate-100 hover:border-[#4B237B] bg-slate-50/60 hover:bg-[#F8FAF7] transition-all duration-300 flex flex-col justify-between space-y-4 hover:shadow-lg hover:shadow-blue-500/10 cursor-pointer">
+          <div class="space-y-3">
+            <div
+              class="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-[#4B237B] group-hover:bg-[#4B237B] group-hover:text-white transition-all duration-300">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="19" y1="5" x2="5" y2="19" />
+                <circle cx="6.5" cy="6.5" r="2.5" />
+                <circle cx="17.5" cy="17.5" r="2.5" />
+              </svg>
+            </div>
+            <div>
+              <h4 class="text-base font-black text-[#0E1108] group-hover:text-[#2b1247] transition-colors">Margin Config</h4>
+              <p class="text-xs text-slate-500 font-medium mt-1 leading-relaxed">Margin % Product Sync adds to
+                Tyrescart prices.</p>
+            </div>
+          </div>
+          <div
+            class="flex items-center gap-1 text-xs font-bold text-[#4B237B] group-hover:translate-x-1 transition-transform">
+            <span>Open Margin Config</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </div>
+        </a>
+
+        <!-- Option 3: Admin User -->
+        <a href="/visionadmin/users"
+          class="sm:col-span-2 group p-5 rounded-2xl border-2 border-slate-100 hover:border-[#4B237B] bg-slate-50/60 hover:bg-[#F8FAF7] transition-all duration-300 flex flex-col justify-between space-y-4 hover:shadow-lg hover:shadow-blue-500/10 cursor-pointer">
           <div class="space-y-3">
             <div
               class="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">

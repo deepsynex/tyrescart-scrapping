@@ -2089,6 +2089,27 @@ def register_visionadmin_api_routes(app):
             'message': 'Reviewer settings saved successfully.'
         })
 
+    # 5.0.1 MARGIN CONFIG (Klever Settings) - margin % Product Sync adds to Tyrescart prices
+    @app.route('/visionadmin/api/settings/margin', methods=['GET'])
+    def visionadmin_get_margin_settings():
+        from models.setting import Setting
+        return jsonify({'success': True, 'settings': Setting.get_margin_settings()})
+
+    @app.route('/visionadmin/api/settings/margin', methods=['POST', 'PUT'])
+    @require_csrf
+    def visionadmin_save_margin_settings():
+        from models.setting import Setting
+        data = request.get_json(silent=True) or {}
+        try:
+            saved = Setting.set_margin_settings(data.get('margin_percent'))
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        return jsonify({
+            'success': True,
+            'settings': saved,
+            'message': 'Margin settings saved. They apply to the next Product Sync.'
+        })
+
     # 5.1 COMPANY & CONTACT INFO CONFIGURATION API (Dynamic WhatsApp & Call Number)
     @app.route('/visionadmin/api/company-info', methods=['GET'])
     @app.route('/visionadmin/api/v1/company-info', methods=['GET'])
