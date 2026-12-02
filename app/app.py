@@ -22,7 +22,7 @@ import db
 from scraperapp.tcsadmin import register_tcsadmin_routes
 from visionadmin import register_visionadmin_routes
 from siteapp import site_bp
-from quickpay import quickpay_bp, quickpay_card_bp
+from quickpay import quickpay_bp, quickpay_card_bp, quickpay_totalpay_bp
 from api import register_api_routes
 from api_versioning import inject_api_version_headers, register_version_endpoints
 
@@ -212,6 +212,7 @@ register_visionadmin_routes(app)
 app.register_blueprint(site_bp)
 app.register_blueprint(quickpay_bp)
 app.register_blueprint(quickpay_card_bp)
+app.register_blueprint(quickpay_totalpay_bp)
 register_api_routes(app)
 register_version_endpoints(app)
 

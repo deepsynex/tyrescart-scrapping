@@ -1,14 +1,15 @@
 """Confirming a payment: shared by the success page, the gateway webhooks and the cron check."""
 from . import config, emails, gateways, quote, store
 
-DISPLAY_LABELS = {'tabby': 'Tabby Payment ID', 'tamara': 'Tamara Order ID', 'stripe': 'Order Reference'}
+DISPLAY_LABELS = {'tabby': 'Tabby Payment ID', 'tamara': 'Tamara Order ID', 'stripe': 'Order Reference',
+                  'totalpay': 'Order Reference'}
 
 
 def display_ref(order):
-    """(label, value) shown to the customer. Stripe's session id is long and internal, so card
-    payments show our own order reference instead (as the PHP did)."""
-    if order['gateway'] == 'stripe':
-        return DISPLAY_LABELS['stripe'], order['order_ref']
+    """(label, value) shown to the customer. Card payments (Stripe, TotalPay) show our own order
+    reference: Stripe's session id is long and internal (as the PHP did)."""
+    if order['gateway'] in ('stripe', 'totalpay'):
+        return DISPLAY_LABELS[order['gateway']], order['order_ref']
     return DISPLAY_LABELS.get(order['gateway'], 'Payment Reference'), order['reference']
 
 

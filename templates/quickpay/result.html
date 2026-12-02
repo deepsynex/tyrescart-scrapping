@@ -29,7 +29,7 @@
       {% elif kind == 'cancel' %}
         <p>You cancelled the payment, so your order hasn't been placed and nothing was charged.</p>
       {% else %}
-        <p>The payment couldn't be completed, so nothing was charged. {% if order and order.gateway == 'stripe' %}You can try again with the same or another card.{% else %}You can try again or choose the other payment method.{% endif %}</p>
+        <p>The payment couldn't be completed, so nothing was charged. {% if order and order.gateway in ('stripe', 'totalpay') %}You can try again with the same or another card.{% else %}You can try again or choose the other payment method.{% endif %}</p>
       {% endif %}
 
       {% if reference %}

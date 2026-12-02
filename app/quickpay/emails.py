@@ -41,9 +41,10 @@ def render_email(kind, gateway_label, display_label, display_id, order):
     if kind not in SUBJECTS:
         kind = 'failure'
     app_url = (config.get('APP_URL') or 'https://www.tyresvision.com/quick-order-payment').rstrip('/')
-    is_card = gateway_label.lower() == 'stripe'
-    if is_card:  # card payments retry on the card page, which sits next to the instalments one
-        app_url = app_url.rsplit('/quick-order-payment', 1)[0] + '/quick-order-payment-card-stripe'
+    card_pages = {'stripe': '/quick-order-payment-card-stripe', 'totalpay': '/quick-order-payment-card'}
+    is_card = gateway_label.lower() in card_pages
+    if is_card:  # card payments retry on their own card page, which sits next to the instalments one
+        app_url = app_url.rsplit('/quick-order-payment', 1)[0] + card_pages[gateway_label.lower()]
     return _jinja.get_template('quickpay/email.html').render(
         kind=kind, gateway=gateway_label, display_label=display_label,
         display_id=display_id or 'N/A', date=datetime.now().strftime('%d %b %Y, %I:%M %p'),
@@ -63,7 +64,7 @@ def send_payment_email(kind, gateway, display_label, display_id, order):
     customer_email = order.get('email')
 
     msg = EmailMessage()
-    method_label = 'Card' if gateway_label.lower() == 'stripe' else gateway_label
+    method_label = 'Card' if gateway_label.lower() in ('stripe', 'totalpay') else gateway_label
     msg['Subject'] = f"{SUBJECTS.get(kind, 'Payment Update')} - {method_label} | TyresVision"
     msg['From'] = formataddr((config.get('MAIL_FROM_NAME', 'TyresCart Payments'), config.get('SMTP_FROM', '')))
     msg['To'] = formataddr((order.get('customer_name') or 'Customer', customer_email)) if customer_email else admin

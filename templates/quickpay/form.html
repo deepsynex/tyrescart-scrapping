@@ -1,9 +1,10 @@
 {% extends 'Client/layout.html' %}
-{% set card = page == 'card' %}
+{% set card = page in ('card', 'totalpay_card') %}
+{% set card_provider = 'TotalPay' if page == 'totalpay_card' else 'Stripe' %}
 
 {% block title %}{% if card %}Pay by Card | TyresVision{% else %}Pay with Tabby or Tamara | TyresVision{% endif %}{% endblock %}
-{% block meta_description %}{% if card %}Pay for your tyre order by credit or debit card. Enter the amount from your TyresVision quote and complete payment on Stripe's secure checkout.{% else %}Pay for your tyre order with Tabby or Tamara. Enter the amount from your TyresVision quote and complete payment on their secure checkout.{% endif %}{% endblock %}
-{% block canonical_url %}https://www.tyresvision.com/{{ 'quick-order-payment-card-stripe' if card else 'quick-order-payment' }}{% endblock %}
+{% block meta_description %}{% if card %}Pay for your tyre order by credit or debit card. Enter the amount from your TyresVision quote and complete payment on {{ card_provider }}'s secure checkout.{% else %}Pay for your tyre order with Tabby or Tamara. Enter the amount from your TyresVision quote and complete payment on their secure checkout.{% endif %}{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/{{ {'card': 'quick-order-payment-card-stripe', 'totalpay_card': 'quick-order-payment-card'}.get(page, 'quick-order-payment') }}{% endblock %}
 
 {# No site navigation or footer on the payment pages. #}
 {% block site_header %}{% endblock %}
@@ -135,7 +136,7 @@
 
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="page" value="{{ page }}">
-        <div class="tv-contact-trust-note">{% if card %}You'll enter your card details on Stripe's secure page.{% else %}You'll finish the payment on Tabby's or Tamara's secure page.{% endif %}</div>
+        <div class="tv-contact-trust-note">{% if card %}You'll enter your card details on {{ card_provider }}'s secure page.{% else %}You'll finish the payment on Tabby's or Tamara's secure page.{% endif %}</div>
         <button type="submit" class="tv-contact-submit-btn">Continue to payment</button>
       </form>
     </div>
