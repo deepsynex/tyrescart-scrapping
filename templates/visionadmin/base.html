@@ -283,7 +283,7 @@
       <div class="space-y-2 text-xs sm:text-sm font-semibold">
 
         <!-- 0. KLEVER SETTINGS (ACCORDION, PINNED TO TOP - BLOG CONFIG & MARGIN CONFIG) -->
-        {% set is_klever = page in ['blog_config', 'margin_config'] %}
+        {% set is_klever = page in ['blog_config', 'margin_config', 'auto_sync_config'] %}
         <div class="space-y-1">
           <button type="button" onclick="toggleSidebarAccordion('klever')"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_klever %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
@@ -313,6 +313,11 @@
               class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'margin_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
               <span>Margin Config</span>
               {% if page == 'margin_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+            <a href="/visionadmin/settings/product-sync"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'auto_sync_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Auto Product Sync</span>
+              {% if page == 'auto_sync_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
             </a>
           </div>
         </div>

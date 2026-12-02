@@ -524,6 +524,16 @@ def register_visionadmin_routes(app):
             section='klever_settings'
         )
 
+    @app.route('/visionadmin/settings/product-sync', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_auto_sync_settings():
+        # Klever Settings > Auto Product Sync (timer, what to sync, Run now, run history).
+        return render_template(
+            'visionadmin/auto_sync_settings.html',
+            page='auto_sync_config',
+            section='klever_settings'
+        )
+
     @app.route('/visionadmin/enquiries', methods=['GET'])
     @app.route('/visionadmin/enquiry', methods=['GET'])
     @app.route('/visionadmin/leads', methods=['GET'])

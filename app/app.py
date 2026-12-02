@@ -216,6 +216,11 @@ app.register_blueprint(quickpay_totalpay_bp)
 register_api_routes(app)
 register_version_endpoints(app)
 
+# Auto Product Sync (Klever Settings): a background thread that runs Product Sync when it is
+# due. It does nothing until turned on in the admin; PRODUCT_AUTO_SYNC_SCHEDULER=0 disables it.
+from services import product_auto_sync  # noqa: E402
+product_auto_sync.start_scheduler()
+
 
 # ============================================================================
 # TRAILING SLASH 301 REDIRECT MIDDLEWARE

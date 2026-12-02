@@ -5068,6 +5068,54 @@ def register_visionadmin_api_routes(app):
             app.logger.exception(f"Elasticsearch cleanup failed: {e}")
             return jsonify({'success': False, 'error': f'Reindex cleanup failed: {e}'}), 500
 
+    # Klever Settings > Auto Product Sync: the same sync on a timer, plus "Run now".
+    @app.route('/visionadmin/api/products/sync/auto', methods=['GET'])
+    def visionadmin_api_product_auto_sync_status():
+        """Saved settings, whether a run is going, when the next one is due, and recent runs."""
+        from services import product_auto_sync, product_sync
+        try:
+            data = product_auto_sync.status()
+        except Exception as e:
+            app.logger.exception(f"Auto product sync status failed: {e}")
+            return jsonify({'success': False, 'error': f'Could not load the sync status: {e}'}), 500
+        try:
+            margin = product_sync.margin_percent()
+        except product_sync.SyncError:
+            margin = None
+        return jsonify({'success': True, **data, 'margin_percent': margin,
+                        'fields': product_sync.field_labels(), 'categories': product_sync.sync_categories(),
+                        'can_edit': session.get('role') in ('SuperAdmin', 'Admin')})
+
+    @app.route('/visionadmin/api/products/sync/auto/settings', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_product_auto_sync_settings():
+        from services import product_auto_sync
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can change Auto Product Sync.'}), 403
+        try:
+            saved = product_auto_sync.save_settings(request.get_json(silent=True) or {})
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        log_activity(entity_type='setting', entity_id=0, action='update',
+                     new_values={'product_auto_sync': saved}, user_id=user_id)
+        return jsonify({'success': True, 'settings': saved,
+                        'message': 'Auto Product Sync saved.' + (
+                            f" It runs every {saved['interval_minutes']} minutes." if saved['enabled'] else ' Automatic runs are off.')})
+
+    @app.route('/visionadmin/api/products/sync/auto/run', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_product_auto_sync_run():
+        """Body: {"dry_run": bool}. Starts one sync now with the saved settings, in the background."""
+        from services import product_auto_sync
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can run Product Sync.'}), 403
+        dry_run = bool((request.get_json(silent=True) or {}).get('dry_run'))
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        if not product_auto_sync.start_background_run(user_id=user_id, dry_run=dry_run):
+            return jsonify({'success': False, 'error': 'A sync is already running. Wait for it to finish.'}), 409
+        return jsonify({'success': True, 'message': 'Dry run started.' if dry_run else 'Sync started.'})
+
     @app.route('/visionadmin/api/products/sync/import', methods=['POST'])
     @require_csrf
     def visionadmin_api_product_sync_import():
