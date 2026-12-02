@@ -20,13 +20,19 @@ Safety:
 Every run is recorded in product_sync_runs (trigger, status, counts, warnings, failures).
 The scheduler is a daemon thread started with the app (start_scheduler); it checks every 30s
 whether a run is due. Set PRODUCT_AUTO_SYNC_SCHEDULER=0 to keep it from starting.
+
+Schedules: 'interval' runs every N minutes (counted from the last run's start); 'daily' runs
+at fixed times of day in UAE time (e.g. 13:00), with a catch-up of up to CATCH_UP_HOURS
+when the server was down at that moment.
 """
 
 import json
 import logging
 import os
+import re
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 
 from db import get_connection
 from models.setting import Setting
@@ -43,12 +49,19 @@ IMPORT_CHUNK = 100
 DELETE_CHUNK = 100
 COMPARE_CHUNK = 2000
 MAX_LISTED_FAILURES = 50
+# The UAE has no daylight saving, so a fixed +04:00 is exact (and needs no tz database).
+UAE_TZ = timezone(timedelta(hours=4), 'UAE')
+CATCH_UP_HOURS = 3
+MAX_DAILY_TIMES = 12
+_TIME_RE = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)$')
 
 
 def _default_settings():
     return {
         'enabled': False,
+        'schedule': 'interval',
         'interval_minutes': MIN_INTERVAL,
+        'daily_times': ['13:00'],
         'categories': [k for k, _, _ in ps.SYNC_CATEGORIES],
         'add_new': True,
         'update_changed': True,
@@ -73,6 +86,18 @@ def clean_settings(data):
         raise ValueError('Run every: enter a number of minutes.')
     if not MIN_INTERVAL <= out['interval_minutes'] <= MAX_INTERVAL:
         raise ValueError(f'Run every: choose between {MIN_INTERVAL} and {MAX_INTERVAL} minutes.')
+    out['schedule'] = 'daily' if data.get('schedule') == 'daily' else 'interval'
+    times = []
+    for raw in data.get('daily_times', base['daily_times']) or []:
+        m = _TIME_RE.match(str(raw).strip())
+        if not m:
+            raise ValueError(f'Every day at: "{raw}" is not a time like 13:00.')
+        t = f'{int(m.group(1)):02d}:{m.group(2)}'
+        if t not in times:
+            times.append(t)
+    out['daily_times'] = sorted(times)[:MAX_DAILY_TIMES]
+    if out['schedule'] == 'daily' and not out['daily_times']:
+        raise ValueError('Every day at: add at least one time.')
     try:
         out['delete_limit'] = int(data.get('delete_limit', base['delete_limit']))
     except (TypeError, ValueError):
@@ -197,6 +222,34 @@ def is_running():
     return bool(r and r['holder'])
 
 
+def _daily_slots(now, times):
+    """Scheduled datetimes (UAE) from yesterday to tomorrow for the given HH:MM times."""
+    slots = []
+    for day in (-1, 0, 1):
+        base = (now + timedelta(days=day)).date()
+        for t in times:
+            h, m = (int(x) for x in t.split(':'))
+            slots.append(datetime(base.year, base.month, base.day, h, m, tzinfo=UAE_TZ))
+    return sorted(slots)
+
+
+def due_and_next(settings, since=None, now=None):
+    """(is a run due now, seconds until the next scheduled run). `since` = seconds since the
+    last real run started (None if never)."""
+    if settings['schedule'] != 'daily':
+        wait = 0 if since is None else max(0, settings['interval_minutes'] * 60 - since)
+        return wait <= 5, wait
+    now = now or datetime.now(UAE_TZ)
+    last_start = None if since is None else now - timedelta(seconds=since)
+    slots = _daily_slots(now, settings['daily_times'])
+    past = [t for t in slots if t <= now]
+    latest = past[-1] if past else None
+    due = (latest is not None and now - latest <= timedelta(hours=CATCH_UP_HOURS)
+           and (last_start is None or last_start < latest))
+    upcoming = [t for t in slots if t > now]
+    return due, (0 if due else int((upcoming[0] - now).total_seconds()))
+
+
 def status():
     settings = get_settings()
     runs = recent_runs()
@@ -204,7 +257,7 @@ def status():
     since = seconds_since_last_start()
     next_in = None
     if settings['enabled'] and not running:
-        next_in = 0 if since is None else max(0, settings['interval_minutes'] * 60 - since)
+        next_in = due_and_next(settings, since)[1]
     return {'settings': settings, 'running': running, 'next_run_in_s': next_in, 'runs': runs,
             'current': runs[0] if running and runs and runs[0]['status'] == 'running' else None}
 
@@ -427,8 +480,7 @@ def _scheduler_loop():
         try:
             settings = get_settings()
             if settings['enabled'] and not is_running():
-                since = seconds_since_last_start()
-                if since is None or since >= settings['interval_minutes'] * 60 - 5:
+                if due_and_next(settings, seconds_since_last_start())[0]:
                     run_sync('auto')
         except Exception:
             logger.exception('Auto product sync scheduler check failed')

@@ -300,9 +300,9 @@ function autoSyncPage() {
     categories: [],
     runs: [],
     open: null,
-    saved: { enabled: false, interval_minutes: 5 },
-    form: { enabled: false, interval_minutes: 5, categories: [], add_new: true, update_changed: true,
-            delete_missing: true, delete_limit: 50, fields: [] },
+    saved: { enabled: false, schedule: 'interval', interval_minutes: 5, daily_times: ['13:00'] },
+    form: { enabled: false, schedule: 'interval', interval_minutes: 5, daily_times: ['13:00'], categories: [],
+            add_new: true, update_changed: true, delete_missing: true, delete_limit: 50, fields: [] },
     timer: null,
 
     get last() { return this.runs[0] || null; },
@@ -354,7 +354,12 @@ function autoSyncPage() {
 
     validate() {
       const f = this.form;
-      if (!Number.isInteger(f.interval_minutes) || f.interval_minutes < 5 || f.interval_minutes > 1440) return 'Run every: choose between 5 and 1440 minutes.';
+      if (f.schedule === 'daily') {
+        if (!f.daily_times.length) return 'Every day at: add at least one time.';
+        if (f.daily_times.some((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t || ''))) return 'Every day at: fill in every time, or remove the empty one.';
+      } else if (!Number.isInteger(f.interval_minutes) || f.interval_minutes < 5 || f.interval_minutes > 1440) {
+        return 'Run every: choose between 5 and 1440 minutes.';
+      }
       if (!f.categories.length) return 'Choose at least one category to sync.';
       if (!f.add_new && !f.update_changed && !f.delete_missing) return 'Turn on at least one of add, update or delete.';
       if (f.update_changed && !f.fields.length) return 'Choose at least one field to update, or turn off "Update changed products".';
@@ -406,11 +411,25 @@ function autoSyncPage() {
       if (s == null) return '';
       return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's';
     },
+    // "13:00" -> "1:00 PM"
+    clock(t) {
+      const [h, m] = String(t).split(':').map(Number);
+      return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+    },
+    scheduleText() {
+      const s = this.saved;
+      if (!s.enabled) return 'Off';
+      if (s.schedule === 'daily') return 'On, every day at ' + (s.daily_times || []).map((t) => this.clock(t)).join(', ');
+      return 'On, every ' + s.interval_minutes + ' min';
+    },
     nextRunText() {
       if (this.running) return 'A sync is running now.';
-      if (!this.saved.enabled) return 'Turn it on below to sync on a timer.';
+      if (!this.saved.enabled) return 'Turn it on below to sync on a schedule.';
       if (this.nextRunIn == null) return '';
-      return this.nextRunIn <= 30 ? 'Next run: within a minute.' : `Next run: in about ${Math.ceil(this.nextRunIn / 60)} min.`;
+      if (this.nextRunIn <= 30) return 'Next run: within a minute.';
+      const mins = Math.ceil(this.nextRunIn / 60);
+      const when = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h ${mins % 60} min`;
+      return `Next run: in about ${when}` + (this.saved.schedule === 'daily' ? ' (UAE time).' : '.');
     },
     statusLabel(s) {
       return { running: 'Running', success: 'Done', partial: 'Done, with warnings', failed: 'Failed', interrupted: 'Interrupted' }[s] || s;

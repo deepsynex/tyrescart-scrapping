@@ -53,7 +53,7 @@
       <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Automatic sync</p>
       <p class="flex items-center gap-2 text-lg font-black" :class="saved.enabled ? 'text-emerald-700' : 'text-slate-500'">
         <span class="w-2.5 h-2.5 rounded-full" :class="saved.enabled ? 'bg-emerald-500' : 'bg-slate-300'"></span>
-        <span x-text="saved.enabled ? 'On, every ' + saved.interval_minutes + ' min' : 'Off'"></span>
+        <span x-text="scheduleText()"></span>
       </p>
       <p class="text-xs font-semibold text-slate-500" x-text="nextRunText()"></p>
     </div>
@@ -102,13 +102,37 @@
             </button>
             <span class="text-sm font-bold text-slate-700" x-text="form.enabled ? 'On' : 'Off'"></span>
           </label>
-          <div class="flex items-center gap-3">
-            <label for="interval" class="text-sm font-semibold text-slate-600">Run every</label>
-            <input id="interval" type="number" min="5" max="1440" step="1" x-model.number="form.interval_minutes" :disabled="!canEdit"
-                   class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
-            <span class="text-sm font-semibold text-slate-600">minutes</span>
+          <div class="space-y-3">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="radio" name="schedule" value="daily" x-model="form.schedule" :disabled="!canEdit" class="w-4 h-4 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer">
+              <span class="text-sm font-semibold text-slate-700">Every day at</span>
+            </label>
+            <div x-show="form.schedule === 'daily'" class="pl-7 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <template x-for="(t, i) in form.daily_times" :key="i">
+                  <span class="inline-flex items-center gap-1">
+                    <input type="time" x-model="form.daily_times[i]" :disabled="!canEdit" :aria-label="'Run time ' + (i + 1)"
+                           class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    <button type="button" x-show="form.daily_times.length > 1" @click="form.daily_times.splice(i, 1)" :disabled="!canEdit"
+                            class="w-7 h-7 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" :aria-label="'Remove ' + t">&times;</button>
+                  </span>
+                </template>
+                <button type="button" @click="form.daily_times.push('00:00')" x-show="form.daily_times.length < 12" :disabled="!canEdit"
+                        class="text-xs font-extrabold text-[#4B237B] hover:underline cursor-pointer">+ Add a time</button>
+              </div>
+              <p class="text-[11px] text-slate-400 font-medium">UAE time. If the server was down at that moment, it runs within the next 3 hours.</p>
+            </div>
+
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="radio" name="schedule" value="interval" x-model="form.schedule" :disabled="!canEdit" class="w-4 h-4 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer">
+              <span class="text-sm font-semibold text-slate-700">Every</span>
+              <input id="interval" type="number" min="5" max="1440" step="1" x-model.number="form.interval_minutes" :disabled="!canEdit || form.schedule !== 'interval'"
+                     class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50">
+              <span class="text-sm font-semibold text-slate-700">minutes</span>
+            </label>
+            <p x-show="form.schedule === 'interval'" class="pl-7 text-[11px] text-slate-400 font-medium">At least 5 minutes, counted from the start of the last run.</p>
           </div>
-          <p class="text-[11px] text-slate-400 font-medium">At least 5 minutes. A run that's still going is never started twice; the next one waits for it.</p>
+          <p class="text-[11px] text-slate-400 font-medium">A run that's still going is never started twice; the next one waits for it.</p>
         </div>
       </div>
 
@@ -243,5 +267,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/visionadmin/klever_settings.js"></script>
+<script src="/static/visionadmin/klever_settings.js?v=20261202b"></script>
 {% endblock %}

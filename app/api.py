@@ -5099,9 +5099,13 @@ def register_visionadmin_api_routes(app):
         user_id = session.get('admin_user_id') or session.get('user_id')
         log_activity(entity_type='setting', entity_id=0, action='update',
                      new_values={'product_auto_sync': saved}, user_id=user_id)
-        return jsonify({'success': True, 'settings': saved,
-                        'message': 'Auto Product Sync saved.' + (
-                            f" It runs every {saved['interval_minutes']} minutes." if saved['enabled'] else ' Automatic runs are off.')})
+        if not saved['enabled']:
+            when = ' Automatic runs are off.'
+        elif saved['schedule'] == 'daily':
+            when = f" It runs every day at {', '.join(saved['daily_times'])} (UAE time)."
+        else:
+            when = f" It runs every {saved['interval_minutes']} minutes."
+        return jsonify({'success': True, 'settings': saved, 'message': 'Auto Product Sync saved.' + when})
 
     @app.route('/visionadmin/api/products/sync/auto/run', methods=['POST'])
     @require_csrf
