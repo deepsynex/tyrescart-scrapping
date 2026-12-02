@@ -37,7 +37,8 @@ def _page(name):
 
 
 def _form_url(gateway):
-    return url_for(PAGES[PAGE_OF_GATEWAY.get(gateway, 'instalments')]['endpoint'])
+    # The TotalPay page also answers at '/quick-order-payment-card/'; link the canonical, slash-less one.
+    return url_for(PAGES[PAGE_OF_GATEWAY.get(gateway, 'instalments')]['endpoint']).rstrip('/') or '/'
 
 
 @quickpay_bp.after_request
@@ -183,7 +184,8 @@ def _order_from_return():
 def _result(kind, gateway, order, reference, reason=None):
     label, shown = display_ref(order) if order else (DISPLAY_LABELS.get(gateway), reference)
     return render_template('quickpay/result.html', kind=kind, order=order, robots_noindex=True, label=label,
-                           reference=shown, reason=reason, retry_url=_form_url(gateway))
+                           reference=shown, reason=reason,
+                           retry_url=emails.with_amount(_form_url(gateway), order['amount'] if order else None))
 
 
 @quickpay_bp.route('/success')
