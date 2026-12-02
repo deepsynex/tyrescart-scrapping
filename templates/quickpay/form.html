@@ -58,8 +58,10 @@
   <div class="wrap">
 
     <div class="qp-card qp-form-card">
+      <div class="qp-card-header">
       <h1 class="qp-card-title">Payment details</h1>
       <p class="qp-sub">All fields are required.</p>
+      </div>
 
       {% if errors.get('__general') %}<div class="qp-alert" role="alert">{{ errors['__general'] }}</div>{% endif %}
 
@@ -136,7 +138,6 @@
 
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="page" value="{{ page }}">
-        <div class="tv-contact-trust-note">{% if card %}You'll enter your card details on {{ card_provider }}'s secure page.{% else %}You'll finish the payment on Tabby's or Tamara's secure page.{% endif %}</div>
         <button type="submit" class="tv-contact-submit-btn">Continue to payment</button>
       </form>
     </div>
