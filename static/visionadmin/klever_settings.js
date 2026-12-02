@@ -304,11 +304,46 @@ function autoSyncPage() {
     form: { enabled: false, schedule: 'interval', interval_minutes: 5, daily_times: ['13:00'], categories: [],
             add_new: true, update_changed: true, delete_missing: true, delete_limit: 50, fields: [] },
     timer: null,
+    // Sync log table (server-side filters and paging)
+    log: { runs: [], total: 0, page: 1, pages: 1, perPage: 20, sort: 'desc', loading: false,
+           f: { id_from: '', id_to: '', date_from: '', date_to: '', status: '', method: '' } },
 
     get last() { return this.runs[0] || null; },
 
     async init() {
       await this.refresh(true);
+      await this.loadLog(1);
+    },
+
+    async loadLog(page) {
+      const params = new URLSearchParams({ page: String(page || this.log.page), per_page: String(this.log.perPage), sort: this.log.sort });
+      Object.entries(this.log.f).forEach(([k, v]) => { if (String(v || '').trim()) params.set(k, String(v).trim()); });
+      this.log.loading = true;
+      try {
+        const res = await fetch(`${API}/runs?${params}`);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Could not load the sync log.');
+        Object.assign(this.log, { runs: data.runs, total: data.total, page: data.page, pages: data.pages });
+      } catch (err) {
+        kleverToast(err.message, true);
+      } finally {
+        this.log.loading = false;
+      }
+    },
+    resetLogFilters() {
+      this.log.f = { id_from: '', id_to: '', date_from: '', date_to: '', status: '', method: '' };
+      this.log.sort = 'desc';
+      this.loadLog(1);
+    },
+    // Runs from before the CSV log existed have no record totals; fall back to their counts.
+    totalRecords(r) { return r.total_records || r.fetched || 0; },
+    successRecords(r) { return r.total_records ? r.success_records : (r.created || 0) + (r.updated || 0) + (r.deleted || 0); },
+    failedRecords(r) { return r.total_records ? r.failed_records : (r.failed || 0); },
+    logStatus(s) {
+      return { running: 'Running', success: 'Success', partial: 'Success, with warnings', failed: 'Failed', interrupted: 'Interrupted' }[s] || s;
+    },
+    statusText(s) {
+      return { running: 'text-blue-700', success: 'text-emerald-700', partial: 'text-amber-700', failed: 'text-rose-700', interrupted: 'text-slate-500' }[s] || '';
     },
 
     // Poll every 4s while a run is going, every 30s otherwise.
@@ -336,6 +371,7 @@ function autoSyncPage() {
         this.nextRunIn = data.next_run_in_s;
         this.saved = data.settings;
         if (withForm) this.form = JSON.parse(JSON.stringify(data.settings));
+        if (!withForm && (this.running || wasRunning)) this.loadLog(this.log.page);
         if (wasRunning && !this.running && this.last) {
           kleverToast(`Sync finished: ${this.last.message}`, this.last.status === 'failed');
         }
@@ -390,7 +426,7 @@ function autoSyncPage() {
         const data = await postJson(`${API}/run`, { dry_run: dryRun });
         kleverToast(data.message);
         this.running = true;
-        setTimeout(() => this.refresh(false), 1500);
+        setTimeout(() => { this.refresh(false); this.loadLog(1); }, 1500);
       } catch (err) {
         kleverToast(err.message, true);
       } finally {

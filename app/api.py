@@ -5107,6 +5107,30 @@ def register_visionadmin_api_routes(app):
             when = f" It runs every {saved['interval_minutes']} minutes."
         return jsonify({'success': True, 'settings': saved, 'message': 'Auto Product Sync saved.' + when})
 
+    @app.route('/visionadmin/api/products/sync/auto/runs', methods=['GET'])
+    def visionadmin_api_product_auto_sync_runs():
+        """Run log table: ?id_from=&id_to=&date_from=&date_to= (UAE dates, YYYY-MM-DD)&status=&method=
+        (auto|manual|dry)&sort=asc|desc&page=&per_page=."""
+        from services import product_auto_sync
+        args = request.args
+        filters = {k: args.get(k) for k in ('id_from', 'id_to', 'date_from', 'date_to', 'status', 'method')}
+        try:
+            data = product_auto_sync.list_runs(filters, page=args.get('page', 1, type=int),
+                                               per_page=args.get('per_page', 20, type=int), sort=args.get('sort', 'desc'))
+        except Exception as e:
+            app.logger.exception(f"Auto product sync run list failed: {e}")
+            return jsonify({'success': False, 'error': f'Could not load the run log: {e}'}), 500
+        return jsonify({'success': True, **data})
+
+    @app.route('/visionadmin/api/products/sync/auto/runs/<int:run_id>/log', methods=['GET'])
+    def visionadmin_api_product_auto_sync_log(run_id):
+        """Download one run's CSV log (one row per product)."""
+        from services import product_auto_sync
+        path = product_auto_sync.log_path(run_id)
+        if not path:
+            return jsonify({'success': False, 'error': 'This run has no log file (it ran before logs were kept, or the file was cleaned up).'}), 404
+        return send_file(path, mimetype='text/csv', as_attachment=True, download_name=os.path.basename(path))
+
     @app.route('/visionadmin/api/products/sync/auto/run', methods=['POST'])
     @require_csrf
     def visionadmin_api_product_auto_sync_run():

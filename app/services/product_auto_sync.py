@@ -17,7 +17,10 @@ Safety:
     the admin reviews them in the manual Product Sync.
   - Products in Trash locally are never restored by an automatic run.
 
-Every run is recorded in product_sync_runs (trigger, status, counts, warnings, failures).
+Every run is recorded in product_sync_runs (trigger, status, counts, warnings, failures) and
+writes a CSV log with one row per product (logs/product_sync/Product_Sync_<UAE time>.csv):
+Sku, Item Code, Product Name, Category, old/new Price, Stock and Enabled, Status
+(New / Updated / Deleted / Skipped / Failed) and a Message saying why.
 The scheduler is a daemon thread started with the app (start_scheduler); it checks every 30s
 whether a run is due. Set PRODUCT_AUTO_SYNC_SCHEDULER=0 to keep it from starting.
 
@@ -26,6 +29,7 @@ at fixed times of day in UAE time (e.g. 13:00), with a catch-up of up to CATCH_U
 when the server was down at that moment.
 """
 
+import csv
 import json
 import logging
 import os
@@ -53,6 +57,16 @@ MAX_LISTED_FAILURES = 50
 UAE_TZ = timezone(timedelta(hours=4), 'UAE')
 CATCH_UP_HOURS = 3
 MAX_DAILY_TIMES = 12
+SYNC_NAME = 'Tyrescart Product Sync'
+LOG_DIR = os.path.join(ps.PROJECT_ROOT, 'logs', 'product_sync')
+LOG_KEEP_DAYS = 30
+LOG_KEEP_FILES = 500
+_LOG_NAME_RE = re.compile(r'^Product_Sync_[0-9_-]+\.csv$')
+LOG_COLUMNS = ['Sku', 'Item Code', 'Product Name', 'Category', 'Old Price', 'New Price', 'Old Stock',
+               'New Stock', 'Old Enabled', 'New Enabled', 'Status', 'Message']
+SUCCESS_STATUSES = ('New', 'Updated', 'Deleted')
+FIELD_LABELS = dict(ps.COMPARE_FIELDS)
+RUN_STATUSES = ('running', 'success', 'partial', 'failed', 'interrupted')
 _TIME_RE = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)$')
 
 
@@ -155,6 +169,10 @@ CREATE TABLE IF NOT EXISTS `product_sync_runs` (
   `failed` INT NOT NULL DEFAULT 0,
   `message` VARCHAR(500) NULL,
   `details` LONGTEXT NULL,
+  `total_records` INT NOT NULL DEFAULT 0,
+  `success_records` INT NOT NULL DEFAULT 0,
+  `failed_records` INT NOT NULL DEFAULT 0,
+  `log_file` VARCHAR(255) NULL,
   KEY `idx_product_sync_runs_started` (`started_at`),
   KEY `idx_product_sync_runs_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
@@ -170,6 +188,14 @@ def ensure_table():
     try:
         with conn.cursor() as cur:
             cur.execute(_TABLE_SQL)
+            # Tables created before the CSV log existed get its columns added.
+            cur.execute("""SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS
+                           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'product_sync_runs'""")
+            have = {r['c'] for r in cur.fetchall()}
+            for col, ddl in (('total_records', 'INT NOT NULL DEFAULT 0'), ('success_records', 'INT NOT NULL DEFAULT 0'),
+                             ('failed_records', 'INT NOT NULL DEFAULT 0'), ('log_file', 'VARCHAR(255) NULL')):
+                if col not in have:
+                    cur.execute(f'ALTER TABLE product_sync_runs ADD COLUMN `{col}` {ddl}')
         conn.commit()
         _table_ready = True
     finally:
@@ -188,26 +214,115 @@ def _exec(sql, params=None, fetch=None):
         conn.close()
 
 
-def _row_out(r):
+_RUN_COLUMNS = """*, TIMESTAMPDIFF(SECOND, started_at, NOW()) AS started_ago_s,
+                   TIMESTAMPDIFF(SECOND, started_at, COALESCE(finished_at, NOW())) AS duration_s"""
+
+
+def _uae(dt):
+    return dt.strftime('%b %d, %Y %I:%M:%S %p')
+
+
+def _row_out(r, now=None):
+    """A run row for the admin page. Times are shown in UAE time, worked out from how long ago
+    the run started, so they're right whatever time zone the database server uses."""
     if not r:
         return None
+    now = now or datetime.now(UAE_TZ)
     out = dict(r)
-    for k in ('started_at', 'finished_at'):
-        out[k] = r[k].strftime('%d %b %Y, %I:%M %p') if r.get(k) else None
+    started = now - timedelta(seconds=int(r.get('started_ago_s') or 0))
+    out['started_at'] = _uae(started)
+    out['finished_at'] = _uae(started + timedelta(seconds=int(r.get('duration_s') or 0))) if r.get('finished_at') else None
     try:
         out['details'] = json.loads(r.get('details') or '{}')
     except ValueError:
         out['details'] = {}
     out['dry_run'] = bool(r.get('dry_run'))
+    out['method'] = 'Dry run' if out['dry_run'] else ('Auto' if r.get('trigger_type') == 'auto' else 'Manual')
+    out['name'] = SYNC_NAME
+    out['has_log'] = bool(r.get('log_file')) and os.path.isfile(os.path.join(LOG_DIR, r['log_file']))
     return out
 
 
 def recent_runs(limit=20):
     ensure_table()
-    rows = _exec("""SELECT *, TIMESTAMPDIFF(SECOND, started_at, NOW()) AS started_ago_s,
-                           TIMESTAMPDIFF(SECOND, started_at, COALESCE(finished_at, NOW())) AS duration_s
-                    FROM product_sync_runs ORDER BY id DESC LIMIT %s""", [int(limit)], fetch='all') or []
-    return [_row_out(r) for r in rows]
+    rows = _exec(f"SELECT {_RUN_COLUMNS} FROM product_sync_runs ORDER BY id DESC LIMIT %s", [int(limit)], fetch='all') or []
+    now = datetime.now(UAE_TZ)
+    return [_row_out(r, now) for r in rows]
+
+
+def _day_start(value, days_after=0):
+    """'YYYY-MM-DD' (a UAE date) -> that midnight in UAE time, or None."""
+    try:
+        d = datetime.strptime(str(value), '%Y-%m-%d')
+    except (TypeError, ValueError):
+        return None
+    return datetime(d.year, d.month, d.day, tzinfo=UAE_TZ) + timedelta(days=days_after)
+
+
+def list_runs(filters=None, page=1, per_page=20, sort='desc'):
+    """Run log for the admin table. filters: id_from, id_to, date_from, date_to (UAE dates),
+    status, method ('auto' | 'manual' | 'dry')."""
+    ensure_table()
+    f = filters or {}
+    where, params = [], []
+    for key, op in (('id_from', '>='), ('id_to', '<=')):
+        if str(f.get(key) or '').strip().isdigit():
+            where.append(f'id {op} %s')
+            params.append(int(f[key]))
+    # Dates are compared as "seconds before now", so the database's own time zone doesn't matter.
+    now = datetime.now(UAE_TZ)
+    start, end = _day_start(f.get('date_from')), _day_start(f.get('date_to'), days_after=1)
+    if start:
+        where.append('started_at >= NOW() - INTERVAL %s SECOND')
+        params.append(int((now - start).total_seconds()))
+    if end:
+        where.append('started_at < NOW() - INTERVAL %s SECOND')
+        params.append(int((now - end).total_seconds()))
+    if f.get('status') in RUN_STATUSES:
+        where.append('status = %s')
+        params.append(f['status'])
+    method = f.get('method')
+    if method == 'dry':
+        where.append('dry_run = 1')
+    elif method in ('auto', 'manual'):
+        where.append('dry_run = 0 AND trigger_type = %s')
+        params.append(method)
+    where_sql = ('WHERE ' + ' AND '.join(where)) if where else ''
+    per_page = max(1, min(int(per_page or 20), 200))
+    total = (_exec(f'SELECT COUNT(*) AS n FROM product_sync_runs {where_sql}', params, fetch='one') or {}).get('n', 0)
+    pages = max(1, -(-total // per_page))
+    page = max(1, min(int(page or 1), pages))
+    order = 'ASC' if sort == 'asc' else 'DESC'
+    rows = _exec(f'SELECT {_RUN_COLUMNS} FROM product_sync_runs {where_sql} ORDER BY id {order} LIMIT %s OFFSET %s',
+                 params + [per_page, (page - 1) * per_page], fetch='all') or []
+    return {'runs': [_row_out(r, now) for r in rows], 'total': total, 'page': page, 'pages': pages, 'per_page': per_page}
+
+
+def log_path(run_id):
+    """Full path of a run's CSV log, or None."""
+    ensure_table()
+    r = _exec('SELECT log_file FROM product_sync_runs WHERE id = %s', [int(run_id)], fetch='one')
+    name = (r or {}).get('log_file') or ''
+    if not _LOG_NAME_RE.match(name):
+        return None
+    path = os.path.join(LOG_DIR, name)
+    return path if os.path.isfile(path) else None
+
+
+def _prune_logs():
+    """Keep LOG_KEEP_DAYS of logs, and at most LOG_KEEP_FILES files."""
+    try:
+        files = sorted((os.path.join(LOG_DIR, n) for n in os.listdir(LOG_DIR) if _LOG_NAME_RE.match(n)),
+                       key=os.path.getmtime, reverse=True)
+    except OSError:
+        return
+    cutoff = time.time() - LOG_KEEP_DAYS * 86400
+    for i, path in enumerate(files):
+        if i >= LOG_KEEP_FILES or os.path.getmtime(path) < cutoff:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
 
 
 def seconds_since_last_start():
@@ -273,6 +388,8 @@ class _Run:
         self.trigger, self.user_id, self.dry_run = trigger, user_id, dry_run
         self.counts = dict(fetched=0, created=0, updated=0, deleted=0, skipped=0, failed=0)
         self.details = {'categories': {}, 'warnings': [], 'failures': []}
+        self.log = []
+        self.started = datetime.now(UAE_TZ)
         self.id = _exec("""INSERT INTO product_sync_runs (trigger_type, status, dry_run, user_id, started_at, message)
                            VALUES (%s, 'running', %s, %s, NOW(), 'Starting')""",
                         [trigger, int(dry_run), user_id])
@@ -292,11 +409,38 @@ class _Run:
         if len(self.details['failures']) < MAX_LISTED_FAILURES:
             self.details['failures'].append({'sku': sku, 'error': str(error)[:300]})
 
+    def add(self, sku, item_code, name, category, old, new, status, message):
+        """One CSV row. old / new: (price, stock, enabled) tuples, or None for "N/A"."""
+        o, n = old or ('N/A',) * 3, new or ('N/A',) * 3
+        self.log.append([sku, item_code or '', name or '', category, o[0], n[0], o[1], n[1], o[2], n[2], status, message])
+
+    def write_log(self):
+        """Write the CSV; returns its file name, or None when it couldn't be written."""
+        name = f"Product_Sync_{self.started.strftime('%Y-%m-%d_%H-%M-%S')}.csv"
+        try:
+            os.makedirs(LOG_DIR, exist_ok=True)
+            if os.path.exists(os.path.join(LOG_DIR, name)):
+                name = name.replace('.csv', f'_{self.id}.csv')
+            with open(os.path.join(LOG_DIR, name), 'w', encoding='utf-8-sig', newline='') as fh:
+                w = csv.writer(fh)
+                w.writerow(LOG_COLUMNS)
+                w.writerows(self.log)
+        except OSError as e:
+            logger.warning('Product sync log could not be written: %s', e)
+            return None
+        _prune_logs()
+        return name
+
     def finish(self, status, message):
+        log_file = self.write_log()
+        success = sum(1 for row in self.log if row[10] in SUCCESS_STATUSES)
+        failed = sum(1 for row in self.log if row[10] == 'Failed')
         _exec("""UPDATE product_sync_runs SET status = %s, finished_at = NOW(), message = %s, details = %s,
-                 fetched = %s, created = %s, updated = %s, deleted = %s, skipped = %s, failed = %s WHERE id = %s""",
+                 fetched = %s, created = %s, updated = %s, deleted = %s, skipped = %s, failed = %s,
+                 total_records = %s, success_records = %s, failed_records = %s, log_file = %s WHERE id = %s""",
               [status, message[:500], json.dumps(self.details, default=str),
-               *[self.counts[k] for k in ('fetched', 'created', 'updated', 'deleted', 'skipped', 'failed')], self.id])
+               *[self.counts[k] for k in ('fetched', 'created', 'updated', 'deleted', 'skipped', 'failed')],
+               len(self.log), success, failed, log_file, self.id])
 
 
 def _fetch_all(key, run):
@@ -313,6 +457,39 @@ def _fetch_all(key, run):
         page += 1
 
 
+def _price(v):
+    if v in (None, ''):
+        return ''
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return str(int(v)) if v == int(v) else f'{v:.2f}'
+
+
+def _stock(v):
+    return {'in_stock': 'In stock', 'out_of_stock': 'Out of stock'}.get(v, v or '')
+
+
+def _enabled(v):
+    return {'active': 'Yes', 'inactive': 'No'}.get(v, v or '')
+
+
+def _values(rec):
+    return (_price(rec.get('price')), _stock(rec.get('stock_status')), _enabled(rec.get('status')))
+
+
+def _old_values(rec, changes):
+    """Local values before the sync: the old side of a change, else the same as Tyrescart's."""
+    def pick(field, fmt):
+        return fmt(changes[field][0]) if field in changes else fmt(rec.get(field))
+    return (pick('price', _price), pick('stock_status', _stock), pick('status', _enabled))
+
+
+def _labels(fields):
+    return ', '.join(FIELD_LABELS.get(f, f) for f in fields)
+
+
 def _sync_category(key, settings, run):
     label = ps.category_label(key)
     cat = {'fetched': 0, 'new': 0, 'changed': 0, 'missing': 0, 'created': 0, 'updated': 0, 'deleted': 0}
@@ -322,51 +499,86 @@ def _sync_category(key, settings, run):
     cat['fetched'] = len(items)
     run.counts['fetched'] += len(items)
     complete = total > 0 and len(items) == total
+    by_sku = {it['sku']: it for it in items}
 
     new, update = [], []
     for i in range(0, len(items), COMPARE_CHUNK):
         part = ps.compare(items[i:i + COMPARE_CHUNK])
         new += part['new']
         update += part['update']
+    new_skus = {n['sku'] for n in new}
+    updates = {u['sku']: u for u in update}
 
-    rows = []
-    if settings['add_new']:
-        rows += [{'sku': n['sku']} for n in new]
-        cat['new'] = len(new)
-    if settings['update_changed']:
-        chosen = set(settings['fields'])
-        for u in update:
-            if u.get('in_trash'):
-                run.counts['skipped'] += 1  # trashed here on purpose: an automatic run never restores it
-                continue
-            fields = [f for f in u['changes'] if f in chosen]
-            if fields:
-                rows.append({'sku': u['sku'], 'fields': fields})
-        cat['changed'] = sum(1 for r in rows if r.get('fields') is not None)
+    def log(sku, status, message, old=None, new_vals=None):
+        rec = by_sku.get(sku) or {}
+        run.add(sku, rec.get('item_code'), rec.get('name') or rec.get('display_name'), label,
+                old, new_vals if new_vals is not None else _values(rec), status, message)
+
+    # Decide per product what to send, and log the ones that won't be sent.
+    rows, sent_fields = [], {}
+    chosen = set(settings['fields'])
+    for sku, rec in by_sku.items():
+        if sku in new_skus:
+            if settings['add_new']:
+                rows.append({'sku': sku})
+            else:
+                log(sku, 'Skipped', 'New on Tyrescart; adding new products is turned off')
+            continue
+        u = updates.get(sku)
+        if not u:
+            log(sku, 'Skipped', 'Same as Tyrescart', old=_values(rec))
+            continue
+        old = _old_values(rec, u['changes'])
+        if u.get('in_trash'):
+            run.counts['skipped'] += 1  # trashed here on purpose: an automatic run never restores it
+            log(sku, 'Skipped', 'In Trash here; automatic sync does not restore it', old=old)
+            continue
+        if not settings['update_changed']:
+            log(sku, 'Skipped', f"Changed on Tyrescart ({_labels(u['changes'])}); updating is turned off", old=old)
+            continue
+        fields = [f for f in u['changes'] if f in chosen]
+        if not fields:
+            log(sku, 'Skipped', f"Only fields that aren't ticked differ ({_labels(u['changes'])})", old=old)
+            continue
+        rows.append({'sku': sku, 'fields': fields})
+        sent_fields[sku] = (fields, old)
+    cat['new'] = sum(1 for r in rows if r.get('fields') is None)
+    cat['changed'] = len(rows) - cat['new']
 
     for i in range(0, len(rows), IMPORT_CHUNK):
         chunk = rows[i:i + IMPORT_CHUNK]
         run.progress(f'{label}: saving products {i + 1}-{i + len(chunk)} of {len(rows)}')
         if run.dry_run:
-            made = sum(1 for r in chunk if r.get('fields') is None)
-            cat['created'] += made
-            cat['updated'] += len(chunk) - made
-            run.counts['created'] += made
-            run.counts['updated'] += len(chunk) - made
-            continue
-        try:
-            res = ps.import_rows(chunk, user_id=run.user_id)
-        except ps.SyncError as e:
-            for r in chunk:
-                run.fail(r['sku'], e)
-            continue
-        cat['created'] += res['created']
-        cat['updated'] += res['updated']
-        run.counts['created'] += res['created']
-        run.counts['updated'] += res['updated']
-        run.counts['skipped'] += res['skipped']
-        for f in res['failed']:
-            run.fail(f.get('sku'), f.get('error'))
+            outcomes = {r['sku']: ('created' if r.get('fields') is None else 'updated') for r in chunk}
+            errors = {}
+        else:
+            try:
+                res = ps.import_rows(chunk, user_id=run.user_id)
+            except ps.SyncError as e:
+                res = {'created': 0, 'updated': 0, 'skipped': 0, 'outcomes': {},
+                       'failed': [{'sku': r['sku'], 'error': str(e)} for r in chunk]}
+            outcomes = res.get('outcomes') or {}
+            errors = {f.get('sku'): f.get('error') for f in res['failed']}
+            run.counts['skipped'] += res['skipped']
+            for f in res['failed']:
+                run.fail(f.get('sku'), f.get('error'))
+        prefix = 'Dry run: would be ' if run.dry_run else ''
+        for r in chunk:
+            sku = r['sku']
+            outcome = 'failed' if sku in errors else outcomes.get(sku, 'skipped')
+            fields, old = sent_fields.get(sku, (None, None))
+            if outcome == 'created':
+                cat['created'] += 1
+                run.counts['created'] += 1
+                log(sku, 'New', prefix + 'added' if run.dry_run else 'Added from Tyrescart')
+            elif outcome == 'updated':
+                cat['updated'] += 1
+                run.counts['updated'] += 1
+                log(sku, 'Updated', (prefix + 'updated: ' if run.dry_run else '') + f'{_labels(fields)} changed', old=old)
+            elif outcome == 'failed':
+                log(sku, 'Failed', errors.get(sku) or 'Could not be saved', old=old)
+            else:
+                log(sku, 'Skipped', 'Already up to date', old=old)
 
     if not settings['delete_missing']:
         return
@@ -380,25 +592,42 @@ def _sync_category(key, settings, run):
     cat['missing'] = len(missing)
     if not missing:
         return
+
+    def log_missing(m, status, message):
+        old = (_price(m.get('price')), _stock(m.get('stock_status')), _enabled(m.get('status')))
+        run.add(m['sku'], '', m.get('name'), label, old, None, status, message)
+
     if len(missing) > settings['delete_limit']:
         run.warn(f'{label}: {len(missing)} products are no longer on Tyrescart. That is more than the delete limit '
                  f'of {settings["delete_limit"]}, so none were deleted. Review them in Catalog > Products > Product Sync.')
+        for m in missing:
+            log_missing(m, 'Skipped', f"No longer on Tyrescart; not deleted (more than the delete limit of {settings['delete_limit']})")
         return
-    ids = [m['id'] for m in missing]
-    for i in range(0, len(ids), DELETE_CHUNK):
-        run.progress(f'{label}: deleting products {i + 1}-{min(i + DELETE_CHUNK, len(ids))} of {len(ids)}')
+    for i in range(0, len(missing), DELETE_CHUNK):
+        chunk = missing[i:i + DELETE_CHUNK]
+        run.progress(f'{label}: deleting products {i + 1}-{i + len(chunk)} of {len(missing)}')
         if run.dry_run:
-            cat['deleted'] += len(ids[i:i + DELETE_CHUNK])
-            run.counts['deleted'] += len(ids[i:i + DELETE_CHUNK])
+            cat['deleted'] += len(chunk)
+            run.counts['deleted'] += len(chunk)
+            for m in chunk:
+                log_missing(m, 'Deleted', 'Dry run: would be deleted (no longer on Tyrescart)')
             continue
-        res = ps.delete_products(ids[i:i + DELETE_CHUNK], user_id=run.user_id)
-        cat['deleted'] += len(res['deleted'])
-        run.counts['deleted'] += len(res['deleted'])
-        kept = len(res['kept_on_tyrescart']) + len(res['kept_in_orders'])
-        run.counts['skipped'] += kept
-        if res['kept_in_orders']:
-            run.warn(f'{label}: kept {len(res["kept_in_orders"])} products that appear in orders: '
-                     + ', '.join(res['kept_in_orders'][:10]))
+        res = ps.delete_products([m['id'] for m in chunk], user_id=run.user_id)
+        deleted, on_tc, in_orders = set(res['deleted']), set(res['kept_on_tyrescart']), set(res['kept_in_orders'])
+        cat['deleted'] += len(deleted)
+        run.counts['deleted'] += len(deleted)
+        run.counts['skipped'] += len(on_tc) + len(in_orders)
+        for m in chunk:
+            if m['sku'] in deleted:
+                log_missing(m, 'Deleted', 'No longer on Tyrescart')
+            elif m['sku'] in in_orders:
+                log_missing(m, 'Skipped', 'No longer on Tyrescart; kept because it is used in orders')
+            elif m['sku'] in on_tc:
+                log_missing(m, 'Skipped', 'Listed on Tyrescart again; kept')
+            else:
+                log_missing(m, 'Skipped', 'Not found here any more')
+        if in_orders:
+            run.warn(f'{label}: kept {len(in_orders)} products that appear in orders: ' + ', '.join(sorted(in_orders)[:10]))
 
 
 def run_sync(trigger='auto', user_id=None, dry_run=False):

@@ -1088,7 +1088,9 @@ def _assign_categories(created, user_id):
 def import_rows(rows, user_id=None):
     """
     rows: [{"sku": "...", "fields": [...]}]  -- fields omitted/null means "create as new".
-    Returns {"created", "updated", "restored", "skipped", "failed": [{"sku", "error"}]}.
+    Returns {"created", "updated", "restored", "skipped", "failed": [{"sku", "error"}],
+             "outcomes": {sku: "created" | "updated" | "skipped" | "failed"}} (outcomes feed the
+             Auto Product Sync CSV log; the manual page ignores them).
     """
     requested = {}
     for r in rows or []:
@@ -1098,7 +1100,8 @@ def import_rows(rows, user_id=None):
         fields = r.get('fields')
         requested[sku] = None if fields is None else [f for f in fields if f in COMPARE_KEYS]
 
-    result = {'created': 0, 'updated': 0, 'restored': 0, 'skipped': 0, 'failed': []}
+    result = {'created': 0, 'updated': 0, 'restored': 0, 'skipped': 0, 'failed': [], 'outcomes': {}}
+    outcomes = result['outcomes']
     if not requested:
         return result
 
@@ -1125,6 +1128,7 @@ def import_rows(rows, user_id=None):
         rec = remote.get(sku)
         if not rec:
             result['failed'].append({'sku': sku, 'error': 'No longer returned by Tyrescart.'})
+            outcomes[sku] = 'failed'
             continue
         row = local.get(sku)
         try:
@@ -1136,6 +1140,7 @@ def import_rows(rows, user_id=None):
                 created.append((sku, rec))
                 created_ids.append(new_id)
                 result['created'] += 1
+                outcomes[sku] = 'created'
                 continue
 
             if row.get('deleted_at'):
@@ -1146,6 +1151,7 @@ def import_rows(rows, user_id=None):
                 # Sent as "new" but the SKU appeared locally after the compare; applying the
                 # full diff here would bypass the admin's field selection (e.g. SEO meta).
                 result['skipped'] += 1
+                outcomes[sku] = 'skipped'
                 continue
 
             live_changes = diff(_local_record(row), rec)
@@ -1155,12 +1161,15 @@ def import_rows(rows, user_id=None):
                 apply = [f for f in apply if f not in ('image', 'image_replace')]
             if not apply:
                 result['skipped'] += 1
+                outcomes[sku] = 'skipped'
                 continue
             Product.update(row['id'], _update_payload(rec, apply, brands, row), user_id=user_id)
             result['updated'] += 1
+            outcomes[sku] = 'updated'
         except Exception as e:
             logger.exception('Product sync failed for %s', sku)
             result['failed'].append({'sku': sku, 'error': str(e)})
+            outcomes[sku] = 'failed'
 
     if created:
         try:
