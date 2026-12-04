@@ -29,92 +29,88 @@
   </div>
 </div>
 
-{# ── Widget card ── #}
-{#<div class="tv-hero-search-card" id="heroSearchWidget">
+{# ── Tyre finder card (Tailwind) ──
+   Tab 1 "Search Car Tyres": Size / Vehicle open the existing #tvHeroModal flow,
+   Brands / EV link to their listing pages.
+   Tab 2 "Chat with Expert": call + WhatsApp. #}
+{% set _tf_tile = 'group flex items-center gap-2 sm:gap-3 w-full min-h-[2.25rem] sm:min-h-[3rem] rounded-xl bg-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-start ring-1 ring-slate-200 shadow-sm hover:ring-1 hover:ring-theme-primary hover:shadow-md transition' %}
+{% set _tf_icon = 'flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-full [&>svg]:w-3.5 [&>svg]:h-3.5 sm:[&>svg]:w-5 sm:[&>svg]:h-5 bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white transition-colors' %}
+{% set _tf_label = 'flex-1 min-w-0 text-[0.8125rem] sm:text-[0.9375rem] font-bold text-brand-deep' %}
+{% set _tf_arrow = 'hidden sm:block w-4 h-4 shrink-0 text-slate-400 group-hover:text-theme-primary group-hover:translate-x-0.5 rtl:rotate-180 transition' %}
+{% set _tf_wa_help = 'https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=' ~ ("Hi TyresVision, I'm not sure of my tyre size. Can you help me find it?" | urlencode) %}
+{% set _tf_wa_chat = 'https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=' ~ ("Hi TyresVision, I'd like to talk to a tyre expert." | urlencode) %}
 
-  <div class="tv-hsearch-tabs" role="tablist">
-    <button type="button" class="tv-hsearch-tab active" data-tab="car-tyres" role="tab" aria-selected="true" onclick="switchHeroSearchTab('car-tyres')">
-      <svg class="tv-hsearch-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
-        <line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/>
-        <line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/>
-      </svg>
-      <span>Car Tyres</span>
+<div id="heroSearchWidget" x-data="{ tab: 'search' }"
+     class="w-full max-w-[36rem] mx-auto lg:me-0 rounded-2xl bg-white p-2 sm:p-6 pb-0 sm:pb-0 text-slate-800 shadow-[0_1.25rem_3rem_-0.75rem_rgba(15,23,42,0.35)] ring-1 ring-black/5">
+
+  <!-- Tabs -->
+  <div class="grid grid-cols-2 gap-2 sm:gap-3" role="tablist" aria-label="{{ _('Tyre finder') }}">
+    <button type="button" role="tab" id="tf-tab-search" aria-controls="tf-panel-search"
+            @click="tab = 'search'" :aria-selected="(tab === 'search').toString()"
+            :class="tab === 'search' ? 'bg-theme-primary text-white ring-theme-primary shadow-md shadow-theme-primary/30' : 'bg-white text-brand-deep ring-slate-200 hover:ring-theme-primary/50'"
+            class="flex items-center justify-center gap-2 h-10 sm:h-11 rounded-xl px-3 text-[0.875rem] sm:text-[0.9375rem] font-bold ring-1 transition">
+      <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><circle cx="10.5" cy="10.5" r="2.5"/><path d="m21 21-5.2-5.2"/></svg>
+      <span class="truncate">{{ _('Search Car Tyres') }}</span>
     </button>
-    <button type="button" class="tv-hsearch-tab" data-tab="car-wheels" role="tab" aria-selected="false" onclick="switchHeroSearchTab('car-wheels')">
-      <svg class="tv-hsearch-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.5"/>
-        <line x1="12" y1="9.5" x2="12" y2="2"/><line x1="14.65" y1="10.35" x2="20.2" y2="6.8"/>
-        <line x1="14.65" y1="13.65" x2="20.2" y2="17.2"/><line x1="12" y1="14.5" x2="12" y2="22"/>
-        <line x1="9.35" y1="13.65" x2="3.8" y2="17.2"/><line x1="9.35" y1="10.35" x2="3.8" y2="6.8"/>
-      </svg>
-      <span>Car Wheels</span>
+    <button type="button" role="tab" id="tf-tab-expert" aria-controls="tf-panel-expert"
+            @click="tab = 'expert'" :aria-selected="(tab === 'expert').toString()"
+            :class="tab === 'expert' ? 'bg-theme-primary text-white ring-theme-primary shadow-md shadow-theme-primary/30' : 'bg-white text-brand-deep ring-slate-200 hover:ring-theme-primary/50'"
+            class="flex items-center justify-center gap-2 h-10 sm:h-11 rounded-xl px-3 text-[0.875rem] sm:text-[0.9375rem] font-bold ring-1 transition">
+      <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+      <span class="truncate">{{ _('Chat with Expert') }}</span>
     </button>
-    <button type="button" class="tv-hsearch-tab" data-tab="motorbike" role="tab" aria-selected="false" onclick="switchHeroSearchTab('motorbike')">
-      <svg class="tv-hsearch-tab-icon" width="22" height="20" viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="5" cy="14" r="5"/><circle cx="25" cy="14" r="5"/>
-        <path d="M10 14h10M17 14L14 5h4l3 5"/><path d="M14 5l-2-3h-4"/>
-      </svg>
-      <span>Motorbike Tyres</span>
-    </button>
-  </div>#}
-
-  <div class="tv-hsearch-body">
-
-    {# Car Tyres: 4 cards #}
-    <div class="tv-hsearch-panel active" id="tv-hsearch-panel-car-tyres">
-      <div class="tv-hsoption-grid">
-        <button type="button" class="tv-hsoption-card" onclick="tvHeroOpenModal('size','car-tyres')">
-          <div class="tv-hsoption-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/></svg></div>
-          <div class="tv-hsoption-text"><span class="tv-hsoption-label">SEARCH BY</span><span class="tv-hsoption-name">Size</span></div>
-          <div class="tv-hsoption-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-        </button>
-        <button type="button" class="tv-hsoption-card" onclick="tvHeroOpenModal('vehicle','car-tyres')">
-          <div class="tv-hsoption-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V9c0-.9.6-1.7 1.4-1.9L6 6h12l3.6 1.1A2 2 0 0 1 23 9v6a2 2 0 0 1-2 2h-2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></div>
-          <div class="tv-hsoption-text"><span class="tv-hsoption-label">SEARCH BY</span><span class="tv-hsoption-name">Vehicle</span></div>
-          <div class="tv-hsoption-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-        </button>
-        <a href="/brands" class="tv-hsoption-card">
-          <div class="tv-hsoption-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v10M12 12l7.07-7.07"/></svg></div>
-          <div class="tv-hsoption-text"><span class="tv-hsoption-label">BROWSE BY</span><span class="tv-hsoption-name">Brands</span></div>
-          <div class="tv-hsoption-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-        </a>
-        <a href="/tyres/ev" class="tv-hsoption-card">
-          <div class="tv-hsoption-icon-wrap"><img src="{{ url_for('static', filename='assets/images/ev/ev-icon.webp') }}" alt="EV Tyres" class="tv-hsoption-ev-icon"></div>
-          <div class="tv-hsoption-text"><span class="tv-hsoption-label">BROWSE BY</span><span class="tv-hsoption-name">EV Tyres</span></div>
-          <div class="tv-hsoption-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-        </a>
-      </div>
-    </div>
-
-    {# Car Wheels: 2 cards #}
-    <div class="tv-hsearch-panel" id="tv-hsearch-panel-car-wheels" style="display:none;">
-      <div class="tv-hsoption-grid tv-hsoption-grid--2col">
-        <button type="button" class="tv-hsoption-card" onclick="tvHeroOpenModal('size','car-wheels')">
-          <div class="tv-hsoption-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/></svg></div>
-          <div class="tv-hsoption-text"><span class="tv-hsoption-label">SEARCH BY</span><span class="tv-hsoption-name">Size</span></div>
-          <div class="tv-hsoption-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-        </button>
-        <button type="button" class="tv-hsoption-card" onclick="tvHeroOpenModal('vehicle','car-wheels')">
-          <div class="tv-hsoption-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V9c0-.9.6-1.7 1.4-1.9L6 6h12l3.6 1.1A2 2 0 0 1 23 9v6a2 2 0 0 1-2 2h-2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></div>
-          <div class="tv-hsoption-text"><span class="tv-hsoption-label">SEARCH BY</span><span class="tv-hsoption-name">Vehicle</span></div>
-          <div class="tv-hsoption-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-        </button>
-      </div>
-    </div>
-
-    {# Motorbike Tyres: 1 card #}
-    <div class="tv-hsearch-panel" id="tv-hsearch-panel-motorbike" style="display:none;">
-      <div class="tv-hsoption-grid tv-hsoption-grid--1col">
-        <button type="button" class="tv-hsoption-card" onclick="tvHeroOpenModal('size','motorbike')">
-          <div class="tv-hsoption-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/></svg></div>
-          <div class="tv-hsoption-text"><span class="tv-hsoption-label">SEARCH BY</span><span class="tv-hsoption-name">Size</span></div>
-          <div class="tv-hsoption-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
-        </button>
-      </div>
-    </div>
-
   </div>
+
+  <!-- Panel 1: Search Car Tyres -->
+  <div class="grid">
+  <div id="tf-panel-search" role="tabpanel" aria-labelledby="tf-tab-search" :class="tab === 'search' ? '' : 'invisible pointer-events-none'" :aria-hidden="(tab !== 'search').toString()" class="col-start-1 row-start-1 mt-3 sm:mt-4">
+    <div class="grid grid-cols-2 gap-2 sm:gap-3">
+      <button type="button" onclick="tvHeroOpenModal('size','car-tyres')" class="{{ _tf_tile }}">
+        <span class="{{ _tf_icon }}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></span>
+        <span class="{{ _tf_label }}">{{ _('By Tyre Size') }}</span>
+        <svg class="{{ _tf_arrow }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <button type="button" onclick="tvHeroOpenModal('vehicle','car-tyres')" class="{{ _tf_tile }}">
+        <span class="{{ _tf_icon }}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>
+        <span class="{{ _tf_label }}">{{ _('By Vehicle') }}</span>
+        <svg class="{{ _tf_arrow }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <a href="/tyres/brands" class="{{ _tf_tile }}">
+        <span class="{{ _tf_icon }}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="{{ _tf_label }}">{{ _('By Brand') }}</span>
+        <svg class="{{ _tf_arrow }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a href="/tyres/ev" class="{{ _tf_tile }}">
+        <span class="{{ _tf_icon }}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
+        <span class="{{ _tf_label }}">{{ _('EV Tyres') }}</span>
+        <svg class="{{ _tf_arrow }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+
+    <a href="{{ _tf_wa_help }}" target="_blank" rel="noopener"
+       class="mt-4 sm:mt-5 flex items-center justify-center gap-2 text-[0.8125rem] font-semibold text-brand-deep hover:text-theme-primary transition-colors">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      {{ _('Not sure? Find your tyre size') }}
+    </a>
+  </div>
+
+  <!-- Panel 2: Chat with Expert -->
+  <div id="tf-panel-expert" role="tabpanel" aria-labelledby="tf-tab-expert" :class="tab === 'expert' ? '' : 'invisible pointer-events-none'" :aria-hidden="(tab !== 'expert').toString()" class="col-start-1 row-start-1 mt-3 sm:mt-4">
+    <div class="grid grid-cols-1 gap-2.5 sm:gap-3">
+      <a href="{{ compyinfo.phone_url }}" class="{{ _tf_tile }}">
+        <span class="{{ _tf_icon }}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
+        <span class="{{ _tf_label }}">{{ _('Call') }} <span dir="ltr" class="whitespace-nowrap">{{ compyinfo.phone_number }}</span></span>
+        <svg class="{{ _tf_arrow }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a href="{{ _tf_wa_chat }}" target="_blank" rel="noopener" class="{{ _tf_tile }}">
+        <span class="flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-full [&>svg]:w-3.5 [&>svg]:h-3.5 sm:[&>svg]:w-5 sm:[&>svg]:h-5 bg-[#25D366] text-white transition-colors"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg></span>
+        <span class="{{ _tf_label }}">{{ _('Chat on WhatsApp') }}</span>
+        <svg class="{{ _tf_arrow }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+    <p class="mt-4 sm:mt-5 text-center text-[0.7rem] md:text-[0.8125rem] text-slate-500">{{ _('Our tyre experts are available daily and reply within minutes.') }}</p>
+  </div>
+</div>
 </div>
 
 <script>
@@ -136,21 +132,6 @@
     document.body.appendChild(modal);
   }
 })();
-
-/* ══════════════════════════════════════════════════════
-   TAB SWITCH
-══════════════════════════════════════════════════════ */
-function switchHeroSearchTab(tabKey) {
-  document.querySelectorAll('.tv-hsearch-tab').forEach(function(t) {
-    var isTarget = t.getAttribute('data-tab') === tabKey;
-    t.classList.toggle('active', isTarget);
-    t.setAttribute('aria-selected', isTarget ? 'true' : 'false');
-  });
-  ['car-tyres','car-wheels','motorbike'].forEach(function(p) {
-    var el = document.getElementById('tv-hsearch-panel-' + p);
-    if (el) { el.style.display = p === tabKey ? '' : 'none'; el.classList.toggle('active', p === tabKey); }
-  });
-}
 
 /* ══════════════════════════════════════════════════════
    MODAL STATE
