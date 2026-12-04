@@ -38,7 +38,6 @@ app = Flask(
 # High-Performance HTTP Response Compression (Brotli + Gzip)
 try:
     from flask_compress import Compress
-    app.config['COMPRESS_ALGORITHM'] = ['brotli', 'gzip', 'deflate']
     app.config['COMPRESS_DEBUG'] = True
     app.config['COMPRESS_MIN_SIZE'] = 500
     app.config['COMPRESS_MIMETYPES'] = [

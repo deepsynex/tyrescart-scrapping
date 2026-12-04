@@ -7,6 +7,19 @@ module.exports = {
   ],
   theme: {
     extend: {
+           screens: {
+        'sm': '640px',
+        // => @media (min-width: 640px) { ... }
+        'md': '768px',
+        // => @media (min-width: 768px) { ... }
+        'lg': '1024px',
+        // => @media (min-width: 1024px) { ... }
+        'xl': '1280px',
+        // => @media (min-width: 1280px) { ... }
+         'xl2': '1440px',
+        // => @media (min-width: 1440px) { ... }
+        '2xl': '1536px' // => @media (min-width: 1536px) { ... }
+      },
       colors: {
         brand: {
           50:      '#f7f4fd',
@@ -29,6 +42,8 @@ module.exports = {
           ink:     '#0E1108',
           green:   '#4B237B',
         },
+        'theme-primary': '#170147',
+        'theme-secondary': '#9f13fb',
       },
       boxShadow: {
         xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',

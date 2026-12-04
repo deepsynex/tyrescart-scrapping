@@ -503,11 +503,11 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
   /* ---------- Dynamic Nav Active State (Mobile Drawer) & ScrollSpy ---------- */
   function initNavActiveState() {
     var mobileLinks = document.querySelectorAll('.mobile-nav-links a');
-    var allLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+    var allLinks = document.querySelectorAll('.nav-links a, [data-desktop-nav] a, .mobile-nav-links a');
     if (!allLinks.length) return;
 
     // Ensure desktop links never retain an active class
-    var desktopLinks = document.querySelectorAll('.nav-links a');
+    var desktopLinks = document.querySelectorAll('.nav-links a, [data-desktop-nav] a');
     desktopLinks.forEach(function(l) { l.classList.remove('active'); });
 
     function setActive(targetKey) {
@@ -630,81 +630,6 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
     return String(val);
   }
 
-  /* ---------- Dynamic FAQ Section Renderer (via JS) ---------- */
-  function renderFaqSections() {
-    var locale = document.documentElement.getAttribute('lang') || 'en';
-
-    // Home Page / Section FAQ (Rendered dynamically via JS)
-    var homeFaqContainer = document.getElementById('home-faq-container');
-    var homeFaqScript = document.getElementById('home-faq-json');
-
-    if (homeFaqContainer && homeFaqScript && !homeFaqContainer.querySelector('.faq-list')) {
-      try {
-        var secData = JSON.parse(homeFaqScript.textContent || '{}');
-        var title = getLocalizedText(secData.section_title, locale);
-        var subtitle = getLocalizedText(secData.section_subtitle, locale);
-        var rawFaqs = (secData.section_data && secData.section_data.faqs) ? secData.section_data.faqs : [];
-        if (!Array.isArray(rawFaqs)) rawFaqs = [];
-
-        // Keep only usable entries, then deal them alternately into two
-        // independent columns so an open answer only grows its own column.
-        var faqs = rawFaqs.filter(function(f) {
-          return f && getLocalizedText(f.question, locale).trim();
-        });
-
-        var columnsHtml = ['', ''];
-        faqs.forEach(function(f, idx) {
-          var q = getLocalizedText(f.question, locale);
-          var a = getLocalizedText(f.answer, locale);
-
-          var isFirst = (idx === 0);
-          var answerContent = a.trim().startsWith('<p') ? a : ('<p>' + a + '</p>');
-
-          columnsHtml[idx % 2] += `
-            <div class="faq-item ${isFirst ? 'active' : ''}" data-faq-item style="order:${idx}">
-              <button type="button" class="faq-summary" aria-expanded="${isFirst ? 'true' : 'false'}">
-                <span class="faq-question-text">${escapeHtml(q)}</span>
-                <span class="faq-chevron-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-answer">
-                <div class="faq-answer-inner">
-                  <div class="body">${answerContent}</div>
-                </div>
-              </div>
-            </div>
-          `;
-        });
-
-        var itemsHtml = columnsHtml.map(function(col) {
-          return `<div class="faq-col">${col}</div>`;
-        }).join('');
-
-        var headerHtml = '';
-        if (subtitle || title) {
-          headerHtml = `
-            <div class="center">
-              ${subtitle ? `<span class="eyebrow">${escapeHtml(subtitle)}</span>` : ''}
-              ${title ? `<h2>${escapeHtml(title)}</h2>` : ''}
-            </div>
-          `;
-        }
-
-        homeFaqContainer.innerHTML = `
-          ${headerHtml}
-          <div style="margin-top:36px" class="faq-list">
-            ${itemsHtml}
-          </div>
-        `;
-      } catch (err) {
-        console.error('Failed to render FAQ section via JS:', err);
-      }
-    }
-  }
-
   /* ---------- Smooth Exclusive FAQ Accordion Engine ---------- */
   function initFaqAccordion() {
     // 1. Button-based FAQ items (Smooth CSS Grid Accordion)
@@ -789,7 +714,6 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
   function initAll() {
     initMobileNav();
     initNavActiveState();
-    renderFaqSections();
     initFaqAccordion();
     sliderInit();
   }

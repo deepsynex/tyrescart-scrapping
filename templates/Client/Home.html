@@ -1,19 +1,558 @@
 {% extends 'Client/layout.html' %}
-
 {# page_title/page_desc are now passed in directly by the home() route
    (app/siteapp/clientroute.py), built once via app/services/seo_builder.py,
    instead of being recomputed here from page.get_seo_title()/get_meta_desc()
    -- that recomputation was silently shadowing whatever the route passed in. #}
-
 {% block title %}{{ page_title }}{% endblock %}
-
 {% block meta_description %}{{ page_desc }}{% endblock %}
-
 {% block canonical_url %}https://www.tyresvision.com/{% endblock %}
-
 {% block content %}
-<span id="top"></span>
+{# ---------------------------------------------------------------
+   Home hero — left column (Tailwind). Class names deliberately avoid
+   the word "hero": client.css forces every h1 inside [class*="hero"]
+   to white with !important, which would override the dark heading.
+   --------------------------------------------------------------- #}
+{% macro home_hero_left(eyebrow, title, lead, primary_url, primary_text, secondary_url, secondary_text, badges=[]) %}
+  {% set _lines = (title or '') | replace('<em>', '') | replace('</em>', '') | replace('<br />', '\n') | replace('<br/>', '\n') | replace('<br>', '\n') | trim %}
+  {% set _lines = _lines.split('\n') %}
+  <div class="min-w-0 text-center lg:text-start">
+    {% if eyebrow %}
+    <p class="mb-3 md:mb-4 text-[0.75rem] md:text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-brand-deep/80">{{ eyebrow }}</p>
+    {% endif %}
+    <h1 class="mb-2 md:mb-5 !text-[1.75rem] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[3rem] font-bold leading-[1.1] tracking-[-0.02em] text-theme-primary">
+      <span class="block capitalize">{{ _lines[0] | safe }}</span>
+      {% if _lines | length > 1 %}
+      <span class="block text-theme-secondary">{{ _lines[1:] | join(' ') | safe }}</span>
+      {% endif %}
+    </h1>
+    {% if lead %}
+    <p class="mx-auto lg:mx-0 mb-3 md:mb-5 max-w-[48rem] text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-slate-700">{{ lead }}</p>
+    {% endif %}
+    <div class="flex flex-nowrap sm:flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3">
+      <a href="{{ primary_url }}" target="_blank" rel="noopener"
+         class="group inline-flex items-center gap-2 h-9 sm:h-12 px-3 sm:px-6 min-w-0 whitespace-nowrap rounded-xl bg-theme-primary text-white text-[0.8125rem] sm:text-[0.9375rem] font-bold shadow-lg shadow-theme-primary/30 hover:bg-theme-secondary transition-colors">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+        {% set _short_text = (primary_text | replace('tyre prices', '') | replace('Tyre prices', '') | replace('Tyre Prices', '') | trim) or primary_text %}
+        <span class="sm:hidden">{{ _short_text }}</span><span class="hidden sm:inline">{{ primary_text }}</span>
+        <svg class="hidden sm:block w-4 h-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a href="{{ secondary_url }}"
+         class="inline-flex items-center gap-2 h-9 sm:h-12 px-3 sm:px-6 min-w-0 whitespace-nowrap rounded-xl bg-white text-brand-deep text-[0.8125rem] sm:text-[0.9375rem] font-bold shadow-md ring-1 hover:text-theme-primary ring-brand-200 transition-colors">
+        <svg class="w-4 h-4 sm:w-[1.125rem] sm:h-[1.125rem] shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        <span>{{ secondary_text }}</span>
+      </a>
+    </div>
+    {% if badges %}
+    <ul class="mt-4 md:mt-5 flex flex-wrap justify-center lg:justify-start gap-2">
+      {% for b in badges %}
+      {% set _btxt = b if b is string else (b.title or b.text or b.name or '') %}
+      {% set _bt = _btxt | string | lower %}
+      <li class="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 md:px-3 py-1 md:py-1.5 text-[0.75rem] md:text-[0.8125rem] font-semibold text-brand-deep shadow-sm ring-1 ring-slate-200">
+        <svg class="w-4 h-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {% if 'price' in _bt or 'best' in _bt or 'cheap' in _bt or 'save' in _bt %}<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+          {% elif 'warrant' in _bt or 'guarantee' in _bt %}<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+          {% elif 'fit' in _bt or 'install' in _bt %}<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          {% elif 'deliver' in _bt or 'van' in _bt or 'same-day' in _bt or 'same day' in _bt %}<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+          {% else %}<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>
+          {% endif %}
+        </svg>
+        {{ _btxt }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+{% endmacro %}
 
+{# ---------------------------------------------------------------
+   "How it works" strip -- rendered directly under the hero banner.
+   Data: sec.section_data.steps[] -> st.title / st.description|desc
+   --------------------------------------------------------------- #}
+{% macro how_strip(sec) %}
+  {% set steps = sec.section_data.steps if sec.section_data and sec.section_data.steps else [] %}
+  {% if steps %}
+  <section id="how" class="how-it-work py-4 md:py-6 bg-[#eef3fb]">
+    <div class="container-theme">
+      <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:py-4">
+        {% for st in steps %}
+        <li class="flex items-center gap-3 border-b border-slate-300 py-3.5 last:border-b-0 sm:border-b-0 lg:border-s lg:border-b-0 lg:py-0 lg:ps-6 lg:pe-4 lg:first:border-s-0 lg:first:ps-0">
+          <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary shadow-sm ring-1 ring-slate-200" aria-hidden="true">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              {% set _i = loop.index0 % 5 %}
+              {% if _i == 0 %}<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>
+              {% elif _i == 1 %}<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>
+              {% elif _i == 2 %}<path d="M19.43 12.935c.357-.967.57-1.955.57-2.935a8 8 0 0 0-16 0c0 4.993 5.539 10.193 7.399 11.799a1 1 0 0 0 1.202 0 32.197 32.197 0 0 0 .813-.728"/><circle cx="12" cy="10" r="3"/><path d="m16 18 2 2 4-4"/>
+              {% elif _i == 3 %}<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+              {% else %}<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+              {% endif %}
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="!m-0 !text-[1rem] lg:!text-[1.0625rem] font-bold leading-tight text-brand-deep pb-1">{{ st.title }}</h3>
+            <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-slate-500">{{ st.description or st.desc }}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+{% endmacro %}
+
+{# ---------------------------------------------------------------
+   "Find Tyres for Your Drive" -- vehicle-type image cards.
+   Photos: static/assets/images/ (passanger-car, suv-car,
+   all-wheel-drive-car, van-car .webp).
+   --------------------------------------------------------------- #}
+{% macro drive_finder() %}
+  {% set _drive_cards = [
+    {'title': _('Passenger Cars'), 'sub': _('Comfort. Control. Everyday.'), 'img': 'passanger-car', 'url': '/tyres/cars'},
+    {'title': _('SUV'),            'sub': _('More space. More adventure.'), 'img': 'suv-car',            'url': '/tyres/cars'},
+    {'title': _('4x4'),            'sub': _('Built for the toughest terrain.'), 'img': 'all-wheel-drive-car',        'url': '/tyres/off-road-4x4'},
+    {'title': _('Vans & Pickups'), 'sub': _('For work, family and more.'), 'img': 'van-car',   'url': '/tyres/cars'}
+  ] %}
+  <div id="find-tyres" class="how-it-work bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex items-start flex-col md:flex-row md:items-end justify-between gap-2 md:gap-4 md:mb-5">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ _('Find Tyres for Your Drive') }}</h2>
+          <p class="!m-0 mt-1 text-[0.8125rem] text-slate-500 md:text-[0.875rem]">{{ _('Select your vehicle type and explore the perfect tyres.') }}</p>
+        </div>
+        <a href="/tyres/cars" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary md:text-[1rem]">
+          <span>{{ _('View all vehicle types') }}</span>
+          <svg class="relative top-0.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {% for c in _drive_cards %}
+        <a href="{{ c.url }}" class="group relative block aspect-[5/4] overflow-hidden rounded-xl bg-gradient-to-br from-[#24365f] to-[#0b1a3a] shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-lg">
+          <img src="/static/assets/images/{{ c.img }}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"
+               class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+          <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1a3a]/90 via-[#0b1a3a]/35 via-45% to-transparent" aria-hidden="true"></span>
+          <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 md:p-4">
+            <span class="min-w-0">
+              <span class="block text-[0.9375rem] font-semibold leading-tight text-white md:text-[1.0625rem]">{{ c.title }}</span>
+              <span class="mt-0.5 block text-[0.6875rem] leading-snug text-white/80 md:text-[0.875rem]">{{ c.sub }}</span>
+            </span>
+            <span class="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ring-1 ring-white/70 transition-colors group-hover:bg-white group-hover:text-[#0b1a3a] md:flex md:h-8 md:w-8" aria-hidden="true">
+              <svg class="h-3.5 w-3.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{# ---------------------------------------------------------------
+   "Special Offers" banner -- navy panel, tyre visual, brand wordmarks.
+   --------------------------------------------------------------- #}
+{% macro offers_banner() %}
+  {% set _offer_logos = [
+    'brand_884b41a82943de82_1789467748', 'brand_fdb78675dade1522_1789467868', 'brand_cb7761b3ead4b59d_1789390038',
+    'brand_24bed4da10cda88d_1789390087', 'brand_54176a4ad413cead_1789467821', 'brand_412e791c7f963968_1789466881',
+    'brand_02bc8d77485a6734_1789468342', 'brand_1553b44568a70852_1789467181', 'brand_3955fe93affc90bd_1789467271',
+    'brand_5efb86debe60281a_1789467079', 'brand_f8e584c1a4c8a4ed_1789468221', 'brand_a6d0b98bbfa98e5c_1789468149',
+    'brand_254a8e179b57dd72_1789467507', 'brand_70ccb60ee84aec4c_1789466981', 'brand_bf288be9d37af62f_1789467782',
+    'brand_7255fbc61db1f681_1789467536', 'brand_311d16b1ea1a83fa_1789467662', 'brand_99157f9c60014ec2_1791807957',
+    'brand_ceb704ebd78f315b_1789468367', 'brand_8431577e1222ab7f_1789468123', 'brand_7c69a65e9ac1427c_1789389753'
+  ] %}
+  <div id="special-offers" class="special-offer-section bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      {# Static flow layout (no absolute): copy | tyre image | slanted logo panel #}
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-[radial-gradient(rgba(159,19,251,0.35)_1px,transparent_1.5px),linear-gradient(to_right,#0b1a3a,#14305e)] bg-[length:18px_18px,auto] md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4.6fr)] md:items-stretch">
+        <div class="p-5 md:self-center md:py-8 md:pe-0 md:ps-7 lg:ps-8">
+          <p class="!m-0 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[#d9a8ff]">{{ _('Special Offers') }}</p>
+          <h2 class="!m-0 mt-1.5 !text-[1.375rem] font-bold leading-[1.15] text-white md:!text-[1.625rem] lg:!text-[1.75rem] xl:!text-[2.4rem]">{{ _('Great Deals on') }}<br>{{ _('Trusted Tyre Brands') }}</h2>
+          <p class="mb-0 mt-2 text-[0.8125rem] text-white/90 md:text-[0.875rem] xl:text-[0.9375rem]">{{ _('Premium tyres at unbeatable prices.') }}</p>
+          <a href="/tyres" class="group mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-theme-secondary px-5 text-[0.8125rem] font-semibold text-white shadow-md shadow-black/20 transition-colors hover:bg-black md:h-11 md:text-[0.875rem]">
+            <span>{{ _('Explore Offers') }}</span>
+            <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+        <div class="hidden items-center justify-center xl:flex">
+          <img src="/static/assets/images/image-removebg-preview.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"
+               class="relative top-[1.4rem] h-auto mr-auto w-[95%] object-contain drop-shadow-2xl">
+        </div>
+        <div class="md:-me-10 md:origin-center md:skew-x-[-13deg] md:rounded-2xl md:bg-theme-secondary">
+          <div class="flex items-center bg-[#eef3fb] px-5 py-5 md:px-7 md:py-0 md:ms-6 md:h-full md:rounded-2xl md:pe-[4.5rem] md:ps-10 lg:ms-8 lg:ps-12">
+            <ul class="grid w-full grid-cols-3 items-center md:skew-x-[13deg] gap-x-4 gap-y-3 sm:gap-x-8 md:grid-cols-2 md:gap-x-4 md:gap-y-5 lg:grid-cols-3 lg:gap-y-6 xl:gap-x-6 xl:gap-y-8">
+              {% for lg in _offer_logos %}
+              <li class="flex items-center justify-center max-md:[&:nth-child(n+7)]:hidden md:max-lg:[&:nth-child(n+9)]:hidden lg:[&:nth-child(n+10)]:hidden">
+                <a href="/tyres/brands" class="block" aria-label="{{ _('Tyre brands') }}">
+                  <img src="/static/uploads/brands/{{ lg }}.webp" alt="" loading="lazy" decoding="async"
+                       class="h-7 w-auto max-w-full object-contain mix-blend-multiply sm:h-8 md:h-7 lg:h-8 xl:h-10">
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+
+
+
+
+{# ---------------------------------------------------------------
+   "Special Offers" banner -- navy panel, tyre visual, brand wordmarks.
+   --------------------------------------------------------------- #}
+{% macro offers_banner() %}
+  {% set _offer_logos = [
+    'brand_884b41a82943de82_1789467748', 'brand_fdb78675dade1522_1789467868', 'brand_cb7761b3ead4b59d_1789390038',
+    'brand_24bed4da10cda88d_1789390087', 'brand_54176a4ad413cead_1789467821', 'brand_412e791c7f963968_1789466881',
+    'brand_02bc8d77485a6734_1789468342', 'brand_1553b44568a70852_1789467181', 'brand_3955fe93affc90bd_1789467271',
+    'brand_5efb86debe60281a_1789467079', 'brand_f8e584c1a4c8a4ed_1789468221', 'brand_a6d0b98bbfa98e5c_1789468149',
+    'brand_254a8e179b57dd72_1789467507', 'brand_70ccb60ee84aec4c_1789466981', 'brand_bf288be9d37af62f_1789467782',
+    'brand_7255fbc61db1f681_1789467536', 'brand_311d16b1ea1a83fa_1789467662', 'brand_99157f9c60014ec2_1791807957',
+    'brand_ceb704ebd78f315b_1789468367', 'brand_8431577e1222ab7f_1789468123', 'brand_7c69a65e9ac1427c_1789389753'
+  ] %}
+  <div id="special-offers" class="special-offer-section bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      {# Static flow layout (no absolute): copy | tyre image | slanted logo panel #}
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-[radial-gradient(rgba(159,19,251,0.35)_1px,transparent_1.5px),linear-gradient(to_right,#0b1a3a,#14305e)] bg-[length:18px_18px,auto] md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4.6fr)] md:items-stretch">
+        <div class="p-5 md:self-center md:py-8 md:pe-0 md:ps-7 lg:ps-8">
+          <p class="!m-0 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[#d9a8ff]">{{ _('Special Offers') }}</p>
+          <h2 class="!m-0 mt-1.5 !text-[1.375rem] font-bold leading-[1.15] text-white md:!text-[1.625rem] lg:!text-[1.75rem] xl:!text-[2.4rem]">{{ _('Great Deals on') }}<br>{{ _('Trusted Tyre Brands') }}</h2>
+          <p class="mb-0 mt-2 text-[0.8125rem] text-white/90 md:text-[0.875rem] xl:text-[0.9375rem]">{{ _('Premium tyres at unbeatable prices.') }}</p>
+          <a href="/tyres" class="group mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-theme-secondary px-5 text-[0.8125rem] font-semibold text-white shadow-md shadow-black/20 transition-colors hover:bg-black md:h-11 md:text-[0.875rem]">
+            <span>{{ _('Explore Offers') }}</span>
+            <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+        <div class="hidden items-center justify-center xl:flex">
+          <img src="/static/assets/images/image-removebg-preview.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"
+               class="relative top-[1.4rem] h-auto mr-auto w-[95%] object-contain drop-shadow-2xl">
+        </div>
+        <div class="md:-me-10 md:origin-center md:skew-x-[-13deg] md:rounded-2xl md:bg-theme-secondary">
+          <div class="flex items-center bg-[#eef3fb] px-5 py-5 md:px-7 md:py-0 md:ms-6 md:h-full md:rounded-2xl md:pe-[4.5rem] md:ps-10 lg:ms-8 lg:ps-12">
+            <ul class="grid w-full grid-cols-3 items-center md:skew-x-[13deg] gap-x-4 gap-y-3 sm:gap-x-8 md:grid-cols-2 md:gap-x-4 md:gap-y-5 lg:grid-cols-3 lg:gap-y-6 xl:gap-x-6 xl:gap-y-8">
+              {% for lg in _offer_logos %}
+              <li class="flex items-center justify-center max-md:[&:nth-child(n+7)]:hidden md:max-lg:[&:nth-child(n+9)]:hidden lg:[&:nth-child(n+10)]:hidden">
+                <a href="/tyres/brands" class="block" aria-label="{{ _('Tyre brands') }}">
+                  <img src="/static/uploads/brands/{{ lg }}.webp" alt="" loading="lazy" decoding="async"
+                       class="h-7 w-auto max-w-full object-contain mix-blend-multiply sm:h-8 md:h-7 lg:h-8 xl:h-10">
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+
+
+
+{# ---------------------------------------------------------------
+   "Popular Tyres" -- scroll-snap product carousel (sample data).
+   Replace _pop_tyres with real products later.
+   --------------------------------------------------------------- #}
+{% macro popular_tyres() %}
+  {% set _pop_img = '/static/assets/images/tyre-visual-3d.webp' %}
+  {% set _pop_tyres = [
+    {'badge': 'Best Seller', 'badge_cls': 'bg-theme-secondary', 'brand': 'MICHELIN',    'model': 'Primacy 4',                'size': '225/50 R17 98W', 'rating': '4.6', 'reviews': 120, 'price': 599},
+    {'badge': 'Top Rated',   'badge_cls': 'bg-blue-600',        'brand': 'Bridgestone', 'model': 'Turanza T005',             'size': '225/45 R18 95Y', 'rating': '4.7', 'reviews': 98,  'price': 649},
+    {'badge': 'Great Value', 'badge_cls': 'bg-emerald-600',     'brand': 'Goodyear',    'model': 'EfficientGrip Performance','size': '205/55 R16 91V', 'rating': '4.5', 'reviews': 76,  'price': 399},
+    {'badge': '',            'badge_cls': '',                   'brand': 'Pirelli',     'model': 'P Zero',                   'size': '225/45 R18 100Y','rating': '4.6', 'reviews': 63,  'price': 799},
+    {'badge': '',            'badge_cls': '',                   'brand': 'Continental', 'model': 'PremiumContact 6',         'size': '225/50 R17 94W', 'rating': '4.5', 'reviews': 87,  'price': 549},
+    {'badge': '',            'badge_cls': '',                   'brand': 'Dunlop',      'model': 'Sport BluResponse',        'size': '195/65 R15 91H', 'rating': '4.4', 'reviews': 64,  'price': 349},
+    {'badge': '',            'badge_cls': '',                   'brand': 'Yokohama',    'model': 'BluEarth-GT AE51',         'size': '215/55 R17 94V', 'rating': '4.3', 'reviews': 52,  'price': 479},
+    {'badge': '',            'badge_cls': '',                   'brand': 'Hankook',     'model': 'Ventus Prime4',            'size': '235/45 R18 98W', 'rating': '4.4', 'reviews': 71,  'price': 699}
+  ] %}
+  <div id="popular-tyres" class="bg-white pt-5 md:pt-10">
+    <div class="container-theme" x-data="{ next() { $refs.track.scrollBy({ left: $refs.track.clientWidth * 0.9, behavior: 'smooth' }) }, prev() { $refs.track.scrollBy({ left: -$refs.track.clientWidth * 0.9, behavior: 'smooth' }) } }">
+      <div class="mb-4 flex items-start flex-col md:flex-row md:items-end justify-between gap-2 md:gap-4 md:mb-5">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ _('Popular Tyres') }}</h2>
+          <p class="!m-0 mt-1 text-[0.8125rem] text-slate-500 md:text-[0.875rem]">{{ _('Explore top-rated tyres for your vehicle, driving needs and budget.') }}</p>
+        </div>
+        <div class="flex w-full items-center justify-between gap-3 md:w-auto">
+          <a href="/tyres" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary md:text-[1rem]">
+            <span>{{ _('View all products') }}</span>
+            <svg class="relative top-0.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <div class="flex items-center gap-2 md:order-first md:mr-3">
+            <button type="button" @click="prev()" class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:bg-slate-100" aria-label="{{ _('Previous') }}">
+              <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
+            </button>
+            <button type="button" @click="next()" class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:bg-slate-100" aria-label="{{ _('Next') }}">
+              <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative">
+        <ul x-ref="track" class="-my-1 flex snap-x snap-mandatory gap-2 md:gap-4 overflow-x-auto scroll-smooth py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {% for t in _pop_tyres %}
+          <li class="relative flex shrink-0 basis-[calc((100%-0.5rem)/2)] snap-start flex-col rounded-xl border border-slate-200 bg-white p-1 md:p-3 shadow-sm transition-shadow hover:shadow-md sm:basis-[calc((100%-1rem)/3)] md:basis-[calc((100%-2rem)/3)] lg:basis-[calc((100%-4rem)/5)] xl:basis-[calc((100%-5rem)/6)]">
+            {% if t.badge %}
+            <span class="absolute left-0 top-3 z-10 rounded-r-md px-2 py-0.5 text-[0.625rem] font-bold leading-tight text-white {{ t.badge_cls }}">{{ t.badge }}</span>
+            {% endif %}
+            <button type="button" class="absolute right-2.5 top-2.5 z-10 flex h-6 w-6 items-center justify-center text-slate-400 transition-colors hover:text-red-500" aria-label="{{ _('Add to wishlist') }}">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
+
+            <a href="/tyres" class="mx-auto mt-2 block">
+              <img src="{{ _pop_img }}" alt="{{ t.brand }} {{ t.model }}" loading="lazy" decoding="async" class="mx-auto h-28 w-auto object-contain sm:h-32">
+            </a>
+
+            <div class="mt-3 min-w-0 flex-1">
+              <p class="!m-0 text-[0.8rem] md:text-[0.8125rem] font-semibold leading-tight text-brand-deep">{{ t.brand }}<br>{{ t.model }}</p>
+              <p class="!m-0 mt-1.5 text-[0.75rem] text-slate-500">{{ t.size }}</p>
+              <p class="!m-0 mt-1 flex items-center gap-1 text-[0.6875rem] text-slate-500">
+                <svg class="h-3 w-3 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <span>{{ t.rating }} ({{ t.reviews }})</span>
+              </p>
+              <p class="!m-0 mt-1 flex items-center gap-1 text-[0.625rem] font-medium text-emerald-600">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ _('In Stock') }}
+              </p>
+              <p class="!m-0 mt-2 text-[1rem] font-bold text-brand-deep">AED {{ t.price }}</p>
+            </div>
+
+            <button type="button" class="mt-1 h-9 w-full rounded-lg bg-theme-primary text-[0.8125rem] font-semibold text-white transition-colors hover:bg-theme-secondary primary">{{ _('Add to Cart') }}</button>
+          </li>
+          {% endfor %}
+        </ul>
+
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+
+{# ---------------------------------------------------------------
+   "Complete Car Care, Made Convenient" -- service cards.
+   Mobile: 2-col grid / Tablet: 3-col / Desktop (lg+): 6-col.
+   Edit _care_services to change cards, links or images.
+   --------------------------------------------------------------- #}
+{% macro car_care() %}
+  {% set _img = '/static/assets/images/' %}
+  {% set _care_services = [
+    {'title': 'Mobile Tyre Fitting',    'desc': 'We come to you',        'cta': 'Book Service',  'href': '/mobile-tyre-fitting',  'img': 'mobile-fitting-technician.webp',                'icon': 'truck'},
+    {'title': 'Wheel Alignment',        'desc': 'Better handling',       'cta': 'Book Service',  'href': '/services',             'img': 'services/wheel-alignment-dubai.webp',           'icon': 'wheel'},
+    {'title': 'Battery Replacement',    'desc': 'Reliable performance',  'cta': 'Book Service',  'href': '/services',             'img': 'services/car-battery-replacement-dubai.webp',   'icon': 'battery'},
+    {'title': 'Oil Change',             'desc': 'Keep your engine happy','cta': 'Book Service',  'href': '/services',             'img': 'services/car-oil-change-dubai.webp',            'icon': 'oil'},
+    {'title': 'Brakes & Suspension',    'desc': 'Safer journeys',        'cta': 'Book Service',  'href': '/services',             'img': 'services/wheel-balancing-dubai.webp',           'icon': 'shield'},
+    {'title': 'Service Packages',       'desc': 'Complete care',         'cta': 'View Packages', 'href': '/services',             'img': 'services/fleet-tyre-services-dubai.webp',       'icon': 'car'}
+  ] %}
+  {% set _icons = {
+    'truck':   '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+    'wheel':   '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v7M12 15v7M2 12h7M15 12h7"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 3"/>',
+    'battery': '<path d="M15 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><path d="M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1"/><path d="m11 7-3 5h4l-3 5"/><line x1="22" x2="22" y1="11" y2="13"/>',
+    'oil':     '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+    'shield':  '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    'car':     '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
+  } %}
+  <div id="car-care" class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex items-start flex-col md:flex-row md:items-end justify-between gap-2 md:gap-4 md:mb-5">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ _('Complete Car Care, Made Convenient') }}</h2>
+          <p class="!m-0 mt-1 text-[0.8125rem] text-slate-500 md:text-[0.875rem]">{{ _('Keep your vehicle in top condition with our professional services.') }}</p>
+        </div>
+        <a href="/services" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary md:text-[1rem]">
+          <span>{{ _('View all services') }}</span>
+          <svg class="relative top-0.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+
+      <ul class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+        {% for c in _care_services %}
+        <li class="group/card">
+          <a href="{{ c.href }}" class="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200   hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-secondary">
+            <div class="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+              <img src="{{ _img ~ c.img }}" alt="{{ _(c.title) }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-105">
+            </div>
+            <div class="flex flex-1 flex-col p-2 md:p-4">
+              <div class="flex flex-1 flex-row-reverse items-start justify-between gap-2 md:flex-row md:justify-start md:gap-2.5">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center text-theme-primary md:h-9 md:w-9 md:rounded-full md:bg-theme-primary/10">
+                  <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ _icons[c.icon] | safe }}</svg>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="!m-0 text-[0.8125rem] font-semibold leading-tight text-brand-deep md:text-[0.875rem]">{{ _(c.title) }}</h3>
+                  <p class="!m-0 mt-1 text-[0.75rem] leading-snug text-black">{{ _(c.desc) }}</p>
+                </div>
+              </div>
+              <span class="mt-1.5 md:mt-3 inline-flex items-center gap-1 text-[0.75rem] font-semibold text-theme-primary">
+                {{ _(c.cta) }}
+                <svg class="h-3 w-3 transition-transform group-hover/card:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </div>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endmacro %}
+
+
+{# ---------------------------------------------------------------
+   "Why Choose" -- dark intro card + 4 trust points.
+   Mobile: stacked, points 2x2 / Desktop (lg+): side by side, 4 columns.
+   Edit _why_points to change the trust points.
+   --------------------------------------------------------------- #}
+{% macro why_choose() %}
+  {% set _why_points = [
+    {'title': 'Genuine tyres only',      'desc': 'Sourced through authorised UAE channels with manufacturer-backed warranty on eligible tyres. Fresh date codes — never old stock', 'icon': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'},
+    {'title': 'Competitive tyre prices', 'desc': 'Great-value prices on genuine tyres across the UAE. Found a lower price in Dubai or Abu Dhabi? Send us the quote on WhatsApp and we’ll do our best to beat it.', 'icon': '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'},
+    {'title': 'Mobile tyre fitting',     'desc': 'Get your tyres fitted at a location that works for you. Convenient mobile fitting across Dubai and Abu Dhabi.', 'icon': '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'},
+    {'title': 'Same-day fitting',        'desc': 'Popular tyre sizes are kept in stock, so fitting can usually be arranged the same day across Dubai and Sharjah.', 'icon': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'},
+    {'title': 'Warranty handled for you','desc': 'We keep your tyre details on record, so if you ever need to make a warranty claim, we’ll handle the process for you.', 'icon': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13h6"/><path d="M9 17h6"/>'},
+    {'title': 'Built for UAE roads',     'desc': 'Tyres selected for Gulf heat, long highway drives, and the conditions UAE drivers face every day.', 'icon': '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'}
+  ] %}
+  <div id="why-choose" class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+        <div class="w-full mb-4 md:mb-5 flex flex-col">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ _('Everything an online tyre shop should be in the UAE') }}</h2>
+          <p class="!m-0 mt-1 text-[0.8125rem] leading-relaxed text-slate-500 md:text-[0.875rem]">{{ _('No haggling, no upselling, no waiting around — just quality tyres and trusted service. Choose your tyres, select your preferred fitting location, and enjoy a smooth, convenient experience anywhere in Dubai or Abu Dhabi, and go.') }}</p>
+        </div>
+
+      <div>
+        <ul class="everything-box grid grid-cols-1 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6" style="background-image:url('/static/assets/images/everything-bg.jpg')">
+          {% for p in _why_points %}
+          <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 last:border-b-0 sm:border-b-0 {% if not loop.first %}lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300{% endif %}">
+            <span class="absolute end-3.5 top-3.5 sm:static flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ p.icon | safe }}</svg>
+            </span>
+            <h3 class="!m-0 mt-3 pe-14 sm:pe-0 text-[1rem] font-semibold leading-tight text-brand-deep md:text-[1rem]">{{ _(p.title) }}</h3>
+            <p class="pe-14 sm:pe-0 !m-0 mt-1 text-[0.8125rem] leading-snug text-black">{{ _(p.desc) }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+
+{# ---------------------------------------------------------------
+   FAQ -- two independent columns of accordion cards (Alpine + collapse).
+   Content comes from the "faq" section (section_data.faqs); only the
+   design lives here. Mobile: 1 column / Desktop (md+): 2 columns.
+   --------------------------------------------------------------- #}
+{% macro home_faq(sec, locale) %}
+  {% set raw_faqs = (sec.section_data and sec.section_data.faqs) if (sec.section_data and sec.section_data.faqs is iterable) else [] %}
+  <div id="faq" data-section-id="{{ sec.id or 'faq' }}" class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      {% if sec.section_subtitle or sec.section_title %}
+      <div class="mb-4 min-w-0 md:mb-5">
+        {% if sec.section_title %}<h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ sec.section_title }}</h2>{% endif %}
+        {% if sec.section_subtitle %}<p class="!m-0 mt-1 text-[0.8125rem] text-slate-500 md:text-[0.875rem]">{{ sec.section_subtitle }}</p>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if raw_faqs %}
+      <div x-data="{ open: 0 }" class="grid grid-cols-1 items-start gap-3 md:gap-4 lg:grid-cols-2">
+        {% for col in [0, 1] %}
+        <div class="contents min-w-0 lg:flex lg:flex-col lg:gap-4">
+          {% for f in raw_faqs %}
+            {% if loop.index0 % 2 == col %}
+              {% set q = f.question.get(locale, f.question.get('en', '')) if (f.question is mapping) else (f.question or '') %}
+              {% set a_raw = f.answer.get(locale, f.answer.get('en', '')) if (f.answer is mapping) else (f.answer or '') %}
+              {% set a = a_raw | replace('is  and included', 'is included') | replace('is and included', 'is included') %}
+              <div {{ ('style="order:%d"' % loop.index0) | safe }} class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+                   :class="open === {{ loop.index0 }} ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+                <h3 class="!m-0">
+                  <button type="button" @click="open = (open === {{ loop.index0 }}) ? null : {{ loop.index0 }}"
+                          :aria-expanded="open === {{ loop.index0 }}"
+                          class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                    <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">{{ '%02d' | format(loop.index) }}</span>
+                    <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">{{ q }}</span>
+                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                          :class="open === {{ loop.index0 }} ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                      <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === {{ loop.index0 }} ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </button>
+                </h3>
+                <div x-show="open === {{ loop.index0 }}" x-collapse {% if loop.index0 != 0 %}x-cloak{% endif %}>
+                  <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.8125rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.875rem] [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline [&_p]:!m-0 [&_p+p]:!mt-2 [&_ul]:ms-5 [&_ul]:list-disc">
+                    {% if a.strip().startswith('<p') %}{{ a | safe }}{% else %}<p>{{ a | safe }}</p>{% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+
+{# ---------------------------------------------------------------
+   "Ready to buy" banner.
+   Mobile: stacked, image on top / Desktop (lg+): copy left, photo + 3 perks right.
+   --------------------------------------------------------------- #}
+{% macro ready_to_buy(wa_url, wa_text, phone_url, phone_text) %}
+  {% set _loc_perks = [
+    {'label': 'Send Your|Tyre Size',  'icon': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>'},
+    {'label': 'Get Prices|In Minutes', 'icon': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/>'},
+    {'label': 'Or Call,|We Sort It',   'icon': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'}
+  ] %}
+  <div id="ready-to-buy" class="bg-white py-5 md:py-10">
+    <div class="container-theme">
+      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp')">
+        <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]" aria-hidden="true"></div>
+        {# Left: navy panel with a rounded right edge #}
+        <div class="relative z-[1] flex items-center gap-3 p-5 text-white md:gap-4 md:p-7 lg:w-[47%] lg:shrink-0 lg:py-6 lg:ps-9 lg:pe-12">
+          <svg class="hidden h-10 w-10 shrink-0 self-start text-theme-secondary md:block md:h-12 md:w-12 lg:mt-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <div class="min-w-0">
+            <h2 class="!m-0 !text-[1.325rem] font-bold leading-tight text-white md:!text-[1.25rem]">{{ _('Ready to buy tyres online?') }}</h2>
+            <p class="!m-0 pt-1.5 text-[0.8125rem] leading-snug text-white/85 md:text-[0.875rem]">{{ _('Send your tyre size on WhatsApp for tyre prices in minutes — or call and we’ll sort it on the phone') }}</p>
+            <div class="mt-3 flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-3">
+              {% set _wa_short = (wa_text | replace('tyre prices', '') | replace('Tyre prices', '') | replace('Tyre Prices', '') | trim) or wa_text %}
+              <a href="{{ wa_url }}" target="_blank" rel="noopener" class="group inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-theme-secondary px-3 sm:flex-none sm:justify-start sm:px-4 text-[0.8125rem] font-bold text-white shadow-lg shadow-black/20 transition-colors hover:bg-black md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+                <span class="sm:hidden">{{ _wa_short }}</span><span class="hidden sm:inline">{{ wa_text }}</span>
+                <svg class="hidden h-4 w-4 transition-transform sm:block group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="{{ phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 sm:flex-none sm:justify-start sm:px-4 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span>{{ phone_text }}</span>
+              </a>
+            </div>
+            <p class="!m-0 mt-2.5 flex items-center gap-1.5 text-[0.75rem] leading-snug text-white/80 md:text-[0.8125rem] pt-1.5">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true"></span>
+              {{ _('Open daily — call or message any time and we’ll come back to you fast') }}
+            </p>
+          </div>
+        </div>
+        {# Right: photo with three perks #}
+        <ul class="relative grid flex-1 grid-cols-3 items-center gap-2 bg-[linear-gradient(90deg,rgba(0,0,0,0)_0%,rgb(0_0_0/35%)_100%)] px-3 py-5 sm:px-6 lg:flex lg:justify-end lg:gap-8 lg:px-9 lg:py-0">
+          {% for k in _loc_perks %}
+          <li class="flex flex-col items-center gap-2 text-center">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/50 backdrop-blur-sm lg:h-[52px] lg:w-[52px]">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ k.icon | safe }}</svg>
+            </span>
+            <span class="text-[0.8125rem] font-semibold leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_2px_10px_rgba(0,0,0,0.8)]">{{ _(k.label) | replace('|', '<br>') | safe }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{# Shared section shell classes #}
+{% set home_hero_section_cls = "relative overflow-hidden bg-cover bg-center bg-no-repeat text-white py-8 md:py-8 lg:py-16" %}
+{% set home_hero_overlay_cls = "pointer-events-none absolute inset-0 bg-gradient-to-b from-white/80 via-white/60 via-50% to-white/0 to-80% lg:bg-gradient-to-r lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-60%" %}
+{% set home_hero_grid_cls = "container-theme relative z-[2] grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-12 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:items-center xl:gap-12" %}
+<span id="top"></span>
+{% set how_sec = (sections | selectattr('section_type', 'in', ['how_it_works', 'how']) | list | first) if sections else none %}
+{% set faq_sec = (sections | selectattr('section_type', 'equalto', 'faq') | list | first) if sections else none %}
+{% set has_hero = (sections | selectattr('section_type', 'equalto', 'hero') | list | length > 0) if sections else false %}
 {% if sections and sections|length > 0 %}
   {% for sec in sections %}
     {% if (sec.section_data and sec.section_data.blocks and (sec.section_data.blocks | length > 0)) or sec.section_type == 'custom' %}
@@ -21,9 +560,10 @@
       {% set s_theme = sec.section_data.theme if (sec.section_data and sec.section_data.theme) else {} %}
       {% set s_bg = s_theme.bg_style or 'default' %}
       {% set s_pad = s_theme.padding_y or 'standard' %}
+      {% set _sec_style_attr %}style="{% if s_pad == 'compact' %}padding:clamp(24px, 3vw, 40px) 0;{% elif s_pad == 'spacious' %}padding:clamp(48px, 6vw, 80px) 0;{% endif %}{% if s_bg == 'custom' and s_theme.custom_bg %}background:{{ s_theme.custom_bg }};{% endif %}{{ s_theme.custom_style or '' }}"{% endset %}
       <section class="dynamic-section {{ 'bg-soft' if s_bg == 'soft' else ('bg-dark' if s_bg == 'dark' else '') }} {{ s_theme.custom_class or '' }}" 
                id="section-{{ sec.id }}" 
-               style="{% if s_pad == 'compact' %}padding:clamp(24px, 3vw, 40px) 0;{% elif s_pad == 'spacious' %}padding:clamp(48px, 6vw, 80px) 0;{% endif %}{% if s_bg == 'custom' and s_theme.custom_bg %}background:{{ s_theme.custom_bg }};{% endif %}{{ s_theme.custom_style or '' }}">
+               {{ _sec_style_attr }}>
         <div class="wrap">
           {% if sec.section_title %}
             <div class="center" style="margin-bottom:28px;">
@@ -32,13 +572,11 @@
               {% if sec.content %}<div class="lead" style="margin-inline:auto;">{{ sec.content | safe }}</div>{% endif %}
             </div>
           {% endif %}
-
           {% if sec.section_data and sec.section_data.blocks %}
             {% for block in sec.section_data.blocks %}
               {% include 'Client/components/blocks/' ~ block.type ~ '.html' ignore missing %}
             {% endfor %}
           {% endif %}
-
           {% if sec.button_text and sec.button_url %}
             <div class="center" style="margin-top:28px;">
               <a class="btn btn-wa" href="{{ sec.button_url }}" target="_blank" rel="noopener">
@@ -49,89 +587,44 @@
           {% endif %}
         </div>
       </section>
-
     {% elif sec.section_type == 'hero' %}
       <!-- ================= 1. HERO ================= -->
-      <section class="hero" id="section-{{ sec.id }}">
-        <div class="wrap hero-grid">
-          <div>
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle }}</span>{% endif %}
-            <h1>{{ sec.section_title | replace('\n', '<br>') | safe }}</h1>
-            {% if sec.content %}<p class="lead">{{ (sec.content | safe | replace('<p>', '') | replace('</p>', '')) | trim }}</p>{% endif %}
-
-            <div class="cta-row">
-              <a class="btn btn-wa" href="{{ sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20' ~ 'TyresVision' ~ '%2C%20I%27d%20like%20a%20tyre%20quote.') }}" target="_blank" rel="noopener">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-                {{ sec.button_text or 'WhatsApp for a quote' }}
-              </a>
-              <a class="btn btn-ghost-light" href="{{ (sec.section_data and sec.section_data.phone) or compyinfo.phone_url }}">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-                {{ (sec.section_data and sec.section_data.phone_display) or compyinfo.phone_number }}
-              </a>
-            </div>
-
-            {% set badges = sec.section_data.badges if sec.section_data and sec.section_data.badges else [] %}
-            {% if badges %}
-            <div class="hero-badges">
-              {% for b in badges %}
-              <span class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg> {{ b.title or b.text or b.name or b }}</span>
-              {% endfor %}
-            </div>
-            {% endif %}
-          </div>
-          <div class="hero-contect">
-           
-            <div class="quote-card" bis_skin_checked="1">
-            <h3>Buy tyres online — price in minute</h3>
-            <p class="sub">Send us your size — we’ll reply with tyre prices for Dubai &amp; Abu Dhabi.</p>
-            <form id="quoteForm" novalidate="" data-bound="true">
-              <div class="field-row" bis_skin_checked="1">
-              <div class="field" bis_skin_checked="1">
-                <label for="MobileNumer">Contact Number</label>
-                <input id="MobileNumer" name="MobileNumer" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)" placeholder="0505069575" autocomplete="tel" required>
-              </div>
-              <div class="field" bis_skin_checked="1">
-                <label for="tyreSize">Tyre size (e.g. 235/55 R19)</label>
-                <input id="tyreSize" name="tyreSize" type="text" placeholder="235/55 R19" autocomplete="off" required="">
-              </div>
-              </div>
-              <div class="field-row" bis_skin_checked="1">
-                <div class="field" bis_skin_checked="1">
-                  <label for="carMake">Car Details</label>
-                  <input id="carMake" name="carMake" type="text" placeholder="Nissan Patrol 2024" autocomplete="off">
-                </div>
-                <div class="field" bis_skin_checked="1">
-                  <label for="emirate">Emirate</label>
-                  <select id="emirate" name="emirate">
-                    <option>Dubai</option><option>Abu Dhabi</option><option>Sharjah</option>
-                    <option>Ajman</option><option>Ras Al Khaimah</option><option>Fujairah</option><option>Umm Al Quwain</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field" bis_skin_checked="1">
-                <label for="fitting">Fitting preference</label>
-                <select id="fitting" name="fitting">
-                  <option>Fit at a nearby centre</option>
-                  <option>Mobile fitting at my location</option>
-                  <option>Delivery only</option>
-                </select>
-              </div>
-              <button class="btn btn-wa" type="submit">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"></path></svg>
-                Send on WhatsApp
-              </button>
-              <p class="form-note">Opens WhatsApp with your details pre-filled. No account needed.</p>
-            </form>
-          </div>
-          <!-- Hero Search Widget (Matching Reference Image: Size, Vehicle, Brands, EV Tyres) -->
+      <section id="section-{{ sec.id }}" class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/main-banner.webp?v=3')">
+        <div class="{{ home_hero_overlay_cls }}" aria-hidden="true"></div>
+        <div class="{{ home_hero_grid_cls }}">
+          {{ home_hero_left(
+               sec.section_subtitle,
+               sec.section_title,
+               (sec.content | striptags | trim) if sec.content else '',
+               sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote.'),
+               sec.button_text or 'WhatsApp for a quote',
+               (sec.section_data and sec.section_data.phone) or compyinfo.phone_url,
+               (sec.section_data and sec.section_data.phone_display) or compyinfo.phone_number,
+               (sec.section_data.badges if sec.section_data and sec.section_data.badges else [])
+             ) }}
+          <div class="min-w-0">
+          <!-- Tyre finder (Search Car Tyres / Chat with Expert) -->
           {% include 'Client/components/hero_search_widget.html' %}
           </div>
         </div>
       </section>
-
+      {% if how_sec %}{{ how_strip(how_sec) }}{% endif %}
+      {{ drive_finder() }}
+      {{ offers_banner() }}
+      {{ popular_tyres() }}
+      {{ car_care() }}
+      {{ why_choose() }}
+      {% if faq_sec %}{{ home_faq(faq_sec, locale) }}{% endif %}
+      {{ ready_to_buy(
+           sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote.'),
+           sec.button_text or 'WhatsApp for a quote',
+           (sec.section_data and sec.section_data.phone) or compyinfo.phone_url,
+           (sec.section_data and sec.section_data.phone_display) or compyinfo.phone_number
+         ) }}
     {% elif sec.section_type == 'stats' %}
+      {#
       <!-- ================= 2. STATS ================= -->
-      <section class="stats" id="section-{{ sec.id }}" style="padding-top:20px;padding-bottom:20px">
+      <div class="counter" id="section-{{ sec.id }}">
         <div class="wrap">
           <div class="stats-inner">
             {% set metrics = sec.section_data.metrics if sec.section_data and sec.section_data.metrics else [] %}
@@ -140,9 +633,10 @@
             {% endfor %}
           </div>
         </div>
-      </section>
-
+      </div>
+      #}
     {% elif sec.section_type == 'features' or sec.section_type == 'why' %}
+      {#
       <!-- ================= 3. WHY / FEATURES ================= -->
       <section id="why" class="why-section">
         <div class="wrap">
@@ -151,7 +645,6 @@
             <h2>{{ sec.section_title }}</h2>
             {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
           </div>
-
           {% set cards = sec.section_data.cards if sec.section_data and sec.section_data.cards else [] %}
           {% if cards %}
           <div class="grid g3" style="margin-top:44px">
@@ -180,7 +673,6 @@
             {% endfor %}
           </div>
           {% endif %}
-
           {% set cta_row = sec.section_data.cta_row if sec.section_data and sec.section_data.cta_row else {} %}
           <div class="cta-row center" style="justify-content:center">
             <a class="btn btn-wa" href="{{ cta_row.wa_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20' ~ 'TyresVision' ~ '%2C%20I%27d%20like%20a%20tyre%20quote.') }}" target="_blank" rel="noopener">{{ cta_row.wa_text or 'Chat on WhatsApp' }}</a>
@@ -188,8 +680,9 @@
           </div>
         </div>
       </section>
-
+      #}
     {% elif sec.section_type == 'price_table' or sec.section_type == 'pricing' %}
+      {#
       <!-- ================= TYRE PRICES TABLE ================= -->
       <section id="prices" class="price-section">
         <div class="wrap">
@@ -202,7 +695,6 @@
             <p class="lead">Starting prices for the sizes UAE drivers buy most, fitted at a partner centre — delivery, mounting, balancing, valves and old-tyre disposal all included. Send your size on WhatsApp for an exact price on your vehicle.</p>
             {% endif %}
           </div>
-
           <!-- 4 Guarantees / Value Cards -->
           {% set val_cards = sec.section_data.value_cards if sec.section_data and sec.section_data.value_cards else [] %}
           {% if val_cards %}
@@ -228,7 +720,6 @@
             {% endfor %}
           </div>
           {% endif %}
-
           <!-- Main Tyre Prices Table Container (DataTables Responsive Expand/Collapse - Zero Horizontal Scroll) -->
           {% set p_rows = sec.section_data.rows if sec.section_data and sec.section_data.rows else [] %}
           <div class="price-table-card" x-data="{ expandedRow: null }">
@@ -299,7 +790,6 @@
                       <span class="price-val">{{ r.premium or 'AED —' }}</span>
                     </td>
                   </tr>
-
                   <!-- Responsive Detail Child Row (Collapses & Expands on Click) -->
                   <tr class="dtr-child-row" x-show="expandedRow === {{ row_idx }}" x-cloak>
                     <td colspan="5" class="dtr-child-td">
@@ -333,26 +823,22 @@
               </table>
             </div>
           </div>
-
           <!-- Small Print Disclaimer Under Table -->
           {% set small_p = sec.section_data.small_print if sec.section_data and sec.section_data.small_print else '' %}
           <p class="price-table-note">
             {{ small_p.en if (small_p is mapping) else (small_p or 'Prices are per tyre, fitted at a partner centre. Mobile van fitting at your own location is available for an additional call-out fee, confirmed before we dispatch. Updated September 2026. Stock and pricing change — WhatsApp for today’s price.') }}
           </p>
-
           <!-- Bottom Action Buttons & Trust Badge -->
           <div class="price-action-cluster">
             <a class="btn btn-wa price-btn-wa" href="{{ sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20' ~ 'TyresVision' ~ '%2C%20I%27d%20like%20a%20price%20for%20my%20tyre%20size.') }}" target="_blank" rel="noopener">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
               <span>{{ sec.button_text or 'Send Size on WhatsApp' }}</span>
             </a>
-
             {% set call_b = sec.section_data.call_button if sec.section_data and sec.section_data.call_button else {} %}
             <a class="btn btn-call-outline" href="{{ call_b.url or compyinfo.phone_url }}">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
               <span>{{ call_b.text or compyinfo.phone_number }}</span>
             </a>
-
             {% set t_text = sec.section_data.trust_text if sec.section_data and sec.section_data.trust_text else '' %}
             <span class="price-trust-badge">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
@@ -361,8 +847,10 @@
           </div>
         </div>
       </section>
-
-    {% elif sec.section_type == 'services' %}
+    
+      #}
+{% elif sec.section_type == 'services' %}
+      {#
       <!-- ================= 4. SERVICES ================= -->
       <section id="services" class="services">
         <div class="wrap">
@@ -399,49 +887,13 @@
           {% endif %}
         </div>
       </section>
-
-    {% elif sec.section_type == 'how_it_works' or sec.section_type == 'how' %}
-      <!-- ================= 5. HOW IT WORKS ================= -->
-      <section id="how">
-        <div class="wrap">
-          <div class="center">
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle }}</span>{% endif %}
-            <h2>{{ sec.section_title }}</h2>
-          </div>
-          {% set steps = sec.section_data.steps if sec.section_data and sec.section_data.steps else [] %}
-          {% if steps %}
-          <div class="steps">
-            {% for st in steps %}
-            <div class="step">
-              <span class="step-num" aria-hidden="true">{{ loop.index }}</span>
-              <div class="card-head">
-                <div class="icon" aria-hidden="true">
-                  {% if loop.index == 1 %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-                  {% elif loop.index == 2 %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.59 13.41L11 3.83V3H4v7h.83l9.58 9.59a2 2 0 002.83 0l3.35-3.35a2 2 0 000-2.83zM6.5 8A1.5 1.5 0 118 6.5 1.5 1.5 0 016.5 8z"/></svg>
-                  {% elif loop.index == 3 %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1114.5 9 2.5 2.5 0 0112 11.5z"/></svg>
-                  {% else %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-8l-2.08-5.99zM6.5 16A1.5 1.5 0 118 14.5 1.5 1.5 0 016.5 16zm11 0a1.5 1.5 0 111.5-1.5A1.5 1.5 0 0117.5 16zM5 11l1.5-4.5h11L19 11z"/></svg>
-                  {% endif %}
-                </div>
-                <h3>{{ st.title }}</h3>
-              </div>
-              <p>{{ st.description or st.desc }}</p>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-          {% set cta_row = sec.section_data.cta_row if sec.section_data and sec.section_data.cta_row else {} %}
-          <div class="cta-row center" style="justify-content:center">
-            <a class="btn btn-wa" href="{{ cta_row.wa_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20' ~ 'TyresVision' ~ '%2C%20I%27d%20like%20a%20tyre%20quote.') }}" target="_blank" rel="noopener">{{ cta_row.wa_text or 'Start on WhatsApp' }}</a>
-            <a class="btn btn-ghost" href="{{ cta_row.call_url or compyinfo.phone_url }}">{{ cta_row.call_text or 'Prefer to talk? Call us' }}</a>
-          </div>
-        </div>
-      </section>
-
+    
+      #}
+{% elif sec.section_type == 'how_it_works' or sec.section_type == 'how' %}
+      {# Rendered under the hero banner (see how_strip). Fallback when the page has no hero. #}
+      {% if not has_hero %}{{ how_strip(sec) }}{% endif %}
     {% elif sec.section_type == 'shop_by' %}
+      {#
       <!-- ================= 6.2 SHOP BY SIZE, VEHICLE & BRAND ================= -->
       <section id="shop-by" class="shop-by-section">
         <div class="wrap">
@@ -450,11 +902,9 @@
             <h2>{{ sec.section_title }}</h2>
             {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
           </div>
-
           {% set groups = sec.section_data.groups if sec.section_data and sec.section_data.groups else [] %}
           {% for g in groups %}
           {% set is_premium_brand = ('brand' in (g.heading|lower) and 'premium' in (g.heading|lower)) or (g.type == 'brand' and g.tier == 'premium') %}
-
           <div class="shop-by-group {% if is_premium_brand %}brand-premium-group{% endif %}"
                {% if is_premium_brand %}id="brands"{% endif %}>
             <div class="shop-by-group-header">
@@ -504,8 +954,9 @@
           {% endfor %}
         </div>
       </section>
-
-    {% elif sec.section_type == 'coverage' %}
+    
+      #}
+{% elif sec.section_type == 'coverage' %}
       <!-- ================= 6.3 DELIVERY AND FITTING COVERAGE ================= -->
       <section id="coverage" class="coverage-section">
         <div class="wrap">
@@ -514,7 +965,6 @@
             <h2>{{ sec.section_title }}</h2>
             {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
           </div>
-
           <!-- 2 Service Choice Cards -->
           {% set options = sec.section_data.options if sec.section_data and sec.section_data.options else [] %}
           {% if options %}
@@ -541,7 +991,6 @@
             {% endfor %}
           </div>
           {% endif %}
-
           <!-- Area Coverage Chip Grids -->
           {% set areas = sec.section_data.areas if sec.section_data and sec.section_data.areas else [] %}
           {% for a in areas %}
@@ -572,8 +1021,8 @@
           {% endfor %}
         </div>
       </section>
-
     {% elif sec.section_type == 'advice' or sec.section_type == 'buying_guide' %}
+      {#
       <!-- ================= 6.4 HOW TO CHOOSE THE RIGHT TYRES IN THE UAE ================= -->
       <section id="advice" class="why-section advice-section">
         <div class="wrap">
@@ -582,7 +1031,6 @@
             <h2>{{ sec.section_title }}</h2>
             {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
           </div>
-
           {% set cards = sec.section_data.cards if sec.section_data and sec.section_data.cards else (sec.section_data.items if sec.section_data and sec.section_data.items else []) %}
           {% if cards %}
           <div class="grid g3" style="margin-top:44px">
@@ -613,7 +1061,6 @@
             {% endfor %}
           </div>
           {% endif %}
-
           <div class="cta-row center" style="justify-content:center; margin-top: 40px;">
             <a class="btn btn-wa" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20expert%20advice%20on%20choosing%20tyres." target="_blank" rel="noopener" data-enquiry-for="Tyre Buying Advice CTA" data-form-type="advice_cta">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
@@ -623,8 +1070,9 @@
           </div>
         </div>
       </section>
-
-    {% elif sec.section_type == 'brands' %}
+    
+      #}
+{% elif sec.section_type == 'brands' %}
       <!-- ================= 6. BRANDS ================= -->
       <section id="brands-showcase" class="brands">
         <div class="wrap center">
@@ -638,8 +1086,8 @@
           </div>
         </div>
       </section>
-
     {% elif sec.section_type == 'testimonials' or sec.section_type == 'reviews' %}
+      {#
       <!-- ================= 7. REVIEWS ================= -->
       <section>
         <div class="wrap">
@@ -661,109 +1109,13 @@
           {% endif %}
         </div>
       </section>
-
-    {% elif sec.section_type == 'faq' %}
-      <!-- ================= 8. FAQ (Rendered via JS) ================= -->
-      <section id="faq" class="faq" data-section-id="{{ sec.id or 'faq' }}">
-        <style>
-          /* Two-column FAQ. Duplicated from client.css on purpose: kept here so
-             the layout survives a client.css rewrite. Each .faq-col stacks on
-             its own, so an open answer never leaves a blank gap opposite it. */
-          #faq .faq-list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: start;
-            gap: 20px;
-          }
-          #faq .faq-col {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            min-width: 0;
-          }
-          @media(max-width: 860px) {
-            #faq .faq-list {
-              grid-template-columns: minmax(0, 1fr);
-              gap: 14px;
-            }
-            /* Single column on mobile: drop the wrappers and let the inline
-               `order` on each card restore the original question sequence. */
-            #faq .faq-col {
-              display: contents;
-            }
-          }
-        </style>
-        <div id="home-faq-container" class="wrap" style="max-width:1120px">
-          {% if sec.section_subtitle or sec.section_title %}
-          <div class="center">
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle }}</span>{% endif %}
-            {% if sec.section_title %}<h2>{{ sec.section_title }}</h2>{% endif %}
-          </div>
-          {% endif %}
-          {% set raw_faqs = (sec.section_data and sec.section_data.faqs) if (sec.section_data and sec.section_data.faqs is iterable) else [] %}
-          {% if raw_faqs %}
-          <div style="margin-top:36px" class="faq-list">
-            {# Column 1: Even index items (0, 2, 4...) #}
-            <div class="faq-col">
-              {% for f in raw_faqs %}
-                {% if loop.index0 % 2 == 0 %}
-                  {% set q = f.question.get(locale, f.question.get('en', '')) if (f.question is mapping) else (f.question or '') %}
-                  {% set a_raw = f.answer.get(locale, f.answer.get('en', '')) if (f.answer is mapping) else (f.answer or '') %}
-                  {% set a = a_raw | replace('is  and included', 'is included') | replace('is and included', 'is included') %}
-                  {% set is_first = loop.first %}
-                  <div class="faq-item {{ 'active' if is_first else '' }}" data-faq-item style="order:{{ loop.index0 }}">
-                    <button type="button" class="faq-summary" aria-expanded="{{ 'true' if is_first else 'false' }}">
-                      <span class="faq-question-text">{{ q }}</span>
-                      <span class="faq-chevron-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                      </span>
-                    </button>
-                    <div class="faq-answer">
-                      <div class="faq-answer-inner">
-                        <div class="body">{% if a.strip().startswith('<p') %}{{ a | safe }}{% else %}<p>{{ a | safe }}</p>{% endif %}</div>
-                      </div>
-                    </div>
-                  </div>
-                {% endif %}
-              {% endfor %}
-            </div>
-
-            {# Column 2: Odd index items (1, 3, 5...) #}
-            <div class="faq-col">
-              {% for f in raw_faqs %}
-                {% if loop.index0 % 2 == 1 %}
-                  {% set q = f.question.get(locale, f.question.get('en', '')) if (f.question is mapping) else (f.question or '') %}
-                  {% set a_raw = f.answer.get(locale, f.answer.get('en', '')) if (f.answer is mapping) else (f.answer or '') %}
-                  {% set a = a_raw | replace('is  and included', 'is included') | replace('is and included', 'is included') %}
-                  <div class="faq-item" data-faq-item style="order:{{ loop.index0 }}">
-                    <button type="button" class="faq-summary" aria-expanded="false">
-                      <span class="faq-question-text">{{ q }}</span>
-                      <span class="faq-chevron-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                      </span>
-                    </button>
-                    <div class="faq-answer">
-                      <div class="faq-answer-inner">
-                        <div class="body">{% if a.strip().startswith('<p') %}{{ a | safe }}{% else %}<p>{{ a | safe }}</p>{% endif %}</div>
-                      </div>
-                    </div>
-                  </div>
-                {% endif %}
-              {% endfor %}
-            </div>
-          </div>
-          {% endif %}
-        </div>
-        <script id="home-faq-json" type="application/json">
-          {{ sec | tojson | safe }}
-        </script>
-      </section>
-
+    
+      #}
+{% elif sec.section_type == 'faq' %}
+      {# Rendered right after the "Everything an online tyre shop" block when a hero exists (see home_faq). #}
+      {% if not has_hero %}{{ home_faq(sec, locale) }}{% endif %}
     {% elif sec.section_type == 'cta' %}
+      {#
       <!-- ================= 9. FINAL CTA ================= -->
       <section class="final">
         <div class="wrap">
@@ -782,8 +1134,9 @@
           <p class="hours">{{ (sec.section_data and sec.section_data.footer_note) or 'Open daily — call or message any time and we’ll come back to you fast.' }}</p>
         </div>
       </section>
-
-    {% elif sec.section_type == 'content_image' %}
+    
+      #}
+{% elif sec.section_type == 'content_image' %}
       <!-- ================= CONTENT + IMAGE ================= -->
       <section class="content-image-section" id="section-{{ sec.id }}">
         <div class="wrap">
@@ -809,22 +1162,21 @@
       </section>
     {% endif %}
   {% endfor %}
-
 {% else %}
   <!-- Fallback static sections in case database returns empty -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="eyebrow">Dubai &middot; Abu Dhabi &middot; Sharjah &middot; Ajman</span>
-        <h1>Buy tyres.<br><em>Fitted locally</em> across the UAE.</h1>
-        <p class="lead">TyresVision is an online tyre shop for the UAE. Genuine, date-fresh tyres from 60+ brands at the lowest prices &mdash; delivered  to a fitting centre near you, or fitted at your home or office by our mobile vans.</p>
-        <div class="cta-row">
-          <a class="btn btn-wa" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener">WhatsApp for a quote</a>
-          <a class="btn btn-ghost-light" href="{{ compyinfo.phone_url }}">{{ compyinfo.phone_number }}</a>
-        </div>
-      </div>
+  <section class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/hero-gradient.webp?v=3')">
+    <div class="{{ home_hero_overlay_cls }}" aria-hidden="true"></div>
+    <div class="{{ home_hero_grid_cls }}">
+      {{ home_hero_left(
+           'Dubai · Abu Dhabi · Sharjah · Ajman',
+           'Buy tyres online. Fitted locally in Dubai & Abu Dhabi.',
+           'TyresVision is an online tyre shop for the UAE. Genuine, date-fresh tyres from top global brands at the best prices, with free fitting at a partner outlet in Dubai, Abu Dhabi and across the UAE, or mobile van fitting at your home or office for a small call-out fee.',
+           'https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote.',
+           'WhatsApp for a quote',
+           compyinfo.phone_url,
+           compyinfo.phone_number
+         ) }}
     </div>
   </section>
 {% endif %}
-
 {% endblock %}
