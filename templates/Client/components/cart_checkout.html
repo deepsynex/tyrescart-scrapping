@@ -241,9 +241,10 @@
             <div x-show="mode !== 'shipping'" class="min-w-0">
               <label class="{{ field_label }}" for="tvFitDate">Preferred Date{{ fit_req|safe }}</label>
               <div class="relative">
-                <select id="tvFitDate" x-model="$store.cart.contact.date" @change="$store.cart.stepError = ''"
+                <select id="tvFitDate" x-model="$store.cart.contact.date" @change="$store.cart.stepError = ''; $store.cart.contact.slot = ''"
+                        :disabled="!chosenPartner || !dates.length"
                         class="{{ fit_select }}" :class="missing('date') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('date')">
-                  <option value="">Select a Date</option>
+                  <option value="" x-text="loading ? 'Loading…' : !chosenPartner ? 'Select a location first' : dates.length ? 'Select a Date' : 'No dates available'"></option>
                   <template x-for="d in dates" :key="d.value">
                     <option :value="d.value" :selected="d.value === $store.cart.contact.date" x-text="d.label"></option>
                   </template>
@@ -256,10 +257,10 @@
             <div x-show="mode !== 'shipping'" class="min-w-0">
               <label class="{{ field_label }}" for="tvFitSlot">Time{{ fit_req|safe }}</label>
               <div class="relative">
-                <select id="tvFitSlot" x-model="$store.cart.contact.slot" @change="$store.cart.stepError = ''" :disabled="!slots.length"
+                <select id="tvFitSlot" x-model="$store.cart.contact.slot" @change="$store.cart.stepError = ''" :disabled="!daySlots.length"
                         class="{{ fit_select }}" :class="missing('slot') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('slot')">
-                  <option value="" x-text="loading ? 'Loading…' : 'Select Time Slot'"></option>
-                  <template x-for="t in slots" :key="t">
+                  <option value="" x-text="loading ? 'Loading…' : !$store.cart.contact.date ? 'Select a date first' : 'Select Time Slot'"></option>
+                  <template x-for="t in daySlots" :key="t">
                     <option :value="t" :selected="t === $store.cart.contact.slot" x-text="t"></option>
                   </template>
                 </select>

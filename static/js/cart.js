@@ -95,13 +95,6 @@
     return c;
   }
 
-  /* YYYY-MM-DD in local time, `days` from today. */
-  function isoDay(days) {
-    var d = new Date();
-    d.setDate(d.getDate() + days);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
   function load() {
     try {
       var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -502,8 +495,6 @@
       get fullName() {
         return [this.contact.firstName, this.contact.lastName].map(function (x) { return x.trim(); }).filter(Boolean).join(' ');
       },
-      get minDate() { return isoDay(1); },
-      get maxDate() { return isoDay(60); },
       /* Mobile van and shipping need the customer's address; outlet and van book a date and time slot
          (Shipping books none). */
       get needsAddress() { return !!this.fitting && this.fitting.mode !== 'outlet'; },
@@ -571,7 +562,7 @@
           if (f.mode === 'shipping') return '';  // delivered to the door, no slot to book
           if (!f.id) return f.mode === 'van' ? 'Choose a mobile van.' : 'Choose a fitting outlet.';
           if (f.mode === 'van' && (this.contact.address || '').trim().length < 5) return 'Enter the pickup location for the mobile van.';
-          if (!this.contact.date || this.contact.date < this.minDate) return 'Choose a fitting date from tomorrow onwards.';
+          if (!this.contact.date) return 'Choose a fitting date.';   // only dates the installer offers are listed
           if (!this.contact.slot) return 'Choose a time slot.';
           return '';
         }
@@ -782,6 +773,15 @@
             if (n && self.$store.cart.pageMode) self.load();
           });
           if ((this.$store.cart.isOpen || this.$store.cart.pageMode) && this.$store.cart.items.length) this.load();
+          // Keep the chosen date / time valid for the chosen installer (its opening hours, skip days, cutoff).
+          Alpine.effect(function () { self.syncSchedule(); });
+        },
+        syncSchedule: function () {
+          var c = this.$store.cart.contact, p = this.chosenPartner;
+          if (!this.loaded || this.mode === 'shipping' || !p) return;
+          var day = (p.availability || []).find(function (a) { return a[0] === c.date; });
+          if (!day) { if (c.date) c.date = ''; if (c.slot) c.slot = ''; return; }
+          if (c.slot && this.daySlots.indexOf(c.slot) === -1) c.slot = '';
         },
 
         load: function (lat, lng) {
@@ -913,18 +913,21 @@
           });
           return groups;
         },
-        /* Preferred Date options: tomorrow onwards, 30 days (within the store's minDate..maxDate). */
+        /* Preferred Date options: only the dates the chosen outlet / van offers (next 30 days), from the
+           store-locator API's availability (its opening hours, Skip Days, Cutoff Time, Skip Hours). */
         get dates() {
-          var out = [];
-          var max = this.$store.cart.maxDate;
-          for (var i = 1; i <= 30; i++) {
-            var d = new Date();
-            d.setDate(d.getDate() + i);
-            var v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-            if (v > max) break;
-            out.push({ value: v, label: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) });
-          }
-          return out;
+          var p = this.chosenPartner;
+          return ((p && p.availability) || []).map(function (a) {
+            var ymd = a[0].split('-');
+            var d = new Date(Number(ymd[0]), Number(ymd[1]) - 1, Number(ymd[2]));
+            return { value: a[0], label: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) };
+          });
+        },
+        /* Time options: the slots the chosen outlet / van has on the chosen date. */
+        get daySlots() {
+          var p = this.chosenPartner, date = this.$store.cart.contact.date, all = this.slots;
+          var day = p && date ? (p.availability || []).find(function (a) { return a[0] === date; }) : null;
+          return day ? day[1].map(function (i) { return all[i]; }).filter(Boolean) : [];
         },
         /* Red border on a required field once Continue was pressed with this step incomplete. */
         missing: function (field) {
@@ -933,13 +936,12 @@
           var c = cart.contact;
           if (field === 'location') return !this.chosenId;
           if (field === 'pickup') return this.mode === 'van' && (c.address || '').trim().length < 5;
-          if (field === 'date') return !c.date || c.date < cart.minDate;
+          if (field === 'date') return !c.date;
           if (field === 'slot') return !c.slot;
           return false;
         },
         hours: function (p) {
-          var h = p.openingHoursByDay && p.openingHoursByDay[0];
-          return h ? h[0] + ': ' + h[1] : '';
+          return (p.openingHoursByDay || []).map(function (h) { return h[0] + ': ' + h[1]; }).join(' · ');
         },
         distance: function (p) {
           return this.located && p.distance != null ? Number(p.distance).toFixed(1) + ' km away' : '';

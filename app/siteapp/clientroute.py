@@ -5190,6 +5190,7 @@ def api_store_locator():
     user_lat = request.args.get('lat', type=float)
     user_lng = request.args.get('lng', type=float)
 
+    from services import fitting_schedule
     branches, vans = [], []
     try:
         conn = get_connection()
@@ -5198,7 +5199,8 @@ def api_store_locator():
                 view_ids = _storefront_view_ids(cur)
                 cur.execute("""
                     SELECT id, name, category, is_mobile_van, shipping_amount, city, region, address,
-                           latitude, longitude, phone, email, opening_hours_one, opening_hours_two, store_views
+                           latitude, longitude, phone, email, opening_hours_one, opening_hours_two, store_views,
+                           skip_days, cutoff_time, skip_hours
                     FROM storelocator
                     WHERE status = 1 AND is_deleted = 0 AND coming_soon = 0
                     ORDER BY installer_sort_order ASC, name ASC, id ASC
@@ -5225,6 +5227,8 @@ def api_store_locator():
             'email': r.get('email') or '',
             'installer_type': r.get('category') or ('Mobile Van' if is_van else ''),
             'openingHoursByDay': _hours_rows(r.get('opening_hours_one'), r.get('opening_hours_two')),
+            # Dates it can fit, each with its time slots (indexes into timeSlots): services/fitting_schedule.py
+            'availability': fitting_schedule.availability(r),
         }
         # Price of this outlet / van (storelocator.shipping_amount, VAT-inclusive); 0 = free. The order adds it to
         # the total on the server (services/orders.py looks it up again), the cart only shows it.

@@ -36,9 +36,8 @@ MAX_LINES = 20
 VAT_RATE = Decimal('1.05')
 CITIES = ['Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah', 'Al Ain']
 # Fitting time slots offered in the cart (also served by /api/store-locator).
-TIME_SLOTS = ['09:00 AM - 11:00 AM', '11:00 AM - 01:00 PM', '02:00 PM - 04:00 PM',
-              '04:00 PM - 06:00 PM', '06:00 PM - 08:00 PM']
-FITTING_DAYS_AHEAD = 60
+from services import fitting_schedule
+TIME_SLOTS = fitting_schedule.TIME_SLOTS   # the dates / slots each outlet / van offers: services/fitting_schedule.py
 STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded']
 STATUS_LABELS = {'pending': 'Pending', 'confirmed': 'Confirmed', 'processing': 'Processing', 'shipped': 'Shipped',
                  'delivered': 'Delivered', 'cancelled': 'Cancelled', 'refunded': 'Refunded'}
@@ -196,10 +195,6 @@ def price_cart(items):
 
 # ---------------------------------------------------------------------------- checkout details
 
-def _uae_today():
-    return datetime.now(UAE_TZ).date()
-
-
 def _phone(v):
     digits = re.sub(r'\D', '', str(v or ''))
     digits = digits[3:] if digits.startswith('971') else digits.lstrip('0')
@@ -214,7 +209,8 @@ def _partner(fitting):
     conn = get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("""SELECT id, name, city, region, address, phone, is_mobile_van, shipping_amount FROM storelocator
+            cur.execute("""SELECT id, name, city, region, address, phone, is_mobile_van, shipping_amount,
+                                  skip_days, cutoff_time, skip_hours, opening_hours_one, opening_hours_two FROM storelocator
                            WHERE id = %s AND status = 1 AND is_deleted = 0 AND coming_soon = 0""", [int(m.group(1))])
             row = cur.fetchone()
     finally:
@@ -223,7 +219,9 @@ def _partner(fitting):
         return None
     return {'id': row['id'], 'name': row['name'] or '', 'city': (row['city'] or row['region'] or '').strip(),
             'address': row['address'] or '', 'phone': row['phone'] or '',
-            'fee': float(money(row.get('shipping_amount') or 0))}   # its price (e.g. the mobile van charge)
+            'fee': float(money(row.get('shipping_amount') or 0)),   # its price (e.g. the mobile van charge)
+            '_hours': {k: row.get(k) for k in ('skip_days', 'cutoff_time', 'skip_hours',
+                                                'opening_hours_one', 'opening_hours_two')}}
 
 
 def _details(contact, fitting):
@@ -263,16 +261,17 @@ def _details(contact, fitting):
         partner = _partner(f)
         if not partner:
             raise OrderError('The fitting partner you chose is no longer available. Choose another one.', field='fitting')
+        hours = partner.pop('_hours')
         try:
             date = datetime.strptime(s('date', 10), '%Y-%m-%d').date()
         except ValueError:
             raise OrderError('Choose a fitting date.', field='date')
-        today = _uae_today()
-        if not today + timedelta(days=1) <= date <= today + timedelta(days=FITTING_DAYS_AHEAD):
-            raise OrderError('Choose a fitting date from tomorrow onwards.', field='date')
+        offered = fitting_schedule.slots_for(hours, date)   # its opening hours, skip days, cutoff, skip hours
+        if not offered:
+            raise OrderError(f"{partner['name']} isn't available on that date any more. Choose another date.", field='date')
         slot = s('slot', 50)
-        if slot not in TIME_SLOTS:
-            raise OrderError('Choose a time slot.', field='slot')
+        if slot not in offered:
+            raise OrderError('That time slot is no longer available. Choose another time.', field='slot')
 
     # Mobile van: the point picked on the Pickup Location map (cart.js tvPickup), when it is inside the UAE.
     pickup = None
