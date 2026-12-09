@@ -1,0 +1,26 @@
+{#- Tailwind class strings for the responsive price tables (Home.html price section and the
+    pricing_matrix block). Imported with {% from ... import ... %}; renders nothing itself.
+    Below 769px the middle columns collapse into an Alpine-driven child row. -#}
+{%- set pt_card = 'relative overflow-hidden rounded-[20px] border border-line bg-white shadow-[0_6px_24px_-2px_rgba(15,23,42,0.05)] [transition:box-shadow_0.3s_ease] hover:shadow-[0_20px_48px_rgba(14,17,8,0.08)] max-[768px]:!rounded-[16px] max-[768px]:!m-0 max-[768px]:!w-full max-[768px]:!max-w-full' -%}
+{%- set pt_scroll = 'w-full overflow-x-auto max-[768px]:!overflow-x-hidden max-[768px]:!max-w-full' -%}
+{%- set pt_table = 'w-full border-collapse text-left text-[0.94rem] [transition:all_0.2s_ease] min-[769px]:min-w-[720px] max-[768px]:!min-w-0 max-[768px]:!max-w-full max-[768px]:!table-auto' -%}
+{%- set pt_th = 'bg-white text-ink px-[20px] py-[16px] font-extrabold text-[.9rem] uppercase tracking-[.03em] whitespace-nowrap border-b-2 border-line select-none max-[768px]:!px-[8px] max-[768px]:!py-[10px] max-[768px]:!text-[.78rem]' -%}
+{%- set pt_th_first = 'rounded-tl-[19px] max-[768px]:!w-auto max-[768px]:!max-w-none max-[768px]:!text-left' -%}
+{%- set pt_th_last = 'rounded-tr-[19px] max-[768px]:!text-right max-[768px]:!w-[1%] max-[768px]:!max-w-none max-[768px]:!whitespace-nowrap max-[768px]:!pr-[6px]' -%}
+{%- set pt_th_content = 'inline-flex items-center gap-[8px] [&_svg]:text-brand-400 [&_svg]:opacity-95 [&_svg]:shrink-0' -%}
+{%- set desktop_col = 'min-[769px]:!table-cell max-[768px]:!hidden' -%}
+{%- set pt_parent_row = 'group/row border-b border-line [transition:background-color_0.25s_cubic-bezier(0.16,1,0.3,1)] cursor-pointer min-[769px]:!cursor-default max-[768px]:[-webkit-tap-highlight-color:transparent] hover:!bg-soft [&.dtr-expanded]:!bg-lilac [&.dtr-expanded]:![border-bottom:1px_dashed_#c0a8ed]' -%}
+{%- set pt_td = 'px-[20px] py-[14px] align-middle max-[768px]:!px-[8px] max-[768px]:!py-[10px] max-[768px]:!text-[.84rem]' -%}
+{%- set pt_td_first = 'max-[768px]:!w-auto max-[768px]:!max-w-none max-[768px]:!text-left' -%}
+{%- set pt_td_last = 'max-[768px]:!text-right max-[768px]:!w-[1%] max-[768px]:!max-w-none max-[768px]:!whitespace-nowrap max-[768px]:!pr-[6px]' -%}
+{%- set pt_cell = 'inline-flex items-center gap-[10px] min-[769px]:!inline max-[768px]:!flex max-[768px]:!gap-[6px] max-[768px]:!w-full max-[768px]:!min-w-0 max-[768px]:!overflow-hidden' -%}
+{%- set pt_ctrl = 'inline-flex items-center justify-center w-[22px] h-[22px] min-w-[22px] rounded-[50%] bg-brand-500 !text-white border-0 text-[14px] font-black leading-none shadow-[0_2px_6px_rgba(75,35,123,0.35)] [transition:transform_0.2s_ease,background-color_0.2s_ease] select-none pointer-events-auto cursor-pointer shrink-0 min-[769px]:!hidden max-[768px]:!inline-flex [&.is-expanded]:!bg-ink group-[.dtr-expanded]/row:!bg-ink' -%}
+{%- set pt_size_pill = 'inline-block bg-soft text-brand-500 border border-[#c0a8ed] font-extrabold text-[0.85rem] px-[10px] py-[4px] rounded-[6px] [font-family:var(--font),monospace] tracking-[-0.02em] max-[768px]:!min-w-0 max-[768px]:!overflow-hidden max-[768px]:!text-ellipsis max-[768px]:!whitespace-nowrap max-[768px]:!text-[.82rem]' -%}
+{%- set pt_price = 'font-extrabold text-ink text-[0.94rem] tracking-[-0.01em]' -%}
+{%- set pt_child_row = '!bg-[#0000000d] border-b border-line last:border-b-0 [transition:background-color_0.25s_cubic-bezier(0.16,1,0.3,1)] min-[769px]:!hidden' -%}
+{%- set pt_child_td = '!px-[14px] !pt-0 !pb-[16px] !border-b !border-line align-middle max-[768px]:!px-[8px] max-[768px]:!py-[10px] max-[768px]:!text-[.84rem] max-[768px]:!bg-[#0000000d] max-[768px]:!w-full max-[768px]:!max-w-full' -%}
+{%- set pt_child_details = 'bg-white border border-line rounded-[16px] px-[16px] py-[14px] shadow-[0_4px_14px_rgba(14,17,8,0.04)] flex flex-col gap-[10px] max-[768px]:rounded-[12px] max-[768px]:px-[12px] max-[768px]:py-[10px] max-[768px]:gap-[8px] max-[768px]:!w-full max-[768px]:!max-w-full' -%}
+{%- set pt_detail_item = 'flex justify-between items-center text-[0.88rem] pb-[8px] border-b border-[#F1F5F9] last-of-type:border-b-0 last-of-type:pb-0 max-[768px]:flex-col max-[768px]:items-start max-[768px]:gap-[3px] max-[768px]:text-[0.84rem] max-[768px]:pb-[7px] max-[768px]:!w-full' -%}
+{%- set pt_detail_title = 'font-bold text-muted flex items-center gap-[6px] text-[0.84rem] [&_svg]:text-brand-500 max-[768px]:text-[0.78rem] max-[768px]:w-full max-[768px]:[&_svg]:shrink-0' -%}
+{%- set pt_detail_value = 'font-extrabold text-ink text-right text-[0.9rem] max-[768px]:font-semibold max-[768px]:!text-left max-[768px]:text-[0.86rem] max-[768px]:leading-[1.4] max-[768px]:[word-break:break-word] max-[768px]:[overflow-wrap:anywhere] max-[768px]:w-full max-[768px]:pl-[20px]' -%}
+{%- set pt_detail_price = '!font-extrabold !text-[0.94rem] tracking-[-0.01em]' -%}

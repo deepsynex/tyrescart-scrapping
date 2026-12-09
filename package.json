@@ -9,7 +9,9 @@
   "scripts": {
     "build:css": "node ./node_modules/tailwindcss/lib/cli.js -c ./tailwind.config.js -i ./static/css/tailwind.input.css -o ./static/css/tailwind.css --minify",
     "watch:css": "node ./node_modules/tailwindcss/lib/cli.js -c ./tailwind.config.js -i ./static/css/tailwind.input.css -o ./static/css/tailwind.css --watch",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:client-css": "node ./node_modules/tailwindcss/lib/cli.js -c ./tailwind.client.config.js -i ./static/css/tw-client.input.css -o ./static/css/tw-client.css --minify",
+    "watch:client-css": "node ./node_modules/tailwindcss/lib/cli.js -c ./tailwind.client.config.js -i ./static/css/tw-client.input.css -o ./static/css/tw-client.css --watch"
   },
   "repository": {
     "type": "git",

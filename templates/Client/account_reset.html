@@ -1,0 +1,59 @@
+{% extends 'Client/layout.html' %}
+{% block title %}Choose a new password | TyresVision{% endblock %}
+
+{% block content %}
+{% set input = 'box-border h-11 w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 text-[14px] text-ink [outline:none] focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]' %}
+<section class="flex min-h-[70vh] items-center bg-soft py-10">
+  <div class="wrap">
+    <div class="mx-auto max-w-[440px] rounded-[20px] border border-line bg-white p-[clamp(20px,4vw,32px)] shadow-float"
+         x-data="{ pw: '', pw2: '', error: '', done: false, busy: false,
+                   async save() {
+                     this.error = '';
+                     if (this.pw.length < {{ min_password }}) { this.error = 'Use at least {{ min_password }} characters.'; return; }
+                     if (!/[A-Za-z]/.test(this.pw) || !/\d/.test(this.pw)) { this.error = 'Use letters and at least one number.'; return; }
+                     if (this.pw !== this.pw2) { this.error = 'The two passwords don\'t match.'; return; }
+                     this.busy = true;
+                     try {
+                       const r = await fetch('/api/account/reset-password', { method: 'POST',
+                         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': '{{ csrf }}' },
+                         body: JSON.stringify({ token: '{{ token|e }}', password: this.pw }) });
+                       const d = await r.json();
+                       if (d.success) this.done = true; else this.error = d.error || 'Could not save the password.';
+                     } catch (e) { this.error = 'Could not reach the server. Check your connection and try again.'; }
+                     this.busy = false;
+                   } }">
+      {% if valid %}
+        <div x-show="!done">
+          <h1 class="m-0 text-[1.5rem] font-extrabold text-ink">Choose a new password</h1>
+          <p class="mb-5 mt-1 text-[14px] text-muted">Use at least {{ min_password }} characters, with letters and a number.</p>
+          <form class="flex flex-col gap-3" @submit.prevent="save()" novalidate>
+            <div>
+              <label for="newPw" class="mb-[5px] block text-[13px] font-bold text-body">New password</label>
+              <input id="newPw" type="password" autocomplete="new-password" x-model="pw" class="{{ input }}" required>
+            </div>
+            <div>
+              <label for="newPw2" class="mb-[5px] block text-[13px] font-bold text-body">Confirm new password</label>
+              <input id="newPw2" type="password" autocomplete="new-password" x-model="pw2" class="{{ input }}" required>
+            </div>
+            <p x-show="error" x-text="error" role="alert" class="m-0 text-[13px] font-semibold text-[#DC2626]"></p>
+            <button type="submit" :disabled="busy"
+                    class="mt-1 h-11 cursor-pointer rounded-[10px] border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] text-[14px] font-extrabold uppercase tracking-[0.4px] text-white disabled:cursor-wait disabled:opacity-70"
+                    x-text="busy ? 'Saving…' : 'Save new password'"></button>
+          </form>
+        </div>
+        <div x-show="done" class="text-center">
+          <h1 class="m-0 text-[1.5rem] font-extrabold text-ink">Password updated</h1>
+          <p class="mb-5 mt-2 text-[14px] text-muted">You're signed in. Use your new password next time.</p>
+          <a href="/" class="inline-flex h-11 items-center rounded-[10px] bg-brand-500 px-6 text-[14px] font-extrabold text-white no-underline hover:bg-brand-600">Back to TyresVision</a>
+        </div>
+      {% else %}
+        <div class="text-center">
+          <h1 class="m-0 text-[1.5rem] font-extrabold text-ink">This link has expired</h1>
+          <p class="mb-5 mt-2 text-[14px] text-muted">Reset links work once, for 30 minutes. Open your cart, choose Sign in, then Forgot password to get a new one.</p>
+          <a href="/" class="inline-flex h-11 items-center rounded-[10px] bg-brand-500 px-6 text-[14px] font-extrabold text-white no-underline hover:bg-brand-600">Back to TyresVision</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

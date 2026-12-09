@@ -432,7 +432,9 @@
           }
 
           const urlParams = new URLSearchParams(window.location.search);
-          const nextUrl = urlParams.get('next') || data.redirect || '/tcsadmin/docs/scraper';
+          // Only same-site paths, so a crafted ?next= can't send someone to another website.
+          let nextUrl = urlParams.get('next') || data.redirect || '/tcsadmin/files';
+          if (!nextUrl.startsWith('/') || nextUrl.startsWith('//') || nextUrl.startsWith('/\\')) nextUrl = '/tcsadmin/files';
 
           setTimeout(() => {
             window.location.href = nextUrl;

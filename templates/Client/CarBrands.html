@@ -10,10 +10,11 @@
    in app/services/seo_builder.py and passed in by _render_car_brands(). #}
 
 {% block content %}
+{%- set tier_btn_cls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border bg-[#F8FAFC] text-[#64748B] border-line hover:bg-[#FAF5FF] hover:text-[#7C3AED] hover:border-[#DDD6FE] [&.active]:bg-[#7C3AED] [&.active]:text-white [&.active]:border-[#7C3AED] [&.active]:shadow-[0_2px_8px_rgba(124,58,237,0.25)]' -%}
 <main class="min-h-screen bg-slate-50 text-slate-900 pb-20">
 
   {# ── 1. HERO SECTION (Brandhero.png Background & UAE Trust Stats) ── #}
-  <section class="relative bg-[#300259] text-white pt-12 pb-20 sm:pb-24 overflow-hidden">
+  <section class="relative text-white pt-12 pb-20 sm:pb-24 overflow-hidden">
     {# Background Image Container #}
     <div class="absolute inset-0 z-0">
       <img 
@@ -23,8 +24,8 @@
         loading="eager"
       />
       {# Dark gradient overlay to ensure text readability on the left while keeping background aesthetics #}
-      <div class="absolute inset-0" style="background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%);"></div>
-      <div class="absolute inset-0" style="background-image: linear-gradient(to top, #300259, transparent);"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(to_right,#2C0054_0%,#42017D_28%,rgba(66,1,125,0.92)_42%,rgba(66,1,125,0.25)_58%,transparent_72%)]"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(to_top,#300259,transparent)]"></div>
     </div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -48,7 +49,7 @@
 
         {# Title #}
         <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-4 leading-tight">
-          Car tyres.<br><span class="tv-hero-gradient-text">Find your exact vehicle fitment in UAE.</span>
+          Car tyres.<br><span>Find your exact vehicle fitment in UAE.</span>
         </h1>
 
         {# Description #}
@@ -108,16 +109,16 @@
       {# Tier Filter Tabs #}
       <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
         <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Category:</span>
-        <button type="button" class="tv-carbrand-tier-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="all">
+        <button type="button" class="tv-carbrand-tier-btn active {{ tier_btn_cls }}" data-tier="all">
           All Brands ({{ makes|length }})
         </button>
-        <button type="button" class="tv-carbrand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="popular">
+        <button type="button" class="tv-carbrand-tier-btn {{ tier_btn_cls }}" data-tier="popular">
           ★ Popular in UAE
         </button>
-        <button type="button" class="tv-carbrand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="luxury">
+        <button type="button" class="tv-carbrand-tier-btn {{ tier_btn_cls }}" data-tier="luxury">
           Luxury &amp; Supercars
         </button>
-        <button type="button" class="tv-carbrand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="suv">
+        <button type="button" class="tv-carbrand-tier-btn {{ tier_btn_cls }}" data-tier="suv">
           SUV &amp; 4x4
         </button>
       </div>
@@ -134,11 +135,12 @@
 
       <div 
         id="tvCarBrandGridContainer"
+        class="grid grid-cols-6 gap-[1.125rem] max-[768px]:grid-cols-4 max-[768px]:gap-[.875rem] max-[480px]:grid-cols-3 max-[480px]:gap-3 max-[380px]:grid-cols-2"
       >
         {% for m in makes %}
         <a 
           href="/tyres/cars/{{ m.slug }}"
-          class="tv-carbrand-card group bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs hover:shadow-lg hover:border-[#7C3AED] hover:-translate-y-1 transition-all duration-200 flex flex-col items-center justify-center text-center relative overflow-hidden h-28 sm:h-32 block no-underline"
+          class="tv-carbrand-card group bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 hover:shadow-lg hover:border-[#7C3AED] hover:-translate-y-1 transition-all duration-200 flex flex-col items-center justify-center text-center relative overflow-hidden h-28 sm:h-32 no-underline"
           data-name="{{ m.name|lower }}"
           data-tier="{{ m.tier or 'all' }}"
           data-letter="{{ m.name[:1]|upper }}"
@@ -151,7 +153,7 @@
               src="{{ m.logo }}" 
               alt="{{ m.name }} Logo" 
               loading="lazy" 
-              class="tv-carbrand-logo-img max-h-9 sm:max-h-10 max-w-[80%] object-contain group-hover:scale-105 transition-transform duration-200"
+              class="block w-auto h-auto max-h-[38px] max-w-[80%] object-contain group-hover:scale-105 transition-transform duration-200"
               onerror="this.style.display='none'; this.closest('.logo-box').style.display='none';"
             />
           </div>

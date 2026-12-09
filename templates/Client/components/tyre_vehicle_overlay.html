@@ -1,11 +1,14 @@
 <!-- Vehicle Compatibility Modal / Overlay (TyresVision Design) -->
-<div class="fitment-bar-wrapper">
+{#- JS hooks (static/js/client.js): #item-size gets .is-open and the translate-x-full / -translate-x-full /
+    translate-y-full trio toggled; #item-size-overlay, #item-size-loader and #item-size-summary toggle .hidden;
+    .tyre-popup-content and .product-name are queried. Closed = translateX(100%) whatever translate classes are set. -#}
+<div>
   <!-- Right-side Slide-in Drawer Panel (Matching Cart Drawer) -->
-  <div id="item-size" class="fitment-drawer-panel fixed inset-y-0 right-0 overflow-hidden bg-white transform translate-x-full transition-transform ease-out duration-300 upper-popup shadow-2xl" style="z-index: 99999; width: 100%; max-width: 680px; height: 100vh; height: 100dvh;" role="dialog" aria-modal="true" aria-labelledby="item-size-title">
+  <div id="item-size" class="translate-x-full fixed inset-y-0 left-auto right-0 z-[99999] flex h-[100dvh] max-h-screen w-full max-w-[680px] flex-col overflow-hidden rounded-l-[24px] border-l-[5px] border-l-[#8D25EB] bg-white shadow-none invisible pointer-events-none ![transform:translateX(100%)] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease,box-shadow_0.35s_ease] max-[640px]:rounded-none [&.is-open]:visible [&.is-open]:pointer-events-auto [&.is-open]:![transform:translateX(0)] [&.is-open]:shadow-[-14px_0_50px_rgba(0,0,0,0.28)]" role="dialog" aria-modal="true" aria-labelledby="item-size-title">
     <div class="w-full flex flex-col overflow-hidden h-full py-4 lg:py-6 px-4 sm:px-6">
-      
+
       <!-- Top Title & Close Button -->
-      <div class="flex-shrink-0 tv-modal-header mb-3">
+      <div class="relative mb-3 flex w-full shrink-0 items-center justify-between pb-0">
         <div class="flex-1 pr-3">
           <div class="flex items-center gap-2 mb-1.5">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF5FF] text-[#7C3AED] border border-[#DDD6FE]">
@@ -13,37 +16,37 @@
               Vehicle Fitment Guide
             </span>
           </div>
-          <h3 id="item-size-title" class="tv-modal-title">
+          <h3 id="item-size-title" class="m-0 flex-1 pr-4 text-[1.35rem] font-extrabold leading-[1.3] text-ink md:text-[1.6rem]">
             <span class="product-name block [direction:ltr]">Compatible Vehicles</span>
           </h3>
         </div>
-        <button type="button" onclick="ItemSizeClose()" aria-label="Close" class="tv-modal-close-btn">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button type="button" onclick="ItemSizeClose()" aria-label="Close" class="flex h-[34px] min-h-[34px] w-[34px] min-w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EDE9FE] bg-[#FAF5FF] p-0 text-[#7C3AED] shadow-[0_1px_3px_rgba(124,58,237,0.08)] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] hover:border-brand-500 hover:bg-brand-500 hover:text-white hover:[transform:rotate(90deg)_scale(1.05)]">
+          <svg class="h-[17px] w-[17px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
       <!-- Search Input with Purple Accent -->
-      <div class="flex-shrink-0 tv-modal-search-wrap">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="relative mb-3 w-full shrink-0">
+        <svg class="pointer-events-none absolute left-[14px] top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7c3aed]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
         </svg>
-        <input type="text" id="item-size-search" placeholder="Search by Make or Model (e.g. Mercedes, Honda, C-Class)..." oninput="filterTyrePopupContent(this.value)">
+        <input type="text" id="item-size-search" class="box-border w-full rounded-xl border-[1.5px] border-[#e9d5ff] bg-[#fdfbfe] py-[11px] pl-[42px] pr-4 text-[13.5px] font-medium text-[#1e1b4b] [outline:none] [transition:all_0.2s_ease] placeholder:font-normal placeholder:text-[#94a3b8] focus:border-[#7c3aed] focus:bg-white focus:shadow-[0_0_0_4px_rgba(124,58,237,0.12)]" placeholder="Search by Make or Model (e.g. Mercedes, Honda, C-Class)..." oninput="filterTyrePopupContent(this.value)">
       </div>
 
       <!-- Live Summary Bar -->
-      <div id="item-size-summary" class="tv-vehicle-summary-bar hidden flex-shrink-0"></div>
+      <div id="item-size-summary" class="hidden mb-[14px] shrink-0 rounded-xl border border-[#ddd6fe] bg-[linear-gradient(135deg,#faf5ff_0%,#f5f3ff_100%)] px-[14px] py-[10px]"></div>
 
       <!-- Loading State Indicator -->
-      <div id="item-size-loader" class="hidden py-16 flex flex-col items-center justify-center text-center">
-        <div class="tv-vehicle-spinner"></div>
+      <div id="item-size-loader" class="hidden w-full flex-col items-center justify-center py-[60px] text-center [&:not(.hidden)]:flex">
+        <div class="mb-3 h-[44px] max-h-[44px] min-h-[44px] w-[44px] min-w-[44px] max-w-[44px] animate-[spin_0.7s_linear_infinite] rounded-full border-4 border-[#f3e8ff] border-t-[#7c3aed]"></div>
         <p class="text-sm font-extrabold text-[#4B237B] m-0">Finding compatible vehicles...</p>
         <span class="text-xs text-slate-400 mt-1">Cross-referencing TyreVision fitment database</span>
       </div>
 
       <!-- Compatibility Results List -->
-      <div class="tyre-popup-content flex-1 overflow-y-auto drawer-scrollbar">
+      <div class="tyre-popup-content flex flex-1 flex-col gap-3 overflow-y-auto !overscroll-contain pb-6 pr-[6px] [&::-webkit-scrollbar-thumb:hover]:bg-[#a855f7] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#ddd6fe] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#fdfbfe] [&::-webkit-scrollbar]:w-[6px]">
         <!-- Loaded dynamically via AJAX -->
       </div>
 
@@ -51,5 +54,5 @@
   </div>
 
   <!-- Dimmed Backdrop Overlay -->
-  <div id="item-size-overlay" onclick="ItemSizeClose()" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden transition-all ease-out duration-300" style="z-index: 99998;"></div>
+  <div id="item-size-overlay" onclick="ItemSizeClose()" class="hidden fixed inset-0 z-[99998] bg-[rgba(15,23,42,0.55)] backdrop-blur-[4px] !touch-none !overscroll-none [transition:opacity_0.28s_ease]"></div>
 </div>

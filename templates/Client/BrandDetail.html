@@ -39,7 +39,7 @@
             Authorised UAE Retailer
           </span>
           <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
-            {{ brand.name }} tyres.<br><span class="tv-hero-gradient-text">Genuine stock & fitted across the UAE.</span>
+            {{ brand.name }} tyres.<br><span>Genuine stock & fitted across the UAE.</span>
           </h1>
         </div>
       </div>
@@ -69,35 +69,35 @@
     </div>
 
     {% if products %}
-    <div class="tv-pattern-grid">
+    <div class="grid grid-cols-6 gap-4 max-[1280px]:grid-cols-4 max-[900px]:grid-cols-3 max-[900px]:gap-3 max-[640px]:grid-cols-2 max-[640px]:gap-2.5">
       {% for p in products %}
       {% set pattern_label = p.pattern_name or p.display_name %}
-      <a href="/tyres?brand={{ brand.name|urlencode }}&pattern={{ pattern_label|urlencode }}" class="tv-pattern-card" title="{{ pattern_label }}">
+      <a href="/tyres?brand={{ brand.name|urlencode }}&pattern={{ pattern_label|urlencode }}" class="flex flex-col bg-white border border-[#ECE9F4] rounded-2xl pt-3.5 px-3.5 pb-4 text-center transition-[box-shadow,border-color,transform] duration-200 ease-[ease] hover:border-[#D9CCF5] hover:shadow-[0_10px_28px_rgba(76,29,149,0.1)] hover:-translate-y-0.5" title="{{ pattern_label }}">
 
         {% set b_logo = p.brand_logo or brand.logo %}
         {% if b_logo %}
-        <div class="tv-pattern-brand-wrap">
-          <img src="{{ b_logo }}" alt="{{ brand.name }}" class="tv-pattern-brand-logo" loading="lazy" onerror="this.style.display='none'; this.parentElement.style.display='none';">
+        <div class="flex items-center justify-center h-6 mt-0 mx-auto mb-1.5 max-w-full">
+          <img src="{{ b_logo }}" alt="{{ brand.name }}" class="block w-auto h-auto max-h-[22px] max-w-[90px] object-contain" loading="lazy" onerror="this.style.display='none'; this.parentElement.style.display='none';">
         </div>
         {% endif %}
 
-        <div class="tv-pattern-img-wrap">
-          <img src="{{ p.image_path or '/static/assets/images/no-image-available.svg' }}"
+        <div class="flex items-center justify-center h-[108px] mt-0.5 mx-0 mb-2.5">
+          <img class="max-w-full max-h-full object-contain" src="{{ p.image_path or '/static/assets/images/no-image-available.svg' }}"
                alt="{{ pattern_label }}"
                loading="lazy"
                onerror="this.src='/static/assets/images/no-image-available.svg'; this.onerror=null;">
         </div>
 
-        <h3 class="tv-pattern-name">{{ pattern_label }}</h3>
+        <h3 class="text-[14px] font-extrabold text-[#171023] leading-[1.3] mt-0 mx-0 mb-1.5 min-h-[2.6em] line-clamp-2 hover:text-[#6D28D9]">{{ pattern_label }}</h3>
 
-        <p class="tv-pattern-stats">
-          <strong>{{ p.variant_count }}</strong> Variant{{ 's' if p.variant_count != 1 else '' }} &bull;
-          <strong>{{ p.size_count }}</strong> Size{{ 's' if p.size_count != 1 else '' }}
+        <p class="text-[12px] font-semibold text-[#6B7280] mt-0 mx-0 mb-3.5">
+          <strong class="text-[#171023] font-bold">{{ p.variant_count }}</strong> Variant{{ 's' if p.variant_count != 1 else '' }} &bull;
+          <strong class="text-[#171023] font-bold">{{ p.size_count }}</strong> Size{{ 's' if p.size_count != 1 else '' }}
         </p>
 
-        <span class="tv-pattern-more-btn">
+        <span class="group/more mt-auto inline-flex items-center justify-center gap-1.5 bg-[#15111F] text-white text-[12.5px] font-bold py-2.5 px-4 rounded-full no-underline transition-[background,transform] duration-200 ease-[ease] hover:bg-[#6D28D9] hover:-translate-y-px">
           More Details
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="shrink-0 transition-transform duration-200 ease-[ease] group-hover/more:translate-x-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
@@ -120,7 +120,7 @@
         Why Buy {{ brand.name }} from TyresVision
       </h2>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-[14px] min-[560px]:gap-[18px]">
       {% for f in features %}
       <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-lg hover:border-purple-200 transition-all">
         <div class="flex items-center gap-3 mb-3">
@@ -143,7 +143,7 @@
 
   {# ── 4. CTA BANNER ── #}
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="rounded-3xl p-8 sm:p-10 text-center relative overflow-hidden" style="background: linear-gradient(135deg, #2b1247 0%, #4B237B 50%, #9f7dde 100%);">
+    <div class="rounded-3xl p-8 sm:p-10 text-center relative overflow-hidden bg-[linear-gradient(135deg,#2b1247_0%,#4B237B_50%,#9f7dde_100%)]">
       <div class="relative z-10 max-w-3xl mx-auto">
         <h2 class="text-2xl sm:text-3xl font-black text-white mb-3">
           Not Sure Which {{ brand.name }} Tyre Fits Your Car?

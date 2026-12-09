@@ -76,3 +76,7 @@ SCALING_AND_SEARCH_RECOMMENDATION.md
 API_COLLECTION.md
 testcase.md
 update_tyre_brands.sql
+# Payment Gateways encryption key (app/services/payment_config.py)
+instance/
+# Payment Gateways logos uploaded from the admin (runtime content, per server)
+static/uploads/payment_logos/

@@ -2,6 +2,7 @@
 //   Blog Config (templates/visionadmin/settings.html)            -> runs when #reviewer-settings-form is on the page
 //   Margin Config (templates/visionadmin/margin_settings.html)   -> runs when #margin_percent is on the page
 //   Auto Product Sync (templates/visionadmin/auto_sync_settings.html) -> autoSyncPage(), an Alpine component
+//   Checkout Config (templates/visionadmin/checkout_settings.html) -> runs when #checkout-settings-form is on the page
 
 // ===================== Shared helpers =====================
 
@@ -271,6 +272,73 @@ document.addEventListener('DOMContentLoaded', function () {
   loadSettings();
 });
 
+// ===================== Checkout Config (drawer or full page) =====================
+
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('checkout-settings-form');
+  if (!form) return;  // not the Checkout Config page
+  const btnSave = document.getElementById('btn-save-checkout');
+  const errorEl = document.getElementById('checkout-error');
+  const radios = () => form.querySelectorAll('input[name="checkout_type"]');
+  const setValue = (v) => radios().forEach((r) => { r.checked = r.value === v; });
+  const showError = (msg) => { errorEl.textContent = msg || ''; errorEl.classList.toggle('hidden', !msg); };
+
+  async function loadSettings() {
+    try {
+      const res = await fetch('/visionadmin/api/settings/checkout');
+      if (res.status === 401 || res.status === 403) {
+        window.location.href = `/visionadmin/login?next=${encodeURIComponent(window.location.pathname)}`;
+        return;
+      }
+      if (!res.ok) throw new Error('Failed to load checkout settings');
+      const data = await res.json();
+      if (data.success && data.settings) {
+        setValue(data.settings.checkout_type);
+        document.getElementById('google_maps_key').value = data.settings.google_maps_key || '';
+      }
+    } catch (err) {
+      console.error('Error loading checkout settings:', err);
+      kleverToast('Could not load checkout settings.', true);
+    }
+  }
+
+  async function saveSettings() {
+    const chosen = form.querySelector('input[name="checkout_type"]:checked');
+    if (!chosen) { showError('Choose Cart Drawer or Checkout Page.'); return; }
+    showError('');
+    btnSave.disabled = true;
+    const origHtml = btnSave.innerHTML;
+    btnSave.innerHTML = 'Saving...';
+    try {
+      const res = await fetch('/visionadmin/api/settings/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': kleverCsrfToken() },
+        body: JSON.stringify({ checkout_type: chosen.value, google_maps_key: document.getElementById('google_maps_key').value.trim() })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setValue(data.settings.checkout_type);
+        document.getElementById('google_maps_key').value = data.settings.google_maps_key || '';
+        kleverToast(data.message || 'Checkout settings saved.');
+      } else {
+        throw new Error(data.error || 'Failed to save checkout settings.');
+      }
+    } catch (err) {
+      console.error('Save error:', err);
+      showError(err.message);
+      kleverToast(err.message || 'Error saving checkout settings.', true);
+    } finally {
+      btnSave.disabled = false;
+      btnSave.innerHTML = origHtml;
+    }
+  }
+
+  form.addEventListener('change', () => showError(''));
+  form.addEventListener('submit', (e) => { e.preventDefault(); saveSettings(); });
+  btnSave.addEventListener('click', saveSettings);
+  loadSettings();
+});
+
 // ===================== Auto Product Sync =====================
 
 function autoSyncPage() {
@@ -478,6 +546,167 @@ function autoSyncPage() {
         failed: 'bg-rose-50 text-rose-700',
         interrupted: 'bg-slate-100 text-slate-600',
       }[s] || 'bg-slate-100 text-slate-600';
+    },
+  };
+}
+
+// ===================== Payment Gateways (one schema, every gateway) =====================
+// Values are stored in the payment_gateway_config table (/visionadmin/api/settings/payments).
+
+function paymentConfigPage(gateways) {
+  const API = '/visionadmin/api/settings/payments';
+  const flags = (ids, value) => Object.fromEntries(ids.map((id) => [id, value]));
+  const groupIds = gateways.flatMap((g) => g.groups.map((grp) => grp.id));
+  const fieldsOf = (fn) => gateways.forEach((g) => g.groups.forEach((grp) => grp.fields.forEach((f) => fn(grp, f))));
+
+  function defaults() {
+    const form = {};
+    fieldsOf((grp, f) => { (form[grp.id] = form[grp.id] || {})[f.key] = f.default; });
+    return form;
+  }
+  // Secret fields' saved state and "Remove" ticks, present from the start so the page can render before loading.
+  function secretState() {
+    const saved = {}, clear = {};
+    fieldsOf((grp, f) => {
+      if (f.type !== 'secret') return;
+      (saved[grp.id] = saved[grp.id] || {})[f.key] = { set: false, masked: '' };
+      (clear[grp.id] = clear[grp.id] || {})[f.key] = false;
+    });
+    return { saved, clear };
+  }
+
+  return {
+    gateways,
+    loaded: false, loadError: '', canEdit: false, saving: false,
+    form: defaults(),
+    saved: secretState().saved,   // secrets as {set, masked} from the server
+    clear: secretState().clear,   // secrets ticked "Remove the saved key"
+    openGw: flags(gateways.map((g) => g.id), false),
+    openGrp: flags(groupIds, true),
+    logoErr: flags(groupIds, ''),
+    logoName: flags(groupIds, ''),
+
+    async init() {
+      try {
+        const res = await fetch(API);
+        if (res.status === 401 || res.status === 403) {
+          window.location.href = `/visionadmin/login?next=${encodeURIComponent(window.location.pathname)}`;
+          return;
+        }
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Could not load the payment settings.');
+        this.canEdit = !!data.can_edit;
+        this.apply(data.values);
+        this.loaded = true;
+      } catch (err) {
+        this.loadError = err.message || 'Could not load the payment settings.';
+      }
+    },
+
+    // Server values -> form. Secret inputs start empty (empty keeps the saved key).
+    apply(values) {
+      const form = defaults(), saved = {}, clear = {};
+      fieldsOf((grp, f) => {
+        const v = (values[grp.id] || {})[f.key];
+        if (f.type === 'secret') {
+          (saved[grp.id] = saved[grp.id] || {})[f.key] = v || { set: false, masked: '' };
+          (clear[grp.id] = clear[grp.id] || {})[f.key] = false;
+          form[grp.id][f.key] = '';
+        } else if (v !== undefined) {
+          form[grp.id][f.key] = v;
+        }
+      });
+      this.form = form; this.saved = saved; this.clear = clear;
+      this.logoErr = flags(groupIds, ''); this.logoName = flags(groupIds, '');
+    },
+
+    fid(grp, f) { return `pg-${grp.id}-${f.key}`; },
+    secretPlaceholder(grp, f) {
+      const s = (this.saved[grp.id] || {})[f.key];
+      return s && s.set ? `Saved ${s.masked}, leave empty to keep` : 'Not set';
+    },
+    isSet(grp, f) { const s = (this.saved[grp.id] || {})[f.key]; return !!(s && s.set); },
+    // A gateway counts as enabled when the "Enabled" field of its checkout group is Yes.
+    isOn(g) {
+      return g.groups.some((grp) => grp.fields.some((f) => f.key === 'enabled' && this.form[grp.id].enabled === '1'));
+    },
+    modeOf(g) {
+      const grp = g.groups.find((x) => x.fields.some((f) => f.key === 'mode'));
+      return grp ? this.form[grp.id].mode : '';
+    },
+    // show_if: {otherKey: value or [values]} within the same group.
+    visible(g, grp, f) {
+      if (!f.show_if) return true;
+      return Object.entries(f.show_if).every(([k, v]) => (Array.isArray(v) ? v : [v]).includes(this.form[grp.id][k]));
+    },
+    error(grp, f) {
+      if (f.type !== 'number') return '';
+      const raw = String(this.form[grp.id][f.key] ?? '').trim();
+      if (raw === '') return f.default === '' ? '' : 'Enter a number.';
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return 'Enter a number.';
+      if (f.min != null && n < f.min) return f.max != null ? `Between ${f.min} and ${f.max}.` : `${f.min} or more.`;
+      if (f.max != null && n > f.max) return `Between ${f.min} and ${f.max}.`;
+      return '';
+    },
+    pickLogo(grp, f, event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      input.value = '';   // choosing the same file again still fires change
+      if (!file) return;
+      this.logoErr[grp.id] = '';
+      const allowed = String(f.accept || '').split(',');
+      if (!allowed.includes(file.type)) {
+        this.logoErr[grp.id] = 'Use a PNG, JPG, WebP or SVG image.';
+        return;
+      }
+      if (file.size > (f.max_kb || 1024) * 1024) {
+        this.logoErr[grp.id] = `The logo is ${(file.size / 1024 / 1024).toFixed(1)} MB. Use one of ${(f.max_kb || 1024) / 1024} MB or less.`;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => { this.form[grp.id][f.key] = reader.result; this.logoName[grp.id] = file.name; };
+      reader.onerror = () => { this.logoErr[grp.id] = 'Could not read that file. Try another one.'; };
+      reader.readAsDataURL(file);
+    },
+    expandAll(open) {
+      this.openGw = flags(gateways.map((g) => g.id), open);
+      this.openGrp = flags(groupIds, true);
+    },
+    reset() {
+      // Back to the defaults in the form; saved secret keys stay unless removed, and nothing is stored until Save.
+      const keep = this.form;
+      this.form = defaults();
+      fieldsOf((grp, f) => { if (f.type === 'secret') this.form[grp.id][f.key] = ''; });
+      this.logoErr = flags(groupIds, ''); this.logoName = flags(groupIds, '');
+      kleverToast('Form reset to the defaults. Click Save Config to keep it.');
+      return keep;
+    },
+    firstError() {
+      for (const g of gateways) for (const grp of g.groups) for (const f of grp.fields) {
+        if (this.visible(g, grp, f) && this.error(grp, f)) return `${g.name} > ${f.label}: ${this.error(grp, f)}`;
+      }
+      return '';
+    },
+    async save() {
+      const problem = this.firstError();
+      if (problem) { kleverToast(problem, true); return; }
+      this.saving = true;
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': kleverCsrfToken() },
+          body: JSON.stringify({ values: this.form, clear: this.clear }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.error || `Could not save (HTTP ${res.status}).`);
+        this.apply(data.values);
+        kleverToast(data.message || 'Saved.');
+      } catch (err) {
+        kleverToast(err.message, true);
+      } finally {
+        this.saving = false;
+      }
     },
   };
 }

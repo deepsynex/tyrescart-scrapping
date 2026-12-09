@@ -1,0 +1,10 @@
+{# Background scene of the checkout result pages (order_success.html, payment_result.html): drifting light orbs,
+   faint tyre-tread rings and a perspective grid floor. Put it first inside a `relative isolate overflow-hidden`
+   section. Animations: tailwind.client.config.js (ag-*), off for reduced motion. #}
+<div class="pointer-events-none absolute inset-0" aria-hidden="true">
+  <span class="absolute -left-[140px] -top-[120px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(124,58,237,0.30),rgba(124,58,237,0))] animate-ag-drift motion-reduce:animate-none max-sm:h-[320px] max-sm:w-[320px]"></span>
+  <span class="absolute -right-[120px] top-[80px] h-[460px] w-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(192,38,211,0.20),rgba(192,38,211,0))] animate-ag-drift [animation-delay:-6s] [animation-duration:19s] motion-reduce:animate-none max-sm:h-[320px] max-sm:w-[320px]"></span>
+  <span class="absolute -bottom-[320px] left-[30%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(75,35,123,0.22),rgba(75,35,123,0))] animate-ag-drift [animation-delay:-11s] [animation-duration:23s] motion-reduce:animate-none"></span>
+  {% with part = "rings" %}{% include "Client/components/account_art.html" %}{% endwith %}
+  <div class="absolute -bottom-[8%] -left-1/4 -right-1/4 h-[62%] origin-bottom bg-[linear-gradient(rgba(108,43,217,0.16)_1px,transparent_1px),linear-gradient(90deg,rgba(108,43,217,0.16)_1px,transparent_1px)] bg-[length:56px_56px] [transform:perspective(700px)_rotateX(64deg)] [mask-image:linear-gradient(to_top,#000_10%,transparent_85%)] [-webkit-mask-image:linear-gradient(to_top,#000_10%,transparent_85%)] animate-ag-floor motion-reduce:animate-none"></div>
+</div>

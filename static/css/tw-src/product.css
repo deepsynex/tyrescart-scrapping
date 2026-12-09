@@ -1,0 +1,14 @@
+/* product pages: only CSS that Tailwind utilities cannot express (keyframes, rich text from the CMS or blog body, third-party widgets). Wrap rules in @layer components { } unless they must always be emitted. */
+@layer components {
+  /* Product detail page (templates/Client/ProductDetail.html) only — the page is detected by its
+     main-image id. Dirham glyphs in markup this template does not style itself: the shared product
+     cards (same markup as client.js cards) and the quick-view prices that client.js re-renders via
+     innerHTML. Was a page-wide `.currency-dirham` rule in the template's old <style> block; the
+     doubled class keeps that rule's cascade position against client.css (it loaded after it). */
+  :where(:root:has(#pdp-main-image)) .currency-dirham.currency-dirham {
+    font-family: 'UAEDirham', sans-serif !important;
+    font-style: normal;
+    display: inline-block;
+    line-height: 1;
+  }
+}

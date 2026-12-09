@@ -1,0 +1,148 @@
+{#- Printable order receipt: /checkout/receipt/<number> (siteapp/checkout.py), opened in a new tab by the
+    "Print Receipt" button on the thank-you page. A standalone page (no site header/footer); it opens the print
+    dialog once on load unless ?print=0. order: services/orders.py get(), history already limited to
+    customer-visible entries.
+    Tailwind only (static/css/tw-client.css, so <html id="tv">). Phone layout uses `phone:` (screen only, see
+    tailwind.client.config.js) so a printed A4 page always gets the full layout; `[page:receipt]` picks the A4
+    @page in tw-client.input.css. -#}
+{%- set aed = '<span class="not-italic [font-family:UAEDirham,sans-serif]">&#xe900;</span>' -%}
+{%- macro amount(v) %}<span class="whitespace-nowrap">{{ aed|safe }}&nbsp;{{ '{:,.2f}'.format(v) }}</span>{% endmacro -%}
+{%- macro aedtxt(v) %}AED&nbsp;{{ '{:,.2f}'.format(v) }}{% endmacro -%}
+{%- set b = order.billing or {} -%}
+{%- set s = order.shipping or {} -%}
+{%- set name = ((b.first_name or '') ~ ' ' ~ (b.last_name or ''))|trim -%}
+{%- set col_h = 'm-0 mb-[10px] text-[14px] font-extrabold leading-normal tracking-normal' -%}
+{%- set addr = 'italic leading-[1.75] [overflow-wrap:anywhere]' -%}
+{%- set plain = 'leading-[1.75] [overflow-wrap:anywhere]' -%}
+{%- set muted = 'text-[#6B6680]' -%}
+{%- set th = 'bg-[#4B237B] px-2 py-2 text-left text-[14px] font-semibold text-white' -%}
+{%- set td = 'bg-[#F4F2F8] px-2 py-4 align-top phone:px-[10px] phone:py-[6px]' -%}
+{%- set label = 'hidden text-[#6B6680] phone:inline' -%}
+{%- set tot = 'px-2 py-[6px] text-right' -%}
+<!DOCTYPE html>
+<html id="tv" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Receipt - Order # {{ order.number }} | TyresVision</title>
+<link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/images/logo/favicon.ico') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tw-client.css') }}?v={{ tw_client_v or '' }}">
+</head>
+<body class="m-0 bg-[#F6F3FB] pb-0 text-[14px] leading-normal text-[#120B2E] [-webkit-print-color-adjust:exact] [page:receipt] [print-color-adjust:exact] print:bg-white print:text-[12.5px]">
+<main class="mx-auto max-w-[1060px] px-6 pb-12 pt-7 phone:px-3 phone:pb-9 phone:pt-[18px] print:max-w-none print:p-0">
+  <div class="mb-[22px] flex items-center justify-between gap-3 print:hidden">
+    {% if signed_in %}<a href="/account#orders" class="font-bold text-[#4B237B] no-underline hover:underline">&larr; Back to My Orders</a>{% else %}<a href="/checkout/success/{{ order.number }}" class="font-bold text-[#4B237B] no-underline hover:underline">&larr; Back to order</a>{% endif %}
+    <button type="button" data-print class="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-full border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-5 text-[14px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(75,35,123,0.55)] [font-family:inherit] hover:bg-[linear-gradient(135deg,#5B21B6_0%,#3B1A63_100%)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#A78BFA]">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print Receipt
+    </button>
+  </div>
+
+  <div class="mb-[26px] flex items-end justify-between gap-5 phone:flex-col phone:items-start print:mb-[18px]">
+    <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}" alt="TyresVision" class="block h-[46px] w-auto phone:h-auto phone:max-w-full print:h-9">
+    <div class="text-right text-[12.5px] leading-[1.55] text-[#4A4560] phone:text-left">TyresVision &middot; Operated by DSP Trade Hub FZ-LLC<br>+971 50 506 9575 &middot; www.tyresvision.com</div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-[14px]">
+    <h1 class="m-0 text-[22px] font-extrabold leading-tight tracking-[-0.01em]">Order # {{ order.number }}</h1>
+    <span class="inline-block rounded border border-[#D9D2EA] bg-white px-[10px] py-[3px] text-[13px] font-semibold">{{ order.status_label }}</span>
+  </div>
+  <p class="mb-[14px] mt-3 text-[14px]">Order Date: {{ order.created_long }}</p>
+
+  <section class="rounded-[10px] border border-b-[5px] border-[#E6DFF3] border-b-[#4B237B] bg-white px-[38px] pb-[26px] pt-[34px] phone:px-[18px] phone:pb-[18px] phone:pt-[22px] print:rounded-none print:border-0 print:p-0">
+    <div class="grid grid-cols-4 gap-6 border-b border-[#ECE7F4] pb-[18px] phone:grid-cols-2">
+      <div>
+        <h2 class="{{ col_h }}">Billing Address</h2>
+        <div class="{{ addr }}">
+          {{ name }}<br>
+          {% if b.company_name %}{{ b.company_name }}<br>{% endif %}
+          {% if b.address %}{{ b.address }}<br>{% endif %}
+          {% if b.city %}{{ b.city }}<br>{% endif %}
+          United Arab Emirates<br>
+          {% if b.phone %}T: {{ b.phone }}<br>{% endif %}
+          {% if b.trn %}TRN: {{ b.trn }}{% endif %}
+        </div>
+      </div>
+      <div>
+        {% if order.fitting_type == 'outlet' %}
+        <h2 class="{{ col_h }}">Fitting Outlet</h2>
+        <div class="{{ addr }}">{{ s.name }}<br>{% if s.address %}{{ s.address }}<br>{% endif %}{% if s.city %}{{ s.city }}<br>{% endif %}United Arab Emirates</div>
+        {% else %}
+        <h2 class="{{ col_h }}">{{ 'Van Fitting Address' if order.fitting_type == 'van' else 'Shipping Address' }}</h2>
+        <div class="{{ addr }}">{{ s.name or name }}<br>{% if s.address %}{{ s.address }}<br>{% endif %}{% if s.city %}{{ s.city }}<br>{% endif %}United Arab Emirates<br>{% if s.phone or b.phone %}T: {{ s.phone or b.phone }}{% endif %}</div>
+        {% endif %}
+      </div>
+      <div>
+        <h2 class="{{ col_h }}">Shipping Method</h2>
+        <div class="{{ plain }}">
+          {{ order.fitting_label }}
+          {% if order.partner and order.fitting_type == 'van' %}<br><span class="{{ muted }}">{{ order.partner.name }}</span>{% endif %}
+          {% if order.date %}<br><span class="{{ muted }}">{{ order.date }}{% if order.slot %}, {{ order.slot }}{% endif %}</span>{% endif %}
+          {% if order.vehicle %}<br><span class="{{ muted }}">Vehicle: {{ [order.vehicle.make, order.vehicle.model, order.vehicle.year]|select|join(' ') }}{% if order.vehicle.plate %} ({{ order.vehicle.plate }}){% endif %}</span>{% endif %}
+        </div>
+      </div>
+      <div>
+        <h2 class="{{ col_h }}">Payment Method</h2>
+        <div class="{{ plain }}">{{ order.payment_label }}{% if order.online and order.payment_status == 'paid' %}<br><span class="{{ muted }}">Paid</span>{% endif %}</div>
+      </div>
+    </div>
+
+    {% set comments = order.history|selectattr('comment')|list %}
+    {% if order.notes or comments %}
+    <div class="pb-[6px] pt-[22px]">
+      <h2 class="{{ col_h }}">About Your Order</h2>
+      {% if order.notes %}
+      <div class="mb-3 border-l-2 border-[#4B237B] py-1 pl-3 [break-inside:avoid]"><b class="mb-2 block text-[13.5px] tracking-[0.08em]">{{ order.history[0].day if order.history else order.created_long }}</b><p class="m-0 text-[#4A4560]">Me: {{ order.notes }}</p></div>
+      {% endif %}
+      {% for h in comments %}
+      <div class="mb-3 border-l-2 border-[#4B237B] py-1 pl-3 [break-inside:avoid]"><b class="mb-2 block text-[13.5px] tracking-[0.08em]">{{ h.day }}</b><p class="m-0 text-[#4A4560]">{{ h.label }}: {{ h.comment }}</p></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <h3 class="mb-[10px] mt-[26px] text-[18px] font-extrabold leading-tight tracking-normal">Items Ordered</h3>
+    <table class="w-full border-collapse">
+      <thead class="phone:hidden"><tr><th class="{{ th }}">Product Name</th><th class="{{ th }}">Price</th><th class="{{ th }}">Qty</th><th class="{{ th }} text-right">Subtotal</th></tr></thead>
+      <tbody>
+        {% for i in order['items'] %}
+        {#- 6px white gap between items: on the cells on screen / print, on the row in the phone grid layout -#}
+        {%- set gap_td = '' if loop.first else 'border-t-[6px] border-white phone:border-t-0' -%}
+        <tr class="[break-inside:avoid] phone:grid phone:grid-cols-[1fr_auto] {{ '' if loop.first else 'phone:border-t-[6px] phone:border-white' }}">
+          <td class="{{ td }} {{ gap_td }} phone:col-span-full phone:pt-[14px]"><div class="font-extrabold">{{ i.name }}</div><div class="mt-[6px]">SKU: {{ i.sku }}</div>{% if i.offer and i.discount %}<span class="mt-[6px] inline-block rounded-full bg-[#F0FDF4] px-2 py-px text-[11.5px] font-bold text-[#15803D]">{{ i.offer|title }}</span>{% endif %}</td>
+          <td class="{{ td }} {{ gap_td }}"><span class="{{ label }}">Price: </span><strong>{{ amount(i.price) }}</strong></td>
+          <td class="{{ td }} {{ gap_td }}"><span class="{{ label }}">Qty: </span>Ordered: {{ i.qty }}</td>
+          <td class="{{ td }} {{ gap_td }} text-right phone:col-span-full phone:pb-[14px] phone:text-left"><span class="{{ label }}">Subtotal: </span><strong>{{ amount(i.subtotal) }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="ml-auto mt-2 border-t border-[#ECE7F4] pt-2">
+      <table class="ml-auto border-collapse">
+        {% if order.discount %}<tr class="text-[#15803D]"><td class="{{ tot }} pr-14 phone:pr-6">Offer discount</td><td class="{{ tot }}">&minus;{{ aedtxt(order.discount) }}</td></tr>{% endif %}
+        <tr><td class="{{ tot }} pr-14 phone:pr-6">Subtotal</td><td class="{{ tot }}">{{ aedtxt(order.subtotal_ex_tax) }}</td></tr>
+        <tr><td class="{{ tot }} pr-14 phone:pr-6">Shipping &amp; Handling{% if order.shipping_fee %} (incl. VAT){% endif %}</td><td class="{{ tot }}">{{ aedtxt(order.shipping_fee or 0) }}</td></tr>
+        {% if order.fee %}<tr><td class="{{ tot }} pr-14 phone:pr-6">{{ order.fee_label or 'COD fee' }}</td><td class="{{ tot }}">{{ aedtxt(order.fee_ex_tax) }}</td></tr>{% endif %}
+        <tr><td class="{{ tot }} pr-14 phone:pr-6">Tax</td><td class="{{ tot }}">{{ aedtxt(order.tax_ex_shipping) }}</td></tr>
+        <tr class="font-extrabold"><td class="{{ tot }} pr-14 pt-[10px] phone:pr-6">Grand Total</td><td class="{{ tot }} pt-[10px]">{{ aedtxt(order.total) }}</td></tr>
+      </table>
+    </div>
+
+    <div class="mt-[22px] flex items-center justify-between gap-3 border-t border-[#B9B3C7] pt-4 phone:flex-col phone:items-start">
+      <span class="text-[12.5px] text-[#6B6680]">Prices include 5% VAT. Thank you for shopping with TyresVision.</span>
+      {% if signed_in %}<a class="text-[15px] font-bold text-[#120B2E] print:hidden" href="/account#orders">Back to My Orders</a>{% else %}<a class="text-[15px] font-bold text-[#120B2E] print:hidden" href="/tyres">Continue Shopping</a>{% endif %}
+    </div>
+  </section>
+</main>
+<script>
+  // Print Receipt button; and the print dialog once on load (after the logo and dirham font) unless ?print=0.
+  document.querySelector('[data-print]').addEventListener('click', function () { window.print(); });
+  {% if autoprint %}
+  window.addEventListener('load', function () {
+    (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { setTimeout(function () { window.print(); }, 250); });
+  });
+  {% endif %}
+</script>
+</body>
+</html>

@@ -9,57 +9,70 @@
 {% block canonical_url %}{{ canonical_url or post.canonical_url }}{% endblock %}
 
 {% block content %}
+{% set crumb_link = 'text-body no-underline [transition:color_.15s_ease] hover:text-brand-600' %}
+{% set crumb_sep = 'text-line rtl:inline-block rtl:-scale-x-100' %}
+{% set meta_item = 'inline-flex items-center gap-[7px]' %}
+{% set share_btn = 'inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] border border-line bg-white text-body no-underline [transition:all_.2s_ease] hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(14,17,8,.08)] max-[480px]:h-[38px] max-[480px]:w-[38px]' %}
+{% set pn_item = 'group/pn flex items-center gap-3.5 text-inherit no-underline [transition:transform_.15s_ease] hover:-translate-y-0.5' %}
+{% set pn_next = 'justify-end border-l border-line pl-6 text-right max-[599px]:flex-row-reverse max-[599px]:justify-start max-[599px]:border-l-0 max-[599px]:border-t max-[599px]:pl-0 max-[599px]:pt-3 max-[599px]:text-left rtl:min-[600px]:border-l-0 rtl:min-[600px]:border-r rtl:min-[600px]:pl-0 rtl:min-[600px]:pr-6 rtl:max-[599px]:text-right' %}
+{% set pn_thumb = 'aspect-[16/10] h-16 w-24 shrink-0 overflow-hidden rounded-[10px] border border-line bg-soft max-[480px]:h-[52px] max-[480px]:w-[78px]' %}
+{% set pn_text = 'flex min-w-0 flex-col gap-[3px]' %}
+{% set pn_sub = 'text-[.78rem] font-bold text-brand-600' %}
+{% set pn_title = 'm-0 overflow-hidden text-[.88rem] font-bold leading-[1.35] text-ink [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [display:-webkit-box] group-hover/pn:text-brand-600' %}
+{% set sidebar_card = 'rounded-[14px] border border-line bg-white px-[22px] py-6 shadow-[0_2px_8px_rgba(14,17,8,.03)] max-[480px]:rounded-xl max-[480px]:px-4 max-[480px]:py-[18px]' %}
+{% set widget_title = 'mb-5 mt-0 border-l-[3.5px] border-brand-500 pl-3 text-[1.15rem] font-extrabold leading-[1.2] text-ink rtl:border-l-0 rtl:border-r-[3.5px] rtl:pl-0 rtl:pr-3' %}
+{% set related_row = 'group/rb flex items-center gap-3.5 text-inherit no-underline [transition:transform_.15s_ease] hover:-translate-y-0.5' %}
 <span id="top"></span>
 
 <!-- ================= MAIN CONTAINER ================= -->
-<section class="blog-detail-section">
+<section class="pb-[72px] pt-6">
   <div class="wrap">
     
     <!-- Breadcrumb: Home > Blog > Category > Title -->
-    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-      <a href="/">{{ _('Home') }}</a>
-      <span class="sep">&rsaquo;</span>
-      <a href="/blog">{{ _('Blog') }}</a>
-      <span class="sep">&rsaquo;</span>
-      <a href="/blog?category={{ post.category | urlencode }}">{{ post.category }}</a>
-      <span class="sep">&rsaquo;</span>
-      <span class="current">{{ post.title }}</span>
+    <nav class="mb-2.5 mt-[22px] flex flex-wrap items-center gap-2 text-[.84rem] font-semibold text-body" aria-label="Breadcrumb">
+      <a class="{{ crumb_link }}" href="/">{{ _('Home') }}</a>
+      <span class="{{ crumb_sep }}">&rsaquo;</span>
+      <a class="{{ crumb_link }}" href="/blog">{{ _('Blog') }}</a>
+      <span class="{{ crumb_sep }}">&rsaquo;</span>
+      <a class="{{ crumb_link }}" href="/blog?category={{ post.category | urlencode }}">{{ post.category }}</a>
+      <span class="{{ crumb_sep }}">&rsaquo;</span>
+      <span class="inline-block max-w-[320px] overflow-hidden text-ellipsis whitespace-nowrap align-bottom font-bold text-ink">{{ post.title }}</span>
     </nav>
 
     <!-- 2-Column Grid (Main Article Column + Right Sidebar Widgets) -->
-    <div class="detail-page-layout">
+    <div class="mt-3.5 box-border grid w-full min-w-0 max-w-full grid-cols-[minmax(0,1fr)_minmax(0,350px)] [align-items:start] gap-12 max-[979px]:grid-cols-[minmax(0,1fr)] max-[979px]:gap-9">
       
       <!-- LEFT COLUMN: Main Article Body -->
-      <article class="detail-main-col">
+      <article class="box-border w-full min-w-0 max-w-full">
         
         <!-- Category Badge Pill -->
-        <a href="/blog?category={{ post.category | urlencode }}" class="category-badge-pill">
+        <a href="/blog?category={{ post.category | urlencode }}" class="mb-4 inline-block rounded-[6px] bg-brand-600 px-3.5 py-[5px] text-[.78rem] font-bold tracking-[.03em] text-white no-underline [transition:opacity_.15s_ease] hover:opacity-90 max-[480px]:px-3 max-[480px]:py-1 max-[480px]:text-[.74rem] rtl:text-right">
           {{ post.category }}
         </a>
 
         <!-- Main Article Headline -->
-        <h1 class="detail-title">
+        <h1 class="mb-4 mt-0 text-[clamp(2rem,3.8vw,2.75rem)] font-extrabold leading-[1.22] tracking-[-.025em] text-ink max-[480px]:mb-3.5 max-[480px]:text-[1.65rem]">
           {{ post.title }}
         </h1>
 
         <!-- Meta Info Byline Row -->
-        <div class="detail-meta-row">
+        <div class="mb-6 flex flex-wrap items-center gap-5 text-[.88rem] font-semibold text-body max-[480px]:mb-5 max-[480px]:gap-x-3.5 max-[480px]:gap-y-2 max-[480px]:text-[.82rem]">
           <!-- Published Date -->
-          <div class="meta-item">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <div class="{{ meta_item }}">
+            <svg class="shrink-0 text-body" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             <span>{{ post.published_at }}</span>
           </div>
 
           <!-- Reading Time -->
-          <div class="meta-item">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div class="{{ meta_item }}">
+            <svg class="shrink-0 text-body" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>{{ post.read_time }}</span>
           </div>
         </div>
 
         <!-- Featured Hero Cover Image -->
-        <div class="detail-cover-hero">
-          <img src="{{ post.cover_image_url }}" alt="{{ post.title }}">
+        <div class="mb-8 aspect-[16/9] overflow-hidden rounded-2xl border border-line bg-soft shadow-[0_4px_20px_rgba(14,17,8,.06)] max-[480px]:mb-[22px] max-[480px]:rounded-xl">
+          <img class="block h-full w-full object-fill" src="{{ post.cover_image_url }}" alt="{{ post.title }}">
         </div>
 
         <!-- Reviewed By Author / Expert Box Container (Rendered dynamically via JS) -->
@@ -124,67 +137,67 @@
         <div id="blog-faqs-container"></div>
 
         <!-- Social Share Row -->
-        <div class="share-section">
-          <div class="share-label">
+        <div class="mt-9 border-t border-line pt-6">
+          <div class="mb-3 text-[.88rem] font-bold text-ink">
             {{ _('Share this article') }}
           </div>
-          <div class="share-buttons-row">
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-fb" aria-label="Share on Facebook">
+          <div class="flex flex-wrap gap-2.5">
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" target="_blank" rel="noopener" class="{{ share_btn }} hover:border-brand-500 hover:text-[#1877F2]" aria-label="Share on Facebook">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
             </a>
-            <a href="https://twitter.com/intent/tweet?text={{ post.title | urlencode }}&url={{ request.url | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-tw" aria-label="Share on X (Twitter)">
+            <a href="https://twitter.com/intent/tweet?text={{ post.title | urlencode }}&url={{ request.url | urlencode }}" target="_blank" rel="noopener" class="{{ share_btn }} hover:border-black hover:text-black" aria-label="Share on X (Twitter)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             </a>
-            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ request.url | urlencode }}&title={{ post.title | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-in" aria-label="Share on LinkedIn">
+            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ request.url | urlencode }}&title={{ post.title | urlencode }}" target="_blank" rel="noopener" class="{{ share_btn }} hover:border-[#0A66C2] hover:text-[#0A66C2]" aria-label="Share on LinkedIn">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.225 0z"/></svg>
             </a>
-            <a href="https://wa.me/?text={{ (post.title ~ ' ' ~ request.url) | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-wa" aria-label="Share on WhatsApp">
+            <a href="https://wa.me/?text={{ (post.title ~ ' ' ~ request.url) | urlencode }}" target="_blank" rel="noopener" class="{{ share_btn }} hover:border-wa hover:bg-wa-hover hover:text-wa" aria-label="Share on WhatsApp">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
             </a>
-            <a href="mailto:?subject={{ post.title | urlencode }}&body={{ request.url | urlencode }}" class="share-btn btn-mail" aria-label="Share via Email">
+            <a href="mailto:?subject={{ post.title | urlencode }}&body={{ request.url | urlencode }}" class="{{ share_btn }} hover:border-[#EA4335] hover:text-[#EA4335]" aria-label="Share via Email">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
             </a>
           </div>
         </div>
 
         <!-- Previous / Next Article Navigation Card -->
-        <div class="prev-next-nav-card">
+        <div class="mt-10 grid grid-cols-[1fr_1fr] gap-6 rounded-[14px] border border-line bg-white px-5 py-4 max-[599px]:grid-cols-[1fr] max-[599px]:gap-3 max-[599px]:px-4 max-[599px]:py-3.5">
           <!-- Previous Blog -->
           {% if prev_post %}
-          <a href="{{ prev_post.url }}" class="prev-next-item">
-            <div class="prev-next-thumb">
-              <img src="{{ prev_post.cover_image_url }}" alt="{{ prev_post.title }}">
+          <a href="{{ prev_post.url }}" class="{{ pn_item }}">
+            <div class="{{ pn_thumb }}">
+              <img class="block h-full w-full object-cover object-center" src="{{ prev_post.cover_image_url }}" alt="{{ prev_post.title }}">
             </div>
-            <div class="prev-next-text">
-              <span class="prev-next-sub">&larr; {{ _('Previous Blog') }}</span>
-              <p class="prev-next-title">{{ prev_post.title }}</p>
+            <div class="{{ pn_text }}">
+              <span class="{{ pn_sub }}">&larr; {{ _('Previous Blog') }}</span>
+              <p class="{{ pn_title }}">{{ prev_post.title }}</p>
             </div>
           </a>
           {% else %}
-          <div class="prev-next-item is-disabled">
-            <div class="prev-next-text">
-              <span class="prev-next-sub">{{ _('Start of Blog') }}</span>
-              <p class="prev-next-title">{{ _('You are at the first article') }}</p>
+          <div class="{{ pn_item }} opacity-60">
+            <div class="{{ pn_text }}">
+              <span class="{{ pn_sub }}">{{ _('Start of Blog') }}</span>
+              <p class="{{ pn_title }}">{{ _('You are at the first article') }}</p>
             </div>
           </div>
           {% endif %}
 
           <!-- Next Blog -->
           {% if next_post %}
-          <a href="{{ next_post.url }}" class="prev-next-item next">
-            <div class="prev-next-text">
-              <span class="prev-next-sub">{{ _('Next Blog') }} &rarr;</span>
-              <p class="prev-next-title">{{ next_post.title }}</p>
+          <a href="{{ next_post.url }}" class="{{ pn_item }} {{ pn_next }}">
+            <div class="{{ pn_text }}">
+              <span class="{{ pn_sub }}">{{ _('Next Blog') }} &rarr;</span>
+              <p class="{{ pn_title }}">{{ next_post.title }}</p>
             </div>
-            <div class="prev-next-thumb">
-              <img src="{{ next_post.cover_image_url }}" alt="{{ next_post.title }}">
+            <div class="{{ pn_thumb }}">
+              <img class="block h-full w-full object-cover object-center" src="{{ next_post.cover_image_url }}" alt="{{ next_post.title }}">
             </div>
           </a>
           {% else %}
-          <div class="prev-next-item next is-disabled">
-            <div class="prev-next-text">
-              <span class="prev-next-sub">{{ _('End of Blog') }}</span>
-              <p class="prev-next-title">{{ _('Latest article published') }}</p>
+          <div class="{{ pn_item }} {{ pn_next }} opacity-60">
+            <div class="{{ pn_text }}">
+              <span class="{{ pn_sub }}">{{ _('End of Blog') }}</span>
+              <p class="{{ pn_title }}">{{ _('Latest article published') }}</p>
             </div>
           </div>
           {% endif %}
@@ -193,30 +206,30 @@
       </article>
 
       <!-- RIGHT COLUMN: Sidebar Widgets (Related Blogs + Categories) -->
-      <aside class="detail-sidebar">
+      <aside class="sticky top-[86px] box-border flex w-full min-w-0 max-w-full flex-col gap-7 max-[979px]:static max-[979px]:top-auto">
         
         <!-- Widget 1: Related Blogs -->
-        <div class="sidebar-card">
-          <h3 class="widget-title-accent">
+        <div class="{{ sidebar_card }}">
+          <h3 class="{{ widget_title }}">
             {{ _('Related Blogs') }}
           </h3>
           
-          <div class="related-blogs-list">
+          <div class="flex flex-col gap-[18px]">
             {% if related_posts and related_posts | length > 0 %}
               {% for rp in related_posts %}
-              <a href="{{ rp.url }}" class="related-blog-row">
-                <div class="related-blog-thumb">
-                  <img src="{{ rp.cover_image_url }}" alt="{{ rp.title }}">
+              <a href="{{ rp.url }}" class="{{ related_row }}">
+                <div class="aspect-[16/10] h-16 w-24 shrink-0 overflow-hidden rounded-[10px] border border-line bg-soft">
+                  <img class="block h-full w-full object-cover object-center [transition:transform_.25s_ease] group-hover/rb:scale-[1.06]" src="{{ rp.cover_image_url }}" alt="{{ rp.title }}">
                 </div>
-                <div class="related-blog-content">
-                  <h4 class="related-blog-title">{{ rp.title }}</h4>
-                  <span class="related-blog-date">{{ rp.published_at }}</span>
+                <div class="flex min-w-0 flex-col gap-1">
+                  <h4 class="m-0 overflow-hidden text-[.88rem] font-bold leading-[1.35] text-ink [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [display:-webkit-box] [transition:color_.15s_ease] group-hover/rb:text-brand-600">{{ rp.title }}</h4>
+                  <span class="text-[.78rem] font-semibold text-body">{{ rp.published_at }}</span>
                 </div>
               </a>
               {% endfor %}
             {% else %}
               <!-- Fallback related items -->
-              <a href="/blog" class="related-blog-row">
+              <a href="/blog" class="{{ related_row }}">
                 <P>{{ _('No related blogs found. Explore our blog for more tyre care tips and guides.') }}</P>
               </a>
             {% endif %}
@@ -224,16 +237,16 @@
         </div>
 
         <!-- Widget 2: Categories -->
-        <div class="sidebar-card">
-          <h3 class="widget-title-accent">
+        <div class="{{ sidebar_card }}">
+          <h3 class="{{ widget_title }}">
             {{ _('Categories') }}
           </h3>
 
-          <div class="sidebar-cat-list">
+          <div class="flex flex-col gap-3">
             {% for cat in categories %}
-            <a href="/blog?category={{ cat.name | urlencode }}" class="sidebar-cat-row">
-              <span class="sidebar-cat-name">{{ cat.name }}</span>
-              <span class="sidebar-cat-count">{{ cat.count }}</span>
+            <a href="/blog?category={{ cat.name | urlencode }}" class="flex items-center justify-between px-0 py-1.5 text-[.92rem] font-semibold text-ink no-underline [transition:color_.15s_ease] hover:text-brand-600">
+              <span>{{ cat.name }}</span>
+              <span class="rounded-[100px] bg-[#f1f4ee] px-2.5 py-0.5 text-[.78rem] font-bold text-body">{{ cat.count }}</span>
             </a>
             {% endfor %}
           </div>
@@ -292,22 +305,22 @@
           const dateText = dateTpl.replace('{date}', reviewedDate);
 
           reviewerContainer.innerHTML = `
-            <div class="reviewed-by-card">
-              <div class="reviewed-by-badge-avatar">
+            <div class="mb-8 mt-0 flex items-start gap-[18px] rounded-[14px] border border-line bg-white px-6 py-5 shadow-[0_2px_12px_rgba(14,17,8,0.03)] max-[540px]:gap-3.5 max-[540px]:px-[18px] max-[540px]:py-4">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[1.05rem] font-extrabold tracking-[.02em] text-white max-[540px]:h-[42px] max-[540px]:w-[42px] max-[540px]:text-[.95rem]">
                 <span>${initials}</span>
               </div>
-              <div class="reviewed-by-content">
-                <div class="reviewed-by-top">
-                  <div class="reviewed-by-headings">
-                    <span class="reviewed-by-label">${labelText}</span>
-                    <h4 class="reviewed-by-name">${name}</h4>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-start justify-between gap-3 max-[540px]:flex-col max-[540px]:gap-1.5">
+                  <div class="flex flex-col">
+                    <span class="mb-0.5 text-[.72rem] font-extrabold uppercase tracking-[.08em] text-[#94A3B8]">${labelText}</span>
+                    <h4 class="m-0 text-[1.12rem] font-extrabold leading-[1.25] text-ink">${name}</h4>
                   </div>
-                  <div class="reviewed-by-date-badge">
+                  <div class="inline-flex items-center whitespace-nowrap rounded-[100px] border border-brand-300 bg-soft px-3.5 py-1 text-[.76rem] font-bold text-brand-600">
                     <span>${dateText}</span>
                   </div>
                 </div>
-                <p class="reviewed-by-role">${role}</p>
-                <p class="reviewed-by-bio">${bio}</p>
+                <p class="mb-1.5 mt-1 text-[.88rem] font-bold text-brand-500">${role}</p>
+                <p class="m-0 text-[.88rem] leading-[1.55] text-[#475569]">${bio}</p>
               </div>
             </div>
           `;
@@ -339,16 +352,16 @@
             const aText = escapeHtml(faq.answer || '');
 
             itemsHtml += `
-              <div class="faq-item ${isFirst ? 'active' : ''}">
-                <button type="button" class="faq-question-btn" aria-expanded="${isFirst ? 'true' : 'false'}">
-                  <span class="faq-q-text">${qText}</span>
-                  <span class="faq-chevron-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              <div class="faq-item group/fi mb-0 overflow-hidden rounded-[14px] border border-line bg-black/5 shadow-[0_1px_3px_rgba(15,23,42,0.04),0_2px_6px_-1px_rgba(15,23,42,0.03)] ![transform:none] [-webkit-tap-highlight-color:transparent] [transition:border-color_0.3s_ease,box-shadow_0.3s_ease,background-color_0.3s_ease] hover:shadow-[0_4px_12px_-2px_rgba(15,23,42,0.06)] [&.active]:border-brand-500 [&.active]:bg-soft [&.active]:shadow-[0_10px_25px_-5px_rgba(75,35,123,0.12),0_4px_10px_-2px_rgba(75,35,123,0.05)] ${isFirst ? 'active' : ''}">
+                <button type="button" class="faq-question-btn flex w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent bg-none px-5 py-4 text-left text-[1rem] font-bold text-ink [transition:color_0.25s_ease] group-[.active]/fi:text-brand-600 rtl:text-right" aria-expanded="${isFirst ? 'true' : 'false'}">
+                  <span>${qText}</span>
+                  <span class="pointer-events-none ms-4 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-line text-[#475569] [transition:background-color_0.3s_ease,color_0.3s_ease] group-[.active]/fi:bg-soft group-[.active]/fi:text-brand-600 max-[640px]:ms-2.5">
+                    <svg class="block h-[18px] w-[18px] rotate-0 [transition:transform_0.3s_cubic-bezier(0.16,1,0.3,1)] group-[.active]/fi:rotate-180 max-[640px]:h-4 max-[640px]:w-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                   </span>
                 </button>
-                <div class="faq-answer-panel">
-                  <div class="faq-answer-inner">
-                    <div class="faq-answer-content">${aText}</div>
+                <div class="grid grid-rows-[0fr] gap-[normal] px-5 py-0 [transition:grid-template-rows_0.35s_cubic-bezier(0.4,0,0.2,1)] group-[.active]/fi:grid-rows-[1fr] group-[.active]/fi:pb-[18px]">
+                  <div class="min-h-0 -translate-y-1 overflow-hidden opacity-0 [transition:opacity_0.3s_ease,transform_0.3s_ease] group-[.active]/fi:translate-y-0 group-[.active]/fi:opacity-100">
+                    <div class="border-t border-dashed border-line pt-3.5 text-[.95rem] leading-[1.7] text-[#475569]">${aText}</div>
                   </div>
                 </div>
               </div>
@@ -356,11 +369,11 @@
           });
 
           faqsContainer.innerHTML = `
-            <div class="blog-faqs-wrap">
-              <div class="blog-faqs-head">
-                <h3 class="blog-faqs-title">${sectionTitle}</h3>
+            <div class="mx-0 my-8 rounded-[18px] border border-line bg-white p-[clamp(22px,3.5vw,36px)] shadow-[0_2px_14px_rgba(14,17,8,0.03)]">
+              <div class="mb-[22px]">
+                <h3 class="m-0 text-[clamp(1.25rem,2.4vw,1.65rem)] font-extrabold leading-[1.25] text-ink">${sectionTitle}</h3>
               </div>
-              <div class="blog-faqs-accordion">
+              <div class="flex flex-col gap-3">
                 ${itemsHtml}
               </div>
             </div>

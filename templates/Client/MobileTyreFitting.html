@@ -26,73 +26,127 @@
 {% endblock %}
 
 {% block content %}
-<!-- .page-mobile-tyre-fitting scopes this page's rules in static/css/page.css -->
-<div class="page-mobile-tyre-fitting" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
-<div class="mtf-page">
+{#- Shared class strings (were the .page-mobile-tyre-fitting rules in static/css/page.css).
+    Kept class names are JS hooks: the FAQ accordion script (mtf-accordion-*), the GSAP
+    entrance/scroll animations and the 3D tilt hover (mtf-hero-*, mtf-trust-pill, mtf-step-card,
+    mtf-steps-grid, mtf-carry-item(s-grid), mtf-pricing-card(s-row), mtf-check-row,
+    mtf-coverage-checklist, mtf-area-city-card, mtf-areas-layout). -#}
+{% set wrap = 'mx-auto w-full max-w-[1220px] px-6' %}
+{% set section = 'relative py-[68px]' %}
+{% set badge_pill = 'mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#D8B4FE] bg-[#F3E8FF] px-3.5 py-[5px] text-[.76rem] font-extrabold uppercase tracking-[.08em] text-brand-500' %}
+{% set h2_base = 'text-[clamp(1.85rem,3.2vw,2.35rem)] font-extrabold leading-[1.22] tracking-[-.025em] text-[#240B3A]' %}
+{% set sub_text = 'max-w-[720px] text-[1.02rem] leading-[1.65] text-muted' %}
+{% set card_shadow = 'shadow-[0_4px_20px_-2px_rgba(42,9,71,0.06)]' %}
+{% set card_hover = 'hover:border-[#CB93FD] hover:shadow-[0_16px_36px_-6px_rgba(42,9,71,0.12)]' %}
+{% set hero_btn = 'inline-flex items-center gap-2.5 rounded-full px-[26px] py-[13px] text-[.96rem] font-bold no-underline will-change-transform [transition:all_.3s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 max-[640px]:justify-center' %}
+{% set trust_pill = 'mtf-trust-pill flex min-w-0 flex-[1_1_0px] items-center gap-1.5 text-[.72rem] font-semibold leading-[1.22] tracking-[-.01em] text-white max-[640px]:flex-none max-[640px]:text-[.78rem]' %}
+{% set trust_icon = 'flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-white/40 bg-white/[.14] text-white max-[640px]:h-[30px] max-[640px]:w-[30px] [&_svg]:h-[58%] [&_svg]:w-[58%]' %}
+{% set step_card = 'mtf-step-card group/sc relative flex flex-col items-center rounded-[18px] border border-line bg-white px-[22px] pb-7 pt-[34px] text-center ' ~ card_shadow ~ ' [transition:all_.35s_cubic-bezier(0.16,1,0.3,1)] [will-change:transform,box-shadow] hover:-translate-y-1.5 ' ~ card_hover %}
+{% set step_chip = 'absolute left-1/2 top-[-15px] flex h-[30px] w-[30px] -translate-x-1/2 items-center justify-center rounded-full border-2 border-white bg-[#6902C7] text-[.78rem] font-extrabold text-white shadow-[0_4px_10px_rgba(105,2,199,0.35)]' %}
+{% set step_head = 'mb-3 flex w-full items-center gap-3.5' %}
+{% set step_icon = 'mb-0 flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full [transition:transform_.3s_ease] group-hover/sc:scale-110' %}
+{% set step_icon_green = step_icon ~ ' bg-[#DCFCE7] text-[#10B981]' %}
+{% set step_icon_blue = step_icon ~ ' bg-[#F3E8FF] text-[#6902C7]' %}
+{% set step_title = 'm-0 text-left text-[1.06rem] font-extrabold leading-[1.3] text-[#240B3A]' %}
+{% set step_desc = 'm-0 w-full text-left text-[.88rem] leading-[1.6] text-muted' %}
+{% set carry_item = 'mtf-carry-item group/ci flex items-start gap-3.5 rounded-2xl border border-line bg-white px-[18px] py-5 ' ~ card_shadow ~ ' [transition:all_.3s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ' ~ card_hover %}
+{% set carry_icon = 'flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[#F3E8FF] text-[#6902C7] [transition:all_.25s_ease] group-hover/ci:bg-[#6902C7] group-hover/ci:text-white' %}
+{% set carry_title = 'mb-1 text-[.96rem] font-extrabold leading-[1.3] text-[#240B3A]' %}
+{% set carry_desc = 'm-0 text-[.82rem] leading-[1.5] text-muted' %}
+{% set script_font = "[font-family:'Caveat',cursive] font-bold leading-[1.15]" %}
+{% set photo_img = 'block h-full max-h-[420px] min-h-[380px] w-full object-cover [transition:transform_.5s_ease]' %}
+{% set pricing_card = 'mtf-pricing-card flex h-full flex-col rounded-[18px] border border-[#E9D5FF] bg-white px-[18px] py-[22px] ' ~ card_shadow ~ ' [transition:all_.3s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ' ~ card_hover %}
+{% set pricing_icon = 'mb-3.5 flex h-10 w-10 items-center justify-center rounded-full bg-[#F3E8FF] text-[#6902C7]' %}
+{% set pricing_title = 'mb-2 flex min-h-[2.6em] items-start text-[1.05rem] font-extrabold leading-[1.3] text-[#240B3A]' %}
+{% set pricing_desc = 'm-0 flex-1 text-[.82rem] leading-[1.55] text-muted' %}
+{% set check_row = 'mtf-check-row flex items-start gap-4 border-b border-[#F1F5F9] px-[22px] py-[18px] [transition:background_.2s_ease] last:border-b-0 hover:bg-black/5' %}
+{% set status_icon = 'mt-0.5 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full' %}
+{% set check_content = '[&_h4]:mx-0 [&_h4]:mb-1 [&_h4]:mt-0 [&_h4]:text-[.95rem] [&_h4]:font-extrabold [&_h4]:text-[#240B3A] [&_p]:m-0 [&_p]:text-[.85rem] [&_p]:leading-[1.5] [&_p]:text-muted' %}
+{% set city_card = 'mtf-area-city-card flex flex-col rounded-[18px] border border-line bg-white px-[22px] py-[26px] ' ~ card_shadow ~ ' [transition:all_.3s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ' ~ card_hover %}
+{% set city_header = 'mb-5 flex items-center gap-3' %}
+{% set city_icon = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F3E8FF] text-[#6902C7]' %}
+{% set city_title = 'm-0 text-[1.15rem] font-extrabold text-[#240B3A]' %}
+{% set locations = 'mb-4 grid grid-cols-[1fr_1fr] gap-x-3.5 gap-y-2.5 max-[640px]:grid-cols-[1fr]' %}
+{% set location_item = 'flex items-center gap-2 text-[.86rem] font-semibold text-[#475569] [&_svg]:shrink-0 [&_svg]:text-[#6902C7]' %}
+{% set more_areas = 'mt-auto inline-block text-[.86rem] font-bold text-[#6902C7] no-underline [transition:color_.2s_ease] hover:text-[#5603A1] hover:underline' %}
+{% set side_btn = 'inline-flex w-full items-center justify-center gap-2 rounded-full text-white no-underline [transition:all_.25s_ease] hover:-translate-y-0.5' %}
+{% set side_wa = side_btn ~ ' mb-2.5 bg-[#10B981] font-bold shadow-[0_6px_16px_rgba(16,185,129,0.35)] hover:bg-[#059669]' %}
+{% set side_call = 'inline-flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#CBD5E1] bg-white font-bold text-[#2A0947] no-underline [transition:all_.25s_ease] hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#7C3AED] hover:text-white hover:shadow-[0_8px_22px_-4px_rgba(124,58,237,0.38)]' %}
+{% set side_box_icon = 'mb-3.5 flex items-center justify-center rounded-full text-[#6902C7]' %}
+{% set side_box_title = 'mb-2 font-extrabold text-[#240B3A]' %}
+{% set side_box_desc = 'leading-[1.55] text-muted' %}
+{% set acc_item = 'mtf-accordion-item group/acc overflow-hidden rounded-[14px] border border-line bg-white ' ~ card_shadow ~ ' [transition:all_.25s_ease] [&.active]:border-[#CB93FD] [&.active]:shadow-[0_6px_20px_-2px_rgba(105,2,199,0.1)]' %}
+{% set acc_btn = 'mtf-accordion-btn flex w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent px-5 py-[18px] text-left text-[.98rem] font-bold leading-[1.35] text-[#240B3A] [transition:color_.2s_ease] hover:text-[#6902C7]' %}
+{% set acc_chevron = 'flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[rgba(107,0,204,0.16)] text-[#6902C7] [transition:transform_.3s_cubic-bezier(0.16,1,0.3,1),background_.25s_ease] group-[.active]/acc:rotate-180 group-[.active]/acc:bg-[#6902C7] group-[.active]/acc:text-white' %}
+{% set acc_content = 'mtf-accordion-content overflow-hidden [transition:max-height_.35s_cubic-bezier(0.16,1,0.3,1)]' %}
+{% set acc_body = 'px-5 pb-5 pt-0 text-[.9rem] leading-[1.65] text-[#475569]' %}
+{% set h2 = h2_base ~ ' mb-3' %}
+<div {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
+<div class="overflow-x-hidden bg-white text-[#475569] [font-family:'Plus_Jakarta_Sans',system-ui,-apple-system,sans-serif]">
 
   <!-- ========================================================================
        1. HERO SECTION
        ======================================================================== -->
-  <section class="mtf-hero" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}'); background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('{{ page.banner_image }}') !important;"{% endif %}>
-    <div class="mtf-wrap">
+  <section class="relative min-h-[560px] overflow-hidden bg-[#300259] bg-[linear-gradient(to_right,#2C0054_0%,#42017D_28%,rgba(66,1,125,0.92)_42%,rgba(66,1,125,0.25)_58%,transparent_72%),var(--tv-hero-custom-bg,url('/static/assets/images/mobile-fitting-hero-panoramic.jpg?v=2'))] bg-cover bg-[position:85%_center] bg-no-repeat pb-[74px] pt-6 text-white after:pointer-events-none after:absolute after:bottom-[-60px] after:left-[-60px] after:z-[2] after:h-[240px] after:w-[240px] after:rounded-full after:bg-[radial-gradient(circle,rgba(105,2,199,0.35)_0%,transparent_70%)] after:content-[''] max-[1024px]:min-h-[auto] max-[1024px]:bg-[linear-gradient(to_bottom,#2C0054_0%,rgba(66,1,125,0.92)_50%,rgba(66,1,125,0.85)_100%),var(--tv-hero-custom-bg,url('/static/assets/images/mobile-fitting-hero-panoramic.jpg?v=2'))] max-[1024px]:bg-right" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}'); background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('{{ page.banner_image }}') !important;"{% endif %}>
+    <div class="mx-auto w-full max-w-[1360px] px-6">
       <!-- Breadcrumb -->
-      <nav class="mtf-breadcrumb" aria-label="Breadcrumb">
+      <nav class="relative z-[5] mb-6 flex items-center gap-2 text-[.85rem] text-white/[.78] [&_a]:text-white/[.88] [&_a]:no-underline [&_a]:[transition:color_.2s_ease] [&_a:hover]:text-white [&_a:hover]:underline" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span>&rsaquo;</span>
         <span>Mobile Tyre Fitting in Dubai and Abu Dhabi</span>
       </nav>
 
-      <div class="mtf-hero-grid">
+      <div class="relative z-[5] grid grid-cols-[minmax(480px,620px)_1fr] items-center gap-10 max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-8">
         <!-- Left Column: Copy & Actions -->
         <div>
-          <div class="mtf-hero-badge">
+          <div class="mtf-hero-badge mb-[18px] inline-flex items-center gap-2 rounded-full border border-white/[.28] bg-[#42017D] px-3.5 py-1.5 text-[.76rem] font-extrabold uppercase tracking-[.08em] text-white shadow-none backdrop-blur-[10px] [text-shadow:none]">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>DOORSTEP TYRE SERVICE</span>
           </div>
 
-          <h1 class="mtf-hero-title">
-            Mobile fitting.<br><span class="mtf-hero-title-accent">At your doorstep in Dubai &amp; Abu Dhabi.</span>
+          <h1 class="mtf-hero-title mb-[18px] !flex !flex-col text-[clamp(2.3rem,3.8vw,3.4rem)] font-extrabold leading-[1.14] tracking-[-.025em] !text-white ![-webkit-text-fill-color:#fff] max-[640px]:text-[2rem] [&_*]:!flex [&_*]:!flex-col [&_*]:!text-white [&_*]:![-webkit-text-fill-color:#fff]">
+            Mobile fitting.<br><span>At your doorstep in Dubai &amp; Abu Dhabi.</span>
           </h1>
 
-          <p class="mtf-hero-desc">
+          <p class="mtf-hero-desc mb-8 max-w-[530px] text-[1.02rem] leading-[1.68] text-white/[.92]">
             We come to you! Get professional tyre fitting at your home, office or anywhere in Dubai and Abu Dhabi. Send your tyre size and location on WhatsApp for a confirmed price and book a time that suits you &mdash; no garage queues, no wasted time.
           </p>
 
-          <div class="mtf-hero-actions">
-            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20book%20mobile%20tyre%20fitting%20at%20my%20location." target="_blank" rel="noopener" class="btn-hero-wa">
+          <div class="mtf-hero-actions mb-9 flex flex-wrap items-center gap-4 max-[640px]:flex-col max-[640px]:items-stretch">
+            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20book%20mobile%20tyre%20fitting%20at%20my%20location." target="_blank" rel="noopener" class="{{ hero_btn }} bg-[#00D664] text-white shadow-[0_10px_24px_-3px_rgba(0,214,100,0.45)] hover:bg-[#05BE5A] hover:shadow-[0_14px_28px_-3px_rgba(0,214,100,0.6)]">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
               <span>WhatsApp for Mobile Fitting</span>
-              <svg class="btn-hero-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+              <svg class="shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
             </a>
-            <a href="{{ compyinfo.phone_url }}" class="btn-hero-call">
+            <a href="{{ compyinfo.phone_url }}" class="{{ hero_btn }} bg-white text-[#290B45] shadow-[0_8px_24px_-4px_rgba(0,0,0,0.18)] hover:text-brand-500 hover:shadow-[0_14px_28px_-4px_rgba(255,255,255,0.35),0_6px_18px_rgba(0,0,0,0.25)]">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
               <span>{{ compyinfo.phone_number }}</span>
-              <svg class="btn-hero-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+              <svg class="shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
             </a>
           </div>
 
           <!-- Trust Badges (4 items) -->
-          <div class="mtf-hero-trust">
-            <div class="mtf-trust-pill">
-              <span class="mtf-trust-pill-icon">
+          <div class="mtf-hero-trust flex w-full flex-nowrap items-start gap-2.5 max-[640px]:grid max-[640px]:grid-cols-[1fr_1fr] max-[640px]:[align-items:start] max-[640px]:gap-x-3.5 max-[640px]:gap-y-4">
+            <div class="{{ trust_pill }}">
+              <span class="{{ trust_icon }}">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </span>
               <span>Trusted & certified technicians</span>
             </div>
-            <div class="mtf-trust-pill">
-              <span class="mtf-trust-pill-icon">
+            <div class="{{ trust_pill }}">
+              <span class="{{ trust_icon }}">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               </span>
               <span>Same-day doorstep service</span>
             </div>
-            <div class="mtf-trust-pill">
-              <span class="mtf-trust-pill-icon">
+            <div class="{{ trust_pill }}">
+              <span class="{{ trust_icon }}">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               </span>
               <span>Full Dubai & Abu Dhabi coverage</span>
             </div>
-            <div class="mtf-trust-pill">
-              <span class="mtf-trust-pill-icon">
+            <div class="{{ trust_pill }}">
+              <span class="{{ trust_icon }}">
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
               </span>
               <span>No hidden charges</span>
@@ -107,65 +161,65 @@
   <!-- ========================================================================
        2. HOW MOBILE TYRE FITTING WORKS (SIMPLE STEPS)
        ======================================================================== -->
-  <section class="mtf-section">
-    <div class="mtf-wrap">
-      <div class="tvi-0a24f8fb">
-        <span class="mtf-badge-pill">SIMPLE STEPS</span>
-        <h2 class="mtf-h2">How mobile tyre fitting works</h2>
-        <p class="mtf-sub-text tvi-2d92f77e">
+  <section class="{{ section }}">
+    <div class="{{ wrap }}">
+      <div class="mb-10 text-center">
+        <span class="{{ badge_pill }}">SIMPLE STEPS</span>
+        <h2 class="{{ h2 }}">How mobile tyre fitting works</h2>
+        <p class="{{ sub_text }} mx-auto my-0">
           Getting new tyres has never been easier. Follow these 4 simple steps and we'll take care of the rest.
         </p>
       </div>
 
-      <div class="mtf-steps-wrapper">
-        <div class="mtf-steps-line"></div>
-        <div class="mtf-steps-grid">
+      <div class="relative mt-9">
+        <div class="absolute left-[12%] right-[12%] top-[62px] z-[1] h-0.5 border-t-2 border-dashed border-[#DDBAFD] max-[1024px]:hidden"></div>
+        <div class="mtf-steps-grid relative z-[2] grid grid-cols-[repeat(4,1fr)] gap-6 max-[1024px]:grid-cols-[repeat(2,1fr)] max-[1024px]:gap-5 max-[640px]:grid-cols-[1fr]">
           <!-- Step 1 -->
-          <div class="mtf-step-card">
-            <div class="mtf-step-number-chip">01</div>
-            <div class="card-head" style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px; width: 100%;">
-              <div class="mtf-step-icon-wrap mtf-step-icon-green" style="margin-bottom: 0; flex-shrink: 0;">
+          <div class="{{ step_card }}">
+            <div class="{{ step_chip }}">01</div>
+            <div class="{{ step_head }}">
+              <div class="{{ step_icon_green }}">
                 <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
               </div>
-              <h3 class="mtf-step-title" style="margin: 0; text-align: left; line-height: 1.3;">Send your tyre size</h3>
+              <h3 class="{{ step_title }}">Send your tyre size</h3>
             </div>
-            <p class="mtf-step-desc" style="text-align: left; width: 100%;">Share your tyre size, vehicle model and location on WhatsApp or call us.</p>
+            <p class="{{ step_desc }}">Share your tyre size, vehicle model and location on WhatsApp or call us.</p>
           </div>
 
           <!-- Step 2 -->
-          <div class="mtf-step-card">
-            <div class="mtf-step-number-chip">02</div>
-            <div class="card-head" style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px; width: 100%;">
-              <div class="mtf-step-icon-wrap mtf-step-icon-blue" style="margin-bottom: 0; flex-shrink: 0;">
+          <div class="{{ step_card }}">
+            <div class="{{ step_chip }}">02</div>
+            <div class="{{ step_head }}">
+              <div class="{{ step_icon_blue }}">
                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               </div>
-              <h3 class="mtf-step-title" style="margin: 0; text-align: left; line-height: 1.3;">Drop a location pin</h3>
+              <h3 class="{{ step_title }}">Drop a location pin</h3>
             </div>
-            <p class="mtf-step-desc" style="text-align: left; width: 100%;">Send us your exact location (home, office or roadside).</p>
+            <p class="{{ step_desc }}">Send us your exact location (home, office or roadside).</p>
           </div>
 
           <!-- Step 3 -->
-          <div class="mtf-step-card">
-            <div class="mtf-step-number-chip">03</div>
-            <div class="card-head" style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px; width: 100%;">
-              <div class="mtf-step-icon-wrap mtf-step-icon-blue" style="margin-bottom: 0; flex-shrink: 0;">
+          <div class="{{ step_card }}">
+            <div class="{{ step_chip }}">03</div>
+            <div class="{{ step_head }}">
+              <div class="{{ step_icon_blue }}">
                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               </div>
-              <h3 class="mtf-step-title" style="margin: 0; text-align: left; line-height: 1.3;">Confirm time slot</h3>
+              <h3 class="{{ step_title }}">Confirm time slot</h3>
             </div>
-            <p class="mtf-step-desc" style="text-align: left; width: 100%;">We will confirm availability and reach you at your convenient time.</p>
+            <p class="{{ step_desc }}">We will confirm availability and reach you at your convenient time.</p>
           </div>
 
           <!-- Step 4 -->
-          <div class="mtf-step-card">
-            <div class="mtf-step-number-chip">04</div>
-            <div class="card-head" style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px; width: 100%;">
-              <div class="mtf-step-icon-wrap mtf-step-icon-blue" style="margin-bottom: 0; flex-shrink: 0;">
+          <div class="{{ step_card }}">
+            <div class="{{ step_chip }}">04</div>
+            <div class="{{ step_head }}">
+              <div class="{{ step_icon_blue }}">
                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
               </div>
-              <h3 class="mtf-step-title" style="margin: 0; text-align: left; line-height: 1.3;">Fitted on the spot</h3>
+              <h3 class="{{ step_title }}">Fitted on the spot</h3>
             </div>
-            <p class="mtf-step-desc" style="text-align: left; width: 100%;">Our expert technicians arrives, fits your tyres and gets you back on the road safely.</p>
+            <p class="{{ step_desc }}">Our expert technicians arrives, fits your tyres and gets you back on the road safely.</p>
           </div>
         </div>
       </div>
@@ -175,93 +229,93 @@
   <!-- ========================================================================
        3. WHAT OUR VANS CARRY (ON-THE-GO SERVICE)
        ======================================================================== -->
-  <section class="mtf-section tvi-134e3785">
-    <div class="mtf-wrap">
+  <section class="relative pb-[68px] pt-5">
+    <div class="{{ wrap }}">
       <div>
-        <span class="mtf-badge-pill">ON-THE-GO SERVICE</span>
-        <h2 class="mtf-h2">What our vans carry</h2>
-        <p class="mtf-sub-text">
+        <span class="{{ badge_pill }}">ON-THE-GO SERVICE</span>
+        <h2 class="{{ h2 }}">What our vans carry</h2>
+        <p class="{{ sub_text }}">
           Our fully-equipped mobile tyre fitting vans carry everything needed to service your vehicle at your location. We use professional equipment to ensure the same quality as a garage, with the convenience of our doorstep service.
         </p>
       </div>
 
-      <div class="mtf-carry-grid-layout">
+      <div class="mt-8 grid grid-cols-[1.15fr_0.85fr] items-center gap-9 max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-8">
         <!-- Left: 6 Equipment Cards (2 cols x 3 rows) -->
-        <div class="mtf-carry-items-grid">
+        <div class="mtf-carry-items-grid grid grid-cols-[repeat(2,1fr)] gap-4 max-[640px]:grid-cols-[1fr]">
           <!-- 1 -->
-          <div class="mtf-carry-item">
-            <div class="mtf-carry-icon">
+          <div class="{{ carry_item }}">
+            <div class="{{ carry_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.5"></circle><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
             </div>
             <div>
-              <h3 class="mtf-carry-item-title">Tyre changer</h3>
-              <p class="mtf-carry-item-desc">Professional equipment for all tyre sizes</p>
+              <h3 class="{{ carry_title }}">Tyre changer</h3>
+              <p class="{{ carry_desc }}">Professional equipment for all tyre sizes</p>
             </div>
           </div>
 
           <!-- 2 -->
-          <div class="mtf-carry-item">
-            <div class="mtf-carry-icon">
+          <div class="{{ carry_item }}">
+            <div class="{{ carry_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="2.5"></circle><path d="M12 2a10 10 0 0 1 10 10M12 12l7 7M12 12l-7-7M12 12l-7 7M12 12l7-7"/></svg>
             </div>
             <div>
-              <h3 class="mtf-carry-item-title">On-site wheel balancer</h3>
-              <p class="mtf-carry-item-desc">Ensures smooth and safe driving</p>
+              <h3 class="{{ carry_title }}">On-site wheel balancer</h3>
+              <p class="{{ carry_desc }}">Ensures smooth and safe driving</p>
             </div>
           </div>
 
           <!-- 3 -->
-          <div class="mtf-carry-item">
-            <div class="mtf-carry-icon">
+          <div class="{{ carry_item }}">
+            <div class="{{ carry_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </div>
             <div>
-              <h3 class="mtf-carry-item-title">Calibrated torque wrench</h3>
-              <p class="mtf-carry-item-desc">Proper wheel fitting as per manufacturer specifications</p>
+              <h3 class="{{ carry_title }}">Calibrated torque wrench</h3>
+              <p class="{{ carry_desc }}">Proper wheel fitting as per manufacturer specifications</p>
             </div>
           </div>
 
           <!-- 4 -->
-          <div class="mtf-carry-item">
-            <div class="mtf-carry-icon">
+          <div class="{{ carry_item }}">
+            <div class="{{ carry_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"></rect><rect x="8" y="7" width="8" height="14" rx="2"></rect><line x1="12" y1="11" x2="12" y2="17"></line></svg>
             </div>
             <div>
-              <h3 class="mtf-carry-item-title">New valves & fittings</h3>
-              <p class="mtf-carry-item-desc">High quality valves and accessories</p>
+              <h3 class="{{ carry_title }}">New valves & fittings</h3>
+              <p class="{{ carry_desc }}">High quality valves and accessories</p>
             </div>
           </div>
 
           <!-- 5 -->
-          <div class="mtf-carry-item">
-            <div class="mtf-carry-icon">
+          <div class="{{ carry_item }}">
+            <div class="{{ carry_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5M11 19h8.2a1.8 1.8 0 0 0 1.58-1 1.8 1.8 0 0 0 0-1.8l-4-7M15.5 4.5l-4-4-4 4M11.5 2v7.5"/></svg>
             </div>
             <div>
-              <h3 class="mtf-carry-item-title">Space for your old tyres</h3>
-              <p class="mtf-carry-item-desc">We take away your old tyres for safe disposal</p>
+              <h3 class="{{ carry_title }}">Space for your old tyres</h3>
+              <p class="{{ carry_desc }}">We take away your old tyres for safe disposal</p>
             </div>
           </div>
 
           <!-- 6 -->
-          <div class="mtf-carry-item">
-            <div class="mtf-carry-icon">
+          <div class="{{ carry_item }}">
+            <div class="{{ carry_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <div>
-              <h3 class="mtf-carry-item-title">Full safety equipment</h3>
-              <p class="mtf-carry-item-desc">Trained staff with safety gear</p>
+              <h3 class="{{ carry_title }}">Full safety equipment</h3>
+              <p class="{{ carry_desc }}">Trained staff with safety gear</p>
             </div>
           </div>
         </div>
 
         <!-- Right: Technician Action Photograph with script overlay -->
-        <div class="mtf-tech-card">
-          <div class="mtf-tech-script-overlay">
-            <span class="mtf-script-font tvi-5792f345">Professional Service</span><br>
-            <span class="mtf-script-font tvi-83526924">At Your Location</span>
+        <div class="group/tc relative overflow-hidden rounded-[20px] border border-line shadow-[0_16px_36px_-6px_rgba(42,9,71,0.12)]">
+          <div class="absolute left-5 top-5 -rotate-3 rounded-[14px] border border-white/60 bg-white/[.92] px-[18px] py-2 text-[#2A0947] shadow-[0_4px_16px_rgba(0,0,0,0.12)] backdrop-blur-[8px]">
+            <span class="{{ script_font }} text-[1.85rem] text-[#6902C7]">Professional Service</span><br>
+            <span class="{{ script_font }} text-[1.45rem] text-[#2A0B47]">At Your Location</span>
           </div>
-          <img src="/static/assets/images/mobile-fitting-technician.webp" alt="Certified technician torqueing vehicle tyre beside mobile fitting van" class="mtf-tech-img">
+          <img src="/static/assets/images/mobile-fitting-technician.webp" alt="Certified technician torqueing vehicle tyre beside mobile fitting van" class="{{ photo_img }} group-hover/tc:scale-[1.02]">
         </div>
       </div>
     </div>
@@ -270,61 +324,61 @@
   <!-- ========================================================================
        4. WHAT MOBILE FITTING COSTS (TRANSPARENT PRICING)
        ======================================================================== -->
-  <section class="mtf-section mtf-section-light">
-    <div class="mtf-wrap">
+  <section class="{{ section }} bg-[rgba(107,0,204,0.16)]">
+    <div class="{{ wrap }}">
       <div>
-        <span class="mtf-badge-pill">TRANSPARENT PRICING</span>
-        <h2 class="mtf-h2">What mobile fitting costs</h2>
-        <p class="mtf-sub-text">
+        <span class="{{ badge_pill }}">TRANSPARENT PRICING</span>
+        <h2 class="{{ h2 }}">What mobile fitting costs</h2>
+        <p class="{{ sub_text }}">
           Our mobile tyre fitting prices are competitive and transparent. The final cost depends on your vehicle type, tyre size and location. There are no hidden charges.
         </p>
       </div>
 
-      <div class="mtf-pricing-layout">
+      <div class="mt-7 grid grid-cols-[1.15fr_0.85fr] items-center gap-10 max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-8">
         <!-- Left: 3 Pricing Cards + Button -->
         <div>
-          <div class="mtf-pricing-cards-row">
+          <div class="mtf-pricing-cards-row mb-7 grid grid-cols-[repeat(3,1fr)] gap-4 max-[1024px]:grid-cols-[1fr]">
             <!-- Card 1 -->
-            <div class="mtf-pricing-card">
-              <div class="mtf-pricing-card-icon">
+            <div class="{{ pricing_card }}">
+              <div class="{{ pricing_icon }}">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
               </div>
-              <h3 class="mtf-pricing-card-title"> fitting</h3>
-              <p class="mtf-pricing-card-desc"> fitting on selected tyres purchased from TyresVision.</p>
+              <h3 class="{{ pricing_title }}"> fitting</h3>
+              <p class="{{ pricing_desc }}"> fitting on selected tyres purchased from TyresVision.</p>
             </div>
 
             <!-- Card 2 -->
-            <div class="mtf-pricing-card">
-              <div class="mtf-pricing-card-icon">
+            <div class="{{ pricing_card }}">
+              <div class="{{ pricing_icon }}">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
               </div>
-              <h3 class="mtf-pricing-card-title">Tyre cost + call-out fee</h3>
-              <p class="mtf-pricing-card-desc">For non-purchased tyres, a small call-out fee applies based on your location.</p>
+              <h3 class="{{ pricing_title }}">Tyre cost + call-out fee</h3>
+              <p class="{{ pricing_desc }}">For non-purchased tyres, a small call-out fee applies based on your location.</p>
             </div>
 
             <!-- Card 3 -->
-            <div class="mtf-pricing-card">
-              <div class="mtf-pricing-card-icon">
+            <div class="{{ pricing_card }}">
+              <div class="{{ pricing_icon }}">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
               </div>
-              <h3 class="mtf-pricing-card-title">No hidden charges</h3>
-              <p class="mtf-pricing-card-desc">The price we confirm on WhatsApp is the price you pay.</p>
+              <h3 class="{{ pricing_title }}">No hidden charges</h3>
+              <p class="{{ pricing_desc }}">The price we confirm on WhatsApp is the price you pay.</p>
             </div>
           </div>
 
-          <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20what%20is%20the%20mobile%20tyre%20fitting%20price%20for%20my%20location%3F" target="_blank" rel="noopener" class="btn-pricing-action">
+          <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20what%20is%20the%20mobile%20tyre%20fitting%20price%20for%20my%20location%3F" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 rounded-full bg-[#6902C7] px-[26px] py-[13px] text-[.94rem] font-bold text-white no-underline shadow-[0_8px_20px_-3px_rgba(105,2,199,0.4)] [transition:all_.3s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-[#5603A1] hover:shadow-[0_12px_24px_-3px_rgba(105,2,199,0.55)]">
             <span>Get a mobile fitting price</span>
             <span>&rarr;</span>
           </a>
         </div>
 
         <!-- Right: Stacked Tyres Artwork with script callout -->
-        <div class="mtf-pricing-photo-card">
-          <div class="mtf-pricing-script-overlay">
-            <span class="mtf-script-font tvi-52addb98">Quality tyres</span><br>
-            <span class="mtf-script-font tvi-919cb110">Fitted wherever you are</span>
+        <div class="group/ph relative overflow-hidden rounded-[20px] border border-[#E9D5FF] {{ card_shadow }}">
+          <div class="pointer-events-none absolute right-[18px] top-[18px] rotate-3 text-right text-[#6902C7] [filter:drop-shadow(0_2px_6px_rgba(255,255,255,0.8))]">
+            <span class="{{ script_font }} text-[1.65rem]">Quality tyres</span><br>
+            <span class="{{ script_font }} text-[1.45rem] text-[#5603A1]">Fitted wherever you are</span>
           </div>
-          <img src="/static/assets/images/mobile-fitting-tyres-stack.webp" alt="Quality tyres fitted wherever you are in Dubai and Abu Dhabi" class="mtf-pricing-tyres-img">
+          <img src="/static/assets/images/mobile-fitting-tyres-stack.webp" alt="Quality tyres fitted wherever you are in Dubai and Abu Dhabi" class="{{ photo_img }} group-hover/ph:scale-[1.02]">
         </div>
       </div>
     </div>
@@ -333,69 +387,69 @@
   <!-- ========================================================================
        5. WHERE WE CAN AND CAN'T FIT (OUR COVERAGE)
        ======================================================================== -->
-  <section class="mtf-section">
-    <div class="mtf-wrap">
+  <section class="{{ section }}">
+    <div class="{{ wrap }}">
       <div>
-        <span class="mtf-badge-pill">OUR COVERAGE</span>
-        <h2 class="mtf-h2">Where we can and can't fit</h2>
-        <p class="mtf-sub-text">
+        <span class="{{ badge_pill }}">OUR COVERAGE</span>
+        <h2 class="{{ h2 }}">Where we can and can't fit</h2>
+        <p class="{{ sub_text }}">
           We provide mobile tyre fitting across Dubai and Abu Dhabi, with a few location restrictions for safety and access. Check below to see if we can come to your location.
         </p>
       </div>
 
-      <div class="mtf-coverage-layout">
+      <div class="mt-[30px] grid grid-cols-[1.18fr_0.82fr] items-stretch gap-9 max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-8">
         <!-- Left: 5 Checklist Rows -->
-        <div class="mtf-coverage-checklist">
+        <div class="mtf-coverage-checklist flex flex-col overflow-hidden rounded-[18px] border border-line bg-white {{ card_shadow }}">
           <!-- 1: Villa -->
-          <div class="mtf-check-row">
-            <div class="mtf-status-icon mtf-status-green">
+          <div class="{{ check_row }}">
+            <div class="{{ status_icon }} bg-[#DCFCE7] text-[#16A34A]">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
-            <div class="mtf-check-content">
+            <div class="{{ check_content }}">
               <h4>Villa driveway or private compound</h4>
               <p>We can fit tyres at your home or villa.</p>
             </div>
           </div>
 
           <!-- 2: Office -->
-          <div class="mtf-check-row">
-            <div class="mtf-status-icon mtf-status-green">
+          <div class="{{ check_row }}">
+            <div class="{{ status_icon }} bg-[#DCFCE7] text-[#16A34A]">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
-            <div class="mtf-check-content">
+            <div class="{{ check_content }}">
               <h4>Office or commercial building</h4>
               <p>We can fit tyres at most offices and business centers.</p>
             </div>
           </div>
 
           <!-- 3: Apartment -->
-          <div class="mtf-check-row">
-            <div class="mtf-status-icon mtf-status-green">
+          <div class="{{ check_row }}">
+            <div class="{{ status_icon }} bg-[#DCFCE7] text-[#16A34A]">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </div>
-            <div class="mtf-check-content">
+            <div class="{{ check_content }}">
               <h4>Apartment with parking</h4>
               <p>We can fit tyres in apartment buildings with accessible parking.</p>
             </div>
           </div>
 
           <!-- 4: Basement -->
-          <div class="mtf-check-row">
-            <div class="mtf-status-icon mtf-status-yellow">
+          <div class="{{ check_row }}">
+            <div class="{{ status_icon }} bg-[#FEF3C7] text-[#D97706]">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </div>
-            <div class="mtf-check-content">
+            <div class="{{ check_content }}">
               <h4>Basement parking</h4>
               <p>Access may be restricted in some basements. Please confirm in advance.</p>
             </div>
           </div>
 
           <!-- 5: Highway -->
-          <div class="mtf-check-row">
-            <div class="mtf-status-icon mtf-status-red">
+          <div class="{{ check_row }}">
+            <div class="{{ status_icon }} bg-[#FEE2E2] text-[#DC2626]">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </div>
-            <div class="mtf-check-content">
+            <div class="{{ check_content }}">
               <h4>Busy highways or unsafe locations</h4>
               <p>For safety reasons, we cannot fit tyres on busy roads or restricted areas.</p>
             </div>
@@ -403,29 +457,29 @@
         </div>
 
         <!-- Right: Serving Dubai & Abu Dhabi Skyline Silhouette Graphic -->
-        <div class="mtf-skyline-card">
-          <div class="mtf-skyline-top-badge">
+        <div class="relative flex flex-col overflow-hidden rounded-[18px] border border-[#DDBAFD] bg-[linear-gradient(135deg,#F3E8FF_0%,#E9D5FF_100%)] {{ card_shadow }}">
+          <div class="absolute left-[18px] top-[18px] z-[3] inline-flex items-center gap-2 rounded-full border border-[#DDBAFD] bg-white px-4 py-2 shadow-[0_4px_14px_rgba(105,2,199,0.15)] [&_span]:text-[.86rem] [&_span]:font-extrabold [&_span]:text-[#2A0947] [&_svg]:text-[#6902C7]">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
             <span>Serving Dubai & Abu Dhabi</span>
           </div>
-          <img src="/static/assets/images/mobile-fitting-skyline.webp" alt="Serving Dubai and Abu Dhabi mobile tyre replacement coverage map" class="mtf-skyline-img">
+          <img src="/static/assets/images/mobile-fitting-skyline.webp" alt="Serving Dubai and Abu Dhabi mobile tyre replacement coverage map" class="block h-full min-h-[280px] w-full object-cover">
         </div>
       </div>
 
       <!-- ====================================================================
            6. EV, RUN-FLATS AND 4X4S BANNER
            ==================================================================== -->
-      <div class="mtf-ev-banner">
-        <div class="mtf-ev-car-wrap">
-          <img src="/static/assets/images/mobile-fitting-ev-car.webp" alt="Electric vehicle EV tyre fitting and run-flat tyres Dubai" class="mtf-ev-car-img">
+      <div class="relative mt-[42px] flex items-center gap-8 overflow-hidden rounded-[20px] border border-[rgba(157,56,248,0.35)] bg-[linear-gradient(135deg,#051B3A_0%,#0A2D5E_45%,#4D1085_100%)] px-9 py-7 text-white shadow-[0_16px_36px_-6px_rgba(5,27,58,0.4)] after:pointer-events-none after:absolute after:-right-10 after:-top-10 after:h-[220px] after:w-[220px] after:bg-[radial-gradient(circle,rgba(157,56,248,0.2)_0%,transparent_70%)] after:content-[''] max-[1024px]:flex-col max-[1024px]:px-6 max-[1024px]:text-center">
+        <div class="w-[180px] shrink-0 max-[1024px]:w-[240px]">
+          <img src="/static/assets/images/mobile-fitting-ev-car.webp" alt="Electric vehicle EV tyre fitting and run-flat tyres Dubai" class="block h-auto w-full rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
         </div>
-        <div class="mtf-ev-body">
-          <h3 class="mtf-ev-title">EVs, run-flats and 4x4s at your location</h3>
-          <p class="mtf-ev-text">
+        <div class="grow">
+          <h3 class="mb-2 text-[1.28rem] font-extrabold text-white">EVs, run-flats and 4x4s at your location</h3>
+          <p class="m-0 text-[.92rem] leading-[1.6] text-white/90 [&_a]:font-bold [&_a]:text-[#C07DFC] [&_a]:underline [&_a]:[transition:color_.2s_ease] [&_a:hover]:text-[#DDBAFD]">
             Our mobile vans are equipped to handle all vehicle types including EVs, run-flat tyres, SUVs and 4x4s. We follow manufacturer-approved procedures and use the latest tools to ensure your safety. View our guide on <a href="/tyres/ev">EV and run-flat tyres</a> or find factory specifications to <a href="/tyre-sizes">find your tyre size</a> before booking.
           </p>
         </div>
-        <a href="/tyres/ev" class="btn-ev-learn">
+        <a href="/tyres/ev" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#6902C7] px-[22px] py-3 text-[.9rem] font-bold text-white no-underline shadow-[0_6px_16px_rgba(105,2,199,0.45)] [transition:all_.25s_ease] hover:-translate-y-0.5 hover:bg-[#5603A1] hover:shadow-[0_10px_22px_rgba(105,2,199,0.6)]">
           <span>Learn more</span>
           <span>&rarr;</span>
         </a>
@@ -436,119 +490,119 @@
   <!-- ========================================================================
        7. AREAS OUR VANS COVER (SERVICE AREAS)
        ======================================================================== -->
-  <section class="mtf-section tvi-134e3785">
-    <div class="mtf-wrap">
+  <section class="relative pb-[68px] pt-5">
+    <div class="{{ wrap }}">
       <div>
-        <span class="mtf-badge-pill">SERVICE AREAS</span>
-        <h2 class="mtf-h2">Areas our vans cover</h2>
-        <p class="mtf-sub-text">
+        <span class="{{ badge_pill }}">SERVICE AREAS</span>
+        <h2 class="{{ h2 }}">Areas our vans cover</h2>
+        <p class="{{ sub_text }}">
           We currently provide mobile tyre fitting in the following areas across Dubai and Abu Dhabi.
         </p>
       </div>
 
-      <div class="mtf-areas-layout">
+      <div class="mtf-areas-layout mt-[30px] grid grid-cols-[1fr_1fr_0.9fr] gap-6 max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-5">
         <!-- Col 1: Dubai -->
-        <div class="mtf-area-city-card">
-          <div class="mtf-city-header">
-            <div class="mtf-city-icon">
+        <div class="{{ city_card }}">
+          <div class="{{ city_header }}">
+            <div class="{{ city_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="9" y1="6" x2="9.01" y2="6"></line><line x1="15" y1="6" x2="15.01" y2="6"></line><line x1="9" y1="10" x2="9.01" y2="10"></line><line x1="15" y1="10" x2="15.01" y2="10"></line><line x1="9" y1="14" x2="9.01" y2="14"></line><line x1="15" y1="14" x2="15.01" y2="14"></line><line x1="9" y1="18" x2="15" y2="18"></line></svg>
             </div>
-            <h3 class="mtf-city-title">Dubai</h3>
+            <h3 class="{{ city_title }}">Dubai</h3>
           </div>
-          <div class="mtf-locations-2cols">
-            <div class="mtf-location-item">
+          <div class="{{ locations }}">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Downtown Dubai</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Business Bay</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Dubai Marina</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Al Barsha</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Jumeirah</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Arabian Ranches</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Dubai Hills</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Deira & Bur Dubai</span>
             </div>
           </div>
-          <a href="/tyre-shop-dubai" class="mtf-more-areas-link">And more areas... View tyre fitting in Dubai &rarr;</a>
+          <a href="/tyre-shop-dubai" class="{{ more_areas }}">And more areas... View tyre fitting in Dubai &rarr;</a>
         </div>
 
         <!-- Col 2: Abu Dhabi -->
-        <div class="mtf-area-city-card">
-          <div class="mtf-city-header">
-            <div class="mtf-city-icon">
+        <div class="{{ city_card }}">
+          <div class="{{ city_header }}">
+            <div class="{{ city_icon }}">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 6 6 8 6 12v9h12v-9c0-4-3-6-6-10z"/><path d="M2 21h20"/><circle cx="12" cy="12" r="2"/></svg>
             </div>
-            <h3 class="mtf-city-title">Abu Dhabi</h3>
+            <h3 class="{{ city_title }}">Abu Dhabi</h3>
           </div>
-          <div class="mtf-locations-2cols">
-            <div class="mtf-location-item">
+          <div class="{{ locations }}">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Al Reem Island</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Al Raha Beach</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Yas Island</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Madinat Zayed</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Saadiyat Island</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>MBZ City</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Al Khalidiyah</span>
             </div>
-            <div class="mtf-location-item">
+            <div class="{{ location_item }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>Mussafah</span>
             </div>
           </div>
-          <a href="/tyre-shop-abu-dhabi" class="mtf-more-areas-link">And more areas... View tyre fitting in Abu Dhabi &rarr;</a>
+          <a href="/tyre-shop-abu-dhabi" class="{{ more_areas }}">And more areas... View tyre fitting in Abu Dhabi &rarr;</a>
         </div>
 
         <!-- Col 3: Not Sure Card -->
-        <div class="mtf-not-sure-card">
-          <div class="mtf-not-sure-icon">
+        <div class="flex flex-col items-center rounded-[18px] border border-[#E9D5FF] bg-[rgba(107,0,204,0.16)] px-6 py-7 text-center {{ card_shadow }}">
+          <div class="{{ side_box_icon }} h-12 w-12 bg-[#F3E8FF]">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
           </div>
-          <h3 class="mtf-not-sure-title">Not sure if we cover your area?</h3>
-          <p class="mtf-not-sure-desc">Send us your location pin on WhatsApp and our dispatch team will confirm right away.</p>
-          <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20do%20you%20cover%20my%20area%20for%20mobile%20tyre%20fitting%3F" target="_blank" rel="noopener" class="btn-not-sure-wa">
+          <h3 class="{{ side_box_title }} text-[1.12rem]">Not sure if we cover your area?</h3>
+          <p class="{{ side_box_desc }} mb-5 text-[.86rem]">Send us your location pin on WhatsApp and our dispatch team will confirm right away.</p>
+          <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20do%20you%20cover%20my%20area%20for%20mobile%20tyre%20fitting%3F" target="_blank" rel="noopener" class="{{ side_wa }} px-[18px] py-[11px] text-[.92rem]">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
             <span>WhatsApp us now</span>
           </a>
-          <a href="{{ compyinfo.phone_url }}" class="btn-not-sure-call">
+          <a href="{{ compyinfo.phone_url }}" class="{{ side_call }} px-[18px] py-2.5 text-[.9rem]">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             <span>{{ compyinfo.phone_number }}</span>
           </a>
@@ -560,103 +614,103 @@
   <!-- ========================================================================
        8. FAQS & SIDEBAR CONTACT
        ======================================================================== -->
-  <section class="mtf-section">
-    <div class="mtf-wrap">
-      <div class="mtf-faq-header-bar">
+  <section class="{{ section }}">
+    <div class="{{ wrap }}">
+      <div class="mb-7 flex items-center justify-between">
         <div>
-          <span class="mtf-badge-pill">ANSWERS & CLARITY</span>
-          <h2 class="mtf-h2 tvi-50435ff2">Mobile tyre fitting FAQs</h2>
+          <span class="{{ badge_pill }}">ANSWERS & CLARITY</span>
+          <h2 class="{{ h2_base }} mb-0">Mobile tyre fitting FAQs</h2>
         </div>
       </div>
 
-      <div class="mtf-faq-layout">
+      <div class="mt-7 grid grid-cols-[1.25fr_0.75fr] gap-8 [align-items:start] max-[1024px]:grid-cols-[1fr]">
         <!-- Left: Accordion List -->
-        <div class="mtf-accordion-group" id="mtf-faq-accordion">
+        <div class="flex flex-col gap-3" id="mtf-faq-accordion">
           <!-- Item 1 (Open by default) -->
-          <div class="mtf-accordion-item active">
-            <button type="button" class="mtf-accordion-btn" aria-expanded="true">
+          <div class="{{ acc_item }} active">
+            <button type="button" class="{{ acc_btn }}" aria-expanded="true">
               <span>How long does mobile tyre fitting take?</span>
-              <span class="mtf-accordion-chevron-pill">
+              <span class="{{ acc_chevron }}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </span>
             </button>
-            <div class="mtf-accordion-content tvi-8abe9e08">
-              <div class="mtf-accordion-body">
+            <div class="{{ acc_content }} max-h-[250px]">
+              <div class="{{ acc_body }}">
                 Most single-tyre jobs take 20 to 30 minutes once the van arrives. A full set of four tyres, including mounting, computerised dynamic balancing, and final torque checks, usually takes 45 to 60 minutes.
               </div>
             </div>
           </div>
 
           <!-- Item 2 -->
-          <div class="mtf-accordion-item">
-            <button type="button" class="mtf-accordion-btn" aria-expanded="false">
+          <div class="{{ acc_item }}">
+            <button type="button" class="{{ acc_btn }}" aria-expanded="false">
               <span>Do I need to be there when the van arrives?</span>
-              <span class="mtf-accordion-chevron-pill">
+              <span class="{{ acc_chevron }}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </span>
             </button>
-            <div class="mtf-accordion-content">
-              <div class="mtf-accordion-body">
+            <div class="{{ acc_content }} max-h-0 group-[.active]/acc:max-h-[350px]">
+              <div class="{{ acc_body }}">
                 You do not need to stand by the car throughout the entire service. You only need to be reachable to unlock the vehicle, provide wheel lock keys if needed, and confirm the completed installation. Many customers leave the key with building security while working.
               </div>
             </div>
           </div>
 
           <!-- Item 3 -->
-          <div class="mtf-accordion-item">
-            <button type="button" class="mtf-accordion-btn" aria-expanded="false">
+          <div class="{{ acc_item }}">
+            <button type="button" class="{{ acc_btn }}" aria-expanded="false">
               <span>Can you fit tyres at my building's car park?</span>
-              <span class="mtf-accordion-chevron-pill">
+              <span class="{{ acc_chevron }}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </span>
             </button>
-            <div class="mtf-accordion-content">
-              <div class="mtf-accordion-body">
+            <div class="{{ acc_content }} max-h-0 group-[.active]/acc:max-h-[350px]">
+              <div class="{{ acc_body }}">
                 Yes, as long as building security grants commercial van access and the ceiling height clears our vehicle (minimum 2.2m). If your basement has low height clearance, check with us on WhatsApp first and we will confirm clearance immediately.
               </div>
             </div>
           </div>
 
           <!-- Item 4 -->
-          <div class="mtf-accordion-item">
-            <button type="button" class="mtf-accordion-btn" aria-expanded="false">
+          <div class="{{ acc_item }}">
+            <button type="button" class="{{ acc_btn }}" aria-expanded="false">
               <span>Do you take away my old tyres?</span>
-              <span class="mtf-accordion-chevron-pill">
+              <span class="{{ acc_chevron }}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </span>
             </button>
-            <div class="mtf-accordion-content">
-              <div class="mtf-accordion-body">
+            <div class="{{ acc_content }} max-h-0 group-[.active]/acc:max-h-[350px]">
+              <div class="{{ acc_body }}">
                 Yes. We remove your old tyres and take them away with us for environmentally compliant recycling at no extra charge, saving you storage and disposal hassle.
               </div>
             </div>
           </div>
 
           <!-- Item 5 -->
-          <div class="mtf-accordion-item">
-            <button type="button" class="mtf-accordion-btn" aria-expanded="false">
+          <div class="{{ acc_item }}">
+            <button type="button" class="{{ acc_btn }}" aria-expanded="false">
               <span>How much does mobile tyre fitting cost in Dubai?</span>
-              <span class="mtf-accordion-chevron-pill">
+              <span class="{{ acc_chevron }}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </span>
             </button>
-            <div class="mtf-accordion-content">
-              <div class="mtf-accordion-body">
+            <div class="{{ acc_content }} max-h-0 group-[.active]/acc:max-h-[350px]">
+              <div class="{{ acc_body }}">
                 Tyre fitting at one of our partner centres is 100% . Mobile tyre fitting at your own location has a transparent call-out fee on top, which is always confirmed on WhatsApp before our van is dispatched.
               </div>
             </div>
           </div>
 
           <!-- Item 6 -->
-          <div class="mtf-accordion-item">
-            <button type="button" class="mtf-accordion-btn" aria-expanded="false">
+          <div class="{{ acc_item }}">
+            <button type="button" class="{{ acc_btn }}" aria-expanded="false">
               <span>Can you fit run-flat, EV or 4x4 tyres?</span>
-              <span class="mtf-accordion-chevron-pill">
+              <span class="{{ acc_chevron }}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </span>
             </button>
-            <div class="mtf-accordion-content">
-              <div class="mtf-accordion-body">
+            <div class="{{ acc_content }} max-h-0 group-[.active]/acc:max-h-[350px]">
+              <div class="{{ acc_body }}">
                 Yes. Our technicians use EV-dedicated rubber jacking pucks to lift electric vehicles strictly by manufacturer points without touching battery casings. Our vans also carry heavy-duty bead breakers for run-flat and 4x4 tyres.
               </div>
             </div>
@@ -665,19 +719,19 @@
 
         <!-- Right: Still Have Questions Help Card -->
         <div>
-          <div class="mtf-faq-help-box">
-            <div class="mtf-faq-help-icon">
+          <div class="sticky top-[90px] flex flex-col items-center rounded-[18px] border border-[#E9D5FF] bg-[rgba(107,0,204,0.16)] px-6 py-8 text-center {{ card_shadow }}">
+            <div class="{{ side_box_icon }} h-[52px] w-[52px] bg-[rgba(216,180,254,0.36)]">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
             </div>
-            <h3 class="mtf-faq-help-title">Still have questions?</h3>
-            <p class="mtf-faq-help-desc">Chat with us on WhatsApp or call our team for quick answers.</p>
+            <h3 class="{{ side_box_title }} text-[1.18rem]">Still have questions?</h3>
+            <p class="{{ side_box_desc }} mb-[22px] text-[.88rem]">Chat with us on WhatsApp or call our team for quick answers.</p>
 
-            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%20have%20a%20question%20about%20mobile%20tyre%20fitting." target="_blank" rel="noopener" class="btn-faq-wa">
+            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%20have%20a%20question%20about%20mobile%20tyre%20fitting." target="_blank" rel="noopener" class="{{ side_wa }} px-5 py-3 text-[.94rem]">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
               <span>WhatsApp us</span>
             </a>
 
-            <a href="{{ compyinfo.phone_url }}" class="btn-faq-call">
+            <a href="{{ compyinfo.phone_url }}" class="{{ side_call }} px-5 py-[11px] text-[.92rem]">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
               <span>{{ compyinfo.phone_number }}</span>
             </a>
@@ -686,7 +740,7 @@
       </div>
 
       <!-- Bottom Note with SEO links -->
-      <div class="mtf-bottom-note">
+      <div class="mt-[42px] rounded-[14px] border border-line bg-black/5 px-6 py-[18px] text-center text-[.94rem] leading-[1.65] text-muted [&_a]:font-semibold [&_a]:text-[#6902C7] [&_a]:underline [&_a:hover]:text-[#5603A1]">
         Prefer a fitting workshop instead of our mobile van? View accredited <a href="/tyre-shop-dubai">tyre fitting in Dubai</a> or <a href="/tyre-shop-abu-dhabi">tyre fitting in Abu Dhabi</a>, or use our vehicle lookup tool to <a href="/tyre-sizes">find your tyre size</a> before booking.
       </div>
     </div>

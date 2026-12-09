@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ current_language or locale or 'en' }}" dir="{{ current_direction or ('rtl' if is_rtl(current_language or locale) else 'ltr') }}">
+<html id="tv" lang="{{ current_language or locale or 'en' }}" dir="{{ current_direction or ('rtl' if is_rtl(current_language or locale) else 'ltr') }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='assets/images/logo/favicon-32x32.webp') }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='assets/images/logo/favicon-16x16.webp') }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='assets/images/logo/apple-touch-icon-180x180.webp') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tw-client.css') }}?v={{ tw_client_v or '' }}">
 
 <link rel="manifest" href="/manifest.json">
 
@@ -78,24 +78,9 @@
 
 
 
-<style>
-  @font-face {
-    font-family: 'UAE-dirham';
-    src: url('/static/fonts/UAE-dirham.woff') format('woff'),
-         url('/static/css/fonts/UAE-dirham.woff') format('woff');
-    font-display: swap;
-  }
-  @font-face {
-    font-family: 'UAEDirham';
-    src: url('/static/fonts/UAE-dirham.woff') format('woff'),
-         url('/static/css/fonts/UAE-dirham.woff') format('woff');
-    font-display: swap;
-  }
-</style>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/client.css') }}?v={{ range(10000, 99999) | random }}">
 
 <!-- Alpine.js Core & Plugins -->
-<style>[x-cloak] { display: none !important; }</style>
 <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -121,19 +106,48 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       phoneDisplay: "{{ compyinfo.phone_number }}",
       phoneUrl: "{{ compyinfo.phone_url }}",
       companyName: "TyresVision",
-      email: "support@tyresvision.com",
+      email: "{{ compyinfo.email }}",
       address: "Dubai, United Arab Emirates"
     };
   </script>
 </head>
-<body x-data="{ mobileNavOpen: false, noticeModalOpen: false, mobileTyresOpen: false, mobileServicesOpen: false, mobileCoverageOpen: false }" :class="{ 'overflow-hidden': mobileNavOpen }" @keydown.escape.window="mobileNavOpen = false; noticeModalOpen = false;">
+<body class="{% block body_class %}{% endblock %}" x-data="{ mobileNavOpen: false, noticeModalOpen: false, mobileTyresOpen: false, mobileServicesOpen: false, mobileCoverageOpen: false }" :class="{ 'overflow-hidden': mobileNavOpen }" @keydown.escape.window="mobileNavOpen = false; noticeModalOpen = false;">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MNN5FHT2"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+height="0" width="0" class="hidden invisible"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<a class="skip" href="#main">Skip to content</a>
 
-
+{#- Navigation link lists, shared by the desktop dropdowns, the mobile drawer and the footer. -#}
+{% set tyre_links = [
+  ('/tyres', _('All Tyres')),
+  ('/tyres/brands', _('Tyre by Brands')),
+  ('/tyres/cars', _('Tyres by Vehicle')),
+  ('/tyres/ev', _('EV Tyres')),
+  ('/tyres/off-road-4x4', _('Off-Road & 4x4 Tyres')),
+] %}
+{% set service_links = [
+  ('/mobile-tyre-fitting', _('Mobile Tyre Fitting'), '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1 .4-1 1v7h2"/>'),
+  ('/wheel-alignment', _('Wheel Alignment'), '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+  ('/wheel-balancing', _('Wheel Balancing'), '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>'),
+  ('/car-battery-replacement', _('Car Battery Replacement'), '<rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/><line x1="10" y1="12" x2="14" y2="12"/>'),
+  ('/oil-change', _('Oil Change'), '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+  ('/fleet-tyre-services', _('Fleet Tyre Services'), '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+] %}
+{% set coverage_links = [
+  ('/tyre-shop-dubai', _('Tyre Shop Dubai')),
+  ('/tyre-shop-abu-dhabi', _('Tyre Shop Abu Dhabi')),
+  ('/tyre-shop-sharjah', _('Tyre Shop Sharjah')),
+  ('/tyre-shop-ajman', _('Tyre Shop Ajman')),
+  ('/tyre-shop-ras-al-khaimah', _('Tyre Shop Ras Al Khaimah')),
+  ('/tyre-shop-fujairah', _('Tyre Shop Fujairah')),
+  ('/tyre-shop-umm-al-quwain', _('Tyre Shop Umm Al Quwain')),
+] %}
+{% set wa_quote_url = 'https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote.' %}
+{% set wa_icon %}<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/>{% endset %}
+{% set call_icon %}<path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>{% endset %}
+{% macro arrow_right(cls) -%}
+<svg class="{{ cls }}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+{%- endmacro %}
 
 {% block site_header %}
 <header>
@@ -152,17 +166,32 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
           <span>{{ compyinfo.phone_number }}</span>
         </a>
+        <span class="hidden md:block w-px h-4 bg-white/30" aria-hidden="true"></span>
+        <a href="mailto:{{ compyinfo.email }}" class="hidden md:flex items-center gap-2 whitespace-nowrap hover:text-white/80 transition-colors">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>{{ compyinfo.email }}</span>
+        </a>
       </div>
       <div class="flex items-center gap-4 md:gap-6 shrink-0">
-        <a href="/account" class="flex items-center gap-1.5 hover:text-white/80 transition-colors" aria-label="{{ _('My Account') }}">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
-          <span class="hidden sm:inline">{{ _('My Account') }}</span>
+        <!-- Account: My Account when signed in (green dot), otherwise the login page. Customer state comes
+             from Alpine.store('cart').customer (static/js/cart.js -> /api/account/me). -->
+        <a href="/login" :href="$store.cart.customer ? '/account' : '/login'"
+           :aria-label="$store.cart.customer ? 'My account (' + ($store.cart.customer.first_name || $store.cart.customer.email) + ')' : 'Sign in'"
+           aria-label="{{ _('Sign in') }}" class="flex items-center gap-1.5 hover:text-white/80 transition-colors">
+          <span class="relative">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+            <span x-show="$store.cart.customer" x-cloak class="absolute -top-1 -end-1 h-2 w-2 rounded-full bg-[#16A34A] ring-2 ring-theme-primary" aria-hidden="true"></span>
+          </span>
+          <span class="hidden sm:inline" x-text="$store.cart.customer ? '{{ _('My Account') }}' : '{{ _('Sign in') }}'">{{ _('My Account') }}</span>
         </a>
         <span class="w-px h-4 bg-white/30" aria-hidden="true"></span>
-        <button type="button" onclick="openOverviewDrawer('cart')" class="flex items-center gap-1.5 hover:text-white/80 transition-colors" aria-label="{{ _('View cart') }}">
+        <!-- Cart button: opens the cart drawer (Alpine.store('cart'), static/js/cart.js) -->
+        <button type="button" @click="$store.cart.show()" class="flex items-center gap-1.5 hover:text-white/80 transition-colors"
+                :aria-label="$store.cart.count ? 'Cart, ' + $store.cart.tyreLabel($store.cart.count) : 'Cart'" aria-label="{{ _('View cart') }}">
           <span class="relative">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            <span id="header-cart-badge" class="absolute -top-2 -end-2.5 min-w-[1rem] h-4 px-1 items-center justify-center rounded-full bg-orange-500 text-white text-[0.625rem] font-bold leading-none" style="display:none;">0</span>
+            <span x-show="$store.cart.count" x-cloak x-text="$store.cart.count > 99 ? '99+' : $store.cart.count"
+                  class="absolute -top-2 -end-2.5 flex min-w-[1rem] h-4 px-1 items-center justify-center rounded-full bg-orange-500 text-white text-[0.625rem] font-bold leading-none"></span>
           </span>
           <span class="hidden sm:inline">{{ _('Cart') }}</span>
         </button>
@@ -283,31 +312,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </main>
 
 <!-- ================= OWNERSHIP / NON-ASSOCIATION NOTICE (MODAL) ================= -->
-<div class="notice-modal notice-modal-overlay" 
-     id="noticeModal" 
-     x-show="noticeModalOpen" 
+{% set short_screen = '[@media(max-height:600px)]' %}
+<div class="notice-modal fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto border-0 !bg-[#8600ff0d] p-4 backdrop-blur-[4px] [-webkit-overflow-scrolling:touch] max-[820px]:overflow-hidden max-[820px]:px-[14px] max-[820px]:py-6 [@media(max-height:600px)]:items-start [@media(max-height:600px)]:p-[6px]"
+     id="noticeModal"
+     x-show="noticeModalOpen"
      x-transition.opacity.duration.200ms
-     x-cloak 
+     x-cloak
      @keydown.escape.window="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);"
      @click.self="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);"
      role="dialog"
      aria-modal="true"
-     aria-labelledby="notice-title"
-     style="display:none;">
-  <div class="notice-modal-dialog" @click.self="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h2 id="notice-title">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+     aria-labelledby="notice-title">
+  <div class="notice-modal-dialog relative m-auto max-h-[calc(100dvh-100px)] w-full max-w-[min(680px,calc(100vw-32px))] animate-modal-in max-[820px]:flex max-[820px]:h-[calc(100dvh-140px)] max-[820px]:max-h-[520px] max-[820px]:min-h-[130px] max-[820px]:max-w-full max-[820px]:flex-col" @click.self="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);">
+    <div class="relative z-[100001] flex h-full max-h-[calc(100dvh-100px)] flex-col overflow-hidden rounded-[20px] border-t-[5px] border-t-brand-500 !bg-white text-left shadow-[0_30px_80px_rgba(0,0,0,.5)] max-[820px]:!h-full max-[820px]:!max-h-full max-[820px]:w-full max-[820px]:!rounded-[20px] max-[820px]:!shadow-[0_20px_60px_rgba(0,0,0,.5)] [@media(max-height:600px)]:max-h-[calc(100dvh-12px)]">
+      <div class="relative flex-[0_0_auto] border-b border-line pb-4 pl-[26px] pr-14 pt-[22px] max-[820px]:bg-white max-[820px]:!pb-[14px] max-[820px]:!pl-[18px] max-[820px]:!pr-[52px] max-[820px]:!pt-4 [@media(max-height:600px)]:pb-2 [@media(max-height:600px)]:pl-[14px] [@media(max-height:600px)]:pr-[42px] [@media(max-height:600px)]:pt-[10px]">
+        <h2 id="notice-title" class="mb-1 mt-0 flex items-start gap-[9px] text-[1.08rem] font-extrabold leading-[1.3] tracking-[-.01em] max-[820px]:m-0 max-[820px]:gap-2 max-[820px]:text-[0.95rem] max-[820px]:leading-[1.35] max-[820px]:text-ink">
+          <svg class="mt-[2px] flex-[0_0_auto] text-brand-600 max-[820px]:mt-px max-[820px]:h-[18px] max-[820px]:w-[18px] max-[820px]:shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
           Important notice regarding ownership of this domain
         </h2>
-        <p class="stamp">Last updated: January 2026</p>
-        <button type="button" class="notice-close" id="noticeClose" @click="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);" onclick="if(window.closeNotice) window.closeNotice(event);" aria-label="Close notice">
+        <p class="m-0 pl-[29px] text-[.72rem] font-bold uppercase tracking-[.1em] text-body max-[820px]:mt-[3px] max-[820px]:pl-[26px] max-[820px]:text-[0.68rem]">Last updated: January 2026</p>
+        <button type="button" class="absolute right-4 top-4 grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-[9px] border border-line bg-white leading-[0] text-body [transition:background_.15s_ease,color_.15s_ease] hover:bg-soft hover:text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-600 max-[820px]:!absolute max-[820px]:right-3 max-[820px]:top-3 max-[820px]:flex max-[820px]:h-[38px] max-[820px]:w-[38px] max-[820px]:items-center max-[820px]:justify-center max-[820px]:rounded-[10px] max-[820px]:bg-[#f1f5f0]" id="noticeClose" @click="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);" onclick="if(window.closeNotice) window.closeNotice(event);" aria-label="Close notice">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </div>
 
-      <div class="sheet-body">
+      <div class="sheet-body min-h-0 flex-[1_1_auto] !overflow-x-hidden !overflow-y-auto overscroll-contain pb-1 pl-[26px] pr-[26px] pt-5 [-webkit-overflow-scrolling:touch] ![touch-action:pan-y] [&_p]:mb-[13px] [&_p]:mt-0 [&_p]:text-[.9rem] [&_p]:leading-[1.66] [&_p]:text-body [&_strong]:text-ink max-[820px]:!min-h-0 max-[820px]:!flex-[1_1_auto] max-[820px]:!overflow-y-scroll max-[820px]:!overscroll-contain max-[820px]:!pb-3 max-[820px]:!pl-[18px] max-[820px]:!pr-[18px] max-[820px]:!pt-4 max-[820px]:[&_p]:mb-3 max-[820px]:[&_p]:text-[0.86rem] max-[820px]:[&_p]:leading-[1.6] [@media(max-height:600px)]:pb-1 [@media(max-height:600px)]:pl-[14px] [@media(max-height:600px)]:pr-[14px] [@media(max-height:600px)]:pt-[10px]">
         <p>The domain <strong>tyresvision.com</strong> was acquired by <strong>DSP Trade Hub FZ-LLC</strong> in <strong>January 2026</strong> through an arm&rsquo;s-length purchase of the domain name. The website now published at this address is owned and operated solely by DSP Trade Hub FZ-LLC.</p>
 
         <p>DSP Trade Hub FZ-LLC is a separate and independent legal entity. It has <strong>no association, affiliation, partnership, joint venture, agency, successor relationship or common ownership</strong> with any person, firm or company that previously owned this domain or operated a website or business under this or any similar name.</p>
@@ -316,11 +345,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <p>Any enquiry, claim or correspondence relating to a transaction, order or account with a former operator of this domain should be directed to that party, as DSP Trade Hub FZ-LLC holds no records of, and has no authority over, such matters.</p>
 
-        <p>For any matter concerning TyresVision as operated by DSP Trade Hub FZ-LLC, please contact us on <br> <a href="{{ compyinfo.phone_url }}" style="color:var(--green-deep);font-weight:700">{{ compyinfo.phone_number }}</a>.</p>
+        <p>For any matter concerning TyresVision as operated by DSP Trade Hub FZ-LLC, please contact us on <br> <a href="{{ compyinfo.phone_url }}" class="font-bold text-brand-600">{{ compyinfo.phone_number }}</a>.</p>
       </div>
 
-      <div class="sheet-foot">
-        <button type="button" class="btn btn-call" id="noticeClose2" @click="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);" onclick="if(window.closeNotice) window.closeNotice(event);">Close</button>
+      <div class="flex flex-[0_0_auto] justify-end border-t border-line bg-soft pb-5 pl-[26px] pr-[26px] pt-4 max-[820px]:!pb-[14px] max-[820px]:!pl-[18px] max-[820px]:!pr-[18px] max-[820px]:!pt-3 [@media(max-height:600px)]:pb-[10px] [@media(max-height:600px)]:pl-[14px] [@media(max-height:600px)]:pr-[14px] [@media(max-height:600px)]:pt-2">
+        <button type="button" class="btn btn-call px-6 py-[11px] text-[.93rem] max-[820px]:flex max-[820px]:w-full max-[820px]:items-center max-[820px]:justify-center max-[820px]:px-4 max-[820px]:py-3 max-[820px]:text-[0.95rem] max-[820px]:font-bold" id="noticeClose2" @click="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);" onclick="if(window.closeNotice) window.closeNotice(event);">Close</button>
       </div>
     </div>
   </div>
@@ -422,6 +451,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
           <li><a href="{{ compyinfo.phone_url }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>{{ compyinfo.phone_number }}</span></a></li>
           <li><a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg><span>{{ _('WhatsApp us') }}</span></a></li>
+          <li><a href="mailto:{{ compyinfo.email }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>{{ compyinfo.email }}</span></a></li>
         </ul>
           </div>
         </div>
@@ -449,191 +479,142 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 {% endblock %}
 
-<div class="mobile-cta" role="group" aria-label="Contact TyresVision">
-  <a class="btn btn-call" href="{{ compyinfo.phone_url }}">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+{% block mobile_cta %}
+<div class="mobile-cta fixed bottom-0 left-0 right-0 z-[80] grid grid-cols-2 gap-[10px] border-t border-line bg-white/[.97] px-[14px] py-3 shadow-[0_-6px_24px_rgba(14,17,8,.11)] backdrop-blur-[10px] min-[820px]:hidden" role="group" aria-label="Contact TyresVision">
+  <a class="btn btn-call w-full px-[10px] py-[14px] text-[.97rem]" href="{{ compyinfo.phone_url }}">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ call_icon }}</svg>
     Call now
   </a>
-  <a class="btn btn-wa" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+  <a class="btn btn-wa w-full px-[10px] py-[14px] text-[.97rem]" href="{{ wa_quote_url }}" target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ wa_icon }}</svg>
     WhatsApp
   </a>
 </div>
+{% endblock %}
 
-<a class="float-wa" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
-  <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+<a class="float-wa fixed bottom-6 right-6 z-[70] hidden h-[58px] w-[58px] place-items-center rounded-full bg-wa text-white shadow-[0_10px_30px_rgba(37,211,102,.45)] transition-transform duration-150 ease-[ease] hover:scale-[1.07] hover:bg-[#20BA5A] min-[820px]:grid rtl:left-5 rtl:right-auto" href="{{ wa_quote_url }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ wa_icon }}</svg>
 </a>
 <!-- Mobile Navigation Drawer Overlay & Backdrop (Alpine-controlled) -->
-<div class="mobile-nav-backdrop" id="mobileNavBackdrop" :class="{ 'open': mobileNavOpen }" @click="mobileNavOpen = false" aria-hidden="true"></div>
+<div class="pointer-events-none invisible fixed inset-0 z-[99998] h-screen w-screen bg-[rgba(14,17,8,0.65)] opacity-0 !overscroll-none !touch-none backdrop-blur-[6px] will-change-[opacity,visibility] [transition:opacity_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease] [&.open]:pointer-events-auto [&.open]:visible [&.open]:opacity-100" id="mobileNavBackdrop" :class="{ 'open': mobileNavOpen }" @click="mobileNavOpen = false" aria-hidden="true"></div>
 
 <!-- Mobile Navigation Drawer Panel (Floating Modal Overlay - Alpine-controlled) -->
-<aside class="mobile-nav-drawer" id="mobileNavDrawer" :class="{ 'open': mobileNavOpen }" aria-label="Mobile Navigation" aria-hidden="true">
-  <div class="mobile-nav-head">
-    <a class="logo" href="/" aria-label="TyresVision home">
+<aside class="pointer-events-none invisible fixed bottom-0 left-0 right-auto top-0 z-[99999] flex h-dvh w-[320px] max-w-[85vw] -translate-x-full flex-col overflow-hidden bg-white !overscroll-contain shadow-[0_0_50px_rgba(0,0,0,0.15)] will-change-[transform,visibility] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease,box-shadow_0.35s_ease] rtl:left-auto rtl:right-0 rtl:translate-x-full [&.open]:pointer-events-auto [&.open]:visible [&.open]:translate-x-0 [&.open]:shadow-[0_0_60px_rgba(0,0,0,0.35)]" id="mobileNavDrawer" :class="{ 'open': mobileNavOpen }" aria-label="Mobile Navigation" aria-hidden="true">
+  <div class="flex items-center justify-between border-b border-line bg-white px-5 py-4">
+    <a class="inline-flex items-center gap-[10px] pt-[0.3rem] no-underline max-[460px]:gap-[7px] max-[360px]:gap-[5px] rtl:[direction:ltr]" href="/" aria-label="TyresVision home">
       <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}"
            alt="TyresVision"
-           class="tv-drawer-logo-img"
+           class="block h-[34px] max-h-[34px] w-auto max-w-[145px] object-contain"
            loading="eager" />
     </a>
-    <button type="button" class="mobile-nav-close" id="mobileNavClose" @click="mobileNavOpen = false" aria-label="Close navigation menu">
+    <button type="button" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-soft text-body [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] hover:rotate-90 hover:border-[#fca5a5] hover:bg-[#fee2e2] hover:text-[#ef4444]" id="mobileNavClose" @click="mobileNavOpen = false" aria-label="Close navigation menu">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
 
-  <div class="mobile-nav-body">
-    <nav class="mobile-nav-links">
-      <a href="/" @click="mobileNavOpen = false" class="mobile-nav-link" data-nav-target="/">
+  {% set m_link = 'flex items-center gap-3 rounded-xl px-4 py-3 text-[0.95rem] font-bold text-body no-underline transition-all duration-200 ease-[ease] hover:bg-soft hover:text-brand-600 [&_svg]:shrink-0 [&_svg]:text-brand-600 [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[ease] hover:[&_svg]:scale-[1.15] [&.active]:bg-ink [&.active]:text-white [&.active_svg]:text-brand-400' %}
+  {% set m_acc_btn = 'group/acc flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-[14px] py-3 text-left font-[inherit] text-[0.94rem] font-semibold text-body transition-all duration-[180ms] ease-[ease] hover:bg-soft hover:text-brand-500 [&.is-open]:bg-soft [&.is-open]:text-brand-500' %}
+  {% set m_chevron = 'text-[#94a3b8] transition-transform duration-[250ms] ease-[ease] group-[.is-open]/acc:rotate-180 group-[.is-open]/acc:text-brand-500' %}
+  {% set m_sublink = 'group/sl flex items-center justify-between gap-2 rounded-lg px-[14px] py-[9px] text-[0.88rem] font-semibold text-body no-underline transition-all duration-[180ms] ease-[ease] hover:bg-soft hover:text-brand-500' %}
+  <div class="flex-1 overflow-y-auto px-3 py-4">
+    <nav class="mobile-nav-links flex flex-col gap-1">
+      <a href="/" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="/">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>{{ _('Home') }}</span>
       </a>
 
       <!-- Mobile Accordion: Tyres -->
-      <div class="mobile-nav-accordion">
-        <button type="button" 
-                class="mobile-nav-accordion-btn" 
+      <div class="border-b border-black/5">
+        <button type="button"
+                class="{{ m_acc_btn }}"
                 :class="{ 'is-open': mobileTyresOpen }"
                 @click="mobileTyresOpen = !mobileTyresOpen; mobileServicesOpen = false; mobileCoverageOpen = false;">
           <div class="flex items-center gap-3">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
             <span>{{ _('Tyres') }}</span>
           </div>
-          <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg class="{{ m_chevron }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="mobile-nav-sublinks" x-show="mobileTyresOpen" x-collapse x-cloak>
-          <a href="/tyres" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('All Tyres') }}</span>
-            <svg class="dropdown-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <div class="flex flex-col gap-[2px] pb-2 pl-9 pr-0 pt-1" x-show="mobileTyresOpen" x-collapse x-cloak>
+          {% for href, label in tyre_links %}
+          <a href="{{ href }}" @click="mobileNavOpen = false" class="{{ m_sublink }}">
+            <span>{{ label }}</span>
+            {{ arrow_right('ml-auto shrink-0 text-current opacity-[0.45] [transition:transform_0.18s_ease,opacity_0.18s_ease] group-hover/sl:translate-x-[3px] group-hover/sl:text-brand-500 group-hover/sl:opacity-100') }}
           </a>
-          <a href="/tyres/brands" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre by Brands') }}</span>
-            <svg class="dropdown-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-          <a href="/tyres/cars" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyres by Vehicle') }}</span>
-            <svg class="dropdown-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-          <a href="/tyres/ev" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('EV Tyres') }}</span>
-            <svg class="dropdown-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-          <a href="/tyres/off-road-4x4" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Off-Road & 4x4 Tyres') }}</span>
-            <svg class="dropdown-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
+          {% endfor %}
         </div>
       </div>
 
-      <a href="/#why" @click="mobileNavOpen = false" class="mobile-nav-link" data-nav-target="#why">
+      <a href="/#why" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#why">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         <span>{{ _('Why Us') }}</span>
       </a>
-      <a href="/#prices" @click="mobileNavOpen = false" class="mobile-nav-link" data-nav-target="#prices">
+      <a href="/#prices" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#prices">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>{{ _('Prices') }}</span>
       </a>
 
-      <!-- Mobile Accordion: Services -->
-      <div class="mobile-nav-accordion">
-        <button type="button" 
-                class="mobile-nav-accordion-btn" 
-                :class="{ 'is-open': mobileServicesOpen }"
-                @click="mobileServicesOpen = !mobileServicesOpen; mobileTyresOpen = false; mobileCoverageOpen = false;">
+      {% for acc_label, acc_state, acc_others, acc_links, acc_icon in [
+        (_('Services'), 'mobileServicesOpen', 'mobileTyresOpen = false; mobileCoverageOpen = false;', service_links, '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+        (_('Coverage'), 'mobileCoverageOpen', 'mobileTyresOpen = false; mobileServicesOpen = false;', coverage_links, '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+      ] %}
+      <!-- Mobile Accordion: {{ acc_label }} -->
+      <div class="border-b border-black/5">
+        <button type="button"
+                class="{{ m_acc_btn }}"
+                :class="{ 'is-open': {{ acc_state }} }"
+                @click="{{ acc_state }} = !{{ acc_state }}; {{ acc_others }}">
           <div class="flex items-center gap-3">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            <span>{{ _('Services') }}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ acc_icon | safe }}</svg>
+            <span>{{ acc_label }}</span>
           </div>
-          <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg class="{{ m_chevron }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="mobile-nav-sublinks" x-show="mobileServicesOpen" x-collapse x-cloak>
-          <a href="/mobile-tyre-fitting" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Mobile Tyre Fitting') }}</span>
+        <div class="flex flex-col gap-[2px] pb-2 pl-9 pr-0 pt-1" x-show="{{ acc_state }}" x-collapse x-cloak>
+          {% for link in acc_links %}
+          <a href="{{ link[0] }}" @click="mobileNavOpen = false" class="{{ m_sublink }}">
+            <span>{{ link[1] }}</span>
           </a>
-          <a href="/wheel-alignment" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Wheel Alignment') }}</span>
-          </a>
-          <a href="/wheel-balancing" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Wheel Balancing') }}</span>
-          </a>
-          <a href="/car-battery-replacement" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Car Battery Replacement') }}</span>
-          </a>
-          <a href="/oil-change" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Oil Change') }}</span>
-          </a>
-          <a href="/fleet-tyre-services" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Fleet Tyre Services') }}</span>
-          </a>
+          {% endfor %}
         </div>
       </div>
-
-      <!-- Mobile Accordion: Coverage -->
-      <div class="mobile-nav-accordion">
-        <button type="button" 
-                class="mobile-nav-accordion-btn" 
-                :class="{ 'is-open': mobileCoverageOpen }"
-                @click="mobileCoverageOpen = !mobileCoverageOpen; mobileTyresOpen = false; mobileServicesOpen = false;">
-          <div class="flex items-center gap-3">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>{{ _('Coverage') }}</span>
-          </div>
-          <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="mobile-nav-sublinks" x-show="mobileCoverageOpen" x-collapse x-cloak>
-          <a href="/tyre-shop-dubai" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre Shop Dubai') }}</span>
-          </a>
-          <a href="/tyre-shop-abu-dhabi" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre Shop Abu Dhabi') }}</span>
-          </a>
-          <a href="/tyre-shop-sharjah" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre Shop Sharjah') }}</span>
-          </a>
-          <a href="/tyre-shop-ajman" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre Shop Ajman') }}</span>
-          </a>
-          <a href="/tyre-shop-ras-al-khaimah" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre Shop Ras Al Khaimah') }}</span>
-          </a>
-          <a href="/tyre-shop-fujairah" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre Shop Fujairah') }}</span>
-          </a>
-          <a href="/tyre-shop-umm-al-quwain" @click="mobileNavOpen = false" class="mobile-nav-sublink">
-            <span>{{ _('Tyre Shop Umm Al Quwain') }}</span>
-          </a>
-        </div>
-      </div>
-      <a href="/#how" @click="mobileNavOpen = false" class="mobile-nav-link" data-nav-target="#how">
+      {% endfor %}
+      <a href="/#how" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#how">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
         <span>{{ _('How it Works') }}</span>
       </a>
-      <a href="/#brands" @click="mobileNavOpen = false" class="mobile-nav-link" data-nav-target="#brands">
+      <a href="/#brands" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#brands">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/></svg>
         <span>{{ _('Brands') }}</span>
       </a>
-      <a href="/#faq" @click="mobileNavOpen = false" class="mobile-nav-link" data-nav-target="#faq">
+      <a href="/#faq" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#faq">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span>{{ _('FAQ') }}</span>
       </a>
-      <a href="#notice" data-notice @click="mobileNavOpen = false; noticeModalOpen = true;" class="mobile-nav-link" style="border-top: 1px dashed var(--line); margin-top: 6px; color: var(--slate);">
+      <a href="#notice" data-notice @click="mobileNavOpen = false; noticeModalOpen = true;" class="{{ m_link }} mt-[6px] border-t border-dashed border-line !text-body">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
         <span>{{ _('Ownership Notice') }}</span>
       </a>
     </nav>
   </div>
 
-  <div class="mobile-nav-foot">
-    <div class="mobile-nav-cta-btns">
-      <button type="button" class="btn btn-contact w-full" onclick="mobileNavOpen = false; openContactDrawer();" style="display:flex !important; justify-content:center; align-items:center;">
+  <div class="flex flex-col gap-[14px] border-t border-line bg-soft px-5 pb-5 pt-4">
+    <div class="flex flex-col gap-2">
+      <button type="button" class="btn !flex w-full items-center justify-center gap-[7px] whitespace-nowrap rounded-full border-[1.5px] border-brand-500 bg-brand-500 px-[18px] py-3 text-[0.92rem] font-bold !text-white shadow-[0_2px_8px_rgba(75,35,123,0.22)] [transition:transform_0.2s_ease,background_0.2s_ease,border-color_0.2s_ease,box-shadow_0.2s_ease] hover:-translate-y-[2px] hover:border-[#7C3AED] hover:bg-[#7C3AED] hover:shadow-[0_6px_18px_rgba(124,58,237,0.35)] active:translate-y-0" onclick="mobileNavOpen = false; openContactDrawer();">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
         <span>{{ _('Contact Us') }}</span>
       </button>
-      <a class="btn btn-wa w-full" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+      <a class="btn btn-wa w-full justify-center px-[18px] py-3 text-[0.92rem]" href="{{ wa_quote_url }}" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">{{ wa_icon }}</svg>
         <span>WhatsApp</span>
       </a>
-      <a class="btn btn-call w-full" href="{{ compyinfo.phone_url }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      <a class="btn btn-call w-full justify-center px-[18px] py-3 text-[0.92rem]" href="{{ compyinfo.phone_url }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">{{ call_icon }}</svg>
         <span>Call Now</span>
+      </a>
+      <a class="flex items-center justify-center gap-2 pt-1 text-[0.88rem] font-semibold text-brand-500 no-underline hover:text-brand-600 hover:underline" href="mailto:{{ compyinfo.email }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>{{ compyinfo.email }}</span>
       </a>
     </div>
   </div>
@@ -650,6 +631,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <!-- Vehicle Compatibility Overlay Modal -->
 {% include 'Client/components/tyre_vehicle_overlay.html' %}
+
+<!-- Cart drawer (Alpine.js store in js/cart.js; this plain script runs before the deferred Alpine core starts).
+     Not on the full checkout page (Client/checkout.html), which shows the same steps in the page itself. -->
+{% if not checkout_page %}
+{% include 'Client/components/cart_drawer.html' %}
+{% endif %}
+<script>window.TV_CHECKOUT_TYPE = {{ (checkout_type or 'drawer')|tojson }}; window.TV_MAPS_KEY = {{ (google_maps_key or '')|tojson }};</script>
+<script src="{{ url_for('static', filename='js/cart.js') }}?v={{ range(10000, 99999) | random }}"></script>
 
 <script src="{{ url_for('static', filename='js/client.js') }}?v={{ range(10000, 99999) | random }}"></script>
 

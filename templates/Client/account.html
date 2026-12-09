@@ -1,0 +1,641 @@
+{% extends 'Client/layout.html' %}
+{% block title %}My Account | TyresVision{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/account{% endblock %}
+
+{# My Account (signed-in customers): siteapp/account.py, APIs under /api/account/*. Sections switch by #hash. #}
+{% set card = 'rounded-[18px] border border-[#E6DFF3] bg-white p-[clamp(18px,2.5vw,26px)] shadow-[0_10px_30px_-16px_rgba(75,35,123,0.25)]' %}
+{% set h2 = 'm-0 text-[1.2rem] font-extrabold text-[#120B2E]' %}
+{% set sub = 'mb-5 mt-1 text-[13.5px] text-muted' %}
+{% set label = 'mb-[5px] block text-[12.5px] font-semibold text-body' %}
+{% set req = '<span class="text-[#DC2626]" aria-hidden="true">*</span>' %}
+{% set input = 'box-border h-[42px] w-full rounded-[10px] border bg-white px-3 text-[14px] text-ink placeholder:text-[#9AA0AC] [outline:none] transition-[border-color,box-shadow] duration-150 focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)] disabled:bg-[#F4F2F8] disabled:text-muted' %}
+{% set err = 'mb-0 mt-1 text-[11.5px] font-semibold text-[#DC2626]' %}
+{% set save_btn = 'inline-flex h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-6 text-[14px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(75,35,123,0.5)] transition-colors duration-150 hover:bg-[linear-gradient(135deg,#5B21B6_0%,#3B1A63_100%)] disabled:cursor-wait disabled:opacity-70' %}
+{% set link = 'text-[13px] font-bold text-brand-500 no-underline hover:underline' %}
+{% set brand_btn = 'inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-6 text-[14px] font-extrabold text-white shadow-[0_8px_20px_-8px_rgba(75,35,123,0.5)] hover:bg-[linear-gradient(135deg,#5B21B6_0%,#3B1A63_100%)] disabled:cursor-wait disabled:opacity-70' %}
+{% set addr_card = 'border-b-[5px] border-b-[#4B237B]' %}
+{% set h3 = 'm-0 text-[1.02rem] font-extrabold text-[#120B2E]' %}
+{% set icon_btn = 'flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent p-0 text-ink transition-colors duration-150' %}
+
+{% block content %}
+<section x-data="tvAccountPage()" x-init="init()" x-cloak
+         class="relative overflow-hidden bg-[linear-gradient(135deg,#F6F1FF_0%,#EEE6FD_55%,#E4D8FB_100%)] py-10 lg:py-14">
+  {% with part = "rings" %}{% include "Client/components/account_art.html" %}{% endwith %}
+
+  <div class="wrap relative">
+    <!-- Greeting -->
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span class="mb-3 block w-max rounded-full bg-[linear-gradient(135deg,#7C3AED_0%,#5B21B6_100%)] px-4 py-[5px] text-[12px] font-bold text-white shadow-[0_6px_18px_rgba(109,40,217,0.3)]">My Account</span>
+        <h1 class="m-0 text-[clamp(1.9rem,4vw,2.8rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#120B2E]">
+          Hello, <span class="text-brand-500" x-text="c.first_name || 'there'"></span>
+        </h1>
+        <p class="mb-0 mt-2 text-[15px] text-body">Manage your details, address and password.</p>
+      </div>
+      <button type="button" @click="signOut()" :disabled="busy === 'signout'"
+              class="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-[#D9D2EA] bg-white px-5 text-[13.5px] font-bold text-ink transition-colors duration-150 hover:border-[#DC2626] hover:text-[#DC2626]">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+
+    <div class="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <!-- Sections -->
+      <nav aria-label="My account" class="{{ card }} !p-2 max-lg:overflow-x-auto">
+        <ul class="m-0 flex list-none gap-1 p-0 lg:flex-col max-lg:w-max">
+          <template x-for="t in tabs" :key="t.id">
+            <li>
+              <a :href="'#' + t.id" @click.prevent="go(t.id)" :aria-current="tab === t.id ? 'page' : null"
+                 class="flex items-center gap-3 whitespace-nowrap rounded-[12px] px-4 py-[11px] text-[14px] font-semibold no-underline transition-colors duration-150"
+                 :class="tab === t.id ? 'bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] text-white shadow-[0_6px_16px_-6px_rgba(75,35,123,0.55)]' : 'text-body hover:bg-soft hover:text-brand-500'">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center" x-html="t.icon" aria-hidden="true"></span>
+                <span x-text="t.label"></span>
+              </a>
+            </li>
+          </template>
+        </ul>
+      </nav>
+
+      <div class="min-w-0">
+        <p x-show="notice" x-text="notice" role="status" class="mb-4 mt-0 rounded-[12px] border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-[10px] text-[13.5px] font-semibold text-[#15803D]"></p>
+        <p x-show="error" x-text="error" role="alert" class="mb-4 mt-0 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-[10px] text-[13.5px] font-semibold text-[#B91C1C]"></p>
+
+        <!-- Dashboard -->
+        <div x-show="tab === 'dashboard'" class="grid gap-5 md:grid-cols-2">
+          <div class="{{ card }}">
+            <div class="mb-3 flex items-center justify-between gap-3"><h2 class="{{ h2 }}">Contact Information</h2>
+              <a href="#info" @click.prevent="go('info')" class="{{ link }}">Edit</a></div>
+            <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px] [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-ink [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-muted">
+              <dt>Name</dt><dd x-text="[c.first_name, c.last_name].filter(Boolean).join(' ') || '—'"></dd>
+              <dt>Email</dt><dd x-text="c.email"></dd>
+            </dl>
+            <a href="#info" @click.prevent="go('info', 'acPwCur')" class="{{ link }} mt-4 inline-block" x-text="c.has_password ? 'Change password' : 'Set a password'"></a>
+          </div>
+          <div class="{{ card }}">
+            <div class="mb-3 flex items-center justify-between gap-3"><h2 class="{{ h2 }}">Default Billing Address</h2>
+              <a href="#address" @click.prevent="go('address')" class="{{ link }}">Manage Addresses</a></div>
+            <address x-show="defaultOf('billing')" class="text-[14px] not-italic leading-[1.6] text-ink">
+              <template x-for="(line, n) in addrLines(defaultOf('billing'))" :key="n"><span class="block" :class="n === 0 && 'font-semibold'" x-text="line"></span></template>
+            </address>
+            <p x-show="!defaultOf('billing')" class="m-0 text-[14px] text-muted">You haven't added an address yet.</p>
+          </div>
+          <div class="{{ card }}">
+            <div class="mb-3 flex items-center justify-between gap-3"><h2 class="{{ h2 }}">Newsletter</h2>
+              <a href="#newsletter" @click.prevent="go('newsletter')" class="{{ link }}">Manage</a></div>
+            <p class="m-0 flex items-center gap-2 text-[14px] text-ink">
+              <span class="h-[9px] w-[9px] rounded-full" :class="c.newsletter ? 'bg-[#16A34A]' : 'bg-[#CBD5E1]'"></span>
+              <span x-text="c.newsletter ? 'You are subscribed to our newsletter.' : 'You are not subscribed to our newsletter.'"></span>
+            </p>
+          </div>
+          <div class="{{ card }}">
+            <div class="mb-3 flex items-center justify-between gap-3"><h2 class="{{ h2 }}">Recent Orders</h2>
+              <a href="#orders" @click.prevent="go('orders')" class="{{ link }}">View all</a></div>
+            <p x-show="!orders.length" class="m-0 text-[14px] text-muted">You haven't placed any orders yet.</p>
+            <ul x-show="orders.length" class="m-0 flex list-none flex-col p-0">
+              <template x-for="o in orders.slice(0, 3)" :key="o.id">
+                <li class="flex items-center justify-between gap-3 border-b border-[#F1EDF8] py-[9px] text-[13.5px] last:border-b-0">
+                  <a href="#orders" @click.prevent="viewOrder(o)" class="min-w-0 font-bold text-brand-500 no-underline hover:underline">
+                    <span x-text="'#' + o.number"></span> <span class="font-normal text-muted" x-text="o.created_date"></span></a>
+                  <span class="inline-block whitespace-nowrap rounded-full px-[10px] py-[3px] text-[11.5px] font-bold" :class="statusClass(o.status)" x-text="o.status_label"></span>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Account Information -->
+        <form x-show="tab === 'info'" class="{{ card }}" @submit.prevent="saveInfo()" novalidate>
+          <h2 class="{{ h2 }}">Account Information</h2>
+          <p class="{{ sub }}">Your name as it appears on orders and invoices.</p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div><label class="{{ label }}" for="acFirst">First Name {{ req|safe }}</label>
+              <input id="acFirst" type="text" autocomplete="given-name" x-model="info.first_name" class="{{ input }}" :class="bc('first_name')">
+              <p x-show="fe.first_name" x-text="fe.first_name" class="{{ err }}"></p></div>
+            <div><label class="{{ label }}" for="acLast">Last Name {{ req|safe }}</label>
+              <input id="acLast" type="text" autocomplete="family-name" x-model="info.last_name" class="{{ input }}" :class="bc('last_name')">
+              <p x-show="fe.last_name" x-text="fe.last_name" class="{{ err }}"></p></div>
+          </div>
+
+          <h2 class="{{ h2 }} mt-8 border-t border-[#EEE9F7] pt-6" x-text="c.has_password ? 'Change Email and Password' : 'Change Email and Set a Password'"></h2>
+          <p class="{{ sub }}" x-text="c.has_password ? 'Leave New Password empty to keep your current one. Changing your email or password needs your current password.' : 'You sign in with Google. Set a password to also sign in with your email.'"></p>
+          <div class="grid max-w-[460px] gap-4">
+            <div><label class="{{ label }}" for="acEmail">Email {{ req|safe }}</label>
+              <input id="acEmail" type="email" autocomplete="email" x-model="info.email" class="{{ input }}" :class="bc('email')">
+              <p x-show="fe.email" x-text="fe.email" class="{{ err }}"></p></div>
+            <div x-show="c.has_password"><label class="{{ label }}" for="acPwCur">Current Password <span x-show="needsCurrent" class="text-[#DC2626]" aria-hidden="true">*</span></label>
+              <input id="acPwCur" :type="showPw ? 'text' : 'password'" autocomplete="current-password" x-model="info.current_password" class="{{ input }}" :class="bc('current_password')">
+              <p x-show="fe.current_password" x-text="fe.current_password" class="{{ err }}"></p></div>
+            <div><label class="{{ label }}" for="acPwNew">New Password</label>
+              <div class="relative">
+                <input id="acPwNew" :type="showPw ? 'text' : 'password'" autocomplete="new-password" x-model="info.password" class="{{ input }} pr-11" :class="bc('password')">
+                <button type="button" @click="showPw = !showPw" :aria-label="showPw ? 'Hide passwords' : 'Show passwords'"
+                        class="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#8A8F9C] hover:text-brand-500">
+                  <svg x-show="!showPw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  <svg x-show="showPw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <p class="mb-0 mt-[5px] text-[11.5px] text-body">Password Strength: <span class="font-semibold" :class="strength.text" x-text="strength.label"></span></p>
+              <p x-show="fe.password" x-text="fe.password" class="{{ err }}"></p></div>
+            <div><label class="{{ label }}" for="acPwNew2">Confirm New Password</label>
+              <input id="acPwNew2" :type="showPw ? 'text' : 'password'" autocomplete="new-password" x-model="info.confirm_password" class="{{ input }}" :class="bc('confirm_password')">
+              <p x-show="fe.confirm_password" x-text="fe.confirm_password" class="{{ err }}"></p></div>
+          </div>
+          <div class="mt-6"><button type="submit" class="{{ save_btn }}" :disabled="busy === 'info'" x-text="busy === 'info' ? 'Saving…' : 'Save'"></button></div>
+        </form>
+
+        <!-- Address Book: default billing / shipping, other addresses, add / edit form -->
+        <div x-show="tab === 'address'">
+          <div x-show="!aForm">
+            <h2 class="{{ h2 }} mb-4 !text-[1.35rem]">Default Addresses</h2>
+            <div class="grid gap-5 md:grid-cols-2">
+              <template x-for="k in ['billing', 'shipping']" :key="k">
+                <div class="{{ card }} {{ addr_card }} flex flex-col">
+                  <h3 class="{{ h3 }} mb-3" x-text="k === 'billing' ? 'Default Billing Address' : 'Default Shipping Address'"></h3>
+                  <address x-show="defaultOf(k)" class="text-[14px] italic leading-[1.7] text-ink">
+                    <template x-for="(line, n) in addrLines(defaultOf(k))" :key="n"><span class="block" x-text="line"></span></template>
+                  </address>
+                  <p x-show="!defaultOf(k)" class="m-0 text-[14px] text-muted" x-text="'You have no default ' + k + ' address in your address book.'"></p>
+                  <a href="#address" @click.prevent="openAddr(defaultOf(k), k)"
+                     class="mt-auto inline-flex w-max items-center gap-[6px] pt-4 text-[13.5px] text-body no-underline hover:text-brand-500">
+                    <span x-text="defaultOf(k) ? (k === 'billing' ? 'Change Billing Address' : 'Change Shipping Address') : 'Add Address'"></span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </a>
+                </div>
+              </template>
+            </div>
+
+            <h2 class="{{ h2 }} mb-4 mt-8 !text-[1.35rem]">Address Book</h2>
+            <div class="{{ card }} {{ addr_card }} !p-3 sm:!p-4">
+              <!-- Phones: one card per address -->
+              <ul x-show="others.length" class="m-0 grid list-none gap-2 p-0 sm:hidden">
+                <template x-for="(a, n) in othersPage" :key="a.id">
+                  <li class="flex items-start justify-between gap-3 rounded-[12px] px-3 py-3 text-[14px] leading-[1.55] text-ink" :class="n % 2 === 0 && 'bg-[#F6F3FB]'">
+                    <div class="min-w-0 [overflow-wrap:anywhere]">
+                      <span class="block font-semibold" x-text="[a.last_name, a.first_name].filter(Boolean).join(', ')"></span>
+                      <span class="block text-muted" x-show="a.company" x-text="a.company"></span>
+                      <span class="block" x-text="a.street"></span>
+                      <span class="block" x-text="[a.city, countryName(a.country)].filter(Boolean).join(', ')"></span>
+                    </div>
+                    <div class="flex shrink-0 gap-1">
+                      <button type="button" @click="openAddr(a)" class="{{ icon_btn }} hover:bg-soft hover:text-brand-500" :aria-label="'Edit address: ' + a.street">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      </button>
+                      <button type="button" @click="confirmDel = a" class="{{ icon_btn }} hover:bg-[#FEF2F2] hover:text-[#DC2626]" :aria-label="'Delete address: ' + a.street">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                      </button>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+              <div x-show="others.length" class="overflow-x-auto max-sm:!hidden">
+                <table class="w-full min-w-[640px] border-collapse text-left text-[14px] text-ink">
+                  <thead>
+                    <tr class="text-[13.5px] text-muted [&_th]:px-3 [&_th]:pb-3 [&_th]:pt-1 [&_th]:font-medium">
+                      <th scope="col">Company</th><th scope="col">Name</th><th scope="col">Street Address</th>
+                      <th scope="col">City</th><th scope="col">Country</th><th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="(a, n) in othersPage" :key="a.id">
+                      <tr class="align-top [&_td]:px-3 [&_td]:py-3" :class="n % 2 === 0 && 'bg-[#F6F3FB]'">
+                        <td x-text="a.company || '—'"></td>
+                        <td x-text="[a.last_name, a.first_name].filter(Boolean).join(', ')"></td>
+                        <td class="[overflow-wrap:anywhere]" x-text="a.street"></td>
+                        <td x-text="a.city"></td>
+                        <td x-text="countryName(a.country)"></td>
+                        <td class="!py-[6px]">
+                          <div class="flex justify-end gap-1">
+                            <button type="button" @click="openAddr(a)" class="{{ icon_btn }} hover:bg-soft hover:text-brand-500" :aria-label="'Edit address: ' + a.street">
+                              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </button>
+                            <button type="button" @click="confirmDel = a" class="{{ icon_btn }} hover:bg-[#FEF2F2] hover:text-[#DC2626]" :aria-label="'Delete address: ' + a.street">
+                              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+              <p x-show="!others.length" class="m-0 px-2 py-3 text-[14px] text-muted">You have no other address entries in your address book.</p>
+            </div>
+
+            <div x-show="others.length" class="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-body">
+              <span x-text="others.length + ' Item(s)'"></span>
+              <div class="flex items-center gap-3">
+                <div x-show="aPages > 1" class="flex items-center gap-1">
+                  <button type="button" @click="aPage--" :disabled="aPage <= 1" aria-label="Previous page" class="{{ icon_btn }} hover:bg-soft disabled:cursor-default disabled:opacity-30">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+                  <span x-text="'Page ' + aPage + ' of ' + aPages"></span>
+                  <button type="button" @click="aPage++" :disabled="aPage >= aPages" aria-label="Next page" class="{{ icon_btn }} hover:bg-soft disabled:cursor-default disabled:opacity-30">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+                </div>
+                <label class="flex items-center gap-2">Show
+                  <select x-model.number="aPer" @change="aPage = 1" class="h-[40px] cursor-pointer rounded-[10px] border border-[#D9D2EA] bg-white px-3 text-[14px] text-ink [outline:none] focus:border-brand-500">
+                    <option value="10">10</option><option value="20">20</option><option value="50">50</option>
+                  </select></label>
+              </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between gap-3 border-t border-[#D9D2EA] pt-5">
+              <a href="#dashboard" @click.prevent="go('dashboard')" class="text-[14px] text-ink underline hover:text-brand-500">Back</a>
+              <button type="button" @click="openAddr(null)" class="{{ brand_btn }}">Add New Address</button>
+            </div>
+          </div>
+
+          <!-- Add / edit an address -->
+          <form x-show="aForm" class="{{ card }}" @submit.prevent="saveAddress()" novalidate>
+            <template x-if="aForm">
+              <div>
+                <h2 class="{{ h2 }}" x-text="aForm.id ? 'Edit Address' : 'Add New Address'"></h2>
+                <p class="{{ sub }}">For deliveries, invoices and mobile van fitting.</p>
+                <h3 class="{{ h3 }} mb-3">Contact Information</h3>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div><label class="{{ label }}" for="adFirst">First Name {{ req|safe }}</label>
+                    <input id="adFirst" type="text" autocomplete="given-name" x-model="aForm.first_name" class="{{ input }}" :class="bc('first_name')">
+                    <p x-show="fe.first_name" x-text="fe.first_name" class="{{ err }}"></p></div>
+                  <div><label class="{{ label }}" for="adLast">Last Name {{ req|safe }}</label>
+                    <input id="adLast" type="text" autocomplete="family-name" x-model="aForm.last_name" class="{{ input }}" :class="bc('last_name')">
+                    <p x-show="fe.last_name" x-text="fe.last_name" class="{{ err }}"></p></div>
+                  <div><label class="{{ label }}" for="adCompany">Company</label>
+                    <input id="adCompany" type="text" autocomplete="organization" x-model="aForm.company" class="{{ input }} border-[#D9D2EA]"></div>
+                  <div><label class="{{ label }}" for="adPhone">Phone Number {{ req|safe }}</label>
+                    <div class="flex h-[42px] overflow-hidden rounded-[10px] border bg-white focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]" :class="bc('phone')">
+                      <span class="flex shrink-0 items-center border-r border-[#D9D2EA] bg-[#F8FAFC] pl-[10px]">
+                        <svg x-show="aForm.dial_code === '+971'" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#00732F"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#000"/><rect width="5" height="12" fill="#FF0000"/></svg>
+                        <select x-model="aForm.dial_code" aria-label="Country code" class="h-full cursor-pointer border-0 bg-transparent pl-[6px] pr-1 text-[13px] font-bold text-ink [outline:none]">
+                          {% for code, name, dial in countries %}<option value="{{ dial }}" title="{{ name }}">{{ dial }}</option>{% endfor %}
+                        </select>
+                      </span>
+                      <input id="adPhone" type="tel" inputmode="tel" autocomplete="tel-national" :placeholder="aForm.dial_code === '+971' ? '5XXXXXXXX' : 'Phone number'"
+                             x-model="aForm.phone" class="min-w-0 flex-1 border-0 bg-transparent px-3 text-[14px] text-ink [outline:none]">
+                    </div>
+                    <p x-show="fe.phone" x-text="fe.phone" class="{{ err }}"></p></div>
+                </div>
+
+                <h3 class="{{ h3 }} mb-3 mt-7">Address</h3>
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div class="sm:col-span-2"><label class="{{ label }}" for="adStreet">Street Address {{ req|safe }}</label>
+                    <input id="adStreet" type="text" autocomplete="street-address" x-model="aForm.street" class="{{ input }}" :class="bc('street')">
+                    <p x-show="fe.street" x-text="fe.street" class="{{ err }}"></p></div>
+                  <div><label class="{{ label }}" for="adCity">City {{ req|safe }}</label>
+                    <input id="adCity" type="text" autocomplete="address-level2" x-model="aForm.city" class="{{ input }}" :class="bc('city')">
+                    <p x-show="fe.city" x-text="fe.city" class="{{ err }}"></p></div>
+                  <div><label class="{{ label }}" for="adState">State/Province {{ req|safe }}</label>
+                    <input id="adState" type="text" autocomplete="address-level1" :placeholder="aForm.country === 'AE' ? 'e.g. Dubai' : ''" x-model="aForm.state" class="{{ input }}" :class="bc('state')">
+                    <p x-show="fe.state" x-text="fe.state" class="{{ err }}"></p></div>
+                  <div><label class="{{ label }}" for="adCountry">Country {{ req|safe }}</label>
+                    <select id="adCountry" autocomplete="country" x-model="aForm.country" class="{{ input }} cursor-pointer" :class="bc('country')">
+                      {% for code, name, dial in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                    </select>
+                    <p x-show="fe.country" x-text="fe.country" class="{{ err }}"></p></div>
+                </div>
+
+                <div class="mt-6 grid gap-[10px] text-[14px] text-ink">
+                  <p x-show="aForm.isBilling" class="m-0 font-semibold text-brand-500">It's a default billing address.</p>
+                  <label x-show="!aForm.isBilling" class="flex w-max max-w-full cursor-pointer items-center gap-3">
+                    <input type="checkbox" x-model="aForm.default_billing" class="h-[18px] w-[18px] cursor-pointer accent-[#4B237B]"> Use as my default billing address</label>
+                  <p x-show="aForm.isShipping" class="m-0 font-semibold text-brand-500">It's a default shipping address.</p>
+                  <label x-show="!aForm.isShipping" class="flex w-max max-w-full cursor-pointer items-center gap-3">
+                    <input type="checkbox" x-model="aForm.default_shipping" class="h-[18px] w-[18px] cursor-pointer accent-[#4B237B]"> Use as my default shipping address</label>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between gap-3 border-t border-[#EEE9F7] pt-5">
+                  <a href="#address" @click.prevent="closeAddr()" class="text-[14px] text-ink underline hover:text-brand-500">Back</a>
+                  <button type="submit" class="{{ save_btn }}" :disabled="busy === 'address'" x-text="busy === 'address' ? 'Saving…' : 'Save Address'"></button>
+                </div>
+              </div>
+            </template>
+          </form>
+
+          <!-- Delete confirmation -->
+          <div x-show="confirmDel" x-transition.opacity @keydown.escape.window="confirmDel = null"
+               class="fixed inset-0 z-[200] flex items-center justify-center bg-[#120B2E]/50 p-4" role="dialog" aria-modal="true" aria-labelledby="adDelTitle">
+            <div @click.outside="confirmDel = null" class="w-full max-w-[400px] rounded-[18px] bg-white p-6 shadow-[0_24px_60px_-20px_rgba(18,11,46,0.5)]">
+              <h2 id="adDelTitle" class="{{ h2 }}">Delete this address?</h2>
+              <p class="mb-5 mt-2 text-[14px] text-body" x-text="confirmDel ? addrLines(confirmDel).slice(0, 3).join(', ') : ''"></p>
+              <div class="flex justify-end gap-3">
+                <button type="button" @click="confirmDel = null" class="h-[42px] cursor-pointer rounded-full border-[1.5px] border-[#D9D2EA] bg-white px-5 text-[14px] font-bold text-ink hover:border-brand-500">Cancel</button>
+                <button type="button" @click="deleteAddress()" :disabled="busy === 'delete'" class="h-[42px] cursor-pointer rounded-full border-0 bg-[#DC2626] px-5 text-[14px] font-extrabold text-white hover:bg-[#B91C1C] disabled:opacity-70">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Newsletter -->
+        <form x-show="tab === 'newsletter'" class="{{ card }} {{ addr_card }}" @submit.prevent="saveNewsletter()" novalidate>
+          <h2 class="{{ h2 }} mb-5">Subscription option</h2>
+          <label class="flex w-max max-w-full cursor-pointer items-center gap-3 text-[14px] font-semibold text-ink">
+            <input type="checkbox" x-model="newsletter" class="h-[18px] w-[18px] cursor-pointer accent-[#4B237B]"> General Subscription</label>
+          <div class="mt-6 flex items-center justify-between gap-3 border-t border-[#D9D2EA] pt-5">
+            <a href="#dashboard" @click.prevent="go('dashboard')" class="text-[14px] text-ink underline hover:text-brand-500">Back</a>
+            <button type="submit" class="{{ brand_btn }} !h-[38px] !px-5" :disabled="busy === 'newsletter'" x-text="busy === 'newsletter' ? 'Saving…' : 'Save'"></button>
+          </div>
+        </form>
+
+        <!-- My Orders: list, and one order's details -->
+        <div x-show="tab === 'orders'">
+          <div x-show="!orders.length" class="{{ card }} flex flex-col items-center py-12 text-center">
+            <span class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-soft text-brand-500">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </span>
+            <h2 class="{{ h2 }}">No orders yet</h2>
+            <p class="mb-5 mt-1 max-w-[36ch] text-[14px] text-muted">When you order tyres, you'll be able to follow them here.</p>
+            <a href="/tyres" class="{{ brand_btn }} no-underline">Browse tyres</a>
+          </div>
+
+          <div x-show="orders.length && !oView">
+            <h2 class="{{ h2 }} mb-4 !text-[1.35rem]">My Orders</h2>
+            <div class="{{ card }} {{ addr_card }} !p-3 sm:!p-4">
+              <ul class="m-0 grid list-none gap-2 p-0 sm:hidden">
+                <template x-for="(o, n) in ordersPage" :key="o.id">
+                  <li class="rounded-[12px] px-3 py-3 text-[14px] text-ink" :class="n % 2 === 0 && 'bg-[#F6F3FB]'">
+                    <div class="flex items-center justify-between gap-3"><span class="font-bold" x-text="'#' + o.number"></span><span class="inline-block whitespace-nowrap rounded-full px-[10px] py-[3px] text-[11.5px] font-bold" :class="statusClass(o.status)" x-text="o.status_label"></span></div>
+                    <div class="mt-1 text-[13px] text-muted" x-text="o.created_date + ' · ' + o.fitting_label"></div>
+                    <div class="mt-2 flex items-center justify-between"><span class="font-extrabold" x-text="'AED ' + fmt(o.total)"></span>
+                      <button type="button" @click="viewOrder(o)" class="cursor-pointer border-0 bg-transparent p-0 text-[13.5px] font-bold text-brand-500 hover:underline">View Order</button></div>
+                  </li>
+                </template>
+              </ul>
+              <div class="overflow-x-auto max-sm:!hidden">
+                <table class="w-full min-w-[640px] border-collapse text-left text-[14px] text-ink">
+                  <thead>
+                    <tr class="text-[13.5px] text-muted [&_th]:px-3 [&_th]:pb-3 [&_th]:pt-1 [&_th]:font-medium">
+                      <th scope="col">Order #</th><th scope="col">Date</th><th scope="col">Fitting</th><th scope="col">Order Total</th>
+                      <th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="(o, n) in ordersPage" :key="o.id">
+                      <tr class="align-middle [&_td]:px-3 [&_td]:py-3" :class="n % 2 === 0 && 'bg-[#F6F3FB]'">
+                        <td class="font-bold" x-text="o.number"></td>
+                        <td x-text="o.created_date"></td>
+                        <td x-text="o.fitting_label"></td>
+                        <td class="whitespace-nowrap" x-text="'AED ' + fmt(o.total)"></td>
+                        <td><span class="inline-block whitespace-nowrap rounded-full px-[10px] py-[3px] text-[11.5px] font-bold" :class="statusClass(o.status)" x-text="o.status_label"></span></td>
+                        <td class="text-right"><button type="button" @click="viewOrder(o)" class="cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[13.5px] font-bold text-brand-500 hover:underline">View Order</button></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-body">
+              <span x-text="orders.length + ' Item(s)'"></span>
+              <div class="flex items-center gap-3">
+                <div x-show="oPages > 1" class="flex items-center gap-1">
+                  <button type="button" @click="oPage--" :disabled="oPage <= 1" aria-label="Previous page" class="{{ icon_btn }} hover:bg-soft disabled:cursor-default disabled:opacity-30">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+                  <span x-text="'Page ' + oPage + ' of ' + oPages"></span>
+                  <button type="button" @click="oPage++" :disabled="oPage >= oPages" aria-label="Next page" class="{{ icon_btn }} hover:bg-soft disabled:cursor-default disabled:opacity-30">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+                </div>
+                <label class="flex items-center gap-2">Show
+                  <select x-model.number="oPer" @change="oPage = 1" class="h-[40px] cursor-pointer rounded-[10px] border border-[#D9D2EA] bg-white px-3 text-[14px] text-ink [outline:none] focus:border-brand-500">
+                    <option value="10">10</option><option value="20">20</option><option value="50">50</option>
+                  </select></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- One order -->
+          <template x-if="oView">
+            <div class="flex flex-col gap-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="{{ h2 }} !text-[1.35rem]" x-text="'Order # ' + oView.number"></h2>
+                <span class="inline-block rounded-full px-[12px] py-[4px] text-[12.5px] font-bold" :class="statusClass(oView.status)" x-text="oView.status_label"></span>
+              </div>
+              <p class="-mt-3 mb-0 text-[13.5px] text-muted" x-text="'Placed on ' + oView.created"></p>
+              <div class="{{ card }} {{ addr_card }}">
+                <h3 class="{{ h3 }} mb-3">Items Ordered</h3>
+                <ul class="m-0 flex list-none flex-col gap-3 p-0">
+                  <template x-for="i in oView.items" :key="i.sku">
+                    <li class="flex items-start justify-between gap-4 border-b border-[#F1EDF8] pb-3 text-[14px] last:border-b-0">
+                      <span class="min-w-0"><span class="block font-bold text-ink" x-text="i.name"></span>
+                        <span class="block text-[12.5px] text-muted" x-text="[i.size, i.qty + ' × AED ' + fmt(i.price)].filter(Boolean).join(' · ')"></span>
+                        <span x-show="i.offer && i.discount" class="mt-1 inline-block rounded-full bg-[#F0FDF4] px-2 py-[2px] text-[11px] font-bold text-[#15803D]" x-text="i.offer"></span></span>
+                      <span class="shrink-0 whitespace-nowrap font-extrabold text-ink" x-text="'AED ' + fmt(i.subtotal)"></span>
+                    </li>
+                  </template>
+                </ul>
+                <dl class="mb-0 ml-auto mt-4 grid max-w-[360px] grid-cols-[1fr_auto] gap-x-6 gap-y-2 border-t border-dashed border-[#E2DAF0] pt-4 text-[14px] text-body [&_dd]:m-0 [&_dd]:text-right">
+                  <template x-if="oView.discount"><dt class="text-[#15803D]">Discount</dt></template>
+                  <template x-if="oView.discount"><dd class="text-[#15803D]" x-text="'-AED ' + fmt(oView.discount)"></dd></template>
+                  <dt>Subtotal (excl. tax)</dt><dd x-text="'AED ' + fmt(oView.subtotal_ex_tax)"></dd>
+                  <template x-if="oView.shipping_fee"><dt x-text="'Shipping fee (' + (oView.shipping_fee_label || 'Delivery') + ', incl. VAT)'"></dt></template>
+                  <template x-if="oView.shipping_fee"><dd x-text="'AED ' + fmt(oView.shipping_fee)"></dd></template>
+                  <template x-if="oView.fee"><dt x-text="(oView.fee_label || 'COD fee') + ' (excl. tax)'"></dt></template>
+                  <template x-if="oView.fee"><dd x-text="'AED ' + fmt(oView.fee_ex_tax)"></dd></template>
+                  <dt>VAT (5%)</dt><dd x-text="'AED ' + fmt(oView.tax_ex_shipping != null ? oView.tax_ex_shipping : oView.tax)"></dd>
+                  <dt class="font-extrabold text-ink">Grand Total</dt><dd class="font-extrabold text-ink" x-text="'AED ' + fmt(oView.total)"></dd>
+                </dl>
+              </div>
+              <div class="grid gap-5 md:grid-cols-2">
+                <div class="{{ card }} {{ addr_card }}">
+                  <h3 class="{{ h3 }} mb-3" x-text="oView.fitting_label"></h3>
+                  <address class="text-[14px] italic leading-[1.7] text-ink">
+                    <template x-if="oView.partner"><span class="block font-semibold not-italic" x-text="oView.partner.name"></span></template>
+                    <template x-if="oView.partner"><span class="block" x-text="oView.partner.address"></span></template>
+                    <template x-if="oView.fitting_type !== 'outlet'"><span class="block" x-text="oView.shipping.address + ', ' + oView.shipping.city"></span></template>
+                    <template x-if="oView.date"><span class="mt-1 block not-italic font-semibold" x-text="oView.date + ', ' + oView.slot"></span></template>
+                  </address>
+                </div>
+                <div class="{{ card }} {{ addr_card }}">
+                  <h3 class="{{ h3 }} mb-3">Payment Method</h3>
+                  <p class="m-0 text-[14px] font-semibold text-ink" x-text="oView.payment_label"></p>
+                  <p class="mb-0 mt-1 text-[13.5px] text-body" x-show="oView.payment_method === 'cod'" x-text="'Pay AED ' + fmt(oView.total) + (oView.fitting_type === 'shipping' ? ' on delivery.' : ' at the fitting.')"></p>
+                  <h3 class="{{ h3 }} mb-2 mt-5">Contact</h3>
+                  <p class="m-0 text-[14px] leading-[1.7] text-ink">
+                    <span class="block" x-text="[oView.billing.first_name, oView.billing.last_name].join(' ')"></span>
+                    <span class="block" x-text="oView.phone"></span><span class="block" x-text="oView.email"></span></p>
+                </div>
+              </div>
+              <div x-show="oView.history.length" class="{{ card }}">
+                <h3 class="{{ h3 }} mb-3">Order Updates</h3>
+                <ul class="m-0 flex list-none flex-col gap-3 p-0">
+                  <template x-for="(h, n) in oView.history" :key="n">
+                    <li class="flex gap-3 text-[13.5px]"><span class="mt-[6px] h-2 w-2 shrink-0 rounded-full bg-brand-500"></span>
+                      <span><span class="font-bold text-ink" x-text="h.label"></span> <span class="text-muted" x-text="'· ' + h.at"></span>
+                        <span class="block text-body" x-show="h.comment" x-text="h.comment"></span></span></li>
+                  </template>
+                </ul>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-t border-[#D9D2EA] pt-5">
+                <a href="#orders" @click.prevent="oView = null" class="text-[14px] text-ink underline hover:text-brand-500">Back to My Orders</a>
+                <a href="/tyres" class="{{ brand_btn }} no-underline">Shop Again</a>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function tvAccountPage() {
+  const COUNTRIES = {{ countries|tojson }};
+  const icon = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const TABS = [
+    { id: 'dashboard', label: 'Account Dashboard', icon: icon('<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>') },
+    { id: 'info', label: 'Account Information', icon: icon('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>') },
+    { id: 'address', label: 'Address Book', icon: icon('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>') },
+    { id: 'orders', label: 'My Orders', icon: icon('<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>') },
+    { id: 'newsletter', label: 'Newsletter', icon: icon('<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>') },
+  ];
+  // '+971 501234567' -> ['+971', '501234567']
+  const splitPhone = (p) => { const m = String(p || '').match(/^(\+\d+)\s*(.*)$/); return m ? [m[1], m[2]] : ['+971', String(p || '')]; };
+
+  return {
+    tabs: TABS, tab: 'dashboard', c: {{ customer|tojson }}, csrf: {{ csrf|tojson }},
+    info: {}, newsletter: false, addresses: {{ addresses|tojson }}, aForm: null, aPage: 1, aPer: 10, confirmDel: null,
+    orders: {{ orders|tojson }}, oView: null, oPage: 1, oPer: 10,
+    fe: {}, notice: '', error: '', busy: '', showPw: false,
+
+    init() {
+      this.fill();
+      const fromHash = () => { const id = location.hash.slice(1); if (TABS.some((t) => t.id === id)) this.show(id); };
+      fromHash();
+      window.addEventListener('hashchange', fromHash);
+    },
+    fill() {
+      this.info = { first_name: this.c.first_name || '', last_name: this.c.last_name || '', email: this.c.email || '',
+                    current_password: '', password: '', confirm_password: '' };
+      this.newsletter = !!this.c.newsletter;
+    },
+    show(id) { this.tab = id; this.fe = {}; this.error = ''; this.aForm = null; this.oView = null; },
+    go(id, focus) {
+      this.show(id); this.notice = ''; history.replaceState(null, '', '#' + id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (focus) this.$nextTick(() => { const el = document.getElementById(focus); if (el && el.offsetParent) el.focus({ preventScroll: true }); });
+    },
+    // Changing the email or password needs the current password (Google-only accounts have none)
+    get needsCurrent() { return this.c.has_password && (!!this.info.password || this.info.email.trim().toLowerCase() !== this.c.email); },
+    bc(k) { return this.fe[k] ? 'border-[#DC2626]' : 'border-[#D9D2EA]'; },
+    countryName(code) { const c = COUNTRIES.find((x) => x[0] === code); return c ? c[1] : ''; },
+
+    // ---- orders
+    fmt(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+    statusClass(st) {
+      return { pending: 'bg-[#FEF3C7] text-[#92400E]', confirmed: 'bg-[#E0E7FF] text-[#3730A3]', processing: 'bg-[#EDE9FE] text-[#5B21B6]',
+               shipped: 'bg-[#DBEAFE] text-[#1E40AF]', delivered: 'bg-[#DCFCE7] text-[#166534]', cancelled: 'bg-[#FEE2E2] text-[#991B1B]',
+               refunded: 'bg-[#F1F5F9] text-[#475569]' }[st] || 'bg-[#F1F5F9] text-[#475569]';
+    },
+    get oPages() { return Math.max(1, Math.ceil(this.orders.length / this.oPer)); },
+    get ordersPage() { const p = Math.min(this.oPage, this.oPages); return this.orders.slice((p - 1) * this.oPer, p * this.oPer); },
+    viewOrder(o) { this.go('orders'); this.oView = o; },
+
+    // ---- address book
+    defaultOf(kind) { return this.addresses.find((a) => a['default_' + kind]) || null; },
+    addrLines(a) {
+      if (!a) return [];
+      return [[a.first_name, a.last_name].filter(Boolean).join(' '), a.company, a.street,
+              [a.city, a.state].filter(Boolean).join(', ') + ',', this.countryName(a.country), a.phone ? 'T: ' + a.phone : ''].filter(Boolean);
+    },
+    get others() { return this.addresses.filter((a) => !a.default_billing && !a.default_shipping); },
+    get aPages() { return Math.max(1, Math.ceil(this.others.length / this.aPer)); },
+    get othersPage() { const p = Math.min(this.aPage, this.aPages); return this.others.slice((p - 1) * this.aPer, p * this.aPer); },
+    openAddr(a, kind) {
+      this.fe = {}; this.error = ''; this.notice = '';
+      if (a) {
+        const [dial, num] = splitPhone(a.phone);
+        this.aForm = { ...a, dial_code: dial, phone: num, isBilling: a.default_billing, isShipping: a.default_shipping };
+      } else {
+        const first = !this.addresses.length;
+        this.aForm = { id: null, first_name: this.c.first_name || '', last_name: this.c.last_name || '', company: '',
+                       dial_code: '+971', phone: '', street: '', city: '', state: '', country: 'AE',
+                       default_billing: first || kind === 'billing', default_shipping: first || kind === 'shipping',
+                       isBilling: false, isShipping: false };
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    closeAddr() { this.aForm = null; this.fe = {}; this.error = ''; },
+
+    get strength() {
+      const p = this.info.password;
+      if (!p) return { label: 'No Password', text: 'text-muted' };
+      if (p.length < {{ min_password }}) return { label: 'Too short', text: 'text-[#DC2626]' };
+      const score = 1 + (p.length >= 12) + (/[a-z]/.test(p) && /[A-Z]/.test(p)) + (/\d/.test(p) && /[^A-Za-z0-9]/.test(p));
+      return [null, { label: 'Weak', text: 'text-[#DC2626]' }, { label: 'Medium', text: 'text-[#B45309]' },
+              { label: 'Strong', text: 'text-[#15803D]' }, { label: 'Very Strong', text: 'text-[#15803D]' }][score];
+    },
+
+    post(url, body, busy) { return this.send('POST', url, body, busy); },
+    async send(method, url, body, busy) {
+      this.busy = busy; this.notice = ''; this.error = '';
+      try {
+        const res = await fetch(url, { method, credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.csrf }, body: body ? JSON.stringify(body) : undefined });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { window.location.href = '/login?next=/account'; return null; }
+        if (d.csrf) this.csrf = d.csrf;
+        if (!d.success) { this.error = d.error || 'Something went wrong. Please try again.'; if (d.field) this.fe = { [d.field]: d.error }; return null; }
+        if (d.customer) { this.c = d.customer; if (window.Alpine && Alpine.store('cart')) Alpine.store('cart').customer = d.customer; }
+        if (d.addresses) this.addresses = d.addresses;
+        this.notice = d.message || 'Saved.';
+        return d;
+      } catch (e) {
+        this.error = 'Could not reach the server. Check your connection and try again.';
+        return null;
+      } finally {
+        this.busy = '';
+      }
+    },
+
+    async saveInfo() {
+      const f = this.info, e = {};
+      if (!f.first_name.trim()) e.first_name = 'Enter your first name.';
+      if (!f.last_name.trim()) e.last_name = 'Enter your last name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = 'Enter a valid email address.';
+      if (f.password) {
+        if (f.password.length < {{ min_password }}) e.password = 'Use at least {{ min_password }} characters.';
+        else if (!/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) e.password = 'Use letters and at least one number.';
+        if (f.confirm_password !== f.password) e.confirm_password = "The two passwords don't match.";
+      } else if (f.confirm_password) e.password = 'Enter the new password.';
+      if (this.needsCurrent && !f.current_password) e.current_password = 'Enter your current password.';
+      this.fe = e; if (Object.keys(e).length) return;
+      if (await this.post('/api/account/profile', { section: 'info', ...f, email: f.email.trim() }, 'info')) this.fill();
+    },
+    async saveAddress() {
+      const f = this.aForm, e = {};
+      if (!f.first_name.trim()) e.first_name = 'Enter the first name.';
+      if (!f.last_name.trim()) e.last_name = 'Enter the last name.';
+      const digits = f.phone.replace(/\D/g, '').replace(/^971/, '').replace(/^0/, '');
+      if (f.dial_code === '+971' ? !/^5\d{8}$/.test(digits) : (digits.length < 7 || digits.length > 10)) {
+        e.phone = f.dial_code === '+971' ? 'Enter a UAE mobile number, e.g. 5XXXXXXXX.' : 'Enter a valid phone number.';
+      }
+      if (!f.street.trim()) e.street = 'Enter the street address.';
+      if (!f.city.trim()) e.city = 'Enter the city.';
+      if (!f.state.trim()) e.state = 'Enter the state / province.';
+      this.fe = e; if (Object.keys(e).length) return;
+      const body = { first_name: f.first_name, last_name: f.last_name, company: f.company, dial_code: f.dial_code, phone: f.phone,
+                     street: f.street, city: f.city, state: f.state, country: f.country,
+                     default_billing: !!f.default_billing, default_shipping: !!f.default_shipping };
+      const d = await this.send(f.id ? 'PUT' : 'POST', '/api/account/addresses' + (f.id ? '/' + f.id : ''), body, 'address');
+      if (d) { this.aForm = null; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    },
+    async deleteAddress() {
+      const a = this.confirmDel;
+      if (!a) return;
+      await this.send('DELETE', '/api/account/addresses/' + a.id, null, 'delete');
+      this.confirmDel = null;
+      this.aPage = Math.min(this.aPage, this.aPages);
+    },
+    async saveNewsletter() {
+      await this.post('/api/account/newsletter', { newsletter: this.newsletter }, 'newsletter');
+    },
+    async signOut() {
+      this.busy = 'signout';
+      try {
+        await fetch('/api/account/logout', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': this.csrf } });
+      } finally {
+        window.location.href = '/';
+      }
+    },
+  };
+}
+</script>
+{% endblock %}

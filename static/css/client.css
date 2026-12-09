@@ -296,220 +296,15 @@ section {
   display: block;
 }
 
+/* Mobile Small (<= 380px) */
+
 /* ---------------- LOGO ---------------- */
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  padding-top: 0.3rem;
-}
-
-.logo .tv-logo-badge-img {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  object-fit: contain;
-  border-radius: 9px;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
-  display: block;
-}
-
-.logo:hover .tv-logo-badge-img {
-  transform: scale(1.06) rotate(3deg);
-  filter: drop-shadow(0 4px 12px rgba(75, 35, 123, 0.35));
-}
-
-.logo.lg .tv-logo-badge-img {
-  width: 42px;
-  height: 42px;
-}
-
-.logo .swoosh {
-  flex: 0 0 auto;
-  color: var(--primary, #4B237B);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.logo:hover .swoosh {
-  transform: rotate(15deg) scale(1.08);
-}
-
-.logo .word {
-  font-size: 1.24rem;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: -.02em;
-  display: inline-flex;
-  align-items: baseline;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.logo .t1 {
-  font-family: Georgia, "Times New Roman", serif;
-  color: var(--text-heading, #0F172A);
-}
-
-.logo .t2 {
-  color: var(--primary, #4B237B);
-  letter-spacing: -.03em;
-}
-
-.logo .oring {
-  display: inline-block;
-  width: .72em;
-  height: .72em;
-  border-radius: 50%;
-  border: .13em solid var(--primary, #4B237B);
-  position: relative;
-  margin: 0 .02em;
-  transform: translateY(-.02em);
-}
-
-.logo .oring::after {
-  content: "";
-  position: absolute;
-  inset: .14em;
-  border-radius: 50%;
-  background: var(--sky-blue, #9f7dde);
-}
-
-.logo.on-dark .swoosh {
-  color: var(--sky-blue, #9f7dde);
-}
-
-.logo.on-dark .t1 {
-  color: #FFFFFF;
-}
-
-.logo.on-dark .t2 {
-  color: var(--sky-blue, #9f7dde);
-}
-
-.logo.on-dark .oring {
-  border-color: var(--sky-blue, #9f7dde);
-}
-
-.logo.on-dark .oring::after {
-  background: #FFFFFF;
-}
-
-.logo.lg .word {
-  font-size: 1.8rem;
-}
-
-.tagline {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 9px;
-  font-size: .78rem;
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: .01em;
-}
-
-.tagline::before,
-.tagline::after {
-  content: "";
-  height: 2px;
-  flex: 1;
-  background: var(--green);
-  max-width: 46px
-}
 
 /* ---------------- BUTTONS ---------------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 15px 26px;
-  border-radius: 100px;
-  font-weight: 700;
-  font-size: 1rem;
-  text-decoration: none;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease, border-color 0.25s ease;
-  white-space: nowrap;
-  will-change: transform;
-}
-
-.btn:hover {
-  transform: translateY(-2.5px);
-}
-
-.btn:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px
-}
-
-.btn svg {
-  flex: 0 0 auto
-}
 
 /* WhatsApp CTA = brand WhatsApp green (#25D366), Dark Pill label */
-.btn-wa {
-  background: var(--whatsapp, #25D366);
-  color: #0F172A;
-}
-
-.btn-wa:hover {
-  background: var(--whatsapp-hover, #20BA5A);
-  color: #0F172A;
-}
 
 /* Call Button = Call Pill Dark (#0F172A) */
-.btn-call {
-  background: var(--call-pill-dark, #0F172A);
-  color: #fff;
-}
-
-.btn-call:hover {
-  background: var(--navy-deep, #0F172A);
-  color: #fff;
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--line)
-}
-
-.btn-ghost:hover {
-  border-color: var(--ink)
-}
-
-.btn-ghost-light {
-  background: #8600ff;
-  color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.btn-ghost-light:hover {
-  border-color: #8600ff;
-  color: #FFFFFF;
-  background: #8600ff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-}
-
-.btn-white {
-  background: #fff;
-  color: var(--ink)
-}
-
-.btn-white:hover {
-  background: #F1F4EC
-}
-
-.btn-sm {
-  padding: 11px 18px;
-  font-size: .92rem
-}
 
 .cta-row {
   display: flex;
@@ -523,21 +318,6 @@ section {
 }
 
 /* ---------------- HEADER ---------------- */
-header {
-  position: -webkit-sticky;
-  position: sticky;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  z-index: 100;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  border-bottom: 1px solid var(--line);
-  box-shadow: 0 2px 12px rgba(14, 17, 8, 0.05);
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
 
 /* Guarantee header remains in document flow and visible with zero jumping */
 html.tv-scroll-locked header,
@@ -642,20 +422,17 @@ body.tv-modal-active header {
     gap: 7px;
   }
 
-  .logo .tv-logo-badge-img {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-  }
+  
 
-  .logo .swoosh {
-    width: 26px;
-    height: 26px;
-  }
+  
 
-  .logo .word {
-    font-size: 0.98rem;
-  }
+  
+
+  
+
+  
+
+  
 
   .lang-toggle-btn {
     padding: 5px 8px;
@@ -663,28 +440,9 @@ body.tv-modal-active header {
     gap: 5px;
   }
 
-  @media(max-width:360px) {
-    .logo {
-      gap: 5px;
-    }
+  
 
-    .logo .tv-logo-badge-img {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-    }
-
-    .logo .word {
-      font-size: 0.88rem;
-    }
-  }
-
-  .btn {
-    padding: 13px 18px;
-    font-size: .93rem;
-    white-space: normal;
-    text-align: center
-  }
+  
 
   .cta-row {
     gap: 10px;
@@ -1689,174 +1447,11 @@ details .body a:hover {
 }
 
 /* ---------------- OWNERSHIP NOTICE MODAL ---------------- */
-.notice-modal-overlay,
-.notice-modal {
-  border: 0;
-  padding: 16px;
-  background: #8600ff0d !important;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.notice-modal::backdrop {
-  background: rgba(8, 12, 5, .75);
-  backdrop-filter: blur(4px);
-}
-
-.notice-modal-dialog {
-  max-width: min(680px, calc(100vw - 32px));
-  width: 100%;
-  max-height: calc(100vh - 100px);
-  max-height: calc(100dvh - 100px);
-  margin: auto;
-  position: relative;
-  animation: tvModalSlideLeftToRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes tvModalSlideLeftToRight {
-  from {
-    transform: translateX(-100px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
 
 /* z-index: 100000;
   display: flex;
   flex-direction: column;
 } */
-
-.notice-modal .sheet,
-.notice-modal-overlay .sheet,
-.sheet {
-  background: #FFFFFF !important;
-  border-radius: 20px;
-  border-top: 5px solid var(--green);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 100px);
-  max-height: calc(100dvh - 100px);
-  height: 100%;
-  overflow: hidden;
-  text-align: left;
-  position: relative;
-  z-index: 100001;
-}
-
-.notice-modal .sheet-head {
-  padding: 22px 56px 16px 26px;
-  border-bottom: 1px solid var(--line);
-  position: relative;
-  flex: 0 0 auto;
-}
-
-.notice-modal h2 {
-  font-size: 1.08rem;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  margin: 0 0 4px;
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  line-height: 1.3;
-}
-
-.notice-modal h2 svg {
-  color: var(--green-deep);
-  flex: 0 0 auto;
-  margin-top: 2px
-}
-
-.notice-modal .stamp {
-  font-size: .72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .1em;
-  color: var(--slate);
-  margin: 0;
-  padding-left: 29px;
-}
-
-.notice-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: #fff;
-  color: var(--slate);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  line-height: 0;
-  transition: background .15s ease, color .15s ease;
-}
-
-.notice-close:hover {
-  background: var(--bg-soft);
-  color: var(--ink)
-}
-
-.notice-close:focus-visible {
-  outline: 3px solid var(--green-deep);
-  outline-offset: 2px
-}
-
-.notice-modal .sheet-body {
-  padding: 20px 26px 4px;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  flex: 1 1 auto;
-  min-height: 0;
-  -webkit-overflow-scrolling: touch !important;
-  touch-action: pan-y !important;
-  overscroll-behavior: contain;
-}
-
-.notice-modal .sheet-body p {
-  font-size: .9rem;
-  line-height: 1.66;
-  color: var(--slate);
-  margin: 0 0 13px
-}
-
-.notice-modal .sheet-body strong {
-  color: var(--ink)
-}
-
-.notice-modal .sheet-foot {
-  padding: 16px 26px 20px;
-  border-top: 1px solid var(--line);
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: flex-end;
-  background: var(--bg-soft);
-}
-
-.notice-modal .sheet-foot .btn {
-  padding: 11px 24px;
-  font-size: .93rem
-}
-
-.notice-modal-overlay.open,
-.notice-modal.open {
-  display: flex;
-}
 
 html.modal-open {
   overflow: hidden !important;
@@ -1868,239 +1463,25 @@ body.modal-open {
 }
 
 /* ---------------- MOBILE & TABLET MODAL ENHANCEMENTS ---------------- */
-@media (max-width: 820px) {
 
-  .notice-modal-overlay,
-  .notice-modal {
-    padding: 24px 14px;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
+/* ---------------- FOOTER ---------------- */
 
-  .notice-modal-dialog {
-    max-width: 100%;
-    width: 100%;
-    height: 70vh;
-    height: calc(100dvh - 140px);
-    max-height: 520px;
-    min-height: 130px;
-    display: flex;
-    flex-direction: column;
-    margin: auto;
-  }
-
-  .notice-modal .sheet,
-  .notice-modal-overlay .sheet,
-  .sheet {
-    height: 100% !important;
-    max-height: 100% !important;
-    border-radius: 20px !important;
-    border-top: 5px solid var(--green) !important;
-    width: 100%;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, .5) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-  }
-
-  .notice-modal .sheet-head {
-    padding: 16px 52px 14px 18px !important;
-    flex: 0 0 auto !important;
-    border-bottom: 1px solid var(--line);
-    background: #fff;
-    position: relative;
-  }
-
-  .notice-modal h2 {
-    font-size: 0.95rem;
-    font-weight: 800;
-    line-height: 1.35;
-    margin: 0;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    color: var(--ink);
-  }
-
-  .notice-modal h2 svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    margin-top: 1px;
-    color: var(--green-deep);
-  }
-
-  .notice-modal .stamp {
-    font-size: 0.68rem;
-    padding-left: 26px;
-    margin-top: 3px;
-  }
-
-  .notice-close {
-    position: absolute !important;
-    top: 12px;
-    right: 12px;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: #f1f5f0;
-    border: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--slate);
-  }
-
-  .notice-modal .sheet-body {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    padding: 16px 18px 12px !important;
-    overflow-y: scroll !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-y !important;
-    overscroll-behavior: contain !important;
-  }
-
-  .notice-modal .sheet-body p {
-    font-size: 0.86rem;
-    line-height: 1.6;
-    margin: 0 0 12px;
-  }
-
-  .notice-modal .sheet-foot {
-    padding: 12px 18px 14px !important;
-    border-top: 1px solid var(--line);
-    background: var(--bg-soft);
-    flex: 0 0 auto !important;
-  }
-
-  .notice-modal .sheet-foot .btn {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 12px 16px;
-    font-size: 0.95rem;
-    font-weight: 700;
-  }
+.f-notice {
+  font-size: .79rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, .72);
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  padding-top: 20px;
+  margin-bottom: 20px;
+  max-width: 78ch;
 }
 
-@media (max-height: 600px) {
-
-  .notice-modal-overlay,
-  .notice-modal {
-    padding: 6px;
-    align-items: flex-start;
-  }
-
-  .notice-modal .sheet,
-  .notice-modal-overlay .sheet,
-  .sheet {
-    max-height: calc(100dvh - 12px);
-    max-height: calc(100vh - 12px);
-  }
-
-  .notice-modal .sheet-head {
-    padding: 10px 42px 8px 14px;
-  }
-
-  .notice-modal .sheet-body {
-    padding: 10px 14px 4px;
-  }
-
-  .notice-modal .sheet-foot {
-    padding: 8px 14px 10px;
-  }
+.f-notice a {
+  color: #FFFFFF;
+  text-decoration: underline;
 }
 
 /* ---------------- STICKY MOBILE CTA ---------------- */
-.mobile-cta {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 80;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, .97);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid var(--line);
-  box-shadow: 0 -6px 24px rgba(14, 17, 8, .11);
-}
-
-.mobile-cta .btn {
-  width: 100%;
-  padding: 14px 10px;
-  font-size: .97rem
-}
-
-@media(min-width:820px) {
-  .mobile-cta {
-    display: none
-  }
-}
-
-.float-wa {
-  display: none;
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 70;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: var(--whatsapp, #25D366);
-  color: #FFFFFF;
-  place-items: center;
-  box-shadow: 0 10px 30px rgba(37, 211, 102, .45);
-  transition: transform .15s ease;
-}
-
-.float-wa:hover {
-  transform: scale(1.07);
-  background: var(--whatsapp-hover, #20BA5A);
-}
-
-@media(min-width:820px) {
-  .float-wa {
-    display: grid
-  }
-}
-
-.skip {
-  position: absolute;
-  top: -100px;
-  left: 12px;
-  background: #fff;
-  color: var(--ink);
-  padding: 12px 18px;
-  z-index: 99999;
-  font-weight: 700;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s ease;
-  transform: translateY(-100%);
-}
-
-.skip:focus {
-  top: 12px;
-  left: 12px;
-  transform: translateY(0);
-}
-
-[dir="rtl"] .skip {
-  left: auto;
-  right: 12px;
-}
-
-[dir="rtl"] .skip:focus {
-  left: auto;
-  right: 12px;
-}
 
 @media(prefers-reduced-motion:reduce) {
   * {
@@ -3630,10 +3011,6 @@ body.modal-open {
 }
 
 /* RTL Floating WhatsApp position */
-[dir="rtl"] .float-wa {
-  right: auto;
-  left: 24px;
-}
 
 /* Comprehensive Small-Screen & Mobile Tuning */
 @media(max-width: 480px) {
@@ -4369,59 +3746,10 @@ body.modal-open {
 /* ============================================================
    MOBILE HAMBURGER & RESPONSIVE DRAWER NAVIGATION
    ============================================================ */
-/* Mobile Nav Drawer Backdrop (Smooth Fade In / Out) */
-.mobile-nav-backdrop {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(14, 17, 8, 0.65);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 99998;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
-  will-change: opacity, visibility;
-}
 
-.mobile-nav-backdrop.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
+/* Mobile Nav Drawer Backdrop (Smooth Fade In / Out) */
 
 /* Mobile Nav Drawer Panel (Smooth Slide In / Out) */
-.mobile-nav-drawer {
-  display: flex;
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: auto;
-  width: 320px;
-  max-width: 85vw;
-  height: 100vh;
-  height: 100dvh;
-  background: #ffffff;
-  z-index: 99999;
-  flex-direction: column;
-  box-shadow: 0 0 50px rgba(0, 0, 0, 0.15);
-  transform: translateX(-100%);
-  visibility: hidden;
-  pointer-events: none;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease, box-shadow 0.35s ease;
-  will-change: transform, visibility;
-  overflow: hidden;
-}
-
-.mobile-nav-drawer.open {
-  transform: translateX(0);
-  visibility: visible;
-  pointer-events: auto;
-  box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
-}
 
 /* In Arabic (RTL): Drawer is pinned to the RIGHT and slides in/out from the right */
 html[dir="rtl"] .mobile-nav-drawer,
@@ -4555,15 +3883,6 @@ html[dir="rtl"] .mobile-nav-drawer.open,
    ============================================================ */
 html[dir="rtl"] {
   text-align: right;
-}
-
-html[dir="rtl"] .logo {
-  direction: ltr;
-}
-
-html[dir="rtl"] .float-wa {
-  left: 20px;
-  right: auto;
 }
 
 html[dir="rtl"] .breadcrumb-nav {
@@ -4854,12 +4173,6 @@ details[open] summary span:last-child {
 details summary span:last-child {
   transition: transform 0.2s ease;
 }
-
-
-
-
-
-
 
 /* ---------------------------------------------------------------------------
    RESPONSIVE PRICE TABLE (DataTables Responsive Collapsible & Expand Pattern)
@@ -5282,12 +4595,7 @@ details summary span:last-child {
   background: var(--gradient-accent);
 }
 
-
-
-
 /* slider */
-
-
 
 .slider {
   position: relative;
@@ -5926,7 +5234,6 @@ details.tv-faq-item[open] {
   letter-spacing: -0.015em;
   line-height: 1.3;
 }
-
 
 .tv-feature-card p,
 .tv-advice-card p {
@@ -7405,7 +6712,6 @@ details.tv-faq-item[open] {
   } */
 }
 
-
 /* =============================================================================
    UAE DIRHAM CURRENCY FONT & SYMBOL SPECIFICATION
    ============================================================================= */
@@ -7432,7 +6738,6 @@ details.tv-faq-item[open] {
   top: 1px;
   position: relative;
 }
-
 
 /* =============================================================================
    PRODUCT LISTING / CAR TYRES CATALOG
@@ -9064,7 +8369,6 @@ body.filter-open .float-wa {
 
 .tv-product-card:hover {
   border-color: #CBD5E1;
-  box-shadow: 0 16px 32px -4px rgba(15, 23, 42, 0.12);
 }
 
 /* SKELETON LOADING SHIMMER ANIMATION (Exact match to uploaded mockup) */
@@ -9414,7 +8718,6 @@ body.filter-open .float-wa {
 
 .tv-product-card.has-offer:hover {
   border-color: #9F7DDE;
-  box-shadow: 0 16px 32px -4px rgba(91, 33, 182, 0.20);
 }
 
 .tv-card-offer-ribbon {
@@ -9533,9 +8836,6 @@ body.filter-open .float-wa {
   display: block;
 }
 
-.tv-product-card:hover .tv-product-img {
-  transform: scale(1.05);
-}
 
 .tv-btn-quickview {
   position: absolute;
@@ -9671,13 +8971,9 @@ body.filter-open .float-wa {
   margin: auto;
 }
 
-
 .tv-card-meta-row .tv-meta-premium span {
   margin-left: auto;
 }
-
-
-
 
 .tv-meta-item {
   display: inline-flex;
@@ -9915,7 +9211,6 @@ body.filter-open .float-wa {
 .tv-fitted-info-btn svg {
   fill: #000000a1;
 }
-
 
 /* 7. PAGINATION */
 .tv-pagination-wrap {
@@ -10486,8 +9781,6 @@ body.tv-modal-active {
   justify-content: center;
   min-height: 130px;
 }
-
-
 
 .tv-qv-img {
   max-width: 100%;
@@ -11180,7 +10473,6 @@ body.tv-modal-active {
   .tv-qv-stage {
     min-height: 110px;
   }
-
 
   .tv-qv-img {
     max-height: 155px;
@@ -12048,7 +11340,6 @@ body:has(.tv-pdp-page-wrapper) .mobile-cta {
   border-color: #9f7dde;
   color: var(--primary);
 }
-
 
 .tv-pdp-fitment-controls {
   display: flex;
@@ -13780,7 +13071,6 @@ body:has(.tv-pdp-page-wrapper) .mobile-cta {
   box-shadow: 0 2px 8px rgba(75, 35, 123, 0.12);
 }
 
-
 .tv-card-img-area .tyre-type-icons {
   position: absolute;
   right: -3px;
@@ -13829,15 +13119,12 @@ body:has(.tv-pdp-page-wrapper) .mobile-cta {
   margin-top: 0.45rem;
 }
 
-
 @media (min-width: 640px) {
   .tv-card-img-area .car-brand-logos img {
     max-height: 1.75rem;
     max-width: 1.738rem;
   }
 }
-
-
 
 /* ==========================================================================
    TYRESVISION CART OVERVIEW DRAWER & CHECKOUT MODULE (PURPLE THEME)
@@ -17793,41 +17080,6 @@ body:has(.tv-pdp-page-wrapper) .mobile-cta {
    ============================================================ */
 
 /* 1. Header Contact Button */
-.btn-contact {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  background: #4B237B;
-  color: #FFFFFF !important;
-  border: 1.5px solid #4B237B;
-  padding: 10px 18px;
-  border-radius: 100px;
-  font-weight: 700;
-  font-size: 0.92rem;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(75, 35, 123, 0.22);
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  white-space: nowrap;
-}
-
-.btn-contact:hover {
-  background: #7C3AED;
-  border-color: #7C3AED;
-  color: #FFFFFF !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
-}
-
-.btn-contact:active {
-  transform: translateY(0);
-}
-
-@media (min-width: 980px) {
-  .btn-contact {
-    display: inline-flex !important;
-  }
-}
 
 /* 2. Backdrop Overlay */
 .tv-contact-drawer-backdrop {
@@ -18275,7 +17527,6 @@ body:has(.tv-pdp-page-wrapper) .mobile-cta {
   line-height: 0 !important;
 }
 
-
 /* WhatsApp square button placed before Contact button (matching user mockup) */
 .tv-btn-card-wa,
 .tv-card-price-action-row .tv-btn-card-wa,
@@ -18327,6 +17578,12 @@ html.tv-scroll-locked {
   overscroll-behavior: none !important;
 }
 
+/* Keep fixed elements where they were while the scrollbar is hidden (--tv-sbw is set by
+   lockMainPageScroll in client.js; 0 on phones, which have overlay scrollbars). */
+html.tv-scroll-locked .float-wa {
+  margin-right: var(--tv-sbw, 0px);
+}
+
 /* CRITICAL: body must NEVER have overflow: hidden because that breaks
    position: sticky on <header>, throwing header off-screen to negative scrollY
    and causing the entire page layout behind the modal to jump. */
@@ -18343,8 +17600,7 @@ body.overflow-hidden {
 .tv-overview-backdrop,
 .tv-filter-backdrop,
 .tv-fitted-modal-overlay,
-#item-size-overlay,
-#mobileNavBackdrop {
+#item-size-overlay {
   touch-action: none !important;
   overscroll-behavior: none !important;
 }
@@ -18353,7 +17609,6 @@ body.overflow-hidden {
 .tv-pe-panel,
 .tv-contact-panel,
 #tv-overview-panel,
-#mobileNavDrawer,
 #tv-filter-sidebar,
 .tv-fitted-modal-card,
 .tyre-popup-content,
@@ -19219,13 +18474,8 @@ body.overflow-hidden {
 .tv-product-card.tv-staggered-card:hover,
 .tv-product-card.tv-staggered-combined-card:hover {
   border-color: #4B237B !important;
-  box-shadow: 0 16px 36px -4px rgba(75, 35, 123, 0.22) !important;
-  transform: translateY(-2px);
 }
 
-.tv-product-card.tv-staggered-combined-card:hover .tv-product-img {
-  transform: scale(1.04);
-}
 
 /* Dual Tyres Body: Front & Rear side-by-side */
 .tv-staggered-dual-body {
@@ -20160,10 +19410,6 @@ div[class*="hero"] h1 * {
   flex-direction: column !important;
 }
 
-
-
-
-
 /* Hide in-stock badge everywhere */
 .tv-ref-in-stock-pill,
 .tv-stock-status,
@@ -20171,9 +19417,7 @@ div[class*="hero"] h1 * {
   display: none !important;
 }
 
-
 /* Product Search Bar in Catalog Top Bar (Elasticsearch AJAX) */
-
 
 .tv-catalog-search-box {
   position: relative;

@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/static/assets/images/logo/favicon-16x16.webp">
   <link rel="apple-touch-icon" href="/static/assets/images/logo/apple-touch-icon-180x180.webp">
 
-  <link rel="stylesheet" href="/static/css/tailwind.css?v=20261202b">
+  <link rel="stylesheet" href="/static/css/tailwind.css?v=20261204b">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
@@ -283,7 +283,7 @@
       <div class="space-y-2 text-xs sm:text-sm font-semibold">
 
         <!-- 0. KLEVER SETTINGS (ACCORDION, PINNED TO TOP - BLOG CONFIG & MARGIN CONFIG) -->
-        {% set is_klever = page in ['blog_config', 'margin_config', 'auto_sync_config'] %}
+        {% set is_klever = page in ['blog_config', 'margin_config', 'auto_sync_config', 'payment_config', 'checkout_config'] %}
         <div class="space-y-1">
           <button type="button" onclick="toggleSidebarAccordion('klever')"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_klever %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
@@ -318,6 +318,42 @@
               class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'auto_sync_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
               <span>Auto Product Sync</span>
               {% if page == 'auto_sync_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+            <a href="/visionadmin/settings/checkout"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'checkout_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Checkout Config</span>
+              {% if page == 'checkout_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+            <a href="/visionadmin/settings/payments"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'payment_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Payment Gateways</span>
+              {% if page == 'payment_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+          </div>
+        </div>
+
+        <!-- SALES (ACCORDION - ORDERS FROM THE WEBSITE CART) -->
+        {% set is_sales = page in ['sales_orders'] %}
+        <div class="space-y-1">
+          <button type="button" onclick="toggleSidebarAccordion('sales')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_sales %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4 {% if is_sales %}text-[#4B237B]{% else %}text-slate-500{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              <span>Sales</span>
+            </div>
+            <svg id="va-chevron-sales"
+              class="w-4 h-4 transition-transform duration-200 {% if is_sales %}rotate-180 text-[#4B237B]{% else %}text-slate-400{% endif %}"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div id="va-menu-sales" class="{% if not is_sales %}hidden{% endif %} pl-9 pr-2 py-1 space-y-1">
+            <a href="/visionadmin/sales/orders"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'sales_orders' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Orders</span>
+              {% if page == 'sales_orders' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
             </a>
           </div>
         </div>
