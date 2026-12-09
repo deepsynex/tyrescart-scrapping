@@ -331,23 +331,26 @@
 {# ---------------------------------------------------------------
    "Complete Car Care, Made Convenient" -- service cards.
    Mobile: 2-col grid / Tablet: 3-col / Desktop (lg+): 6-col.
-   Edit _care_services to change cards, links or images.
+   Each card is a service page from admin Pages (care_pages, clientroute._service_pages): it links to
+   that page and shows the banner image uploaded for it there (`img` below is only the fallback when a
+   page has no banner). A card whose page is missing or inactive is not shown.
    --------------------------------------------------------------- #}
 {% macro car_care() %}
   {% set _img = '/static/assets/images/' %}
   {% set _care_services = [
-    {'title': 'Mobile Tyre Fitting',    'desc': 'We come to you',        'cta': 'Book Service',  'href': '/mobile-tyre-fitting',  'img': 'mobile-fitting-technician.webp',                'icon': 'truck'},
-    {'title': 'Wheel Alignment',        'desc': 'Better handling',       'cta': 'Book Service',  'href': '/services',             'img': 'services/wheel-alignment-dubai.webp',           'icon': 'wheel'},
-    {'title': 'Battery Replacement',    'desc': 'Reliable performance',  'cta': 'Book Service',  'href': '/services',             'img': 'services/car-battery-replacement-dubai.webp',   'icon': 'battery'},
-    {'title': 'Oil Change',             'desc': 'Keep your engine happy','cta': 'Book Service',  'href': '/services',             'img': 'services/car-oil-change-dubai.webp',            'icon': 'oil'},
-    {'title': 'Brakes & Suspension',    'desc': 'Safer journeys',        'cta': 'Book Service',  'href': '/services',             'img': 'services/wheel-balancing-dubai.webp',           'icon': 'shield'},
-    {'title': 'Service Packages',       'desc': 'Complete care',         'cta': 'View Packages', 'href': '/services',             'img': 'services/fleet-tyre-services-dubai.webp',       'icon': 'car'}
+    {'title': 'Mobile Tyre Fitting',    'desc': 'We come to you',        'cta': 'Book Service',  'slug': 'mobile-tyre-fitting',      'img': 'mobile-fitting-technician.webp',                'icon': 'truck'},
+    {'title': 'Wheel Alignment',        'desc': 'Better handling',       'cta': 'Book Service',  'slug': 'wheel-alignment',          'img': 'services/wheel-alignment-dubai.webp',           'icon': 'wheel'},
+    {'title': 'Wheel Balancing',        'desc': 'Smooth, vibration-free','cta': 'Book Service',  'slug': 'wheel-balancing',          'img': 'services/wheel-balancing-dubai.webp',           'icon': 'balance'},
+    {'title': 'Battery Replacement',    'desc': 'Reliable performance',  'cta': 'Book Service',  'slug': 'car-battery-replacement',  'img': 'services/car-battery-replacement-dubai.webp',   'icon': 'battery'},
+    {'title': 'Oil Change',             'desc': 'Keep your engine happy','cta': 'Book Service',  'slug': 'oil-change',               'img': 'services/car-oil-change-dubai.webp',            'icon': 'oil'}
   ] %}
+  {% set _pages = care_pages or {} %}
   {% set _icons = {
     'truck':   '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
     'wheel':   '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v7M12 15v7M2 12h7M15 12h7"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 3"/>',
     'battery': '<path d="M15 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><path d="M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1"/><path d="m11 7-3 5h4l-3 5"/><line x1="22" x2="22" y1="11" y2="13"/>',
     'oil':     '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+    'balance': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>',
     'shield':  '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     'car':     '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
   } %}
@@ -358,18 +361,15 @@
           <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ _('Complete Car Care, Made Convenient') }}</h2>
           <p class="!m-0 mt-1 text-[0.8125rem] text-slate-500 md:text-[0.875rem]">{{ _('Keep your vehicle in top condition with our professional services.') }}</p>
         </div>
-        <a href="/services" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary md:text-[1rem]">
-          <span>{{ _('View all services') }}</span>
-          <svg class="relative top-0.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
       </div>
 
-      <ul class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-6">
-        {% for c in _care_services %}
+      <ul class="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+        {% for c in _care_services if _pages[c.slug] %}
+        {% set p = _pages[c.slug] %}
         <li class="group/card">
-          <a href="{{ c.href }}" class="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200   hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-secondary">
+          <a href="{{ p.url }}" class="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200   hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-secondary">
             <div class="aspect-[16/9] w-full overflow-hidden bg-slate-100">
-              <img src="{{ _img ~ c.img }}" alt="{{ _(c.title) }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-105">
+              <img src="{{ p.image or (_img ~ c.img) }}" alt="{{ _(c.title) }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-105">
             </div>
             <div class="flex flex-1 flex-col p-2 md:p-4">
               <div class="flex flex-1 flex-row-reverse items-start justify-between gap-2 md:flex-row md:justify-start md:gap-2.5">
@@ -866,7 +866,6 @@
             'Wheel balancing': '/wheel-balancing',
             'Car batteries': '/car-battery-replacement',
             'Oil change': '/oil-change',
-            'Fleet servicing': '/fleet-tyre-services',
             'Mobile van visit': '/mobile-tyre-fitting'
           } %}
           <div class="{{ svc_grid }} mt-[34px]">

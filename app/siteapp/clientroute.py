@@ -194,6 +194,29 @@ def _get_home_sections(locale: str = None):
         return []
 
 
+def _service_pages(slugs):
+    """Active CMS service pages by slug -> {'url', 'image'} for the home "Complete Car Care" cards: each card links
+    to its page and shows the banner image uploaded for it in admin Pages. Missing / inactive pages are left out."""
+    from db import get_connection
+    out = {}
+    try:
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT slug, banner_image FROM pages WHERE deleted_at IS NULL AND is_active = 1 AND slug IN %s",
+                            [tuple(slugs)])
+                for r in cur.fetchall():
+                    out[r['slug']] = {'url': '/' + r['slug'], 'image': (r.get('banner_image') or '').strip()}
+        finally:
+            conn.close()
+    except Exception:
+        logger.exception('home: service pages lookup failed')
+    return out
+
+
+CARE_SERVICE_SLUGS = ('mobile-tyre-fitting', 'wheel-alignment', 'wheel-balancing', 'car-battery-replacement', 'oil-change')
+
+
 def _get_featured_products(locale, limit=12):
     """Products starred (is_featured) in the visionadmin product catalog, for the
     home page "Popular Tyres" carousel. In-stock first, then sort_order, newest first."""
@@ -255,7 +278,7 @@ def home():
     resp = make_response(render_template(
         'Client/Home.html', sections=sections, locale=locale, page=page, slug='home',
         page_title=home_title, page_desc=home_desc,
-        popular_products=_get_featured_products(locale), **seo
+        popular_products=_get_featured_products(locale), care_pages=_service_pages(CARE_SERVICE_SLUGS), **seo
     ))
     resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
     return resp
@@ -273,7 +296,8 @@ def home_locale(lang_code):
     sections = _get_home_sections(code)
     home_page = Page.find_by_slug('home')
     resp = make_response(render_template('Client/Home.html', sections=sections, locale=code, page=home_page, slug='home',
-                                         popular_products=_get_featured_products(code)))
+                                         popular_products=_get_featured_products(code),
+                                         care_pages=_service_pages(CARE_SERVICE_SLUGS)))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
     return resp
 
