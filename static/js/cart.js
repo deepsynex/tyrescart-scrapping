@@ -142,6 +142,9 @@
       steps: STEPS,
       step: 1,
       stepError: '',
+      /* Checkout page: everything is on one screen (it always sits at step 4), so a problem is marked by the
+         step whose fields need fixing (2 Fitting, 3 Contact) instead of by moving to that step. */
+      errorStep: 0,
       showErrors: false,
       /* Customer and vehicle details plus the preferred fitting date / time slot. */
       contact: emptyContact(),
@@ -189,7 +192,7 @@
         var payKey = '', payTimer = null;
         Alpine.effect(function () {
           var c = self.contact;
-          var key = self.step === 3 ? [self.total.toFixed(2), self.fitting && self.fitting.mode, c.city, c.email,
+          var key = (self.step === 3 || self.pageMode) ? [self.total.toFixed(2), self.fitting && self.fitting.mode, c.city, c.email,
                                        c.phone, self.items.map(function (i) { return i.sku; }).join(',')].join('|') : '';
           clearTimeout(payTimer);
           if (key && key !== payKey) {
@@ -211,7 +214,8 @@
           var qs = params.toString();
           history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
           if (this.items.length) {
-            setTimeout(function () { if (!self.pageMode) self.show(); self.goStep(3); }, 50);
+            // The checkout page already shows every field; the drawer opens at the Contact step.
+            if (!self.pageMode) setTimeout(function () { self.show(); self.goStep(3); }, 50);
           }
         }
         var self = this;
@@ -572,12 +576,12 @@
         }
         return '';
       },
-      /* Go to step n; stops at the first earlier step that isn't complete and says why. */
-      /* The checkout page has no Cart step (its order summary lists the tyres, with quantity and remove
-         buttons), so it starts at Fitting; the drawer starts at the Cart. */
+      /* The drawer starts at the Cart. The checkout page shows Fitting, Contact and the order summary side
+         by side, so it is always at step 4 (Confirm): Place order checks every step at once. */
       firstStep: function () {
-        return this.pageMode ? 2 : 1;
+        return this.pageMode ? 4 : 1;
       },
+      /* Go to step n; stops at the first earlier step that isn't complete and says why. */
       goStep: function (n) {
         n = Math.max(this.firstStep(), Math.min(STEPS.length, n));
         for (var s = 1; s < n; s++) {
@@ -585,12 +589,14 @@
           if (problem) {
             this.step = Math.max(s, this.firstStep());
             this.stepError = problem;
+            this.errorStep = s;
             if (s === 3) this.showErrors = true;
             return false;
           }
         }
         this.step = n;
         this.stepError = '';
+        this.errorStep = 0;
         this.notice = '';
         return true;
       },
@@ -656,7 +662,10 @@
       checkout: function () {
         var self = this;
         if (!this.items.length || this.placing) return;
-        if (!this.goStep(4)) return;  // every earlier step still complete
+        if (!this.goStep(4)) {  // every earlier step still complete
+          if (this.pageMode) this.showProblem();
+          return;
+        }
         if (!this.contact.terms) {
           this.stepError = 'Please read and agree to the T&Cs to place your order.';
           return;
@@ -707,6 +716,29 @@
           self.stepError = 'Could not reach the server. Check your connection and place the order again.';
         });
       },
+      /* Checkout page: bring the first field marked in red into view (all steps are on one screen). */
+      showProblem: function () {
+        setTimeout(function () {
+          var el = document.querySelector('#tvCheckoutPage [aria-invalid="true"]');
+          if (!el) return;
+          // Scroll only the column it sits in (scrollIntoView would also move the fixed page itself).
+          for (var box = el.parentElement; box && box.id !== 'tvCheckoutPage'; box = box.parentElement) {
+            var oy = getComputedStyle(box).overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && box.scrollHeight > box.clientHeight) {
+              var r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+              box.scrollTo({ top: box.scrollTop + (r.top - b.top) - (box.clientHeight - r.height) / 2, behavior: 'smooth' });
+              break;
+            }
+          }
+          try { el.focus({ preventScroll: true }); } catch (e) { /* not focusable */ }
+        }, 60);
+      },
+      /* Go to step s to fix a problem (drawer); the checkout page stays put and marks that step's fields. */
+      failAt: function (s, msg) {
+        if (this.pageMode) { this.errorStep = s; this.showProblem(); }
+        else this.step = s;
+        this.stepError = msg;
+      },
       /* Show why the order wasn't placed, on the step where it can be fixed. */
       orderFailed: function (d) {
         var msg = d.error || 'We could not place your order. Please try again, or call or WhatsApp us.';
@@ -725,12 +757,12 @@
         }
         if (d.code === 'unavailable') { this.step = this.firstStep(); this.stepError = msg; return; }
         var f = d.field;
-        if (f === 'fitting' || f === 'date' || f === 'slot') { this.step = 2; this.stepError = msg; return; }
+        if (f === 'fitting' || f === 'date' || f === 'slot') { this.failAt(2, msg); return; }
         // Payment problems go back to the Contact step, where another method can be chosen. A notice, not
         // stepError: the Contact step clears stepError as soon as its own fields are valid.
-        if (f === 'payment') { this.step = 3; this.notice = msg; this.loadPaymentMethods(); return; }
+        if (f === 'payment') { if (!this.pageMode) this.step = 3; this.notice = msg; this.loadPaymentMethods(); return; }
         if (f && f !== 'terms') {
-          this.step = 3; this.showErrors = true; this.stepError = msg;
+          this.showErrors = true; this.failAt(3, msg);
           if (f === 'payment') this.loadPaymentMethods();
           return;
         }
@@ -932,7 +964,7 @@
         /* Red border on a required field once Continue was pressed with this step incomplete. */
         missing: function (field) {
           var cart = this.$store.cart;
-          if (!cart.stepError || cart.step !== 2 || this.mode === 'shipping') return false;
+          if (!cart.stepError || (cart.pageMode ? cart.errorStep !== 2 : cart.step !== 2) || this.mode === 'shipping') return false;
           var c = cart.contact;
           if (field === 'location') return !this.chosenId;
           if (field === 'pickup') return this.mode === 'van' && (c.address || '').trim().length < 5;
