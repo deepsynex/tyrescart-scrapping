@@ -10,189 +10,154 @@
    in app/services/seo_builder.py and passed in by _render_car_brands(). #}
 
 {% block content %}
-<main class="min-h-screen bg-slate-50 text-slate-900 pb-20">
+<main class="min-h-screen bg-white">
 
-  {# ── 1. HERO SECTION (Brandhero.png Background & UAE Trust Stats) ── #}
-  <section class="relative bg-[#300259] text-white pt-12 pb-20 sm:pb-24 overflow-hidden">
-    {# Background Image Container #}
-    <div class="absolute inset-0 z-0">
-      <img 
-        src="{{ url_for('static', filename='assets/images/Brandhero.webp') }}" 
-        alt="TyresVision Car Brands Hero" 
-        class="w-full h-full object-cover object-right lg:object-center"
-        loading="eager"
-      />
-      {# Dark gradient overlay to ensure text readability on the left while keeping background aesthetics #}
-      <div class="absolute inset-0" style="background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%);"></div>
-      <div class="absolute inset-0" style="background-image: linear-gradient(to top, #300259, transparent);"></div>
-    </div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  {# ── 1. HERO SECTION ── #}
+  <div class="page-banner relative text-white py-8 lg:py-12 overflow-hidden bg-cover bg-no-repeat bg-[position:center_left_62%] lg:bg-center"
+       style="background-image: url('/static/assets/images/brandpage-bg.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="container-theme relative">
       {# Breadcrumbs #}
-      <nav class="flex items-center gap-2 text-xs font-semibold text-purple-200/80 mb-6" aria-label="Breadcrumb">
+      <nav class="flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold text-white/80 mb-6" aria-label="Breadcrumb">
         <a href="/" class="hover:text-white transition-colors">Home</a>
-        <span class="text-purple-300/50">/</span>
+        <span class="text-white/50">/</span>
         <a href="/tyres" class="hover:text-white transition-colors">Tyres</a>
-        <span class="text-purple-300/50">/</span>
+        <span class="text-white/50">/</span>
         <span class="text-white">Cars</span>
       </nav>
-
-      <div class="max-w-3xl">
-        {# Kicker Badge #}
-        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white/10 text-purple-200 border border-white/15 backdrop-blur-md mb-4 shadow-sm">
-          <svg class="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          Authorised Fitment Guide • Official Car Directory
-        </span>
-
-        {# Title #}
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-4 leading-tight">
-          Car tyres.<br><span class="tv-hero-gradient-text">Find your exact vehicle fitment in UAE.</span>
+      <div class="max-w-full xl:max-w-[55%] text-center lg:text-left">
+        <p class="mb-3 md:mb-4 text-[0.75rem] md:text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">Authorised Fitment Guide • Official Car Directory</p>
+        <h1 class="mb-2 md:mb-5 !text-[1.75rem] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)]">
+          <span class="block capitalize">Car tyres.</span><span class="block text-theme-secondary [-webkit-text-stroke:2px_#ffffffe8] [paint-order:stroke_fill] [text-shadow:none]">Find your exact vehicle fitment in the UAE.</span>
         </h1>
-
-        {# Description #}
-        <p class="text-base sm:text-lg text-purple-100 font-normal leading-relaxed mb-8 max-w-2xl">
-          Select your vehicle manufacturer to discover official OEM and compatible tyre sizes. Fitted at your doorstep by our mobile service vans or at trusted workshop centres across Dubai, Abu Dhabi, and Sharjah.
-        </p>
-
       </div>
+      <p class="!mb-0 mx-auto lg:mx-0 max-w-[53rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+        Select your vehicle manufacturer to discover official OEM and compatible tyre sizes. Fitted at your doorstep by our mobile service vans or at trusted workshop centres across Dubai, Abu Dhabi, and Sharjah.
+      </p>
     </div>
-  </section>
+  </div>
 
-  {# ── 2. SEARCH & FILTER TOOLBAR (Elevated Card Overlapping Hero) ── #}
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 mb-8 transition-all">
-      
-      {# Search Row & Live Counter #}
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-        {# Search Input #}
-        <div class="relative flex-1 max-w-xl">
-          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </div>
-          <input 
-            type="text" 
-            id="tvCarBrandSearchInput" 
-            placeholder="Search car brands (e.g. Toyota, Nissan, BMW, Mercedes)..." 
-            class="w-full pl-10 pr-10 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:bg-white focus:border-transparent transition-all placeholder:text-slate-400 font-medium text-slate-900"
+  {# ── 2. SEARCH & FILTER TOOLBAR ── #}
+  <div class="brand-search-toolbar-wrapper bg-white py-5 md:py-10">
+  <div class="container-theme">
+
+    <div class="brand-search-toolbar pb-6">
+      {# Search Row #}
+      <div class="flex justify-center mb-3">
+        <div role="search" class="flex items-center w-full max-w-xl h-11 rounded-full bg-white ps-5 pe-1.5 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-[#ccc] focus-within:ring-1 focus-within:ring-theme-primary transition">
+          <label for="tvCarBrandSearchInput" class="sr-only">Search car brands</label>
+          <input
+            type="search"
+            id="tvCarBrandSearchInput"
+            placeholder="Search car brands (e.g. Toyota, Nissan, BMW, Mercedes)..."
+            class="flex-1 min-w-0 bg-transparent border-0 p-0 text-[0.8125rem] text-slate-800 placeholder:text-slate-800 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
             autocomplete="off"
           >
-          <button 
-            type="button" 
-            id="tvCarBrandClearBtn" 
-            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 hidden"
+          <button
+            type="button"
+            id="tvCarBrandClearBtn"
+            class="hidden items-center justify-center w-9 h-9 rounded-full text-slate-500 hover:bg-brand-50 hover:text-theme-primary transition-colors"
             aria-label="Clear Search"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="18" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
           </button>
-        </div>
-
-        {# Counter Badge #}
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 text-[#7C3AED] font-extrabold text-xs border border-purple-200/80">
-            <span class="w-2 h-2 rounded-full bg-[#7C3AED] animate-pulse"></span>
-            <span id="tvCarBrandMatchCount">{{ makes|length }}</span> of {{ makes|length }} Car Brands
+          <span class="flex items-center justify-center w-9 h-9 rounded-full text-slate-700" aria-hidden="true">
+            <svg class="w-[1.125rem] h-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </span>
-          <span class="text-xs text-slate-300 hidden sm:inline">•</span>
-          <span class="text-xs font-semibold text-slate-500 hidden sm:inline">100% Genuine Fitment</span>
         </div>
       </div>
 
-      {# Tier Filter Tabs #}
-      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Category:</span>
-        <button type="button" class="tv-carbrand-tier-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="all">
+      {# Category Filter Tabs #}
+      <div class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-2 pt-0 overflow-x-auto sm:overflow-visible scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button type="button" class="tv-carbrand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="true" data-tier="all">
           All Brands ({{ makes|length }})
         </button>
-        <button type="button" class="tv-carbrand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="popular">
-          ★ Popular in UAE
+        <button type="button" class="tv-carbrand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="false" data-tier="popular">
+          Popular in UAE
         </button>
-        <button type="button" class="tv-carbrand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="luxury">
+        <button type="button" class="tv-carbrand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="false" data-tier="luxury">
           Luxury &amp; Supercars
         </button>
-        <button type="button" class="tv-carbrand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="suv">
+        <button type="button" class="tv-carbrand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="false" data-tier="suv">
           SUV &amp; 4x4
         </button>
       </div>
     </div>
 
-    {# ── 3. CAR BRANDS GRID CONTAINER ── #}
-    <div>
-      {# Header matching reference image: SELECT MAKE (120 AVAILABLE) #}
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xs sm:text-sm font-extrabold text-slate-500 uppercase tracking-wider">
-          SELECT MAKE (<span id="tvCarBrandAvailableCount">{{ makes|length }}</span> AVAILABLE)
-        </h2>
-      </div>  
-
-      <div 
-        id="tvCarBrandGridContainer"
+    {# ── 3. CAR BRANDS GRID ── #}
+    <div
+      class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5 sm:gap-4.5"
+      id="tvCarBrandGridContainer"
+    >
+      {% for m in makes %}
+      <a
+        href="/tyres/cars/{{ m.slug }}"
+        title="Select {{ m.name }} tyres"
+        class="tv-carbrand-card group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary"
+        data-name="{{ m.name|lower }}"
+        data-tier="{{ m.tier or 'all' }}"
+        data-letter="{{ m.name[:1]|upper }}"
+        data-featured="{{ '1' if m.is_featured else '0' }}"
       >
-        {% for m in makes %}
-        <a 
-          href="/tyres/cars/{{ m.slug }}"
-          class="tv-carbrand-card group bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs hover:shadow-lg hover:border-[#7C3AED] hover:-translate-y-1 transition-all duration-200 flex flex-col items-center justify-center text-center relative overflow-hidden h-28 sm:h-32 block no-underline"
-          data-name="{{ m.name|lower }}"
-          data-tier="{{ m.tier or 'all' }}"
-          data-letter="{{ m.name[:1]|upper }}"
-          data-featured="{{ '1' if m.is_featured else '0' }}"
-          title="Select {{ m.name }} tyres"
-        >
+        {# Logo #}
+        <div class="flex h-20 md:h-24 items-center justify-center px-4">
           {% if m.logo %}
-          <div class="h-10 sm:h-12 w-full flex items-center justify-center mb-1.5 sm:mb-2 overflow-hidden logo-box">
-            <img 
-              src="{{ m.logo }}" 
-              alt="{{ m.name }} Logo" 
-              loading="lazy" 
-              class="tv-carbrand-logo-img max-h-9 sm:max-h-10 max-w-[80%] object-contain group-hover:scale-105 transition-transform duration-200"
-              onerror="this.style.display='none'; this.closest('.logo-box').style.display='none';"
-            />
+          <img
+            src="{{ m.logo }}"
+            alt="{{ m.name }} Logo"
+            loading="lazy"
+            class="max-h-14 sm:max-h-[4.5rem] max-w-full object-contain"
+            onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="hidden h-14 w-14 items-center justify-center rounded-xl bg-purple-50 text-lg font-extrabold text-theme-secondary ring-1 ring-purple-200">
+            {{ m.name[:1]|upper }}
+          </div>
+          {% else %}
+          <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-purple-50 text-lg font-extrabold text-theme-secondary ring-1 ring-purple-200">
+            {{ m.name[:1]|upper }}
           </div>
           {% endif %}
-          <span class="text-xs sm:text-sm md:text-base font-bold text-slate-800 group-hover:text-[#7C3AED] transition-colors leading-tight line-clamp-1">
-            {{ m.name }}
-          </span>
-        </a>
-        {% endfor %}
-      </div>
-
-      {# No Results State #}
-      <div 
-        id="tvCarBrandNoResults" 
-        class="hidden py-16 px-4 text-center bg-white rounded-3xl border border-slate-200 mt-6 shadow-sm"
-      >
-        <div class="w-16 h-16 rounded-2xl bg-purple-50 text-[#7C3AED] flex items-center justify-center mx-auto mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
         </div>
-        <h3 class="text-lg font-bold text-slate-900 mb-1">No car brands matching your search</h3>
-        <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
-          We couldn't find any vehicle makes matching "<span id="tvCarBrandNoResultsQuery" class="font-semibold text-slate-800"></span>".
-        </p>
-        <button 
-          type="button" 
-          id="tvCarBrandResetFilterBtn"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-sm transition-colors shadow-sm"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-          </svg>
-          Reset Filters
-        </button>
-      </div>
 
+        {# Name #}
+        <div class="mt-auto border-t border-slate-100 bg-slate-50/70 px-3 py-1.5 text-center">
+          <p class="!m-0 truncate text-[0.8125rem] font-bold leading-tight text-black transition-colors group-hover:text-theme-secondary">{{ m.name }}</p>
+        </div>
+      </a>
+      {% endfor %}
     </div>
 
+    {# No Results State #}
+    <div
+      id="tvCarBrandNoResults"
+      class="hidden py-16 px-4 text-center bg-white rounded-3xl border border-slate-200 mt-6 shadow-sm"
+    >
+      <div class="w-16 h-16 rounded-2xl bg-purple-50 text-[#7C3AED] flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mb-1">No car brands matching your search</h3>
+      <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
+        We couldn't find any vehicle makes matching "<span id="tvCarBrandNoResultsQuery" class="font-semibold text-slate-800"></span>".
+      </p>
+      <button
+        type="button"
+        id="tvCarBrandResetFilterBtn"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-sm transition-colors shadow-sm"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Reset Filters
+      </button>
+    </div>
 
+  </div>
   </div>
 
 </main>
@@ -202,55 +167,49 @@
   var searchInput = document.getElementById('tvCarBrandSearchInput');
   var clearBtn    = document.getElementById('tvCarBrandClearBtn');
   var cards       = document.querySelectorAll('.tv-carbrand-card');
-  var matchCount  = document.getElementById('tvCarBrandMatchCount');
   var noResults   = document.getElementById('tvCarBrandNoResults');
   var noResQuery  = document.getElementById('tvCarBrandNoResultsQuery');
   var resetBtn    = document.getElementById('tvCarBrandResetFilterBtn');
   var tierBtns    = document.querySelectorAll('.tv-carbrand-tier-btn');
-  var letterBtns  = document.querySelectorAll('.tv-carbrand-letter-btn');
 
-  var currentTier   = 'all';
-  var currentLetter = 'all';
+  var currentTier = 'all';
 
   function applyFilters() {
     var query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    var visible = 0;
 
     if (clearBtn) {
-      if (query.length > 0) clearBtn.classList.remove('hidden');
-      else clearBtn.classList.add('hidden');
+      clearBtn.classList.toggle('hidden', query.length === 0);
+      clearBtn.classList.toggle('flex', query.length > 0);
     }
-
-    var visibleCount = 0;
 
     cards.forEach(function(card) {
       var name     = card.getAttribute('data-name') || '';
       var tier     = card.getAttribute('data-tier') || 'all';
-      var letter   = card.getAttribute('data-letter') || '';
       var featured = card.getAttribute('data-featured') === '1';
 
-      var matchQuery  = !query || name.indexOf(query) !== -1;
-      var matchTier   = (currentTier === 'all') || 
-                        (currentTier === 'popular' && (featured || tier === 'popular')) ||
-                        (currentTier === tier);
-      var matchLetter = (currentLetter === 'all') || (letter === currentLetter);
+      var matchQuery = !query || name.indexOf(query) !== -1;
+      var matchTier  = (currentTier === 'all') ||
+                       (currentTier === 'popular' && (featured || tier === 'popular')) ||
+                       (currentTier === tier);
 
-      if (matchQuery && matchTier && matchLetter) {
+      if (matchQuery && matchTier) {
         card.style.display = '';
-        visibleCount++;
+        visible++;
       } else {
         card.style.display = 'none';
       }
     });
 
-    if (matchCount) matchCount.textContent = visibleCount;
-    var availCount = document.getElementById('tvCarBrandAvailableCount');
-    if (availCount) availCount.textContent = visibleCount;
+    if (noResults) {
+      noResults.classList.toggle('hidden', visible !== 0);
+      if (visible === 0 && noResQuery) noResQuery.textContent = query || 'selected filters';
+    }
+  }
 
-    if (visibleCount === 0 && noResults) {
-      noResults.classList.remove('hidden');
-      if (noResQuery) noResQuery.textContent = query || 'selected filters';
-    } else if (noResults) {
-      noResults.classList.add('hidden');
+  function centerTierBtn(btn) {
+    if (btn && btn.scrollIntoView) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
   }
 
@@ -266,18 +225,10 @@
 
   tierBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
-      tierBtns.forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
+      tierBtns.forEach(function(b) { b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
+      centerTierBtn(btn);
       currentTier = btn.getAttribute('data-tier') || 'all';
-      applyFilters();
-    });
-  });
-
-  letterBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      letterBtns.forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      currentLetter = btn.getAttribute('data-letter') || 'all';
       applyFilters();
     });
   });
@@ -286,45 +237,14 @@
     resetBtn.addEventListener('click', function() {
       if (searchInput) searchInput.value = '';
       currentTier = 'all';
-      currentLetter = 'all';
-
-      tierBtns.forEach(function(b) { 
-        if (b.getAttribute('data-tier') === 'all') b.classList.add('active');
-        else b.classList.remove('active');
+      tierBtns.forEach(function(b) {
+        var isAll = b.getAttribute('data-tier') === 'all';
+        b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+        if (isAll) centerTierBtn(b);
       });
-
-      letterBtns.forEach(function(b) { 
-        if (b.getAttribute('data-letter') === 'all') b.classList.add('active');
-        else b.classList.remove('active');
-      });
-
       applyFilters();
     });
   }
-
-  // Guide Accordion Toggle
-  var accButtons = document.querySelectorAll('.guide-accordion-btn');
-  accButtons.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var item = btn.closest('.guide-accordion-item');
-      if (!item) return;
-      var isActive = item.classList.contains('active');
-
-      // Close all items
-      document.querySelectorAll('.guide-accordion-item').forEach(function(i) {
-        i.classList.remove('active');
-        var b = i.querySelector('.guide-accordion-btn');
-        if (b) b.setAttribute('aria-expanded', 'false');
-      });
-
-      // If it wasn't active before, open it
-      if (!isActive) {
-        item.classList.add('active');
-        btn.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-
 })();
 </script>
 {% endblock %}

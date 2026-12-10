@@ -425,6 +425,7 @@ def _render_blog_detail(slug, locale):
         'content': _strip_inline_styles(blog.get_content(locale)),
         'short_description': blog.get_short_desc(locale),
         'category': cat_name,
+        'has_category': bool(blog.get_category_name(locale)),
         'cover_image_url': cover_image,
         'published_at': published_str,
         'reviewed_at': reviewed_str,
@@ -6506,3 +6507,13 @@ def page_detail(slug):
         conn.close()
 
     abort(404)
+
+
+@site_bp.route('/samplepage')
+def sample_page():
+    return render_template('Client/sample-page.html')
+
+
+@site_bp.route('/sample-shop-page')
+def sample_shop_page():
+    return render_template('Client/sample-shop-page.html')

@@ -11,744 +11,240 @@
 {% block canonical_url %}{{ canonical_url or 'https://www.tyresvision.com/tyres/cars' }}{% endblock %}
 
 {% block content %}
-<style>
-  .tv-green-text, .tv-purple-text { color: #7C3AED; }
-  .tv-green-bg, .tv-purple-bg { background-color: #7C3AED; }
-  .tv-green-border, .tv-purple-border { border-color: #7C3AED; }
-  .tv-breadcrumb-link { color: #7C3AED; text-decoration: none; transition: color 0.15s ease; }
-  .tv-breadcrumb-link:hover { text-decoration: underline; color: #5B21B6; }
-
-  /* Pill Buttons */
-  .tv-model-pill {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 10px 22px;
-    font-size: 15px;
-    font-weight: 700;
-    color: #1e293b;
-    text-align: center;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 80px;
-    text-decoration: none;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .tv-model-pill:hover {
-    border-color: #7C3AED;
-    color: #7C3AED;
-    background-color: #FAF5FF;
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
-    transform: translateY(-1px);
-  }
-  .tv-model-pill.active {
-    border-color: #7C3AED;
-    color: #ffffff;
-    background-color: #7C3AED;
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
-  }
-
-  /* Year Selector Card Hover Fix */
-  .tv-year-card {
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .tv-year-card:hover {
-    background-color: #7C3AED !important;
-    border-color: #7C3AED !important;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.25) !important;
-  }
-  .tv-year-card:hover span {
-    color: #FFFFFF !important;
-  }
-
-  /* Spatial & Weightless Cards for Level 1 */
-  .tv-hero-section {
-    background-color: #300259 !important;
-    background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%) !important;
-    position: relative;
-    overflow: hidden;
-    color: #FFFFFF !important;
-  }
-  .tv-hero-glow-1 {
-    position: absolute;
-    top: -80px;
-    right: 15%;
-    width: 520px;
-    height: 520px;
-    background: radial-gradient(circle, rgba(124, 58, 237, 0.35) 0%, rgba(124, 58, 237, 0) 70%);
-    pointer-events: none;
-    border-radius: 9999px;
-  }
-  .tv-hero-glow-2 {
-    position: absolute;
-    bottom: -60px;
-    left: 5%;
-    width: 420px;
-    height: 420px;
-    background: radial-gradient(circle, rgba(91, 33, 182, 0.30) 0%, rgba(91, 33, 182, 0) 70%);
-    pointer-events: none;
-    border-radius: 9999px;
-  }
-  .tv-hero-grid {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(#7C3AED 1px, transparent 1px);
-    background-size: 28px 28px;
-    opacity: 0.15;
-    pointer-events: none;
-  }
-  .tv-glass-pill {
-    background: rgba(255, 255, 255, 0.10) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    color: #E9D5FF !important;
-  }
-  .tv-glass-stat {
-    background: rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 16px;
-    transition: all 0.2s ease;
-  }
-  .tv-glass-stat:hover {
-    background: rgba(255, 255, 255, 0.14) !important;
-    transform: translateY(-2px);
-  }
-  .tv-showcase-box {
-    background: rgba(255, 255, 255, 0.07) !important;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 50px -10px rgba(124, 58, 237, 0.4);
-    border-radius: 24px;
-  }
-  .tv-dark-banner-box {
-    background: linear-gradient(135deg, #120724 0%, #1e0b38 100%) !important;
-    border: 1px solid rgba(124, 58, 237, 0.3) !important;
-    border-radius: 24px;
-    color: #FFFFFF !important;
-    box-shadow: 0 20px 40px -10px rgba(17, 7, 36, 0.5);
-  }
-  .tv-brand-card-item {
-    background: rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    border-radius: 16px;
-    transition: all 0.25s ease;
-    text-decoration: none;
-    color: #FFFFFF !important;
-    display: block;
-  }
-  .tv-brand-card-item:hover {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border-color: #A78BFA !important;
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.3);
-  }
-  .tv-cta-banner-box {
-    background: linear-gradient(90deg, #170a30 0%, #250e4a 50%, #170a30 100%) !important;
-    border: 1px solid rgba(124, 58, 237, 0.35) !important;
-    border-radius: 24px;
-    color: #FFFFFF !important;
-    box-shadow: 0 20px 40px -10px rgba(17, 7, 36, 0.6);
-  }
-  .tv-model-card {
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .tv-model-card:hover {
-    transform: translateY(-3px);
-    border-color: #7C3AED !important;
-    box-shadow: 0 14px 28px -8px rgba(124, 58, 237, 0.16), 0 0 0 1px rgba(124, 58, 237, 0.15);
-  }
-  .tv-models-compact-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  @media (min-width: 640px) {
-    .tv-models-compact-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-  }
-  @media (min-width: 1024px) {
-    .tv-models-compact-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-  }
-  .tv-size-pill {
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .tv-size-pill:hover {
-    transform: translateY(-2px);
-    border-color: #7C3AED !important;
-    background-color: #FAF5FF !important;
-    box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.16);
-  }
-  .tv-faq-summary::-webkit-details-marker {
-    display: none;
-  }
-  .tv-faq-item[open] .tv-faq-icon {
-    transform: rotate(180deg);
-  }
-  .tv-faq-item[open] {
-    border-color: #DDD6FE !important;
-    background-color: #FAF5FF !important;
-  }
-  .tv-hero-row {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-  }
-  @media (min-width: 1024px) {
-    .tv-hero-row {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: 48px;
-    }
-    .tv-hero-left {
-      flex: 1 1 0%;
-      min-width: 0;
-    }
-    .tv-hero-right {
-      flex-shrink: 0;
-      width: 360px;
-    }
-  }
- 
-  @media (min-width: 640px) {
-    
-  }
-  .tv-brand-glow {
-    box-shadow: 0 0 50px -10px rgba(124, 58, 237, 0.35);
-  }
-  .tv-axle-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 20px;
-    padding: 24px;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .tv-axle-card:hover {
-    border-color: #7C3AED;
-    transform: translateY(-3px);
-    box-shadow: 0 16px 32px -8px rgba(124, 58, 237, 0.18), 0 0 0 1px rgba(124, 58, 237, 0.12);
-  }
-  .tv-spec-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 18px;
-    padding: 22px;
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .tv-spec-card:hover {
-    border-color: #7C3AED;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.14);
-  }
-  .tv-curated-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 18px;
-    padding: 20px;
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .tv-curated-card:hover {
-    border-color: #7C3AED;
-    transform: translateY(-3px);
-    box-shadow: 0 14px 28px -6px rgba(124, 58, 237, 0.16);
-  }
-
-  /* Featured Tyres carousel: 3 cards visible at a time, auto-rotating + manual nav */
-  .tv-vp-carousel-nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .tv-vp-nav-arrow {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 1.5px solid #e2e8f0;
-    background: #ffffff;
-    color: #0f172a;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    flex-shrink: 0;
-  }
-  .tv-vp-nav-arrow:hover {
-    background: #7C3AED;
-    border-color: #7C3AED;
-    color: #ffffff;
-    transform: scale(1.06);
-  }
-  .tv-vp-nav-arrow:active {
-    transform: scale(0.96);
-  }
-  .tv-vp-carousel-track {
-    display: flex;
-    gap: 24px;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-overflow-scrolling: touch;
-    padding: 4px 2px 10px 2px;
-  }
-  .tv-vp-carousel-track::-webkit-scrollbar {
-    display: none;
-  }
-  .tv-vp-carousel-card {
-    flex: 0 0 calc((100% - 48px) / 3);
-    width: calc((100% - 48px) / 3);
-    max-width: calc((100% - 48px) / 3);
-    min-width: 0;
-    scroll-snap-align: start;
-  }
-  @media (max-width: 900px) {
-    .tv-vp-carousel-card {
-      flex: 0 0 calc((100% - 24px) / 2);
-      width: calc((100% - 24px) / 2);
-      max-width: calc((100% - 24px) / 2);
-    }
-  }
-  @media (max-width: 600px) {
-    .tv-vp-carousel-card {
-      flex: 0 0 82vw;
-      width: 82vw;
-      max-width: 82vw;
-    }
-  }
-</style>
-
-{% if level == 1 %}
-{# ═════════════════════════════════════════════════════════════
-   LEVEL 1: CAR MAKE TYRES SHOP (Redesigned Luxury Antigravity Experience)
-   ═════════════════════════════════════════════════════════════ #}
-<main class="min-h-screen bg-slate-50/60 text-slate-900 pb-20">
-
-  {# ── 1. LUXURY SPATIAL HERO SECTION ── #}
-  <section class="tv-hero-section relative pt-8 sm:pt-10 pb-20 sm:pb-24">
-    {# Spatial Gradient & Aura Layers #}
-    <div class="tv-hero-glow-1"></div>
-    <div class="tv-hero-glow-2"></div>
-    <div class="tv-hero-grid"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {# Breadcrumbs Navigation #}
-      <nav class="flex items-center flex-wrap gap-2 text-xs font-semibold mb-6" aria-label="Breadcrumb">
+{% macro vp_banner(kicker, line1, line2, desc, logo_caption, hide_logo=false) %}
+  <div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+       style="background-image: url('/static/assets/images/brandpage-bg.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-white/80 lg:justify-start" aria-label="Breadcrumb">
         {% for b in breadcrumbs %}
-          {% if loop.last %}
-            <span style="color: #FFFFFF; font-weight: 700;">{{ b.label }}</span>
-          {% else %}
-            <a href="{{ b.url }}" class="hover:text-white transition-colors" style="color: rgba(233, 213, 255, 0.85);">{{ b.label }}</a>
-            <span style="color: rgba(216, 180, 254, 0.4);">/</span>
-          {% endif %}
+        {% if not loop.last %}
+        <a href="{{ b.url }}" class="transition-colors hover:text-white">{{ b.label }}</a>
+        <span class="text-white/50">/</span>
+        {% else %}
+        <span class="text-white">{{ b.label }}</span>
+        {% endif %}
         {% endfor %}
       </nav>
 
-      <div class="tv-hero-row">
-        {# Left Column: Title, Kicker & Value Proposition #}
-        <div class="tv-hero-left">
-          <div class="tv-glass-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-            <svg class="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
-            </svg>
-            Authorised Fitment Guide • UAE Certified
-          </div>
-
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4 leading-tight" style="color: #FFFFFF;">
-            {{ make.name }} tyres.<br><span class="tv-hero-gradient-text">OEM fitments in Dubai &amp; UAE.</span>
+      <div class="flex flex-col items-center gap-6 text-center lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:text-left">
+        <div class="min-w-0 max-w-full lg:flex-1 xl:max-w-[60%]">
+          <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[0.8125rem]">{{ kicker }}</p>
+          <h1 class="mb-2 !text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+            <span class="block capitalize">{{ line1 }}</span><span class="block text-theme-secondary [-webkit-text-stroke:2px_#ffffffe8] [paint-order:stroke_fill] [text-shadow:none]">{{ line2 }}</span>
           </h1>
-
-          <p class="text-base sm:text-lg font-normal leading-relaxed mb-8 max-w-2xl" style="color: rgba(243, 232, 255, 0.9);">
-            Explore certified factory tyre fitments for your {{ make.name }}. Select your model to discover genuine OEM and recommended tyre sizes, real-time in-stock inventory, and transparent UAE pricing. Fitted with complimentary mobile doorstep installation across Dubai, Abu Dhabi, and Sharjah.
-          </p>
-
-         
+          <p class="!mb-0 max-w-[48rem] text-[0.8125rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[1.0625rem]">{{ desc }}</p>
+          {% set btns = (caller()|trim) if caller is defined else '' %}
+          {% if btns %}
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-3 lg:justify-start">{{ btns }}</div>
+          {% endif %}
         </div>
-
-        {# Right Column: Floating Brand Emblem Showcase #}
-        <div class="tv-hero-right flex justify-center lg:justify-end">
-          <div class="tv-showcase-box w-full max-w-sm p-7 text-center relative group">
-            <div class="w-28 h-28 mx-auto rounded-2xl bg-white p-4 flex items-center justify-center shadow-lg border border-purple-100 mb-4 mt-4 transition-transform duration-300 group-hover:scale-105">
-              {% if make.logo %}
-                <img 
-                  src="{{ make.logo }}" 
-                  alt="{{ make.name }} Logo" 
-                  class="max-h-20 max-w-[90px] object-contain"
-                  onerror="this.onerror=null; this.src='/static/assets/images/cars-logo/{{ make.slug }}.webp';"
-                />
-              {% else %}
-                <span class="text-xl font-black text-slate-900 tracking-wider uppercase">{{ make.name }}</span>
-              {% endif %}
-            </div>
-
-            <div class="text-lg font-black tracking-wide uppercase mb-1" style="color: #FFFFFF;">{{ make.name }}</div>
-            <div class="text-xs font-semibold mb-5" style="color: rgba(233, 213, 255, 0.8);">Factory Fitment &amp; Sizing Database</div>
+        {% if make and not hide_logo %}
+        <div class="hidden shrink-0 flex-col items-center gap-2 text-center lg:flex">
+          <div class="flex h-28 w-28 items-center justify-center rounded-2xl bg-white p-4 shadow-lg">
+            {% if make.logo %}
+            <img src="{{ make.logo }}" alt="{{ make.name }} Logo" class="max-h-full max-w-full object-contain" onerror="this.onerror=null; this.src='/static/assets/images/cars-logo/{{ make.slug }}.webp';">
+            {% else %}
+            <span class="text-xl font-black uppercase text-theme-primary">{{ make.name }}</span>
+            {% endif %}
           </div>
+          <span class="text-[0.875rem] font-bold uppercase tracking-wide text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">{{ logo_caption }}</span>
         </div>
+        {% endif %}
       </div>
     </div>
-  </section>
+  </div>
+{% endmacro %}
 
-  {# ── 2. FLOATING SEARCH & FILTER TOOLBAR (Antigravity Overlap) ── #}
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-purple-950/5 p-5 sm:p-7 mb-10 transition-all">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {# Live Search Input #}
-        <div class="relative flex-1 max-w-xl">
-          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
+{% if level == 1 %}
+<main class="min-h-screen bg-white">
+
+  {% call vp_banner('Authorised Fitment Guide • UAE Certified', make.name ~ ' tyres.', 'OEM fitments in Dubai & UAE.', 'Explore certified factory tyre fitments for your ' ~ make.name ~ '. Select your model to discover genuine OEM and recommended tyre sizes, real-time in-stock inventory, and transparent UAE pricing. Fitted with complimentary mobile doorstep installation across Dubai, Abu Dhabi, and Sharjah.', 'Factory Fitment & Sizing', true) %}{% endcall %}
+
+  {# Search toolbar #}
+  <div class="bg-white pt-5 md:pt-10 vahicle-search">
+    <div class="container-theme">
+      <div class="brand-search-toolbar pb-6 flex justify-center">
+          <div role="search" class="flex items-center w-full max-w-xl h-11 rounded-full bg-white ps-5 pe-1.5 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-[#ccc] focus-within:ring-1 focus-within:ring-theme-primary transition">
+            <label for="tvModelSearchInput" class="sr-only">Search {{ make.name }} models</label>
+            <input type="search" id="tvModelSearchInput" placeholder="Search {{ make.name }} models (e.g. {% if models %}{{ models[0].name }}{% else %}Cullinan{% endif %})..." class="flex-1 min-w-0 bg-transparent border-0 p-0 text-[0.8125rem] text-slate-800 placeholder:text-slate-800 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden" autocomplete="off">
+            <button type="button" id="tvModelClearBtn" class="hidden items-center justify-center w-9 h-9 rounded-full text-slate-500 hover:bg-brand-50 hover:text-theme-primary transition-colors [&:not(.hidden)]:flex" aria-label="Clear Search">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <span class="flex items-center justify-center w-9 h-9 rounded-full text-slate-700" aria-hidden="true">
+              <svg class="w-[1.125rem] h-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
           </div>
-          <input 
-            type="text" 
-            id="tvModelSearchInput" 
-            placeholder="Search {{ make.name }} models (e.g. {% if models %}{{ models[0].name }}{% else %}Cullinan{% endif %})..." 
-            class="w-full pl-10 pr-10 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:bg-white focus:border-transparent transition-all placeholder:text-slate-400 font-medium text-slate-900"
-            autocomplete="off"
-          >
-          <button 
-            type="button" 
-            id="tvModelClearBtn" 
-            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 hidden"
-            aria-label="Clear search"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
-        {# Active Counter Badge #}
-        <div class="flex items-center gap-2 self-start md:self-auto text-xs font-bold text-slate-600 bg-slate-100 px-4 py-2 rounded-xl">
-          <span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span>
-          <span>Showing <strong id="tvModelVisibleCount" class="text-slate-900">{{ models|length }}</strong> of {{ models|length }} models</span>
-        </div>
       </div>
     </div>
   </div>
 
-  {# ── 3. MODELS GRID SECTION ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <div>
-        <div class="text-xs font-black tracking-widest text-[#7C3AED] uppercase mb-1">Select Your Vehicle</div>
-        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-slate-900">
-          {{ make.name }} <span class="text-[#7C3AED]">Models</span>
-        </h2>
-      </div>
-      <p class="text-slate-500 text-xs sm:text-sm font-medium max-w-md">
-        Select your vehicle model below to drill down to your production year, engine trim, and certified tyre fitments.
-      </p>
-    </div>
-
-    {# Models Cards Grid (Compact Minimal Size) #}
-    <div class="tv-models-compact-grid" id="tvModelsGrid">
-      {% for m in models %}
-        <a 
-          href="/tyres/cars/{{ make.slug }}/{{ m.slug }}" 
-          class="tv-model-card group relative bg-white rounded-xl border border-slate-200/90 p-3 sm:p-3.5 shadow-xs hover:border-[#7C3AED] transition-all flex flex-col justify-between"
-          data-model-name="{{ m.name|lower }} {{ m.slug }}"
-        >
-          {% if m.category %}
-            <div class="mb-1.5">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-[#7C3AED] border border-purple-100 truncate max-w-full">
-                {{ m.category }}
-              </span>
-            </div>
-          {% endif %}
-
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm sm:text-base font-black text-slate-900 group-hover:text-[#7C3AED] transition-colors leading-snug break-words">
-              {{ m.name }}
-            </h3>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[11px] font-bold text-slate-500 group-hover:text-[#7C3AED] transition-colors">
-                View Tyres
-              </span>
-              <div class="w-5 h-5 rounded-full bg-purple-50 text-[#7C3AED] group-hover:bg-[#7C3AED] group-hover:text-white flex items-center justify-center transition-all shadow-xs shrink-0">
-                <svg class="w-2.5 h-2.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </a>
-      {% endfor %}
-    </div>
-
-    {# Empty Search State #}
-    <div id="tvNoModelsFound" class="hidden bg-white rounded-3xl border border-slate-200 p-12 text-center my-6">
-      <div class="w-16 h-16 rounded-full bg-purple-50 text-[#7C3AED] mx-auto flex items-center justify-center mb-4">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-      </div>
-      <h3 class="text-xl font-black text-slate-900 mb-2">No matching models found</h3>
-      <p class="text-slate-500 text-sm max-w-md mx-auto mb-6">We could not find any {{ make.name }} models matching your search. Please check the spelling or view all available models.</p>
-      <button type="button" id="tvResetSearchBtn" class="px-5 py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold hover:bg-[#6D28D9] transition-all shadow-md">
-        View All {{ make.name }} Models
-      </button>
-    </div>
-  </section>
-
-  {# ── 4. POPULAR TYRE SIZES FOR THIS MAKE (Instant Size Jump) ── #}
-  {% if make_stats.popular_sizes %}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <div class="text-xs font-black tracking-widest text-[#7C3AED] uppercase mb-1">Direct Fitment Jump</div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 uppercase">
-              Popular Tyre Sizes for <span class="text-[#7C3AED]">{{ make.name }}</span>
-            </h2>
-          </div>
-          <span class="text-xs font-semibold text-slate-500">Based on verified UAE vehicle fitments</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          {% for sz in make_stats.popular_sizes %}
-            <a 
-              href="/tyres/size/{{ sz.slug }}" 
-              class="tv-size-pill bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-center flex flex-col justify-between hover:border-[#7C3AED] transition-all group"
-            >
-              <span class="block text-sm sm:text-base font-black text-slate-900 group-hover:text-[#7C3AED] transition-colors mb-1">
-                {{ sz.label }}
-              </span>
-              <span class="text-[11px] font-bold text-slate-500 block mb-2">
-                {{ sz.count }}+ in stock
-              </span>
-              <span class="text-[11px] font-bold text-[#7C3AED] inline-flex items-center justify-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                Browse Size &rarr;
-              </span>
-            </a>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-  {% endif %}
-
-  {# ── 5. ENGINEERING & LUXURY STANDARDS (Why TyresVision) ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="text-center max-w-3xl mx-auto mb-10">
-      <div class="text-xs font-black tracking-widest text-[#7C3AED] uppercase mb-1">Tailored Automotive Care</div>
-      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-slate-900">
-        Engineered Tyre Care for Your <span class="text-[#7C3AED]">{{ make.name }}</span>
-      </h2>
-      <p class="text-slate-600 text-sm sm:text-base mt-2">
-        High-performance luxury vehicles demand homologated tyre specifications and careful mobile mounting to preserve comfort and performance.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {# Card 1: Acoustic Foam #}
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-200 transition-all flex flex-col justify-between">
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-[#7C3AED] flex items-center justify-center flex-shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" y1="19" x2="12" y2="23"></line>
-                <line x1="8" y1="23" x2="16" y2="23"></line>
-              </svg>
-            </div>
-            <h3 class="text-lg font-black text-slate-900">Noise-Cancelling PNCS</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Tyres equipped with internal polyurethane acoustic foam (Pirelli PNCS, Continental ContiSilent, Michelin Acoustic) that reduce interior road vibration by up to 9dB.
-          </p>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-[#7C3AED]">
-          Whisper-Quiet Cabin Guaranteed
-        </div>
-      </div>
-
-      {# Card 2: High-Load XL Rating #}
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-200 transition-all flex flex-col justify-between">
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-[#7C3AED] flex items-center justify-center flex-shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-black text-slate-900">Reinforced XL Carcass</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            High load-capacity engineering designed to support heavy vehicle weights (up to 2.8+ tonnes) with zero tire deflection and razor-sharp steering responsiveness.
-          </p>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-[#7C3AED]">
-          High-Speed Lateral Stability
-        </div>
-      </div>
-
-      {# Card 3: Summer Heat & Desert Compound #}
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-200 transition-all flex flex-col justify-between">
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-[#7C3AED] flex items-center justify-center flex-shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-              </svg>
-            </div>
-            <h3 class="text-lg font-black text-slate-900">Gulf Heat Resistance</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Every tyre is UAE compliant and built with thermal-resistant silica compounds capable of withstanding UAE summer tarmac temperatures exceeding 55&deg;C.
-          </p>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-[#7C3AED]">
-          100% Genuine Certified
-        </div>
-      </div>
-
-      {# Card 4: Touchless Mobile Rim Care #}
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-200 transition-all flex flex-col justify-between">
-        <div>
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-12 h-12 rounded-2xl bg-purple-50 text-[#7C3AED] flex items-center justify-center flex-shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-black text-slate-900">Scratch- Mounting</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Our high-spec mobile vans utilize polymer-protected bead levers and laser 3D road-force balancers to protect delicate 20&quot; to 24&quot; bespoke alloy rims.
-          </p>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-[#7C3AED]">
-          Safe for Polished Alloys
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {# ── 6. AUTHORISED TYRE BRANDS ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="tv-dark-banner-box p-8 sm:p-10 relative overflow-hidden">
-      <div class="absolute -right-10 -bottom-10 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="relative z-10 max-w-3xl mb-8">
-        <span class="tv-glass-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-3 max-w-full whitespace-normal break-words">
-          Global OEM Partnerships
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-black tracking-tight" style="color: #FFFFFF;">
-          Recommended Tyre Brands for <span class="tv-hero-gradient-text">{{ make.name }}</span>
-        </h2>
-        <p class="text-sm mt-2" style="color: rgba(233, 213, 255, 0.85);">
-          We stock genuine, factory-homologated tyres from the world's most prestigious tyre manufacturers.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {% for b in oem_brands %}
-        <a href="/tyres/brands/{{ b.slug }}" class="tv-brand-card-item p-5 text-center group overflow-hidden">
-          {% if b.logo %}
-          <span class="flex items-center justify-center h-8 sm:h-10 mb-1">
-            <img src="{{ b.logo }}" alt="{{ b.name }}" class="max-h-full max-w-[110px] object-contain opacity-95 group-hover:opacity-100 transition-opacity" loading="lazy" onerror="this.parentElement.style.display='none'; this.closest('a').querySelector('.tv-brand-name-fallback').style.display='block';">
+  {# Models grid #}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="flex h-14 w-28 shrink-0 items-center justify-center rounded-lg bg-white p-2 shadow-sm ring-1 ring-slate-200 md:h-16 md:w-36">
+            {% if make.logo %}
+            <img src="{{ make.logo }}" alt="{{ make.name }} Logo" class="max-h-full max-w-full object-contain" onerror="this.onerror=null; this.src='/static/assets/images/cars-logo/{{ make.slug }}.webp';">
+            {% else %}
+            <span class="text-lg font-black uppercase text-theme-primary">{{ make.name[:2] }}</span>
+            {% endif %}
           </span>
-          <span class="tv-brand-name-fallback block text-xs sm:text-lg font-black tracking-normal text-white group-hover:text-purple-300 transition-colors whitespace-nowrap" style="display:none;">{{ b.name|upper }}</span>
-          {% else %}
-          <span class="tv-brand-name-fallback block text-xs sm:text-lg font-black tracking-normal text-white group-hover:text-purple-300 transition-colors whitespace-nowrap">{{ b.name|upper }}</span>
-          {% endif %}
-          <span class="text-[11px] font-medium block mt-1" style="color: rgba(233, 213, 255, 0.85);">{{ b.tagline }}</span>
+          <div class="min-w-0">
+            <p class="!m-0 mb-1 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-secondary">Select Your Vehicle</p>
+            <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ make.name }} Models</h2>
+            <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Select your vehicle model below to drill down to your production year, engine trim, and certified tyre fitments.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-6 xl2:grid-cols-8 border-t pt-4" id="tvModelsGrid">
+        {% for m in models %}
+        <a href="/tyres/cars/{{ make.slug }}/{{ m.slug }}" class="tv-model-card group break-words rounded-lg border border-slate-200 bg-white p-3 text-center text-[0.875rem] font-bold leading-snug text-brand-deep shadow-sm transition-shadow hover:text-theme-secondary hover:shadow-md md:text-[0.938rem]" data-model-name="{{ m.name|lower }} {{ m.slug }}">{{ m.name }}</a>
+        {% endfor %}
+      </div>
+
+      <div id="tvNoModelsFound" class="my-4 hidden rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center">
+        <h3 class="!m-0 text-[1.0625rem] font-bold text-brand-deep">No matching models found</h3>
+        <p class="!mx-auto !mt-1 !mb-4 max-w-md text-[0.875rem] text-slate-600 md:text-[0.938rem]">We could not find any {{ make.name }} models matching your search. Please check the spelling or view all available models.</p>
+        <button type="button" id="tvResetSearchBtn" class="inline-flex h-10 items-center justify-center rounded-lg bg-theme-primary px-5 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary w-max">View All {{ make.name }} Models</button>
+      </div>
+    </div>
+  </div>
+
+  {# Popular sizes #}
+  {% if make_stats.popular_sizes %}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <p class="!m-0 mb-1 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-secondary">Direct Fitment Jump</p>
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Popular Tyre Sizes for {{ make.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Based on verified UAE vehicle fitments.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-6">
+        {% for sz in make_stats.popular_sizes %}
+        <a href="/tyres/size/{{ sz.slug }}" class="group flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-3 text-center shadow-sm transition-shadow hover:border-theme-secondary hover:shadow-md">
+          <span class="text-[0.938rem] font-bold text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">{{ sz.label }}</span>
+          <span class="text-[0.75rem] font-semibold text-slate-500">{{ sz.count }}+ in stock</span>
+          <span class="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-theme-primary transition-colors group-hover:text-theme-secondary">Browse Size <svg class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
         {% endfor %}
       </div>
     </div>
-  </section>
-
-  {# ── 9. VIP CONCIERGE CALLOUT BANNER ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="tv-cta-banner-box p-8 sm:p-10 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="relative z-10 max-w-2xl">
-        <span class="tv-glass-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-3">
-          Concierge Fitment Support
-        </span>
-        <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
-          Unsure About the Right Tyres for Your <span class="tv-hero-gradient-text">{{ make.name }}</span>?
-        </h3>
-        <p class="text-sm mt-2" style="color: rgba(233, 213, 255, 0.85);">
-          Speak with our certified tyre fitment engineers in Dubai. We verify factory wheel offsets, OE manufacturer star/approval markings, and arrange immediate doorstep installation.
-        </p>
-      </div>
-
-      <div class="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
-        <a 
-          href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hello%20TyresVision%2C%20I%20need%20expert%20assistance%20for%20my%20{{ make.name }}%20tyres" 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          class="px-6 py-3.5 rounded-2xl bg-white text-purple-950 font-black text-xs sm:text-sm hover:bg-purple-50 transition-all shadow-lg flex items-center gap-2"
-        >
-          <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/>
-          </svg>
-          Chat with Specialist
-        </a>
-        <a 
-          href="{{ compyinfo.phone_url }}" 
-          class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2"
-        >
-          <svg class="w-4 h-4 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-          </svg>
-          Call {{ compyinfo.phone_number }}
-        </a>
-      </div>
-    </div>
-  </section>
-
-  {# ── 10. DYNAMIC EXTENSION SLOT (If configured) ── #}
-  {% if dynamic_components %}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-      {% for comp in dynamic_components %}
-        <div class="mb-8">
-          {{ comp|safe }}
-        </div>
-      {% endfor %}
-    </section>
+  </div>
   {% endif %}
 
+  {# Why #}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Engineered Tyre Care for Your {{ make.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">High-performance luxury vehicles demand homologated tyre specifications and careful mobile mounting to preserve comfort and performance.</p>
+        </div>
+      </div>
+      <ul class="m-0 grid grid-cols-1 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat !p-0 list-none md:grid-cols-2 lg:grid-cols-4" style="background-image:url('/static/assets/images/everything-bg.jpg')">
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 ">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Noise-Cancelling PNCS</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">Tyres equipped with internal polyurethane acoustic foam (Pirelli PNCS, Continental ContiSilent, Michelin Acoustic) that reduce interior road vibration by up to 9dB.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">Whisper-Quiet Cabin Guaranteed</span>
+        </li>
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Reinforced XL Carcass</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">High load-capacity engineering designed to support heavy vehicle weights (up to 2.8+ tonnes) with zero tire deflection and razor-sharp steering responsiveness.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">High-Speed Lateral Stability</span>
+        </li>
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Gulf Heat Resistance</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">Every tyre is UAE compliant and built with thermal-resistant silica compounds capable of withstanding UAE summer tarmac temperatures exceeding 55&deg;C.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">100% Genuine Certified</span>
+        </li>
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Scratch- Mounting</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">Our high-spec mobile vans utilize polymer-protected bead levers and laser 3D road-force balancers to protect delicate 20&quot; to 24&quot; bespoke alloy rims.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">Safe for Polished Alloys</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  {# Brands #}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Recommended Tyre Brands for {{ make.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">We stock genuine, factory-homologated tyres from the world's most prestigious tyre manufacturers.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 md:gap-3">
+        {% for b in oem_brands %}
+        <a href="/tyres/brands/{{ b.slug }}" class="group flex flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-slate-200 bg-white p-4 text-center shadow-sm transition-shadow hover:shadow-md">
+          {% if b.logo %}
+          <span class="flex h-8 items-center justify-center sm:h-10">
+            <img src="{{ b.logo }}" alt="{{ b.name }}" class="max-h-full max-w-[110px] object-contain" loading="lazy" onerror="this.parentElement.style.display='none'; this.closest('a').querySelector('[data-brand-fallback]').style.display='block';">
+          </span>
+          <span data-brand-fallback class="hidden whitespace-nowrap text-[0.938rem] font-bold text-brand-deep transition-colors group-hover:text-theme-secondary">{{ b.name|upper }}</span>
+          {% else %}
+          <span class="block whitespace-nowrap text-[0.938rem] font-bold text-brand-deep transition-colors group-hover:text-theme-secondary">{{ b.name|upper }}</span>
+          {% endif %}
+          <span class="text-[0.75rem] font-medium text-slate-500">{{ b.tagline }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# Dynamic slot #}
+  {% if dynamic_components %}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      {% for comp in dynamic_components %}
+      <div class="mb-6">{{ comp|safe }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="bg-white py-5 md:py-10">
+    <div class="container-theme">
+      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp')">
+        <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]" aria-hidden="true"></div>
+        <div class="relative z-[1] flex items-center gap-3 p-5 text-white md:gap-4 md:p-7 lg:max-w-[60%] lg:py-6 lg:ps-9 lg:pe-12">
+          <div class="min-w-0">
+            <h2 class="!m-0 !text-[1.325rem] font-bold leading-tight text-white md:!text-[1.25rem]">Unsure About the Right Tyres for Your {{ make.name }}?</h2>
+            <p class="!m-0 pt-1.5 text-[0.875rem] leading-snug text-white/85 md:text-[0.938rem]">Speak with our certified tyre fitment engineers in Dubai. We verify factory wheel offsets, OE manufacturer star/approval markings, and arrange immediate doorstep installation.</p>
+            <div class="mt-3 flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-3">
+              <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hello%20TyresVision%2C%20I%20need%20expert%20assistance%20for%20my%20{{ make.name|urlencode }}%20tyres" target="_blank" rel="noopener noreferrer" class="group inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-theme-secondary px-3 text-[0.8125rem] font-bold text-white shadow-lg shadow-black/20 transition-colors hover:bg-black sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="hidden h-4 w-4 shrink-0 sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+                <span>Chat on WhatsApp</span>
+                <svg class="hidden h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="{{ compyinfo.phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="hidden h-4 w-4 shrink-0 text-theme-primary sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span>Call {{ compyinfo.phone_number }}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function initModelSearchFilter() {
@@ -761,364 +257,169 @@
 
       if (!searchInput || !cards.length) return;
 
-      const totalCount = cards.length;
-
       function filterModels() {
         const query = (searchInput.value || '').trim().toLowerCase();
 
         if (clearBtn) {
-          if (query.length > 0) {
-            clearBtn.classList.remove('hidden');
-          } else {
-            clearBtn.classList.add('hidden');
-          }
+          clearBtn.classList.toggle('hidden', query.length === 0);
         }
 
         let visibleCount = 0;
         cards.forEach(card => {
           const name = card.getAttribute('data-model-name') || card.textContent.toLowerCase();
           const matches = !query || name.includes(query);
-          if (matches) {
-            card.style.display = '';
-            visibleCount++;
-          } else {
-            card.style.display = 'none';
-          }
+          card.style.display = matches ? '' : 'none';
+          if (matches) visibleCount++;
         });
 
-        if (countEl) {
-          countEl.textContent = visibleCount;
-        }
-
-        if (noModelsEl) {
-          if (visibleCount === 0) {
-            noModelsEl.classList.remove('hidden');
-          } else {
-            noModelsEl.classList.add('hidden');
-          }
-        }
+        if (countEl) countEl.textContent = visibleCount;
+        if (noModelsEl) noModelsEl.classList.toggle('hidden', visibleCount !== 0);
       }
 
       searchInput.addEventListener('input', filterModels);
 
-      if (clearBtn) {
-        clearBtn.addEventListener('click', function() {
+      [clearBtn, resetBtn].forEach(btn => {
+        if (!btn) return;
+        btn.addEventListener('click', function() {
           searchInput.value = '';
           filterModels();
           searchInput.focus();
         });
-      }
-
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function() {
-          searchInput.value = '';
-          filterModels();
-          searchInput.focus();
-        });
-      }
+      });
     })();
   </script>
 </main>
 
 {% elif level == 2 %}
+<main class="min-h-screen bg-white">
 
-{# ═════════════════════════════════════════════════════════════
-   LEVEL 2: VEHICLE MODEL DRILLDOWN (Luxury Antigravity Experience)
-   ═════════════════════════════════════════════════════════════ #}
-<main class="min-h-screen bg-slate-50/60 text-slate-900 pb-20">
+  {% call vp_banner('Authorised ' ~ make.name ~ ' Fitment Guide • UAE Certified', model.name ~ ' tyres.', make.name ~ ' fitments in Dubai & UAE.', 'Explore official factory tyre fitments for your ' ~ make.name ~ ' ' ~ model.name ~ '. Select your production year to view certified staggered front and rear sizes, inspect genuine high-performance inventory in stock, and enjoy complimentary doorstep laser-balanced mobile installation across Dubai, Abu Dhabi, and Sharjah.', make.name ~ ' ' ~ model.name, true) %}
+  {% endcall %}
 
-  {# ── 1. LUXURY SPATIAL HERO SECTION ── #}
-  <section class="tv-hero-section relative pt-8 sm:pt-10 pb-20 sm:pb-24">
-    {# Spatial Gradient & Aura Layers #}
-    <div class="tv-hero-glow-1"></div>
-    <div class="tv-hero-glow-2"></div>
-    <div class="tv-hero-grid"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {# Breadcrumbs Navigation #}
-      <nav class="flex items-center flex-wrap gap-2 text-xs font-semibold mb-6" aria-label="Breadcrumb">
-        {% for b in breadcrumbs %}
-          {% if loop.last %}
-            <span style="color: #FFFFFF; font-weight: 700;">{{ b.label }}</span>
-          {% else %}
-            <a href="{{ b.url }}" class="hover:text-white transition-colors" style="color: rgba(233, 213, 255, 0.85);">{{ b.label }}</a>
-            <span style="color: rgba(216, 180, 254, 0.4);">/</span>
-          {% endif %}
-        {% endfor %}
-      </nav>
-
-      <div class="tv-hero-row">
-        {# Left Column: Title, Kicker & Value Proposition #}
-        <div class="tv-hero-left">
-          <div class="tv-glass-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 shadow-sm">
-            <svg class="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
-            </svg>
-            Authorised {{ make.name }} Fitment Guide • UAE Certified
-          </div>
-
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4 leading-tight" style="color: #FFFFFF;">
-            {{ model.name }} tyres.<br><span class="tv-hero-gradient-text">{{ make.name }} fitments in Dubai &amp; UAE.</span>
-          </h1>
-
-          <p class="text-base sm:text-lg font-normal leading-relaxed mb-8 max-w-2xl" style="color: rgba(243, 232, 255, 0.9);">
-            Explore official factory tyre fitments for your {{ make.name }} {{ model.name }}. Select your production year to view certified staggered front and rear sizes, inspect genuine high-performance inventory in stock, and enjoy complimentary doorstep laser-balanced mobile installation across Dubai, Abu Dhabi, and Sharjah.
-          </p>
-
-          {# Trust Stat Matrix (4 Spatial Metric Cards) #}
-        
-
-          {# Primary Action Buttons #}
-          <div class="flex flex-wrap items-center gap-3">
-            <a 
-              href="#year-selection" 
-              class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-extrabold text-sm text-white shadow-lg transition-all"
-              style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%); box-shadow: 0 8px 20px -4px rgba(124, 58, 237, 0.45);"
-            >
-              <span>Select Production Year</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                <path d="M19 9l-7 7-7-7"></path>
-              </svg>
-            </a>
-
-            <a 
-              href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hello%20TyresVision,%20I%20am%20looking%20for%20tyres%20for%20my%20{{ make.name }}%20{{ model.name }}" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/15 text-white border border-white/20 transition-all backdrop-blur-md"
-            >
-              <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/>
-              </svg>
-              <span>Fitment Concierge</span>
-            </a>
-          </div>
-        </div>
-
-        {# Right Column: Floating Brand Emblem Showcase #}
-        <div class="tv-hero-right flex justify-center lg:justify-end">
-          <div class="tv-showcase-box w-full max-w-sm p-7 text-center relative group">
-            <div class="w-28 h-28 mx-auto rounded-2xl bg-white p-4 flex items-center justify-center shadow-lg border border-purple-100 mb-4 mt-4 transition-transform duration-300 group-hover:scale-105">
-              {% if make.logo %}
-                <img 
-                  src="{{ make.logo }}" 
-                  alt="{{ make.name }} Logo" 
-                  class="max-h-20 max-w-[90px] object-contain"
-                  onerror="this.onerror=null; this.src='/static/assets/images/cars-logo/{{ make.slug }}.webp';"
-                />
-              {% else %}
-                <span class="text-xl font-black text-slate-900 tracking-wider uppercase">{{ make.name }}</span>
-              {% endif %}
-            </div>
-
-            <div class="text-lg font-black tracking-wide uppercase mb-1" style="color: #FFFFFF;">{{ make.name }} {{ model.name }}</div>
+  {# Year selection #}
+  <div id="year-selection" class="scroll-mt-24 bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="flex h-14 w-28 shrink-0 items-center justify-center rounded-lg bg-white p-2 shadow-sm ring-1 ring-slate-200 md:h-16 md:w-36">
+            {% if make.logo %}
+            <img src="{{ make.logo }}" alt="{{ make.name }} Logo" class="max-h-full max-w-full object-contain" onerror="this.onerror=null; this.src='/static/assets/images/cars-logo/{{ make.slug }}.webp';">
+            {% else %}
+            <span class="text-lg font-black uppercase text-theme-primary">{{ make.name[:2] }}</span>
+            {% endif %}
+          </span>
+          <div class="min-w-0">
+            <p class="!m-0 mb-1 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-secondary">Step 1: Choose Generation</p>
+            <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ make.name }} {{ model.name }} Production Year</h2>
+            <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Tyre specifications and speed ratings can vary across production generations and factory trims.</p>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  {# ── 2. FLOATING PRODUCTION YEAR SELECTION CARD ── #}
-  <div id="year-selection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 mb-14">
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xl p-6 sm:p-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
-        <div>
-          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full mb-2">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            Step 1: Choose Generation
-          </div>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900">Select Production Year</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Tyre specifications and speed ratings can vary across production generations and factory trims.</p>
-        </div>
-        <a href="/tyres/cars/{{ make.slug }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#7C3AED] transition py-2 px-3.5 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-200">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-            <path d="M15 19l-7-7 7-7"></path>
-          </svg>
-          <span>Other {{ make.name }} Models</span>
-        </a>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-6 xl2:grid-cols-8 border-t pt-4">
         {% for yr in years %}
-        <a 
-          href="/tyres/cars/{{ make.slug }}/{{ model.slug }}/{{ yr }}" 
-          class="tv-year-card flex flex-col items-center justify-center p-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-900 transition-all shadow-2xs group text-center"
-        >
-          <span class="text-lg font-black text-slate-900 transition-colors">{{ yr }}</span>
-          <span class="text-[11px] font-semibold text-slate-400 group-hover:text-purple-100 transition-colors mt-0.5">Select &rarr;</span>
-        </a>
+        <a href="/tyres/cars/{{ make.slug }}/{{ model.slug }}/{{ yr }}" class="group break-words rounded-lg border border-slate-200 bg-white p-3 text-center text-[0.875rem] font-bold leading-snug text-brand-deep shadow-sm transition-shadow hover:text-theme-secondary hover:shadow-md md:text-[0.938rem]">{{ yr }}</a>
         {% endfor %}
       </div>
     </div>
   </div>
 
-  {# ── 3. CERTIFIED FACTORY TYRE SPECS (STAGGERED FRONT & REAR AXLE) ── #}
+  {# Factory sizes #}
   {% if model_stats.front_size or model_stats.rear_size %}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="mb-8">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200 mb-2">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-          <circle cx="12" cy="12" r="10"></circle>
-          <circle cx="12" cy="12" r="4"></circle>
-        </svg>
-        Factory Fitment Specifications
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <p class="!m-0 mb-1 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-secondary">Factory Fitment Specifications</p>
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Certified Factory Tyre Sizes for {{ make.name }} {{ model.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">The {{ make.name }} {{ model.name }} features a calibrated {% if model_stats.staggered %}staggered axle setup with distinct front and rear wheel dimensions{% else %}standard tyre fitment{% endif %} to optimize directional stability, high-speed traction, and lateral grip.</p>
+        </div>
       </div>
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-        Certified Factory Tyre Sizes for {{ make.name }} {{ model.name }}
-      </h2>
-      <p class="text-sm text-slate-500 mt-1 max-w-3xl">
-        The {{ make.name }} {{ model.name }} features a calibrated {% if model_stats.staggered %}staggered axle setup with distinct front and rear wheel dimensions{% else %}standard tyre fitment{% endif %} to optimize directional stability, high-speed traction, and lateral grip.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {# FRONT AXLE CARD #}
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
       {% if model_stats.front_size %}
-      <div class="tv-axle-card">
+      <div class="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between gap-4 p-4 md:p-5">
         <div>
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-200">
-              Front Axle Fitment
-            </span>
-            <span class="text-xs font-bold text-slate-500">Standard OEM Size</span>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <span class="inline-flex items-center rounded-md bg-brand-100 px-2 py-0.5 text-[0.6875rem] font-bold text-theme-primary uppercase tracking-wider">Front Axle Fitment</span>
+            <span class="text-[0.75rem] font-semibold text-slate-500">Standard OEM Size</span>
           </div>
-
-          <div class="mb-4">
-            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tyre Dimension</span>
-            <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">
-              {{ model_stats.front_size }}
-            </div>
-            <p class="text-xs font-semibold text-purple-700 mt-1">High-Speed Homologated • Rated 99Y / (Y)</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 mb-6">
+          <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-slate-400">Tyre Dimension</p>
+          <div class="mt-0.5 text-[1.5rem] font-bold text-brand-deep md:text-[1.75rem]">{{ model_stats.front_size }}</div>
+          <p class="!m-0 mt-1 text-[0.875rem] font-semibold text-theme-secondary md:text-[0.938rem]">High-Speed Homologated • Rated 99Y / (Y)</p>
+          <div class="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3">
             <div>
-              <span class="text-[11px] font-semibold text-slate-400 block">Available in UAE</span>
-              <span class="text-base font-black text-slate-900">{{ model_stats.front_count or 31 }} In Stock</span>
+              <span class="block text-[0.75rem] font-semibold text-slate-400">Available in UAE</span>
+              <span class="text-[1rem] font-bold text-brand-deep">{{ model_stats.front_count or 31 }} In Stock</span>
             </div>
             <div>
-              <span class="text-[11px] font-semibold text-slate-400 block">Starting Price</span>
-              <span class="text-base font-black text-[#7C3AED]">{% if model_stats.front_min_price %}From AED {{ model_stats.front_min_price|int }}{% else %}From AED 298{% endif %}</span>
+              <span class="block text-[0.75rem] font-semibold text-slate-400">Starting Price</span>
+              <span class="text-[1rem] font-bold text-theme-secondary">{% if model_stats.front_min_price %}From AED {{ model_stats.front_min_price|int }}{% else %}From AED 298{% endif %}</span>
             </div>
           </div>
         </div>
-
-        <div>
-          <a 
-            href="/tyres/size/{{ model_stats.front_size_slug or '285-30-20' }}" 
-            class="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm text-white inline-flex items-center justify-center gap-2 transition shadow-md hover:opacity-95"
-            style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);"
-          >
-            <span>Shop Front {{ model_stats.front_size }} Tyres</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </a>
-        </div>
+        <a href="/tyres/size/{{ model_stats.front_size_slug or '285-30-20' }}" class="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">
+          <span>Shop Front {{ model_stats.front_size }} Tyres</span>
+          <svg class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
       {% endif %}
-
-      {# REAR AXLE CARD #}
       {% if model_stats.rear_size %}
-      <div class="tv-axle-card">
+      <div class="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between gap-4 p-4 md:p-5">
         <div>
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-200">
-              Rear Axle Fitment
-            </span>
-            <span class="text-xs font-bold text-slate-500">Standard OEM Size</span>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <span class="inline-flex items-center rounded-md bg-brand-100 px-2 py-0.5 text-[0.6875rem] font-bold text-theme-primary uppercase tracking-wider">Rear Axle Fitment</span>
+            <span class="text-[0.75rem] font-semibold text-slate-500">Standard OEM Size</span>
           </div>
-
-          <div class="mb-4">
-            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tyre Dimension</span>
-            <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">
-              {{ model_stats.rear_size }}
-            </div>
-            <p class="text-xs font-semibold text-purple-700 mt-1">Hypercar Homologated • Rated 107Y / ZR</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 py-3 px-4 rounded-xl bg-slate-50 border border-slate-100 mb-6">
+          <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-slate-400">Tyre Dimension</p>
+          <div class="mt-0.5 text-[1.5rem] font-bold text-brand-deep md:text-[1.75rem]">{{ model_stats.rear_size }}</div>
+          <p class="!m-0 mt-1 text-[0.875rem] font-semibold text-theme-secondary md:text-[0.938rem]">Hypercar Homologated • Rated 107Y / ZR</p>
+          <div class="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3">
             <div>
-              <span class="text-[11px] font-semibold text-slate-400 block">Available in UAE</span>
-              <span class="text-base font-black text-slate-900">{{ model_stats.rear_count or 3 }} In Stock</span>
+              <span class="block text-[0.75rem] font-semibold text-slate-400">Available in UAE</span>
+              <span class="text-[1rem] font-bold text-brand-deep">{{ model_stats.rear_count or 3 }} In Stock</span>
             </div>
             <div>
-              <span class="text-[11px] font-semibold text-slate-400 block">Starting Price</span>
-              <span class="text-base font-black text-[#7C3AED]">{% if model_stats.rear_min_price %}From AED {{ model_stats.rear_min_price|int }}{% else %}From AED 3,149{% endif %}</span>
+              <span class="block text-[0.75rem] font-semibold text-slate-400">Starting Price</span>
+              <span class="text-[1rem] font-bold text-theme-secondary">{% if model_stats.rear_min_price %}From AED {{ model_stats.rear_min_price|int }}{% else %}From AED 3,149{% endif %}</span>
             </div>
           </div>
         </div>
-
-        <div>
-          <a 
-            href="/tyres/size/{{ model_stats.rear_size_slug or '355-25-21' }}" 
-            class="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm text-white inline-flex items-center justify-center gap-2 transition shadow-md hover:opacity-95"
-            style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);"
-          >
-            <span>Shop Rear {{ model_stats.rear_size }} Tyres</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </a>
-        </div>
+        <a href="/tyres/size/{{ model_stats.rear_size_slug or '355-25-21' }}" class="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">
+          <span>Shop Rear {{ model_stats.rear_size }} Tyres</span>
+          <svg class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
       {% endif %}
+      </div>
     </div>
-  </section>
+  </div>
   {% endif %}
 
-  {# ── 4. IN-STOCK TYRES SHOWCASE FOR CHIRON ── #}
+  {# Featured tyres #}
   {% if model_stats.sample_products and model_stats.sample_products|length > 0 %}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200 mb-2">
-          <svg class="w-3.5 h-3.5 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-          </svg>
-          Immediate UAE Dispatch
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <p class="!m-0 mb-1 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-secondary">Immediate UAE Dispatch</p>
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Featured Tyres for {{ make.name }} {{ model.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Genuine, manufacturer-approved tyres in stock. All prices include doorstep installation &amp; digital wheel balancing.</p>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Featured Tyres for {{ make.name }} {{ model.name }}
-        </h2>
-        <p class="text-sm text-slate-500 mt-1">
-          Genuine, manufacturer-approved tyres in stock. All prices include  doorstep installation &amp; digital wheel balancing.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <div class="flex items-center gap-2">
-          {% if model_stats.front_size_slug %}
-          <a href="/tyres/size/{{ model_stats.front_size_slug }}" class="text-xs font-bold text-[#7C3AED] hover:underline">
-            View All Front ({{ model_stats.front_count }}) &rarr;
-          </a>
-          {% endif %}
-          {% if model_stats.rear_size_slug %}
-          <span class="text-slate-300">•</span>
-          <a href="/tyres/size/{{ model_stats.rear_size_slug }}" class="text-xs font-bold text-[#7C3AED] hover:underline">
-            View All Rear ({{ model_stats.rear_count }}) &rarr;
-          </a>
-          {% endif %}
-        </div>
-        {% if model_stats.sample_products|length > 3 %}
-        <div class="tv-vp-carousel-nav">
-          <button type="button" class="tv-vp-nav-arrow tv-vp-nav-prev" onclick="tvVpScrollFeatured(-1)" aria-label="Previous tyres">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {% if model_stats.front_size_slug %}<a href="/tyres/size/{{ model_stats.front_size_slug }}" class="group inline-flex items-center gap-1.5 whitespace-nowrap text-[0.875rem] font-semibold text-theme-primary transition-colors hover:text-theme-secondary md:text-[0.938rem]">View All Front ({{ model_stats.front_count }}) <svg class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>{% endif %}
+          {% if model_stats.rear_size_slug %}<a href="/tyres/size/{{ model_stats.rear_size_slug }}" class="group inline-flex items-center gap-1.5 whitespace-nowrap text-[0.875rem] font-semibold text-theme-primary transition-colors hover:text-theme-secondary md:text-[0.938rem]">View All Rear ({{ model_stats.rear_count }}) <svg class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>{% endif %}
+          {% if model_stats.sample_products|length > 3 %}<div class="flex items-center gap-2">
+          <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-deep transition-colors hover:border-theme-primary hover:bg-theme-primary hover:text-white" onclick="tvVpScrollFeatured(-1)" aria-label="Previous tyres">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <button type="button" class="tv-vp-nav-arrow tv-vp-nav-next" onclick="tvVpScrollFeatured(1)" aria-label="Next tyres">
+          <button type="button" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-brand-deep transition-colors hover:border-theme-primary hover:bg-theme-primary hover:text-white" onclick="tvVpScrollFeatured(1)" aria-label="Next tyres">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
+        </div>{% endif %}
         </div>
-        {% endif %}
       </div>
-    </div>
 
-    {% set COUNTRY_FLAG_CODES = {
+      {% set COUNTRY_FLAG_CODES = {
       'Brazil': 'br', 'China': 'cn', 'Czech Republic': 'cz', 'France': 'fr',
       'Germany': 'de', 'Great Britain': 'gb', 'Hungary': 'hu', 'India': 'in',
       'Indonesia': 'id', 'Italy': 'it', 'Japan': 'jp', 'Luxembourg': 'lu',
@@ -1129,9 +430,9 @@
       'United Kingdom': 'gb', 'United States': 'us', 'USA': 'us', 'Usa': 'us',
       'Uk': 'gb', 'Uae': 'ae', 'Vietnam': 'vn'
     } %}
-    <div class="tv-vp-carousel-track" id="tv-vp-featured-carousel">
+      <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-0.5 pb-3 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="tv-vp-featured-carousel">
       {% for p in model_stats.sample_products %}
-      <div class="tv-product-card tv-vp-carousel-card"
+      <div class="tv-product-card max-w-none shrink-0 grow-0 basis-[82vw] snap-start min-w-0 sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]" data-vp-card
            data-slug="{{ p.slug }}"
            data-brand="{{ p.brand_slug or (p.brand_name|lower) }}"
            data-brand-name="{{ p.brand_name }}"
@@ -1300,398 +601,227 @@
         </div>
       </div>
       {% endfor %}
+      </div>
     </div>
-  </section>
+  </div>
   {% endif %}
 
-  {# ── 5. HYPERCAR ENGINEERING STANDARDS FOR BUGATTI CHIRON ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="tv-dark-banner-box p-8 sm:p-10">
-      <div class="max-w-3xl mb-8">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-white/10 text-purple-200 border border-white/15 mb-3">
-          <svg class="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-          Hypercar Engineering Standards
+  {# Engineering standards #}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Precision Engineering for the {{ make.name }} {{ model.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Generating 1,500 horsepower and capable of speeds exceeding 420 km/h, the {{ model.name }} exerts extraordinary centrifugal forces on its tyres. TyresVision adheres to strict OEM technical standards.</p>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
-          Precision Engineering for the {{ make.name }} {{ model.name }}
-        </h2>
-        <p class="text-sm text-purple-200 mt-2">
-          Generating 1,500 horsepower and capable of speeds exceeding 420 km/h, the {{ model.name }} exerts extraordinary centrifugal forces on its tyres. TyresVision adheres to strict OEM technical standards.
-        </p>
       </div>
+      <ul class="m-0 grid grid-cols-1 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat !p-0 list-none md:grid-cols-2 lg:grid-cols-4" style="background-image:url('/static/assets/images/everything-bg.jpg')">
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 ">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Y / (Y) Velocity Rating</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">Constructed with aeronautical-grade aramid belts capable of withstanding 3,800g of centrifugal load at top speed.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">420+ km/h</span>
+        </li>
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Rolling Radius Sync</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">Front 20" and rear 21" diameters calibrated within &plusmn;1.2% rolling circumference to protect the active Haldex differential.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">AWD</span>
+        </li>
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Touchless Installation</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">Zero-contact leverless mounting vans protect fragile carbon-fiber and forged lightweight magnesium wheel lips from micro-scratches.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">Rim Safe</span>
+        </li>
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 md:p-4 last:border-b-0 lg:border-b-0 lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </span>
+          <h3 class="!m-0 mt-2 text-[1rem] font-semibold leading-tight text-brand-deep">Gulf Thermal Stability</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">Certified Temperature Grade A rubber compounds resist melting or compound separation on UAE tarmac temperatures exceeding 55°C.</p>
+          <span class="mt-auto pt-1 text-[0.9rem] font-semibold text-black">UAE Certified</span>
+        </li>
+      </ul>
+    </div>
+  </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-          <div class="min-w-10 h-10 px-2.5 w-fit rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-black text-xs tracking-wide mb-3">
-            420+
-          </div>
-          <h3 class="text-base font-bold text-white mb-1.5">Y / (Y) Velocity Rating</h3>
-          <p class="text-xs text-purple-200/80 leading-relaxed">
-            Constructed with aeronautical-grade aramid belts capable of withstanding 3,800g of centrifugal load at top speed.
-          </p>
+  {# Recommended brands #}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Recommended Tyre Brands for {{ make.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">OEM homologated and ultra-high-performance brands tested for the {{ model.name }}.</p>
         </div>
-
-        <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-          <div class="min-w-10 h-10 px-2.5 w-fit rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-black text-xs tracking-wide mb-3">
-            AWD
-          </div>
-          <h3 class="text-base font-bold text-white mb-1.5">Rolling Radius Sync</h3>
-          <p class="text-xs text-purple-200/80 leading-relaxed">
-            Front 20" and rear 21" diameters calibrated within &plusmn;1.2% rolling circumference to protect the active Haldex differential.
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-          <div class="min-w-10 h-10 px-2.5 w-fit rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-black text-xs tracking-wide mb-3">
-            RIM
-          </div>
-          <h3 class="text-base font-bold text-white mb-1.5">Touchless Installation</h3>
-          <p class="text-xs text-purple-200/80 leading-relaxed">
-            Zero-contact leverless mounting vans protect fragile carbon-fiber and forged lightweight magnesium wheel lips from micro-scratches.
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-          <div class="min-w-10 h-10 px-2.5 w-fit rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center font-black text-xs tracking-wide mb-3">
-            UAE
-          </div>
-          <h3 class="text-base font-bold text-white mb-1.5">Gulf Thermal Stability</h3>
-          <p class="text-xs text-purple-200/80 leading-relaxed">
-            Certified Temperature Grade A rubber compounds resist melting or compound separation on UAE tarmac temperatures exceeding 55°C.
-          </p>
-        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 md:gap-3">
+        {% set brand_cards = [
+          ('michelin', 'Pilot Sport Cup 2 BG', model.name ~ ' Factory Homologation'),
+          ('pirelli', 'P Zero PZ4 Hypercar', 'Ultra-High Velocity Grip'),
+          ('continental', 'SportContact 7', 'German Precision Traction'),
+          ('goodyear', 'Eagle F1 SuperSport', 'Track &amp; Highway Velocity'),
+        ] %}
+        {% for b_slug, line1, line2 in brand_cards %}
+        {% set b = oem_brands_by_slug.get(b_slug) %}
+        <a href="/tyres/brands/{{ b_slug }}" class="group flex flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-slate-200 bg-white p-4 text-center shadow-sm transition-shadow hover:shadow-md">
+          {% if b and b.logo %}
+          <span class="flex h-9 items-center justify-center">
+            <img src="{{ b.logo }}" alt="{{ b.name }}" class="max-h-full max-w-[120px] object-contain" loading="lazy" onerror="this.parentElement.style.display='none'; this.closest('a').querySelector('[data-brand-fallback]').style.display='block';">
+          </span>
+          <span data-brand-fallback class="hidden text-[0.938rem] font-bold text-brand-deep transition-colors group-hover:text-theme-secondary">{{ b_slug|upper }}</span>
+          {% else %}
+          <span class="block text-[0.938rem] font-bold text-brand-deep transition-colors group-hover:text-theme-secondary">{{ b_slug|upper }}</span>
+          {% endif %}
+          <span class="text-[0.75rem] font-bold text-theme-primary">{{ line1 }}</span>
+          <span class="text-[0.75rem] font-medium text-slate-500">{{ line2|safe }}</span>
+        </a>
+        {% endfor %}
       </div>
     </div>
-  </section>
+  </div>
 
-  {# ── 6. RECOMMENDED OEM TYRE BRANDS ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="mb-8">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200 mb-2">
-        Approved Manufacturers
+  {# How it works #}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">How TyresVision Fits Your {{ model.name }}</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Luxury service delivered directly to your villa, office, or private garage across the UAE.</p>
+        </div>
       </div>
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-        Recommended Tyre Brands for {{ make.name }}
-      </h2>
-      <p class="text-sm text-slate-500 mt-1">
-        OEM homologated and ultra-high-performance brands tested for the {{ model.name }}.
-      </p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-3 !p-0 md:grid-cols-3 md:gap-4">
+        <li class="flex flex-col gap-1.5 rounded-xl border-s-4 border-theme-primary bg-brand-50 p-4 md:p-5">
+          <span class="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary">Step 01</span>
+          <h3 class="!m-0 text-[1rem] font-bold text-brand-deep">Select Year &amp; Fitment</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Choose your {{ model.name }} year above to view exact front (285/30 R20) and rear (355/25 R21) tyre sizes verified against official technical bulletins.</p>
+        </li>
+        <li class="flex flex-col gap-1.5 rounded-xl border-s-4 border-theme-primary bg-brand-50 p-4 md:p-5">
+          <span class="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary">Step 02</span>
+          <h3 class="!m-0 text-[1rem] font-bold text-brand-deep">Select Genuine Tyres</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Select manufacturer-homologated Michelin or Pirelli sets with 100% fresh manufacture date codes and UAE conformity warranty.</p>
+        </li>
+        <li class="flex flex-col gap-1.5 rounded-xl border-s-4 border-theme-primary bg-brand-50 p-4 md:p-5">
+          <span class="text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary">Step 03</span>
+          <h3 class="!m-0 text-[1rem] font-bold text-brand-deep">Doorstep Laser Installation</h3>
+          <p class="!m-0 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Our mobile fitting van arrives with high-speed digital wheel balancers and touchless tyre changers to complete fitment without rim marks.</p>
+        </li>
+      </ol>
     </div>
+  </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      {% set brand_cards = [
-        ('michelin', 'Pilot Sport Cup 2 BG', model.name ~ ' Factory Homologation'),
-        ('pirelli', 'P Zero PZ4 Hypercar', 'Ultra-High Velocity Grip'),
-        ('continental', 'SportContact 7', 'German Precision Traction'),
-        ('goodyear', 'Eagle F1 SuperSport', 'Track &amp; Highway Velocity'),
-      ] %}
-      {% for b_slug, line1, line2 in brand_cards %}
-      {% set b = oem_brands_by_slug.get(b_slug) %}
-      <a href="{{ b_slug }}" class="p-5 rounded-2xl border border-slate-200 bg-white hover:border-[#7C3AED] hover:shadow-lg transition-all group text-center">
-        {% if b and b.logo %}
-        <span class="flex items-center justify-center h-9 mb-1">
-          <img src="{{ b.logo }}" alt="{{ b.name }}" class="max-h-full max-w-[120px] object-contain" loading="lazy" onerror="this.parentElement.style.display='none'; this.closest('a').querySelector('.tv-brand-name-fallback').style.display='block';">
-        </span>
-        <span class="tv-brand-name-fallback block text-lg font-black text-slate-900 group-hover:text-[#7C3AED] transition-colors" style="display:none;">{{ b_slug|upper }}</span>
-        {% else %}
-        <span class="tv-brand-name-fallback block text-lg font-black text-slate-900 group-hover:text-[#7C3AED] transition-colors">{{ b_slug|upper }}</span>
-        {% endif %}
-        <span class="text-xs font-bold text-purple-700 block mt-1">{{ line1 }}</span>
-        <span class="text-[11px] text-slate-400 block mt-0.5">{{ line2|safe }}</span>
-      </a>
-      {% endfor %}
-    </div>
-  </section>
-
-  {# ── 7. HOW IT WORKS (3 SIMPLE STEPS) ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-sm">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="text-xs font-black uppercase text-[#7C3AED] tracking-wider">Hassle- Fitting Process</span>
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">How TyresVision Fits Your {{ model.name }}</h2>
-        <p class="text-sm text-slate-500 mt-1">Luxury service delivered directly to your villa, office, or private garage across the UAE.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="p-6 rounded-2xl bg-purple-50/50 border border-purple-100 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center font-black text-sm flex-shrink-0">
-                01
-              </div>
-              <h3 class="text-base font-black text-slate-900">Select Year &amp; Fitment</h3>
+  <div class="bg-white py-5 md:py-10">
+    <div class="container-theme">
+      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp')">
+        <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]" aria-hidden="true"></div>
+        <div class="relative z-[1] flex items-center gap-3 p-5 text-white md:gap-4 md:p-7 lg:max-w-[60%] lg:py-6 lg:ps-9 lg:pe-12">
+          <div class="min-w-0">
+            <h2 class="!m-0 !text-[1.325rem] font-bold leading-tight text-white md:!text-[1.25rem]">Need Custom Sizing or Urgent Fitment for Your {{ model.name }}?</h2>
+            <p class="!m-0 pt-1.5 text-[0.875rem] leading-snug text-white/85 md:text-[0.938rem]">Our certified supercar tyre technicians are available 7 days a week to arrange private garage mobile installation across Dubai, Abu Dhabi, and Sharjah.</p>
+            <div class="mt-3 flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-3">
+              <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hello%20TyresVision,%20I%20am%20looking%20for%20tyres%20for%20my%20{{ make.name|urlencode }}%20{{ model.name|urlencode }}" target="_blank" rel="noopener noreferrer" class="group inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-theme-secondary px-3 text-[0.8125rem] font-bold text-white shadow-lg shadow-black/20 transition-colors hover:bg-black sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="hidden h-4 w-4 shrink-0 sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+                <span>Chat on WhatsApp</span>
+                <svg class="hidden h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="{{ compyinfo.phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="hidden h-4 w-4 shrink-0 text-theme-primary sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span>Call {{ compyinfo.phone_number }}</span>
+              </a>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Choose your {{ model.name }} year above to view exact front (285/30 R20) and rear (355/25 R21) tyre sizes verified against official technical bulletins.
-            </p>
-          </div>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-purple-50/50 border border-purple-100 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center font-black text-sm flex-shrink-0">
-                02
-              </div>
-              <h3 class="text-base font-black text-slate-900">Select Genuine Tyres</h3>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Select manufacturer-homologated Michelin or Pirelli sets with 100% fresh manufacture date codes and UAE conformity warranty.
-            </p>
-          </div>
-        </div>
-
-        <div class="p-6 rounded-2xl bg-purple-50/50 border border-purple-100 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center gap-3 mb-3">
-              <div class="w-10 h-10 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center font-black text-sm flex-shrink-0">
-                03
-              </div>
-              <h3 class="text-base font-black text-slate-900">Doorstep Laser Installation</h3>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Our mobile fitting van arrives with high-speed digital wheel balancers and touchless tyre changers to complete fitment without rim marks.
-            </p>
           </div>
         </div>
       </div>
     </div>
-
-  {# ── 9. VIP CONCIERGE CALLOUT BANNER ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-    <div class="tv-cta-banner-box p-8 sm:p-12 text-center relative overflow-hidden">
-      <div class="relative z-10 max-w-2xl mx-auto">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-white/10 text-purple-200 border border-white/15 mb-3">
-          VIP Concierge Service
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-black text-white mb-3">
-          Need Custom Sizing or Urgent Fitment for Your {{ model.name }}?
-        </h2>
-        <p class="text-sm text-purple-200 mb-6 leading-relaxed">
-          Our certified supercar tyre technicians are available 7 days a week to arrange private garage mobile installation across Dubai, Abu Dhabi, and Sharjah.
-        </p>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <a 
-            href="{{ compyinfo.phone_url }}" 
-            class="px-6 py-3.5 rounded-xl font-black text-sm bg-white text-slate-900 hover:bg-purple-50 transition shadow-lg inline-flex items-center gap-2"
-          >
-            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
-            </svg>
-            <span>Call {{ compyinfo.phone_number }}</span>
-          </a>
-
-          <a 
-            href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hello%20TyresVision,%20I%20am%20looking%20for%20tyres%20for%20my%20{{ make.name }}%20{{ model.name }}" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            class="px-6 py-3.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg inline-flex items-center gap-2"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/>
-            </svg>
-            <span>WhatsApp Specialist</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+  </div>
 
 </main>
 
 {% else %}
+<main class="min-h-screen bg-white">
 
-{# ═════════════════════════════════════════════════════════════
-   LEVEL >= 3: MULTI-SLUG DRILLDOWN (YEARS / ENGINES / FITMENTS)
-   ═════════════════════════════════════════════════════════════ #}
-<main class="min-h-screen bg-slate-50 text-slate-900 pb-20">
+  {% if level == 3 %}
+  {% call vp_banner(make.name ~ ' ' ~ model.name ~ ' (' ~ year ~ ') Engine Trims', year ~ ' ' ~ make.name ~ ' ' ~ model.name, 'Engine Trims', 'Select your engine specification to view factory standard and optional plus-size tyre recommendations for your ' ~ year ~ ' ' ~ make.name ~ ' ' ~ model.name ~ '.', make.name, true) %}{% endcall %}
+  {% else %}
+  {% call vp_banner(make.name ~ ' ' ~ model.name ~ ' (' ~ trim.trim ~ ') Certified Tyres', make.name ~ ' ' ~ model.name, trim.trim ~ ' (' ~ year ~ ')', 'Certified manufacturer tyre specifications for ' ~ make.name ~ ' ' ~ model.name ~ ' (' ~ (trim.display or trim.trim) ~ '). Compare genuine tyres in stock with mobile fitting.', make.name, true) %}{% endcall %}
+  {% endif %}
 
-  {# ── HEADER & BREADCRUMBS ── #}
-  <section class="relative bg-[#1c0b30] text-white pt-8 pb-14 sm:pb-16 overflow-hidden">
-    <div class="absolute inset-0 z-0">
-      <div class="absolute inset-0 bg-gradient-to-r from-[#1c0b30]/95 via-[#1c0b30]/85 to-[#2a0e4e]/90"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(#7C3AED_1px,transparent_1px)] [background-size:24px_24px] opacity-15"></div>
-    </div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {# Breadcrumbs #}
-      <nav class="flex items-center flex-wrap gap-2 text-xs font-semibold text-purple-200/80 mb-6" aria-label="Breadcrumb">
-        {% for b in breadcrumbs %}
-          {% if loop.last %}
-            <span class="text-white font-bold">{{ b.label }}</span>
-          {% else %}
-            <a href="{{ b.url }}" class="hover:text-white transition-colors">{{ b.label }}</a>
-            <span class="text-purple-300/40">/</span>
-          {% endif %} 
-        {% endfor %}
-      </nav>
-
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white/10 text-purple-200 border border-white/15 backdrop-blur-md mb-3 shadow-xs">
-            {% if level == 3 %}{{ make.name }} {{ model.name }} ({{ year }}) Engine Trims
-            {% elif level == 4 %}{{ make.name }} {{ model.name }} ({{ trim.trim }}) Certified Tyres
-            {% endif %}
-          </div>
-
-          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white mb-2 leading-tight">
-            {% if level == 3 %}
-              {{ year }} {{ make.name }} {{ model.name }} <span class="tv-hero-gradient-text">Engine Trims</span>
-            {% elif level == 4 %}
-              {{ make.name }} {{ model.name }} <span class="tv-hero-gradient-text">{{ trim.trim }}</span> ({{ year }})
-            {% endif %}
-          </h1>
-
-          <p class="text-sm text-purple-100 font-normal leading-relaxed max-w-2xl">
-            {% if level == 3 %}
-              Select your engine specification to view factory standard and optional plus-size tyre recommendations for your {{ year }} {{ make.name }} {{ model.name }}.
-            {% elif level == 4 %}
-              Certified manufacturer tyre specifications for {{ make.name }} {{ model.name }} ({{ trim.display or trim.trim }}). Compare genuine tyres in stock with mobile fitting.
-            {% endif %}
-          </p>
+  {% if level == 3 %}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ year }} {{ make.name }} {{ model.name }} Engine Options</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Pick your exact motorization to inspect factory front and rear fitments.</p>
         </div>
-
-        {% if make and make.logo %}
-        <div class="hidden md:flex flex-col items-center justify-center p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 w-28 h-28 flex-shrink-0 shadow-sm">
-          <img 
-            src="{{ make.logo }}" 
-            alt="{{ make.name }} Logo" 
-            class="max-w-[75px] max-h-[60px] object-contain filter drop-shadow-sm" 
-            onerror="this.onerror=null; this.src='/static/assets/images/cars-logo/{{ make.slug }}.webp';"
-          />
-          <span class="text-xs font-bold text-white mt-1">{{ make.name }}</span>
-        </div>
-        {% endif %}
       </div>
-    </div>
-  </section>
-
-  {# ── CONTENT CONTAINER ── #}
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
-
-    {# LEVEL 3: ENGINE / TRIM SELECTOR #}
-    {% if level == 3 %}
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 mb-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900">{{ year }} {{ make.name }} {{ model.name }} Engine Options</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Pick your exact motorization to inspect factory front and rear fitments.</p>
-        </div>
-        <a href="/tyres/cars/{{ make.slug }}/{{ model.slug }}" class="text-xs font-bold text-slate-500 hover:text-[#7C3AED] transition">
-          &larr; Change Year
-        </a>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div class="border-t pt-6 grid grid-cols-2 gap-2 sm:grid-cols-2 md:grid-cols-4 md:gap-3 xl:grid-cols-7 engines-gride">
         {% for eng in engines %}
-        <a 
-          href="/tyres/cars/{{ make.slug }}/{{ model.slug }}/{{ year }}/{{ eng.slug or eng.trim|lower|replace(' ', '-') }}" 
-          class="p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#7C3AED] transition-all hover:shadow-lg group flex items-center justify-between max-w-sm w-full"
-        >
-          <div>
-            <div class="flex items-center gap-2 mb-1.5">
-              <span class="text-xs font-black uppercase text-[#7C3AED] bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200/80">
-                Trim
-              </span>
-              {% if eng.fuel %}
-              <span class="text-xs font-semibold text-slate-500 capitalize">{{ eng.fuel }}</span>
-              {% endif %}
-            </div>
-
-            <h3 class="font-extrabold text-base text-slate-900 group-hover:text-[#7C3AED] transition-colors">
-              {{ eng.trim }}
-            </h3>
-
-            {% if eng.engine %}
-            <p class="text-xs text-slate-500 mt-1 font-medium">{{ eng.engine }}</p>
-            {% endif %}
-          </div>
-
-          <div class="w-9 h-9 rounded-full bg-white border border-slate-200 group-hover:bg-[#7C3AED] group-hover:border-[#7C3AED] text-slate-400 group-hover:text-white flex items-center justify-center transition-colors flex-shrink-0 ml-4 shadow-2xs">
-            <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
+        <a href="/tyres/cars/{{ make.slug }}/{{ model.slug }}/{{ year }}/{{ eng.slug or eng.trim|lower|replace(' ', '-') }}" class="group relative flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-white py-3 text-center shadow-sm transition-shadow hover:shadow-md">
+          <div class="min-w-0">
+            {% if eng.fuel %}<span class="absolute end-2 -top-2 inline-flex items-center rounded-md bg-red-600 px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-white">{{ eng.fuel }}</span>{% endif %}
+            <h3 class="!m-0 text-[0.938rem] font-bold text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">{{ eng.trim }}</h3>
+            {% if eng.engine %}<p class="!m-0 mt-1 text-[0.875rem] font-medium text-slate-500 md:text-[0.938rem]">{{ eng.engine }}</p>{% endif %}
           </div>
         </a>
         {% endfor %}
       </div>
     </div>
-    {% endif %}
-
-    {# LEVEL 4: TYRE SIZES & PRODUCTS #}
-    {% if level == 4 %}
-    <div class="space-y-8">
-      {# Fitment Sizes Banner #}
-      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
-        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1">
-          Recommended Tyre Sizes for {{ make.name }} {{ model.name }} ({{ year }}{% if trim and trim.trim %} · {{ trim.trim }}{% endif %})
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-500 mb-6">
-          Factory certified tyre sizes available in stock in UAE.
-        </p>
-
-        {% if tyre_options and tyre_options|length > 0 %}
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {% for opt in tyre_options %}
-          <div class="p-4 rounded-2xl border {% if opt.is_stock or opt.isFactory %}border-purple-300 bg-purple-50/30{% else %}border-slate-200 bg-slate-50{% endif %} flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full {% if opt.is_stock or opt.isFactory %}bg-purple-100 text-purple-800{% else %}bg-slate-100 text-slate-700{% endif %}">
-                  {{ opt.badge or ('Standard / OEM' if opt.is_stock else 'Optional Size') }}
-                </span>
-                <span class="text-xs font-bold text-slate-500">{{ opt.rim }}" Rim</span>
-              </div>
-
-              <div class="text-base sm:text-lg font-black text-slate-900">
-                {{ opt.width }}/{{ opt.height }} R{{ opt.rim }}
-                {% if opt.speedIndex %}<span class="text-xs font-bold text-purple-700">({{ opt.speedIndex }})</span>{% endif %}
-              </div>
-
-              {% if opt.is_staggered and opt.rear %}
-              <div class="text-xs font-bold text-slate-600 mt-1">
-                Rear: {{ opt.rear.width }}/{{ opt.rear.height }} R{{ opt.rear.rim }}
-              </div>
-              {% endif %}
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-slate-200/60">
-              <a 
-                href="/tyres/size/{{ opt.width }}-{{ opt.height }}-{{ opt.rim }}" 
-                class="w-full py-2 px-3 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition shadow-sm"
-              >
-                <span>Browse This Size</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </a>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-        {% else %}
-        <div class="p-8 text-center bg-purple-50/40 rounded-2xl border border-purple-100/80">
-          <p class="text-sm font-bold text-slate-800">Currently no certified tyre sizes in stock for this exact trim in UAE.</p>
-          <p class="text-xs text-slate-500 mt-1.5">Please check other production years or contact our tyre specialists for personalized assistance.</p>
-        </div>
-        {% endif %}
-      </div>
-
-    </div>
-    {% endif %}
-
-    {# DYNAMIC EXTENSION SLOT #}
-    {% if dynamic_components %}
-      {% for comp in dynamic_components %}
-        <div class="dynamic-vehicle-component bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 mb-8">
-          {{ comp|safe }}
-        </div>
-      {% endfor %}
-    {% endif %}
-
   </div>
+  {% endif %}
 
+  {% if level == 4 %}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-3 md:mb-5 lg:flex-row lg:items-end">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Recommended Tyre Sizes for {{ make.name }} {{ model.name }} ({{ year }}{% if trim and trim.trim %} · {{ trim.trim }}{% endif %})</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Factory certified tyre sizes available in stock in UAE.</p>
+        </div>
+      </div>
+      {% if tyre_options and tyre_options|length > 0 %}
+      <div class="border-t pt-6 grid grid-cols-2 gap-2 sm:grid-cols-2 md:grid-cols-4 md:gap-3 xl:grid-cols-7 options-gride">
+        {% for opt in tyre_options %}
+        <a href="/tyres/size/{{ opt.width }}-{{ opt.height }}-{{ opt.rim }}" class="group relative flex flex-col items-center justify-center rounded-lg border bg-white px-2 py-3 text-center shadow-sm transition-shadow hover:shadow-md border-slate-200">
+          <span class="absolute end-2 -top-2 inline-flex items-center rounded-md px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-white {% if opt.is_stock or opt.isFactory %}bg-red-600{% else %}bg-theme-primary{% endif %}">{{ opt.badge or ('Standard / OEM' if opt.is_stock else 'Optional Size') }}</span>
+          <div class="text-[0.875rem] font-bold text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[0.938rem]">
+            {{ opt.width }}/{{ opt.height }} R{{ opt.rim }}
+            {% if opt.speedIndex %}<span class="text-[0.6875rem] font-bold text-theme-secondary">({{ opt.speedIndex }})</span>{% endif %}
+          </div>
+          {% if opt.is_staggered and opt.rear %}
+          <div class="mt-0.5 text-[0.6875rem] font-semibold text-slate-600">Rear: {{ opt.rear.width }}/{{ opt.rear.height }} R{{ opt.rear.rim }}</div>
+          {% endif %}
+          <span class="mt-0.5 text-[0.75rem] font-medium text-slate-500">{{ opt.rim }}" Rim</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center md:p-12">
+        <h3 class="!m-0 text-[1.0625rem] font-bold text-brand-deep">Currently no certified tyre sizes in stock for this exact trim in UAE.</h3>
+        <p class="!m-0 mx-auto mt-1 max-w-md text-[0.875rem] text-slate-600 md:text-[0.938rem]">Please check other production years or contact our tyre specialists for personalized assistance.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if dynamic_components %}
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      {% for comp in dynamic_components %}
+      <div class="dynamic-vehicle-component rounded-xl border border-slate-200 bg-white shadow-sm mb-6 p-4 md:p-6">{{ comp|safe }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="pb-5 md:pb-10"></div>
 </main>
 {% endif %}
 
@@ -1701,9 +831,9 @@
   if (!track) return;
 
   function cardStep() {
-    var card = track.querySelector('.tv-vp-carousel-card');
+    var card = track.querySelector('[data-vp-card]');
     if (!card) return 0;
-    var gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '24') || 24;
+    var gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '16') || 16;
     return card.getBoundingClientRect().width + gap;
   }
 

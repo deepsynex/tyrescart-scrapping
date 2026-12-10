@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  /* Narrower page container (1300px) — same behaviour as .container-theme otherwise */
+  .container-theme2 {
+    @apply mx-auto max-w-[min(100vw,1300px)] px-3;
+  }
+}

@@ -76,3 +76,7 @@ SCALING_AND_SEARCH_RECOMMENDATION.md
 API_COLLECTION.md
 testcase.md
 update_tyre_brands.sql
+
+
+templates/Client/sample-page.html
+templates/Client/sample-shop-page.html

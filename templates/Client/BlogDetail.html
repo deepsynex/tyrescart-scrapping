@@ -11,180 +11,140 @@
 {% block content %}
 <span id="top"></span>
 
-<!-- ================= MAIN CONTAINER ================= -->
-<section class="blog-detail-section">
-  <div class="wrap">
-    
-    <!-- Breadcrumb: Home > Blog > Category > Title -->
-    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-      <a href="/">{{ _('Home') }}</a>
-      <span class="sep">&rsaquo;</span>
-      <a href="/blog">{{ _('Blog') }}</a>
-      <span class="sep">&rsaquo;</span>
-      <a href="/blog?category={{ post.category | urlencode }}">{{ post.category }}</a>
-      <span class="sep">&rsaquo;</span>
-      <span class="current">{{ post.title }}</span>
-    </nav>
+<!-- ================= ARTICLE + SIDEBAR ================= -->
+<div class="bg-white pt-4 pb-5 md:pt-6 md:pb-10">
+  <div class="container-theme2">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
 
-    <!-- 2-Column Grid (Main Article Column + Right Sidebar Widgets) -->
-    <div class="detail-page-layout">
-      
-      <!-- LEFT COLUMN: Main Article Body -->
-      <article class="detail-main-col">
+      <!-- LEFT: article -->
+      <article class="min-w-0">
+
+        <!-- Breadcrumb / Title / Meta -->
+        <nav class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.875rem] md:text-[0.938rem]" aria-label="Breadcrumb">
+          <a href="/" class="text-theme-primary transition-colors hover:text-theme-secondary">{{ _('Home') }}</a>
+          <span class="text-slate-400">/</span>
+          <a href="/blog" class="text-theme-primary transition-colors hover:text-theme-secondary">{{ _('Blog') }}</a>
+          {% if post.has_category %}
+          <span class="text-slate-400">/</span>
+          <a href="/blog?category={{ post.category | urlencode }}" class="text-theme-primary transition-colors hover:text-theme-secondary">{{ post.category }}</a>
+          {% endif %}
+          <span class="text-slate-400">/</span>
+          <span class="min-w-0 text-slate-700" aria-current="page">{{ post.title }}</span>
+        </nav>
         
-        <!-- Category Badge Pill -->
-        <a href="/blog?category={{ post.category | urlencode }}" class="category-badge-pill">
-          {{ post.category }}
-        </a>
-
-        <!-- Main Article Headline -->
-        <h1 class="detail-title">
-          {{ post.title }}
-        </h1>
-
-        <!-- Meta Info Byline Row -->
-        <div class="detail-meta-row">
-          <!-- Published Date -->
-          <div class="meta-item">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>{{ post.published_at }}</span>
-          </div>
-
-          <!-- Reading Time -->
-          <div class="meta-item">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>{{ post.read_time }}</span>
-          </div>
+        <h1 class="!m-0 !text-[1.5rem] sm:!text-[1.6rem] lg:!text-[1.85rem] xl:!text-[2rem] font-bold leading-[1.2] tracking-[-0.02em]">{{ post.title }}</h1>
+        <div class="mb-4 mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.875rem] md:text-[0.938rem] text-slate-800 font-medium">
+          <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>{{ post.published_at }}</span></span>
+          <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>{{ post.read_time }}</span></span>
         </div>
 
-        <!-- Featured Hero Cover Image -->
-        <div class="detail-cover-hero">
-          <img src="{{ post.cover_image_url }}" alt="{{ post.title }}">
+        <!-- Cover image -->
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-[#eef3fb] shadow-sm">
+          <img src="{{ post.cover_image_url }}" alt="{{ post.title }}" class="block h-auto w-full">
         </div>
 
-        <!-- Reviewed By Author / Expert Box Container (Rendered dynamically via JS) -->
-        <div id="reviewed-by-container"></div>
+        {% if reviewer and (reviewer.enabled == true or reviewer.enabled == 'true' or reviewer.enabled == 'Yes') %}
+        <!-- Reviewed by -->
+        <div class="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 md:gap-4 md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-theme-primary to-theme-secondary text-[0.875rem] font-bold text-white shadow-md shadow-theme-primary/25">{{ reviewer.initials or 'SK' }}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+              <div class="min-w-0">
+                <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary">{{ _('REVIEWED BY') }}</p>
+                <h4 class="!m-0 text-[1rem] font-bold leading-tight text-brand-deep">{{ reviewer.name or 'Sharvil Kumar' }}</h4>
+              </div>
+              <span class="rounded-full bg-theme-primary/10 px-2.5 py-1 text-[0.75rem] font-semibold text-theme-primary">{{ _('Reviewed on {date}') | replace('{date}', (post.reviewed_at or post.published_at or '')) }}</span>
+            </div>
+            <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] font-semibold text-slate-700">{{ reviewer.role or 'Tyre Selection Specialist, TyresVision' }}</p>
+            {% if reviewer.bio %}<p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] leading-snug text-slate-600">{{ reviewer.bio }}</p>{% endif %}
+          </div>
+        </div>
+        {% endif %}
 
-        <!-- Article Prose Content -->
-        <div class="article-prose">
-
+        <!-- Article content -->
+        <div class="mt-4 md:mt-6 overflow-x-auto break-words rounded-xl border border-slate-200 bg-white p-4 text-[0.875rem] leading-relaxed text-black shadow-sm md:p-6 md:text-[0.938rem] [&_h2]:!mb-3 [&_h2]:!mt-6 [&_h2]:!text-[1.25rem] md:[&_h2]:!text-[1.5rem] [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:tracking-[-0.01em] [&_h2]:text-brand-deep [&_h2:first-child]:!mt-0 [&_h3]:!mb-2 [&_h3]:!mt-5 [&_h3]:!text-[1.0625rem] md:[&_h3]:!text-[1.1875rem] [&_h3]:font-bold [&_h3]:leading-tight [&_h3]:text-brand-deep [&_p]:!mb-3 [&_p]:!mt-0 [&_p]:!text-[0.875rem] md:[&_p]:!text-[0.938rem] [&_p]:leading-relaxed [&_strong]:font-semibold [&_strong]:text-brand-deep [&_b]:font-semibold [&_b]:text-brand-deep [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:transition-colors hover:[&_a]:text-theme-secondary [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:ps-5 [&_li]:mb-1 [&_li]:!text-[0.875rem] md:[&_li]:!text-[0.938rem] [&_img]:my-4 [&_img]:block [&_img]:!h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_figure]:my-4 [&_figure]:max-w-full [&_figcaption]:mt-1.5 [&_figcaption]:text-center [&_figcaption]:text-[0.8125rem] [&_figcaption]:text-slate-500 [&_iframe]:max-w-full [&_iframe]:rounded-xl [&_video]:max-w-full [&_video]:rounded-xl [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-slate-50 [&_pre]:p-3 [&_code]:max-w-full [&_code]:overflow-x-auto [&_code]:font-mono [&_blockquote]:my-4 [&_blockquote]:rounded-r-xl [&_blockquote]:border-s-4 [&_blockquote]:border-theme-secondary [&_blockquote]:bg-theme-primary/5 [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:italic [&_blockquote]:text-slate-600 [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_table]:border [&_table]:border-slate-200 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-bold [&_th]:text-brand-deep [&_td]:border [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-2 [&_td]:text-[0.875rem]">
           {% if post.content %}
             {{ post.content | safe }}
           {% else %}
-            <h2 id="benefits">
-              {{ _('Top Tyre Care & Safety Guidelines') }}
-            </h2>
-            <p>
-              {{ _('Driving in extreme UAE summer conditions requires special attention to tyre temperature, pressure retention, and tread integrity.') }}
-            </p>
-
-            <!-- Green Checkmark Feature List -->
-            <ul class="check-list">
-              <li>
-                <svg class="check-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" clip-rule="evenodd"/></svg>
-                <div>
-                  <strong>{{ _('Optimal Inflation Pressure:') }}</strong> 
-                  {{ _('Check pressures monthly when tyres are cold to prevent heat buildup on highways.') }}
-                </div>
-              </li>
-              <li>
-                <svg class="check-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" clip-rule="evenodd"/></svg>
-                <div>
-                  <strong>{{ _('UAE Certified Compounds:') }}</strong> 
-                  {{ _('Ensure tyres feature Temperature Grade A ratings to withstand intense tarmac friction.') }}
-                </div>
-              </li>
-              <li>
-                <svg class="check-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" clip-rule="evenodd"/></svg>
-                <div>
-                  <strong>{{ _('Regular Tyre Rotation:') }}</strong> 
-                  {{ _('Rotate tyres every 10,000 km to guarantee uniform tread wear across front and rear axles.') }}
-                </div>
-              </li>
-              <li>
-                <svg class="check-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" clip-rule="evenodd"/></svg>
-                <div>
-                  <strong>{{ _('Professional Mobile Balancing:') }}</strong> 
-                  {{ _('Laser balancing eliminates high-speed steering vibrations and protects suspension components.') }}
-                </div>
-              </li>
+            <h2 id="benefits">{{ _('Top Tyre Care & Safety Guidelines') }}</h2>
+            <p>{{ _('Driving in extreme UAE summer conditions requires special attention to tyre temperature, pressure retention, and tread integrity.') }}</p>
+            <ul class="m-0 flex list-none flex-col gap-2 !p-0">
+              <li class="flex items-start gap-2 text-[0.875rem] md:text-[0.938rem] leading-snug text-black"><svg class="mt-0.5 h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong class="font-semibold text-brand-deep">{{ _('Optimal Inflation Pressure:') }}</strong> {{ _('Check pressures monthly when tyres are cold to prevent heat buildup on highways.') }}</span></li>
+              <li class="flex items-start gap-2 text-[0.875rem] md:text-[0.938rem] leading-snug text-black"><svg class="mt-0.5 h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong class="font-semibold text-brand-deep">{{ _('UAE Certified Compounds:') }}</strong> {{ _('Ensure tyres feature Temperature Grade A ratings to withstand intense tarmac friction.') }}</span></li>
+              <li class="flex items-start gap-2 text-[0.875rem] md:text-[0.938rem] leading-snug text-black"><svg class="mt-0.5 h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong class="font-semibold text-brand-deep">{{ _('Regular Tyre Rotation:') }}</strong> {{ _('Rotate tyres every 10,000 km to guarantee uniform tread wear across front and rear axles.') }}</span></li>
+              <li class="flex items-start gap-2 text-[0.875rem] md:text-[0.938rem] leading-snug text-black"><svg class="mt-0.5 h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong class="font-semibold text-brand-deep">{{ _('Professional Mobile Balancing:') }}</strong> {{ _('Laser balancing eliminates high-speed steering vibrations and protects suspension components.') }}</span></li>
             </ul>
-
-            <h2 id="conclusion">
-              {{ _('Conclusion & Next Steps') }}
-            </h2>
-            <p>
-              {{ _('Safe and smooth driving across the UAE begins with the right set of tyres. If you need sizing guidance or instant quotes across 60+ premium brands, WhatsApp our specialists today.') }}
-            </p>
+            <h2 id="conclusion">{{ _('Conclusion & Next Steps') }}</h2>
+            <p>{{ _('Safe and smooth driving across the UAE begins with the right set of tyres. If you need sizing guidance or instant quotes across 60+ premium brands, WhatsApp our specialists today.') }}</p>
           {% endif %}
-
         </div>
 
-        <!-- Blog FAQs Accordion Container (Rendered dynamically via JS) -->
-        <div id="blog-faqs-container"></div>
-
-        <!-- Social Share Row -->
-        <div class="share-section">
-          <div class="share-label">
-            {{ _('Share this article') }}
-          </div>
-          <div class="share-buttons-row">
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-fb" aria-label="Share on Facebook">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-            </a>
-            <a href="https://twitter.com/intent/tweet?text={{ post.title | urlencode }}&url={{ request.url | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-tw" aria-label="Share on X (Twitter)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </a>
-            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ request.url | urlencode }}&title={{ post.title | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-in" aria-label="Share on LinkedIn">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.225 0z"/></svg>
-            </a>
-            <a href="https://wa.me/?text={{ (post.title ~ ' ' ~ request.url) | urlencode }}" target="_blank" rel="noopener" class="share-btn btn-wa" aria-label="Share on WhatsApp">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-            </a>
-            <a href="mailto:?subject={{ post.title | urlencode }}&body={{ request.url | urlencode }}" class="share-btn btn-mail" aria-label="Share via Email">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            </a>
+        {% set _faqs = (post.faqs or []) | selectattr('question') | list %}
+        {% if _faqs %}
+        <!-- FAQs -->
+        <div class="mt-6 md:mt-8">
+          <h3 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem] text-center">{{ _('Frequently Asked Questions') }}</h3>
+          <div data-faq-root class="mt-4 flex flex-col gap-3">
+            {% for faq in _faqs %}
+            <div data-faq-item class="overflow-hidden rounded-xl border {% if loop.first %}border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10{% else %}border-slate-200{% endif %} bg-white shadow-sm transition-all duration-200 hover:shadow-md">
+              <h4 class="!m-0">
+                <button type="button" data-faq-btn aria-expanded="{{ 'true' if loop.first else 'false' }}" class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                  <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">{{ '%02d' | format(loop.index) }}</span>
+                  <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">{{ faq.question }}</span>
+                  <span data-faq-icon class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1 {% if loop.first %}text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary{% else %}text-brand-deep md:bg-slate-50 md:ring-slate-200{% endif %}" aria-hidden="true">
+                    <svg data-faq-chev class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4{% if loop.first %} rotate-180{% endif %}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </button>
+              </h4>
+              <div data-faq-panel{% if not loop.first %} class="hidden"{% endif %}>
+                <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] md:text-[0.938rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem]">{{ faq.answer or '' }}</div>
+              </div>
+            </div>
+            {% endfor %}
           </div>
         </div>
+        {% endif %}
 
-        <!-- Previous / Next Article Navigation Card -->
-        <div class="prev-next-nav-card">
-          <!-- Previous Blog -->
+        <!-- Share -->
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" target="_blank" rel="noopener" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-theme-primary hover:text-white" aria-label="Share on Facebook"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+            <a href="https://twitter.com/intent/tweet?text={{ post.title | urlencode }}&url={{ request.url | urlencode }}" target="_blank" rel="noopener" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-theme-primary hover:text-white" aria-label="Share on X (Twitter)"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ request.url | urlencode }}&title={{ post.title | urlencode }}" target="_blank" rel="noopener" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-theme-primary hover:text-white" aria-label="Share on LinkedIn"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451c.979 0 1.778-.773 1.778-1.729V1.73C24 .774 23.205 0 22.225 0z"/></svg></a>
+            <a href="https://wa.me/?text={{ (post.title ~ ' ' ~ request.url) | urlencode }}" target="_blank" rel="noopener" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-theme-primary hover:text-white" aria-label="Share on WhatsApp"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg></a>
+            <a href="mailto:?subject={{ post.title | urlencode }}&body={{ request.url | urlencode }}" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-theme-primary hover:text-white" aria-label="Share via Email"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+          </div>
+     
+
+        <!-- Previous / Next -->
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-5 md:gap-4">
           {% if prev_post %}
-          <a href="{{ prev_post.url }}" class="prev-next-item">
-            <div class="prev-next-thumb">
-              <img src="{{ prev_post.cover_image_url }}" alt="{{ prev_post.title }}">
-            </div>
-            <div class="prev-next-text">
-              <span class="prev-next-sub">&larr; {{ _('Previous Blog') }}</span>
-              <p class="prev-next-title">{{ prev_post.title }}</p>
+          <a href="{{ prev_post.url }}" class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
+            <div class="min-w-0">
+              <span class="inline-flex items-center gap-1 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary transition-colors group-hover:text-theme-secondary"><svg class="h-4 w-4 shrink-0 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>{{ _('Previous Blog') }}</span>
+              <p class="!m-0 mt-1 line-clamp-2 text-[0.875rem] md:text-[0.938rem] font-semibold leading-snug text-brand-deep">{{ prev_post.title }}</p>
             </div>
           </a>
           {% else %}
-          <div class="prev-next-item is-disabled">
-            <div class="prev-next-text">
-              <span class="prev-next-sub">{{ _('Start of Blog') }}</span>
-              <p class="prev-next-title">{{ _('You are at the first article') }}</p>
+          <div class="flex items-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3">
+            <div class="min-w-0">
+              <span class="text-[0.75rem] font-bold uppercase tracking-wider text-slate-400">{{ _('Start of Blog') }}</span>
+              <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] leading-snug text-slate-500">{{ _('You are at the first article') }}</p>
             </div>
           </div>
           {% endif %}
 
-          <!-- Next Blog -->
           {% if next_post %}
-          <a href="{{ next_post.url }}" class="prev-next-item next">
-            <div class="prev-next-text">
-              <span class="prev-next-sub">{{ _('Next Blog') }} &rarr;</span>
-              <p class="prev-next-title">{{ next_post.title }}</p>
-            </div>
-            <div class="prev-next-thumb">
-              <img src="{{ next_post.cover_image_url }}" alt="{{ next_post.title }}">
+          <a href="{{ next_post.url }}" class="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-end shadow-sm transition-shadow hover:shadow-md">
+            <div class="min-w-0">
+              <span class="inline-flex items-center gap-1 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary transition-colors group-hover:text-theme-secondary">{{ _('Next Blog') }}<svg class="h-4 w-4 shrink-0 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <p class="!m-0 mt-1 line-clamp-2 text-[0.875rem] md:text-[0.938rem] font-semibold leading-snug text-brand-deep">{{ next_post.title }}</p>
             </div>
           </a>
           {% else %}
-          <div class="prev-next-item next is-disabled">
-            <div class="prev-next-text">
-              <span class="prev-next-sub">{{ _('End of Blog') }}</span>
-              <p class="prev-next-title">{{ _('Latest article published') }}</p>
+          <div class="flex items-center justify-end rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3 text-end">
+            <div class="min-w-0">
+              <span class="text-[0.75rem] font-bold uppercase tracking-wider text-slate-400">{{ _('End of Blog') }}</span>
+              <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] leading-snug text-slate-500">{{ _('Latest article published') }}</p>
             </div>
           </div>
           {% endif %}
@@ -192,215 +152,111 @@
 
       </article>
 
-      <!-- RIGHT COLUMN: Sidebar Widgets (Related Blogs + Categories) -->
-      <aside class="detail-sidebar">
-        
-        <!-- Widget 1: Related Blogs -->
-        <div class="sidebar-card">
-          <h3 class="widget-title-accent">
-            {{ _('Related Blogs') }}
-          </h3>
-          
-          <div class="related-blogs-list">
-            {% if related_posts and related_posts | length > 0 %}
-              {% for rp in related_posts %}
-              <a href="{{ rp.url }}" class="related-blog-row">
-                <div class="related-blog-thumb">
-                  <img src="{{ rp.cover_image_url }}" alt="{{ rp.title }}">
-                </div>
-                <div class="related-blog-content">
-                  <h4 class="related-blog-title">{{ rp.title }}</h4>
-                  <span class="related-blog-date">{{ rp.published_at }}</span>
-                </div>
-              </a>
-              {% endfor %}
-            {% else %}
-              <!-- Fallback related items -->
-              <a href="/blog" class="related-blog-row">
-                <P>{{ _('No related blogs found. Explore our blog for more tyre care tips and guides.') }}</P>
-              </a>
-            {% endif %}
-          </div>
+      <!-- RIGHT: sidebar -->
+      <aside class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[8.5rem]">
+
+        <!-- Related Blogs -->
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <h3 class="!m-0 bg-theme-primary px-4 py-3 text-[1.0625rem] font-bold leading-tight text-white">{{ _('Related Blogs') }}</h3>
+          {% if related_posts and related_posts | length > 0 %}
+          <ul class="m-0 list-none divide-y divide-slate-200 !p-0">
+            {% for rp in related_posts %}
+            <li class="flex items-center gap-3 p-3">
+              <img src="{{ rp.cover_image_url }}" alt="{{ rp.title }}" loading="lazy" class="h-[3.5rem] w-[4.5rem] shrink-0 rounded-lg object-cover">
+              <div class="min-w-0">
+                <p class="!m-0 flex items-center gap-1.5 text-[0.75rem] font-medium uppercase tracking-wide text-slate-500"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>{{ rp.published_at }}</span></p>
+                <h4 class="!mb-0 mt-1 text-[0.9375rem] font-semibold leading-snug"><a href="{{ rp.url }}" class="text-theme-primary transition-colors hover:text-theme-secondary"><span class="line-clamp-2">{{ rp.title }}</span></a></h4>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="!m-0 p-3 text-[0.875rem] md:text-[0.938rem] leading-snug text-slate-600"><a href="/blog" class="transition-colors hover:text-theme-secondary">{{ _('No related blogs found. Explore our blog for more tyre care tips and guides.') }}</a></p>
+          {% endif %}
         </div>
 
-        <!-- Widget 2: Categories -->
-        <div class="sidebar-card">
-          <h3 class="widget-title-accent">
-            {{ _('Categories') }}
-          </h3>
-
-          <div class="sidebar-cat-list">
+        <!-- Categories -->
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <h3 class="!m-0 bg-theme-primary px-4 py-3 text-[1.0625rem] font-bold leading-tight text-white">{{ _('Categories') }}</h3>
+          <ul class="m-0 flex list-none flex-col gap-1 !p-2">
             {% for cat in categories %}
-            <a href="/blog?category={{ cat.name | urlencode }}" class="sidebar-cat-row">
-              <span class="sidebar-cat-name">{{ cat.name }}</span>
-              <span class="sidebar-cat-count">{{ cat.count }}</span>
-            </a>
+            <li>
+              <a href="/blog?category={{ cat.name | urlencode }}" class="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary transition-colors hover:bg-theme-primary/5 hover:text-theme-secondary">
+                <span class="min-w-0 truncate">{{ cat.name }}</span>
+                <span class="shrink-0 rounded-full bg-theme-primary/10 px-2.5 py-0.5 text-[0.75rem] font-bold text-theme-primary">{{ cat.count }}</span>
+              </a>
+            </li>
             {% endfor %}
-          </div>
+          </ul>
         </div>
 
       </aside>
 
     </div>
   </div>
-</section>
-
-<!-- ================= JSON DATA PAYLOADS & JAVASCRIPT RENDERING ================= -->
-<script type="application/json" id="detail-blog-data">
-  {{ post | tojson | safe }}
-</script>
-
-<script type="application/json" id="detail-reviewer-data">
-  {{ reviewer | tojson | safe }}
-</script>
+</div>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const locale = '{{ locale }}';
+(function () {
+  document.querySelectorAll('[data-faq-root]').forEach(function (root) {
+    if (root.dataset.faqReady) return;
+    root.dataset.faqReady = '1';
+    var OPEN_CARD = ['border-theme-primary/40', 'shadow-md', 'ring-1', 'ring-theme-primary/10'];
+    var CLOSED_CARD = ['border-slate-200'];
+    var OPEN_ICON = ['text-theme-primary', 'md:bg-theme-primary', 'md:text-white', 'md:ring-theme-primary'];
+    var CLOSED_ICON = ['text-brand-deep', 'md:bg-slate-50', 'md:ring-slate-200'];
+    var DURATION = 300;
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function prepPanel(panel, open) {
+      panel.classList.remove('hidden');
+      panel.style.overflow = 'hidden';
+      panel.style.transition = 'height ' + DURATION + 'ms ease';
+      panel.style.height = open ? 'auto' : '0px';
     }
 
-    // -------------------------------------------------------------
-    // 1. DYNAMIC REVIEWER CARD RENDERING VIA JS
-    // -------------------------------------------------------------
-    try {
-      const reviewerScript = document.getElementById('detail-reviewer-data');
-      const blogScript = document.getElementById('detail-blog-data');
-      const reviewerContainer = document.getElementById('reviewed-by-container');
-
-      if (reviewerScript && reviewerContainer) {
-        const reviewer = JSON.parse(reviewerScript.textContent || '{}');
-        const post = JSON.parse(blogScript ? blogScript.textContent : '{}');
-
-        if (reviewer && (reviewer.enabled === true || reviewer.enabled === 'true' || reviewer.enabled === 'Yes')) {
-          const initials = escapeHtml(reviewer.initials || 'SK');
-          const name = escapeHtml(reviewer.name || 'Sharvil Kumar');
-          const role = escapeHtml(reviewer.role || 'Tyre Selection Specialist, TyresVision');
-          const bio = escapeHtml(reviewer.bio || '');
-          const reviewedDate = escapeHtml(post.reviewed_at || post.published_at || '');
-
-          const labelText = {{ _('REVIEWED BY') | tojson }};
-          const dateTpl = {{ _('Reviewed on {date}') | tojson }};
-          const dateText = dateTpl.replace('{date}', reviewedDate);
-
-          reviewerContainer.innerHTML = `
-            <div class="reviewed-by-card">
-              <div class="reviewed-by-badge-avatar">
-                <span>${initials}</span>
-              </div>
-              <div class="reviewed-by-content">
-                <div class="reviewed-by-top">
-                  <div class="reviewed-by-headings">
-                    <span class="reviewed-by-label">${labelText}</span>
-                    <h4 class="reviewed-by-name">${name}</h4>
-                  </div>
-                  <div class="reviewed-by-date-badge">
-                    <span>${dateText}</span>
-                  </div>
-                </div>
-                <p class="reviewed-by-role">${role}</p>
-                <p class="reviewed-by-bio">${bio}</p>
-              </div>
-            </div>
-          `;
-        }
+    function animatePanel(panel, open) {
+      if (panel._faqEnd) panel.removeEventListener('transitionend', panel._faqEnd);
+      if (open) {
+        panel.style.height = panel.scrollHeight + 'px';
+        panel._faqEnd = function (e) {
+          if (e.target !== panel) return;
+          panel.style.height = 'auto';
+          panel.removeEventListener('transitionend', panel._faqEnd);
+        };
+        panel.addEventListener('transitionend', panel._faqEnd);
+      } else {
+        panel.style.height = panel.getBoundingClientRect().height + 'px';
+        void panel.offsetHeight;
+        panel.style.height = '0px';
       }
-    } catch (err) {
-      console.error('Failed to render reviewer section via JS:', err);
     }
 
-    // -------------------------------------------------------------
-    // 2. DYNAMIC FAQS ACCORDION RENDERING VIA JS
-    // -------------------------------------------------------------
-    try {
-      const blogScript = document.getElementById('detail-blog-data');
-      const faqsContainer = document.getElementById('blog-faqs-container');
-
-      if (blogScript && faqsContainer) {
-        const post = JSON.parse(blogScript.textContent || '{}');
-        const rawFaqs = Array.isArray(post.faqs) ? post.faqs : [];
-        const faqs = rawFaqs.filter(f => f && f.question && String(f.question).trim().length > 0);
-
-        if (faqs.length > 0) {
-          const sectionTitle = {{ _('Frequently Asked Questions') | tojson }};
-          
-          let itemsHtml = '';
-          faqs.forEach((faq, idx) => {
-            const isFirst = idx === 0;
-            const qText = escapeHtml(faq.question);
-            const aText = escapeHtml(faq.answer || '');
-
-            itemsHtml += `
-              <div class="faq-item ${isFirst ? 'active' : ''}">
-                <button type="button" class="faq-question-btn" aria-expanded="${isFirst ? 'true' : 'false'}">
-                  <span class="faq-q-text">${qText}</span>
-                  <span class="faq-chevron-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-                  </span>
-                </button>
-                <div class="faq-answer-panel">
-                  <div class="faq-answer-inner">
-                    <div class="faq-answer-content">${aText}</div>
-                  </div>
-                </div>
-              </div>
-            `;
-          });
-
-          faqsContainer.innerHTML = `
-            <div class="blog-faqs-wrap">
-              <div class="blog-faqs-head">
-                <h3 class="blog-faqs-title">${sectionTitle}</h3>
-              </div>
-              <div class="blog-faqs-accordion">
-                ${itemsHtml}
-              </div>
-            </div>
-          `;
-
-          // Interactive Smooth Accordion Event Listeners
-          const faqItems = faqsContainer.querySelectorAll('.faq-item');
-          faqItems.forEach(item => {
-            const btn = item.querySelector('.faq-question-btn');
-            if (!btn) return;
-            // client.js initFaqAccordion() runs after this and would bind a second
-            // toggle to the same button, cancelling this one out; this flag makes it skip.
-            btn._faqBound = true;
-            btn.dataset.bound = 'true';
-
-            btn.addEventListener('click', function() {
-              const isOpen = item.classList.contains('active');
-
-              faqItems.forEach(otherItem => {
-                if (otherItem !== item) {
-                  otherItem.classList.remove('active');
-                  const otherBtn = otherItem.querySelector('.faq-question-btn');
-                  if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
-                }
-              });
-
-              if (isOpen) {
-                item.classList.remove('active');
-                btn.setAttribute('aria-expanded', 'false');
-              } else {
-                item.classList.add('active');
-                btn.setAttribute('aria-expanded', 'true');
-              }
-            });
-          });
-        }
-      }
-    } catch (err) {
-      console.error('Failed to render FAQs via JS:', err);
+    function setState(item, open) {
+      var btn = item.querySelector('[data-faq-btn]');
+      var panel = item.querySelector('[data-faq-panel]');
+      var icon = item.querySelector('[data-faq-icon]');
+      var chev = item.querySelector('[data-faq-chev]');
+      var wasOpen = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open !== wasOpen) animatePanel(panel, open);
+      chev.classList.toggle('rotate-180', open);
+      OPEN_CARD.forEach(function (c) { item.classList.toggle(c, open); });
+      CLOSED_CARD.forEach(function (c) { item.classList.toggle(c, !open); });
+      OPEN_ICON.forEach(function (c) { icon.classList.toggle(c, open); });
+      CLOSED_ICON.forEach(function (c) { icon.classList.toggle(c, !open); });
     }
+
+    var items = root.querySelectorAll('[data-faq-item]');
+    items.forEach(function (item) {
+      prepPanel(item.querySelector('[data-faq-panel]'), item.querySelector('[data-faq-btn]').getAttribute('aria-expanded') === 'true');
+    });
+    items.forEach(function (item) {
+      item.querySelector('[data-faq-btn]').addEventListener('click', function () {
+        var willOpen = item.querySelector('[data-faq-btn]').getAttribute('aria-expanded') !== 'true';
+        items.forEach(function (other) { setState(other, other === item && willOpen); });
+      });
+    });
   });
+})();
 </script>
 {% endblock %}
