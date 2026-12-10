@@ -49,15 +49,18 @@ def register_tcsadmin_routes(app):
     # Base URL: https://tyrescart-scrapping.klever.ae/tcsadmin/
     # ========================================================================
 
+    # /tcsadmin/login is the scraper tool's own login (templates/login.html). Staff can also sign in at
+    # /visionadmin/login, which covers both tools. The bare /login is the storefront customer login.
     @app.route('/tcsadmin/login', methods=['GET'])
     @app.route('/tcsadmin', methods=['GET'])
     @app.route('/tcsadmin/', methods=['GET'])
-    @app.route('/login', methods=['GET'])
     def login_page():
         user_id = session.get('admin_user_id') or session.get('user_id')
         if user_id:
             return redirect('/tcsadmin/files')
-        return redirect('/visionadmin/login?next=/tcsadmin/files')
+        if request.path.rstrip('/') == '/tcsadmin':
+            return redirect('/tcsadmin/login')
+        return render_template('login.html')
 
     @app.route('/tcsadmin/docs/scraper')
     @app.route('/tcsadmin/scrapers')
@@ -129,7 +132,6 @@ def register_tcsadmin_routes(app):
 
     @app.route('/tcsadmin/login', methods=['POST'])
     @app.route('/tcsadmin', methods=['POST'])
-    @app.route('/login', methods=['POST'])
     def login_submit():
         data = request.get_json(silent=True) or request.form
         email = (data.get('email') or '').strip().lower()

@@ -17,7 +17,7 @@ window.visionProductsApp = function visionProductsApp(initialView = '', initialP
       name: '',
       parent_id: 3
     },
-    counts: { total: 0, in_stock: 0, out_of_stock: 0, inactive: 0, trash: 0 },
+    counts: { total: 0, in_stock: 0, out_of_stock: 0, inactive: 0, trash: 0, featured: 0 },
     loading: false,
     exporting: false,
     isSubmitting: false,
@@ -228,6 +228,9 @@ window.visionProductsApp = function visionProductsApp(initialView = '', initialP
         if (val || !this.form.visibility) this.form.visibility = val;
       } else if (code === 'tabby_payment') {
         this.form.pay_later_eligible = Boolean(val);
+      } else if (code === 'is_featured') {
+        // Featured attribute = the catalog star (products.is_featured).
+        this.form.is_featured = val === true || val === 1 || ['1', 'true', 'yes'].includes(String(val).toLowerCase());
       } else if (code === 'country_of_manufacture' || code === 'country_of_origin') {
         if (val || !this.form.country_of_origin) this.form.country_of_origin = val;
       } else if (code === 'brand') {
@@ -710,6 +713,11 @@ window.visionProductsApp = function visionProductsApp(initialView = '', initialP
           // Initialize dynamic attributes mapping if not already set
           this.form.attribute_groups.forEach(group => {
             (group.attributes || []).forEach(attr => {
+              // Featured mirrors the catalog star (form.is_featured); attributes_json holds it as
+              // "Yes"/"No" text, which would otherwise read as always-on here.
+              if (attr.code === 'is_featured') {
+                this.form.dynamic_attributes.is_featured = Boolean(this.form.is_featured);
+              }
               const currentDyn = this.form.dynamic_attributes[attr.code];
               if (currentDyn === undefined || currentDyn === null || currentDyn === '') {
                 if (attr.current_value !== undefined && attr.current_value !== null && attr.current_value !== '') {
@@ -801,6 +809,8 @@ window.visionProductsApp = function visionProductsApp(initialView = '', initialP
           params.append('trash', '1');
         } else if (this.currentTab === 'out_of_stock') {
           params.append('stock_status', 'out_of_stock');
+        } else if (this.currentTab === 'featured') {
+          params.append('featured', '1');
         }
 
         const res = await fetch('/visionadmin/api/products?' + params.toString());
@@ -1313,6 +1323,30 @@ window.visionProductsApp = function visionProductsApp(initialView = '', initialP
         }
       } catch (err) {
         console.error('Toggle status error:', err);
+      }
+    },
+
+    // Star = featured: starred products are shown in the client home page "Popular Tyres" carousel.
+    async toggleFeatured(p) {
+      const next = !Number(p.is_featured);
+      try {
+        const res = await fetch(`/visionadmin/api/products/${p.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ is_featured: next })
+        });
+        const data = await res.json();
+        if (data.success) {
+          p.is_featured = next ? 1 : 0;
+          this.counts.featured = Math.max(0, (this.counts.featured || 0) + (next ? 1 : -1));
+          this.showToast(next ? 'Added to Popular Tyres on the home page.' : 'Removed from Popular Tyres.', 'success');
+          if (this.currentTab === 'featured' && !next) this.fetchProducts();
+        } else {
+          this.showToast(data.error || 'Failed to update product.', 'error');
+        }
+      } catch (err) {
+        console.error('Toggle featured error:', err);
+        this.showToast('Network error updating product.', 'error');
       }
     },
 

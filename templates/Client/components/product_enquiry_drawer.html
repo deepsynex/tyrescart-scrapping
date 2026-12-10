@@ -3,10 +3,13 @@
      Slides in RIGHT TO LEFT with signature left accent border & rounded corners.
      ========================================================================== -->
 
+{#- JS hooks (client.js): ids, .is-open on backdrop + panel, .tv-pe-backdrop (wheel/touch guard), .btn-text / .btn-spinner
+    (.hidden toggled; .btn-text stays visible while submitting, as live: the legacy .tv-pe-submit-btn .btn-text rule beat .hidden), #tvPeAlert className is set from JS ('hidden tv-pe-alert ...', styled in tw-src/drawers.css). -#}
+{% set pe_field = 'box-border w-full rounded-[10px] border-[1.5px] border-line bg-white text-[13.5px] font-medium text-[#111827] [outline:none] [transition:all_0.2s_ease] focus:border-[#6C2BD9] focus:shadow-[0_0_0_3px_rgba(108,43,217,0.12)]' %}
 <!-- Backdrop Overlay -->
 <div 
   id="tvProductEnquiryBackdrop" 
-  class="tv-pe-backdrop" 
+  class="tv-pe-backdrop pointer-events-none fixed inset-0 z-[100000] h-screen w-screen bg-[rgba(15,23,42,0.55)] opacity-0 !touch-none !overscroll-none backdrop-blur-[2px] [transition:opacity_0.3s_cubic-bezier(0.16,1,0.3,1)] [&.is-open]:pointer-events-auto [&.is-open]:opacity-100" 
   onclick="closeProductEnquiryDrawer()" 
   aria-hidden="true"
 ></div>
@@ -14,22 +17,22 @@
 <!-- Drawer Panel (Right to Left Slide) -->
 <aside 
   id="tvProductEnquiryPanel" 
-  class="tv-pe-panel" 
+  class="pointer-events-none invisible fixed bottom-0 left-auto right-0 top-0 z-[100005] flex h-[100dvh] w-[520px] max-w-[95vw] translate-x-full flex-col overflow-hidden rounded-l-[24px] border-l-[5px] border-l-[#8D25EB] bg-white shadow-none !overscroll-contain [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease,visibility_0.35s_ease] [&.is-open]:pointer-events-auto [&.is-open]:visible [&.is-open]:translate-x-0 [&.is-open]:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" 
   role="dialog" 
   aria-modal="true" 
   aria-labelledby="tvPeTitle"
 >
   <!-- 1. Header Bar matching Quick View -->
-  <div class="tv-pe-header">
-    <div class="tv-pe-header-title-wrap">
-      <h2 id="tvPeTitle" class="tv-pe-modal-title">Product Enquiry</h2>
-      <div class="tv-qv-title-bar"></div>
+  <div class="flex shrink-0 items-start justify-between border-b-[1.5px] border-[#F1F5F9] bg-white px-6 pb-[14px] pt-5">
+    <div class="flex flex-col">
+      <h2 id="tvPeTitle" class="m-0 text-[1.5rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#8D25EB]">Product Enquiry</h2>
+      <div class="mt-[5px] h-[3.5px] w-[28px] rounded-[2px] bg-brand-500 max-[768px]:h-[3px] max-[768px]:w-[22px]"></div>
     </div>
 
     <button 
       type="button" 
       onclick="closeProductEnquiryDrawer()" 
-      class="tv-pe-close-btn" 
+      class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-[#F1F5F9] text-muted [transition:all_0.2s_ease] hover:scale-[1.06] hover:border-[#C0A8ED] hover:bg-soft hover:text-[#8D25EB]" 
       aria-label="Close Product Enquiry"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -40,12 +43,12 @@
   </div>
 
   <!-- 2. Body -->
-  <div class="tv-pe-body">
+  <div class="flex-1 overflow-y-auto px-6 pb-7 pt-5">
     <!-- Quick View Product Showcase Card -->
     <!-- <div class="tv-pe-product-card">
       <div class="tv-pe-card-top">
         <div class="tv-pe-brand-wrap">
-          <img id="tvPeBrandLogo" src="" alt="Brand Logo" class="tv-pe-brand-img" style="display:none;" onerror="this.style.display='none'; document.getElementById('tvPeBrandFallback').style.display='inline-block';">
+          <img id="tvPeBrandLogo" src="" alt="Brand Logo" class="tv-pe-brand-img hidden" onerror="this.style.display='none'; document.getElementById('tvPeBrandFallback').style.display='inline-block';">
           <span id="tvPeBrandFallback" class="tv-pe-brand-fallback">TYRESVISION</span>
         </div>
         <div class="tv-pe-status-tags">
@@ -100,17 +103,17 @@
       </div>
     </div> -->
     <!-- Form -->
-    <form id="tvProductEnquiryForm" onsubmit="handleProductEnquirySubmit(event)" novalidate class="tv-pe-form">
+    <form id="tvProductEnquiryForm" onsubmit="handleProductEnquirySubmit(event)" novalidate>
       <input type="hidden" id="tvPeHiddenProductName" name="product_name" value="">
 
       <!-- Row 1: Name * and Phone * (2 columns) -->
-      <div class="tv-pe-row-2col">
-        <div class="tv-pe-field">
-          <label for="tvPeName" class="tv-pe-label">
-            Name <span class="tv-pe-req">*</span>
+      <div class="mb-[14px] grid grid-cols-[1fr_1fr] gap-[14px] max-[480px]:grid-cols-[1fr] max-[480px]:gap-3">
+        <div class="mb-[14px]">
+          <label for="tvPeName" class="mb-[6px] block text-[13px] font-bold text-[#374151]">
+            Name <span class="font-bold text-[#EF4444]">*</span>
           </label>
-          <div class="tv-pe-input-wrap">
-            <svg class="tv-pe-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="relative w-full">
+            <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
@@ -120,18 +123,18 @@
               name="name" 
               required 
               placeholder="e.g. Mohammed"
-              class="tv-pe-input"
+              class="{{ pe_field }} h-[42px] py-0 pl-[38px] pr-[14px]"
               autocomplete="name"
             />
           </div>
         </div>
 
-        <div class="tv-pe-field">
-          <label for="tvPePhone" class="tv-pe-label">
-            Phone / WhatsApp <span class="tv-pe-req">*</span>
+        <div class="mb-[14px]">
+          <label for="tvPePhone" class="mb-[6px] block text-[13px] font-bold text-[#374151]">
+            Phone / WhatsApp <span class="font-bold text-[#EF4444]">*</span>
           </label>
-          <div class="tv-pe-input-wrap">
-            <svg class="tv-pe-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="relative w-full">
+            <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
             </svg>
             <input 
@@ -144,7 +147,7 @@
               pattern="[0-9]{10}"
               oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)"
               placeholder="0505069575"
-              class="tv-pe-input"
+              class="{{ pe_field }} h-[42px] py-0 pl-[38px] pr-[14px]"
               autocomplete="tel"
             />
           </div>
@@ -152,12 +155,12 @@
       </div>
 
       <!-- Row 2: Email * (full width) -->
-      <div class="tv-pe-field">
-        <label for="tvPeEmail" class="tv-pe-label">
-          Email <span class="tv-pe-req">*</span>
+      <div class="mb-[14px]">
+        <label for="tvPeEmail" class="mb-[6px] block text-[13px] font-bold text-[#374151]">
+          Email <span class="font-bold text-[#EF4444]">*</span>
         </label>
-        <div class="tv-pe-input-wrap">
-          <svg class="tv-pe-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="relative w-full">
+          <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="4" width="20" height="16" rx="2"></rect>
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
           </svg>
@@ -167,24 +170,24 @@
             name="email" 
             required 
             placeholder="name@example.com"
-            class="tv-pe-input"
+            class="{{ pe_field }} h-[42px] py-0 pl-[38px] pr-[14px]"
             autocomplete="email"
           />
         </div>
       </div>
 
       <!-- Row 3: Comment (textarea) -->
-      <div class="tv-pe-field">
-        <label for="tvPeComment" class="tv-pe-label">
+      <div class="mb-[14px]">
+        <label for="tvPeComment" class="mb-[6px] block text-[13px] font-bold text-[#374151]">
           Comment / Location Preference
         </label>
-        <div class="tv-pe-input-wrap">
+        <div class="relative w-full">
           <textarea 
             id="tvPeComment" 
             name="comment" 
             rows="3" 
             placeholder="Ask questions about stock, doorstep mobile fitting, or fitting centre..."
-            class="tv-pe-textarea"
+            class="{{ pe_field }} min-h-[80px] resize-y px-[14px] py-[10px]"
           ></textarea>
         </div>
       </div>
@@ -193,16 +196,16 @@
       <div id="tvPeAlert" class="hidden tv-pe-alert"></div>
 
       <!-- Submit Button -->
-      <div class="tv-pe-submit-row">
-        <button type="submit" id="tvPeSubmitBtn" class="tv-pe-submit-btn">
-          <span class="btn-text">
+      <div class="mt-[18px]">
+        <button type="submit" id="tvPeSubmitBtn" class="flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-5 text-[14px] font-extrabold tracking-[0.4px] text-white shadow-[0_4px_14px_rgba(108,43,217,0.3)] [transition:all_0.2s_ease] hover:-translate-y-px hover:bg-[linear-gradient(135deg,#7C3AED_0%,#5B21B6_100%)] hover:shadow-[0_6px_20px_rgba(108,43,217,0.42)] active:translate-y-0 disabled:transform-none disabled:cursor-not-allowed disabled:opacity-60">
+          <span class="btn-text !inline-flex items-center gap-2">
             <span>SUBMIT ENQUIRY</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </span>
-          <span class="btn-spinner hidden inline-flex items-center gap-2">
+          <span class="btn-spinner hidden items-center gap-2 [&:not(.hidden)]:inline-flex">
             <svg class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -213,20 +216,24 @@
       </div>
 
       <!-- Trust Badges Strip -->
-      <div class="tv-pe-trust-strip">
-        <div class="tv-pe-trust-item">
+      <div class="mt-[14px] flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3">
+        <div class="flex items-center gap-[5px] text-[11px] font-semibold text-muted">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#7C3AED]"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>100% Genuine</span>
         </div>
-        <div class="tv-pe-trust-item">
+        <div class="flex items-center gap-[5px] text-[11px] font-semibold text-muted">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#7C3AED]"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           <span>Instant Quote</span>
         </div>
-        <div class="tv-pe-trust-item">
+        <div class="flex items-center gap-[5px] text-[11px] font-semibold text-muted">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#7C3AED]"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
           <span>Mobile Van Fitting</span>
         </div>
       </div>
+      <p class="mt-[14px] mb-0 flex items-center justify-center gap-[6px] text-[12.5px] font-semibold text-muted">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[#7C3AED]" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>Prefer email? <a href="mailto:{{ compyinfo.email }}" class="font-bold text-brand-500 no-underline hover:text-brand-600 hover:underline">{{ compyinfo.email }}</a></span>
+      </p>
     </form>
   </div>
 </aside>

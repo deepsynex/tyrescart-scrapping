@@ -31,18 +31,18 @@
 <span id="top"></span>
 
 <!-- Full CKEditor Super-Design Section Renderer -->
-<div class="tv-sections-page-wrapper" id="tv-page-content-root" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
+<div class="flex w-full flex-col overflow-x-hidden" id="tv-page-content-root" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
   {% if page_body %}
     {{ page_body | safe }}
   {% else %}
-    <article class="tv-cms-page">
+    <article class="pb-16 pt-8">
       <div class="wrap">
-        <div class="tv-page-inner">
-          <header class="tv-page-header">
+        <div class="mx-auto my-0 max-w-[1060px]">
+          <header class="mb-[26px] mt-[18px]">
             <span class="eyebrow">{{ _('TyresVision UAE') }}</span>
-            <h1 class="tv-page-h1">{{ page_h1 }}</h1>
+            <h1 class="mb-0 mt-2 !flex !flex-col text-[clamp(2rem,3.8vw,2.75rem)] font-extrabold leading-[1.22] tracking-[-.02em] !text-white ![-webkit-text-fill-color:#fff]">{{ page_h1 }}</h1>
           </header>
-          <div class="tv-page-content article-prose">
+          <div class="article-prose">
             <p>{{ _("TyresVision is the UAE's premier tyre fitting and ecommerce platform, providing access to 60+ global tyre brands with transparent pricing and  doorstep mobile fitting across Dubai, Abu Dhabi, and Sharjah.") }}</p>
           </div>
         </div>

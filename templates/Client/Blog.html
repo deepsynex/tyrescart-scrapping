@@ -15,29 +15,30 @@
   <span id="top"></span>
 
   <!-- ================= 1. BRAND HERO BANNER ================= -->
-  <section class="blog-hero-banner">
-    <div class="wrap">
+  <section class="relative overflow-hidden bg-[#300259] bg-[linear-gradient(to_right,#2C0054_0%,#42017D_28%,rgba(66,1,125,0.92)_42%,rgba(66,1,125,0.25)_58%,transparent_72%),url('/static/assets/images/hero-gradient.webp?v=2')] bg-cover bg-center bg-no-repeat pb-[clamp(42px,5vw,64px)] pt-[clamp(48px,6vw,76px)] text-center text-white max-[480px]:pb-8 max-[480px]:pt-10">
+    <div class="wrap relative z-[2]">
       <div>
-        <span class="eyebrow">
+        <span class="eyebrow mb-2.5 text-[.82rem] font-extrabold">
           {{ _('TyresVision Knowledge Base') }}
         </span>
-        
-        <h1>
-          Our blog.<br><span class="tv-hero-gradient-text">{{ _('Tyre Advice & Car Maintenance in UAE') }}</span>
+
+        <h1 class="mx-auto mb-3.5 mt-0 !flex max-w-[28ch] !flex-col text-[clamp(2rem,4.2vw,3rem)] font-extrabold leading-[1.16] tracking-[-.025em] !text-white ![-webkit-text-fill-color:#fff] max-[480px]:mb-3 max-[480px]:text-[1.7rem] max-[480px]:leading-[1.2] [&_*]:!flex [&_*]:!flex-col [&_*]:!text-white [&_*]:![-webkit-text-fill-color:#fff]">
+          Our blog.<br><span class="not-italic">{{ _('Tyre Advice & Car Maintenance in UAE') }}</span>
         </h1>
-        
-        <p class="lead">
+
+        <p class="mx-auto mb-7 mt-0 max-w-[620px] text-[1.05rem] leading-[1.6] text-white/[.86] max-[480px]:mb-[22px] max-[480px]:text-[.94rem]">
           {{ _('Straight, practical answers on tyre selection, UAE specifications, summer heat care, and mobile fitting across Dubai, Abu Dhabi & Sharjah.') }}
         </p>
       </div>
-      
+
       <!-- Glassmorphic Category Filter Pills (Alpine-controlled) -->
-      <div class="blog-filter-pills" role="tablist" aria-label="Blog categories">
-        <button type="button" class="filter-btn" :class="{ 'active': !currentCategory }" @click="setCategory('')">
+      {% set filter_btn = "cursor-pointer rounded-[100px] border border-white/20 bg-white/[.12] px-[18px] py-2 font-[inherit] text-[.86rem] font-bold text-white no-underline backdrop-blur-[8px] [transition:all_.2s_ease] hover:-translate-y-px hover:border-white/40 hover:bg-white/[.22] max-[480px]:px-3.5 max-[480px]:py-[7px] max-[480px]:text-[.8rem] [&.active]:border-brand-400 [&.active]:bg-brand-400 [&.active]:font-extrabold [&.active]:text-brand-950 [&.active]:shadow-[0_4px_14px_rgba(165,75,246,0.35)]" %}
+      <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2.5 max-[480px]:gap-2" role="tablist" aria-label="Blog categories">
+        <button type="button" class="{{ filter_btn }}" :class="{ 'active': !currentCategory }" @click="setCategory('')">
           {{ _('All Articles') }}
         </button>
         {% for cat in categories %}
-          <button type="button" class="filter-btn" :class="{ 'active': currentCategory.toLowerCase() === '{{ cat }}'.toLowerCase() }" @click="setCategory('{{ cat }}')">
+          <button type="button" class="{{ filter_btn }}" :class="{ 'active': currentCategory.toLowerCase() === '{{ cat }}'.toLowerCase() }" @click="setCategory('{{ cat }}')">
             {{ cat }}
           </button>
         {% endfor %}
@@ -46,76 +47,78 @@
   </section>
 
   <!-- ================= 2. BREADCRUMB & 4-COL BLOG GRID ================= -->
-  <section class="blog-list-section">
+  <section class="pb-[72px] pt-4">
     <div class="wrap">
-      
+
       <!-- Breadcrumb -->
-      <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-        <a href="/">{{ _('Home') }}</a>
-        <span class="sep">/</span>
-        <span class="current">{{ _('Blog') }}</span>
+      <nav class="mb-2.5 mt-[22px] flex flex-wrap items-center gap-2 text-[.84rem] font-semibold text-body" aria-label="Breadcrumb">
+        <a class="text-body no-underline [transition:color_.15s_ease] hover:text-brand-600" href="/">{{ _('Home') }}</a>
+        <span class="text-line rtl:inline-block rtl:-scale-x-100">/</span>
+        <span class="font-bold text-ink">{{ _('Blog') }}</span>
       </nav>
 
       <!-- Loading State Indicator -->
-      <div x-show="loading" class="center blog-state-loading">
+      <div x-show="loading" class="center px-0 py-[60px]">
         <span class="eyebrow">{{ _('Loading Articles') }}</span>
         <p class="lead">{{ _('Fetching latest tyre guides from the API...') }}</p>
       </div>
 
       <!-- Error State Container -->
-      <div x-show="error" class="center blog-state-error" x-cloak>
+      <div x-show="error" class="center px-0 py-[60px]" x-cloak>
         <span class="eyebrow">{{ _('Notice') }}</span>
         <h3>{{ _('Unable to load blog articles') }}</h3>
-        <p class="lead">{{ _('Please check your connection or try again.') }}</p>
+        <p class="lead mb-4">{{ _('Please check your connection or try again.') }}</p>
         <button type="button" class="btn btn-wa" @click="loadBlogs(currentPage, currentCategory)">
           {{ _('Retry') }}
         </button>
       </div>
 
       <!-- Empty State -->
-      <div x-show="!loading && !error && blogs.length === 0" class="center blog-state-empty" x-cloak>
+      <div x-show="!loading && !error && blogs.length === 0" class="center px-0 py-12" x-cloak>
         <span class="eyebrow">{{ _('Notice') }}</span>
         <p class="lead">{{ _('No articles found in this category.') }}</p>
       </div>
 
       <!-- Dynamic 4-Column Card Grid (Alpine-powered) -->
-      <div x-show="!loading && !error && blogs.length > 0" class="blog-grid-4col" x-cloak>
+      <div x-show="!loading && !error && blogs.length > 0" class="mt-6 grid grid-cols-[repeat(4,1fr)] gap-[22px] max-[1139px]:grid-cols-[repeat(3,1fr)] max-[1139px]:gap-5 max-[859px]:grid-cols-[repeat(2,1fr)] max-[519px]:grid-cols-[1fr] max-[519px]:gap-[18px]" x-cloak>
         <template x-for="blog in blogs" :key="blog.id || blog.slug">
-          <a class="post-card" :href="blog.url || ('/blog/' + encodeURIComponent(blog.slug))" :aria-label="blog.title">
-            <div class="post-card-thumb">
+          <a class="group/pc flex h-full flex-col overflow-hidden rounded-[14px] border border-line bg-white text-inherit no-underline shadow-[0_2px_8px_rgba(14,17,8,.04),0_1px_2px_rgba(14,17,8,.02)] [transition:transform_.24s_cubic-bezier(0.16,1,0.3,1),box-shadow_.24s_ease,border-color_.2s_ease] hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(14,17,8,.08),0_4px_12px_rgba(14,17,8,.04)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ink" :href="blog.url || ('/blog/' + encodeURIComponent(blog.slug))" :aria-label="blog.title">
+            <div class="relative aspect-[16/9] overflow-hidden border-b border-line bg-soft">
               <!-- Date Badge -->
-              <span class="post-date-pill" x-text="blog.published_at || '24 Aug 2026'"></span>
-              
+              <span class="absolute left-3 top-3 z-[2] rounded-[100px] bg-white/95 px-3 py-1 text-[.78rem] font-bold tracking-[-.01em] text-[#191F12] shadow-[0_2px_8px_rgba(0,0,0,.14)] backdrop-blur-[6px] rtl:left-auto rtl:right-3" x-text="blog.published_at || '24 Aug 2026'"></span>
+
               <!-- Optional Feature Badge Pill -->
+              {% set badge_pill = 'absolute right-3 top-3 z-[2] rounded-[100px] px-2.5 py-1 text-[.72rem] font-extrabold uppercase tracking-[.04em] text-white shadow-[0_2px_8px_rgba(249,115,22,.35)] rtl:left-3 rtl:right-auto' %}
               <template x-if="blog.badge || (blog.slug && blog.slug.includes('air'))">
-                <span class="post-badge-pill" x-text="blog.badge || 'AIR'"></span>
+                <span class="{{ badge_pill }} bg-[linear-gradient(135deg,#F97316_0%,#EA580C_100%)]" x-text="blog.badge || 'AIR'"></span>
               </template>
               <template x-if="!blog.badge && !(blog.slug && blog.slug.includes('air')) && blog.category && (blog.category.toLowerCase().includes('buying') || blog.category.includes('شراء'))">
-                <span class="post-badge-pill post-badge-pill--guide" x-text="blog.badge_label || 'GUIDE'"></span>
+                <span class="{{ badge_pill }} bg-[linear-gradient(135deg,#4B237B_0%,#3a1960_100%)]" x-text="blog.badge_label || 'GUIDE'"></span>
               </template>
 
               <!-- Cover Image -->
-              <img :src="blog.cover_image_url || blog.image || '/static/assets/images/online-tyres-shop-dubai.webp'" :alt="blog.title" loading="lazy">
+              <img class="block h-full w-full object-fill object-center [transition:transform_.35s_cubic-bezier(0.16,1,0.3,1)] group-hover/pc:scale-105" :src="blog.cover_image_url || blog.image || '/static/assets/images/online-tyres-shop-dubai.webp'" :alt="blog.title" loading="lazy">
             </div>
 
-            <div class="post-card-body">
-              <h3 class="post-card-title" x-text="blog.title"></h3>
-              <div class="post-divider" aria-hidden="true"></div>
-              <p class="post-card-desc" x-text="blog.short_description || blog.excerpt || ''"></p>
+            <div class="flex flex-1 flex-col px-[18px] py-5">
+              <h3 class="m-0 overflow-hidden text-[1.02rem] font-extrabold uppercase leading-[1.35] tracking-[-.015em] text-ink [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [display:-webkit-box] [transition:color_.15s_ease] group-hover/pc:text-brand-600" x-text="blog.title"></h3>
+              <div class="mb-3 mt-2.5 h-[2.5px] w-8 shrink-0 rounded-[2px] bg-brand-500" aria-hidden="true"></div>
+              <p class="m-0 flex-1 overflow-hidden text-[.88rem] leading-[1.55] text-body [-webkit-box-orient:vertical] [-webkit-line-clamp:3] [display:-webkit-box]" x-text="blog.short_description || blog.excerpt || ''"></p>
             </div>
           </a>
         </template>
       </div>
 
       <!-- Pagination Bar (Alpine-powered) -->
-      <div x-show="pagination && pagination.num_pages > 1" class="pagination-bar" x-cloak>
-        <div class="pagination-info" x-text="paginationInfoText"></div>
-        <div class="pagination-controls">
-          <button type="button" class="page-link page-arrow" x-show="pagination && pagination.has_prev" @click="goToPage(pagination.prev_num)" aria-label="Previous">&lsaquo;</button>
+      {% set page_link = 'inline-flex h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-[100px] border-[1.5px] border-line bg-white px-3 font-bold text-ink no-underline [transition:all_.15s_ease] hover:-translate-y-px hover:border-ink [&.active]:border-brand-500 [&.active]:bg-brand-500 [&.active]:font-extrabold' %}
+      <div x-show="pagination && pagination.num_pages > 1" class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6" x-cloak>
+        <div class="text-[.88rem] font-semibold text-body" x-text="paginationInfoText"></div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="{{ page_link }} text-[1.1rem]" x-show="pagination && pagination.has_prev" @click="goToPage(pagination.prev_num)" aria-label="Previous">&lsaquo;</button>
           <template x-for="pNum in (pagination ? pagination.num_pages : 0)" :key="pNum">
-            <button type="button" class="page-link" :class="{ 'active': pNum === currentPage }" @click="goToPage(pNum)" x-text="pNum"></button>
+            <button type="button" class="{{ page_link }} text-[.86rem]" :class="{ 'active': pNum === currentPage }" @click="goToPage(pNum)" x-text="pNum"></button>
           </template>
-          <button type="button" class="page-link page-arrow" x-show="pagination && pagination.has_next" @click="goToPage(pagination.next_num)" aria-label="Next">&rsaquo;</button>
+          <button type="button" class="{{ page_link }} text-[1.1rem]" x-show="pagination && pagination.has_next" @click="goToPage(pagination.next_num)" aria-label="Next">&rsaquo;</button>
         </div>
       </div>
 

@@ -1,0 +1,12 @@
+/* content pages: only CSS that Tailwind utilities cannot express (keyframes, rich text from the CMS or blog body, third-party widgets). Wrap rules in @layer components { } unless they must always be emitted. */
+
+/* 404 page (templates/404.html): floating tyre "0" and swaying script badge,
+   used via animate-[tvTireHover_...] / animate-[tvBadgeSway_...]. */
+@keyframes tvTireHover {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-6px) rotate(1.5deg); }
+}
+@keyframes tvBadgeSway {
+  0% { transform: rotate(-7deg) translateY(0); }
+  100% { transform: rotate(-4deg) translateY(-8px); }
+}

@@ -1,0 +1,133 @@
+"""When an outlet / mobile van can fit tyres: the dates and time slots it offers.
+
+From its Store Locator settings (storelocator table, admin form):
+  opening_hours_one / _two  free text, e.g. "Mon-Sat: 08:00 AM - 10:00 PM", "Sun: 11:00 AM – 07:00 PM",
+                            "Fri: Closed", or just "09:00 - 13:00" (every day). Days not mentioned are closed
+                            once any line names a day. No hours at all (or none that can be read) = open all day.
+  skip_days                 days to skip from today (0 = today can be booked)
+  cutoff_time               "HH:MM": after this (UAE time) today can't be booked; only when skip_days = 0
+  skip_hours                "2 Hours": today's slots must start at least this long from now; only when skip_days = 0
+
+A slot is offered when it fits wholly inside an opening interval of that day. Used by the store-locator API
+(the Preferred Date / Time dropdowns, static/js/cart.js) and again by services/orders.py when the order is
+placed, so the two always agree.
+"""
+import re
+from datetime import datetime, timedelta, timezone
+
+UAE_TZ = timezone(timedelta(hours=4))
+TIME_SLOTS = ['09:00 AM - 11:00 AM', '11:00 AM - 01:00 PM', '02:00 PM - 04:00 PM',
+              '04:00 PM - 06:00 PM', '06:00 PM - 08:00 PM']
+DAYS_SHOWN = 30          # dates offered in the dropdown
+DAYS_AHEAD_MAX = 60      # latest date an order may still carry (a date picked earlier)
+
+_DAY = {'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6}
+_DASH = r'\s*(?:-|–|—|to)\s*'
+_TIME = re.compile(r'(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?', re.I)
+
+
+def _minutes(text):
+    """'08:00 AM' / '8 pm' / '20:00' / '8:30pm' -> minutes after midnight, or None."""
+    m = _TIME.fullmatch(str(text or '').strip())
+    if not m:
+        return None
+    h, mins, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or '').lower().replace('.', '')
+    if ap == 'pm' and h < 12:
+        h += 12
+    elif ap == 'am' and h == 12:
+        h = 0
+    if h > 24 or mins > 59:
+        return None
+    return h * 60 + mins
+
+
+def _slot_range(slot):
+    start, end = re.split(_DASH, slot, maxsplit=1)
+    return _minutes(start), _minutes(end)
+
+
+def _days(label):
+    """'Mon-Sat' / 'Sun' / 'Mon, Wed & Fri' / 'Daily' / 'Weekdays' -> set of weekday numbers (Mon=0), or None."""
+    text = (label or '').strip().lower()
+    if not text or re.search(r'daily|every\s*day|all\s*days|7\s*days|open', text):
+        return set(range(7))
+    if 'weekday' in text:
+        return set(range(5))
+    if 'weekend' in text:
+        return {5, 6}
+    out = set()
+    for part in re.split(r'\s*(?:,|&|/|\band\b)\s*', text):
+        ends = [p[:3] for p in re.split(_DASH, part) if p.strip()]
+        if not ends or any(e not in _DAY for e in ends):
+            return None   # not a day list we can read
+        a, b = _DAY[ends[0]], _DAY[ends[-1]]
+        out.update(range(a, b + 1) if a <= b else list(range(a, 7)) + list(range(0, b + 1)))
+    return out or None
+
+
+def weekly_hours(*texts):
+    """Opening-hours lines -> {weekday: [(open_min, close_min), ...]}, or None when there is nothing to go by."""
+    week, any_line = {d: [] for d in range(7)}, False
+    for text in texts:
+        text = (text or '').strip()
+        if not text:
+            continue
+        label, sep, hours = text.partition(': ')
+        if not sep:
+            label, hours = '', text
+        days = _days(label)
+        if days is None:
+            continue
+        if re.search(r'closed|off|holiday', hours, re.I):
+            any_line = True          # those days stay closed
+            continue
+        times = re.split(_DASH, hours.strip(), maxsplit=1)
+        if len(times) != 2:
+            continue
+        start, end = _minutes(times[0]), _minutes(times[1])
+        if start is None or end is None:
+            continue
+        if end <= start:
+            end = 24 * 60            # open past midnight
+        any_line = True
+        for d in days:
+            week[d].append((start, end))
+    return week if any_line else None
+
+
+def _int(value, default=0):
+    m = re.search(r'\d+', str(value or ''))
+    return int(m.group()) if m else default
+
+
+def slots_for(row, day, now=None):
+    """The TIME_SLOTS this outlet / van offers on `day` (a date), given its storelocator row."""
+    now = now or datetime.now(UAE_TZ)
+    today = now.date()
+    skip_days = min(max(_int(row.get('skip_days')), 0), DAYS_AHEAD_MAX)
+    if day < today + timedelta(days=skip_days) or day > today + timedelta(days=DAYS_AHEAD_MAX):
+        return []
+    week = weekly_hours(row.get('opening_hours_one'), row.get('opening_hours_two'))
+    intervals = [(0, 24 * 60)] if week is None else week[day.weekday()]
+    slots = [s for s in TIME_SLOTS
+             if any(o <= _slot_range(s)[0] and _slot_range(s)[1] <= c for o, c in intervals)]
+    if day == today:
+        now_min = now.hour * 60 + now.minute
+        cutoff = _minutes(row.get('cutoff_time'))
+        if cutoff is not None and now_min >= cutoff:
+            return []
+        lead = _int(row.get('skip_hours')) * 60
+        slots = [s for s in slots if _slot_range(s)[0] >= now_min + lead]
+    return slots
+
+
+def availability(row, now=None, days=DAYS_SHOWN):
+    """[[ 'YYYY-MM-DD', [slot index, ...] ], ...] for the next `days` days that have at least one slot."""
+    now = now or datetime.now(UAE_TZ)
+    out = []
+    for i in range(days + 1):
+        day = now.date() + timedelta(days=i)
+        slots = slots_for(row, day, now)
+        if slots:
+            out.append([day.isoformat(), [TIME_SLOTS.index(s) for s in slots]])
+    return out

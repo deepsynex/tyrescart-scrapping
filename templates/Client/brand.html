@@ -10,10 +10,11 @@
    in app/services/seo_builder.py and passed in by the brand_page() route. #}
 
 {% block content %}
+{%- set tier_btn_cls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border bg-[#F8FAFC] text-[#64748B] border-line hover:bg-[#FAF5FF] hover:text-[#7C3AED] hover:border-[#DDD6FE] [&.active]:bg-[#7C3AED] [&.active]:text-white [&.active]:border-[#7C3AED] [&.active]:shadow-[0_2px_8px_rgba(124,58,237,0.25)]' -%}
 <main class="min-h-screen bg-slate-50 text-slate-900 pb-20">
 
   {# ── 1. HERO SECTION (Brandhero.png Background & UAE Trust Stats) ── #}
-  <section class="relative bg-[#300259] text-white pt-12 pb-20 sm:pb-24 overflow-hidden">
+  <section class="relative text-white pt-12 pb-20 sm:pb-24 overflow-hidden">
     {# Background Image Container #}
     <div class="absolute inset-0 z-0">
       <img 
@@ -23,8 +24,8 @@
         loading="eager"
       />
       {# Dark gradient overlay to ensure text readability on the left while keeping skyline and tyres visible on the right #}
-      <div class="absolute inset-0" style="background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%);"></div>
-      <div class="absolute inset-0" style="background-image: linear-gradient(to top, #300259, transparent);"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(to_right,#2C0054_0%,#42017D_28%,rgba(66,1,125,0.92)_42%,rgba(66,1,125,0.25)_58%,transparent_72%)]"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(to_top,#300259,transparent)]"></div>
     </div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -48,7 +49,7 @@
 
         {# Title #}
         <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-4 leading-tight">
-          Tyre brands.<br><span class="tv-hero-gradient-text">80+ official global brands in the UAE.</span>
+          Tyre brands.<br><span>80+ official global brands in the UAE.</span>
         </h1>
 
         {# Description #}
@@ -108,16 +109,16 @@
       {# Tier Filter Tabs #}
       <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
         <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Tier:</span>
-        <button type="button" class="tv-brand-tier-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="all">
+        <button type="button" class="tv-brand-tier-btn active {{ tier_btn_cls }}" data-tier="all">
           All Brands ({{ brands|length }})
         </button>
-        <button type="button" class="tv-brand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="premium">
+        <button type="button" class="tv-brand-tier-btn {{ tier_btn_cls }}" data-tier="premium">
           Premium
         </button>
-        <button type="button" class="tv-brand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="mid-range">
+        <button type="button" class="tv-brand-tier-btn {{ tier_btn_cls }}" data-tier="mid-range">
           Mid-Range
         </button>
-        <button type="button" class="tv-brand-tier-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all" data-tier="budget">
+        <button type="button" class="tv-brand-tier-btn {{ tier_btn_cls }}" data-tier="budget">
           Budget &amp; Economy
         </button>
       </div>
@@ -126,7 +127,7 @@
     {# ── 3. BRANDS GRID CONTAINER ── #}
     <div>
     <div 
-      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4.5" 
+      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-[14px] min-[560px]:gap-[18px]" 
       id="tvBrandGridContainer"
     >
       {% for b in brands %}
@@ -174,11 +175,11 @@
             class="max-h-8 sm:max-h-9 max-w-full object-contain filter group-hover:scale-105 transition-transform duration-200"
             onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
-          <div class="tv-brand-monogram hidden w-9 h-9 rounded-lg bg-purple-50 border border-purple-200 text-[#4B237B] font-black text-base items-center justify-center shadow-xs">
+          <div class="hidden w-9 h-9 rounded-lg bg-purple-50 border border-purple-200 text-[#4B237B] font-black text-base items-center justify-center shadow-xs">
             {{ b.name[:1]|upper }}
           </div>
           {% else %}
-          <div class="tv-brand-monogram w-9 h-9 rounded-lg bg-purple-50 border border-purple-200 text-[#4B237B] font-black text-base flex items-center justify-center shadow-xs">
+          <div class="w-9 h-9 rounded-lg bg-purple-50 border border-purple-200 text-[#4B237B] font-black text-base flex items-center justify-center shadow-xs">
             {{ b.name[:1]|upper }}
           </div>
           {% endif %}
@@ -188,7 +189,7 @@
         <div class="mt-1.5 pt-1.5 border-t border-slate-100 text-center">
           <a 
             href="/tyres/brands/{{ b.slug }}" 
-            class="w-full py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-[#7C3AED] text-slate-700 hover:text-white font-bold text-[11px] sm:text-xs inline-flex items-center justify-center gap-1 transition-all shadow-2xs group-hover:bg-[#7C3AED] group-hover:text-white"
+            class="w-full py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-[#7C3AED] text-slate-700 hover:text-white font-bold text-[11px] sm:text-xs inline-flex items-center justify-center gap-1 transition-all group-hover:bg-[#7C3AED] group-hover:text-white"
             title="Browse all {{ b.name }} tyres"
           >
             <span>View Tyres</span>
@@ -232,31 +233,6 @@
   </section>
 
 </main>
-
-<style>
-.tv-brand-tier-btn {
-  background: #F8FAFC;
-  color: #64748B;
-  border: 1px solid #E2E8F0;
-}
-.tv-brand-tier-btn:hover {
-  background: #FAF5FF;
-  color: #7C3AED;
-  border-color: #DDD6FE;
-}
-.tv-brand-tier-btn.active {
-  background: #7C3AED;
-  color: #FFFFFF;
-  border-color: #7C3AED;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
-}
-
-.tv-brand-letter-btn.active {
-  background: #4B237B;
-  color: #FFFFFF !important;
-  font-weight: 800;
-}
-</style>
 
 <script>
 (function() {

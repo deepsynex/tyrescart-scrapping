@@ -1,0 +1,117 @@
+{% extends 'Client/layout.html' %}
+{# "Payment cancelled" / "Payment failed" after an online payment (Tamara, Tabby, Stripe, TotalPay) did not go through
+   (siteapp/checkout.py payment_result). The order was not placed and nothing was charged; the cart is still in the
+   browser, so "Back to checkout" reopens it at the Contact step to try again or choose another payment method.
+   state: 'cancelled' | 'failed'. order: services/orders.py get(). Same look as order_success.html (Tailwind only,
+   ag-* animations, all off for reduced motion). The "Payment successful" page is order_success.html. #}
+{% set cancelled = state == 'cancelled' %}
+{% block title %}{{ 'Payment cancelled' if cancelled else 'Payment failed' }} | TyresVision{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/checkout/payment/{{ state }}/{{ order.number }}{% endblock %}
+
+{% set glass = 'relative border border-white/75 bg-white/[0.62] backdrop-blur-[16px] backdrop-saturate-[1.4] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_30px_60px_-32px_rgba(75,35,123,0.45),0_12px_24px_-18px_rgba(18,11,46,0.18)]' %}
+{% set card = glass ~ ' rounded-[22px] p-[clamp(18px,2.5vw,28px)] animate-ag-rise transition-transform duration-[450ms] ease-smooth hover:[transform:perspective(1000px)_rotateX(2deg)_translateY(-4px)] motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:[transform:none]' %}
+{% set fade = 'animate-ag-fade motion-reduce:animate-none' %}
+{% set h2 = 'm-0 mb-4 flex items-center gap-2 text-[1.1rem] font-extrabold text-[#120B2E]' %}
+{% set icon = 'inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#F3ECFF,#E7DBFF)] text-[#6C2BD9] shadow-[inset_0_1px_0_#fff]' %}
+{% set focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#A78BFA]' %}
+{% set btn = 'relative inline-flex h-[48px] items-center gap-2 overflow-hidden rounded-full px-6 text-[14px] font-extrabold no-underline transition-transform duration-[250ms] ease-smooth hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ' ~ focus %}
+{% set btn_glass = btn ~ ' ' ~ glass ~ ' text-ink hover:text-brand-500' %}
+{% set btn_primary = btn ~ " bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] !px-7 text-white shadow-[0_14px_28px_-12px_rgba(75,35,123,0.7)] after:pointer-events-none after:absolute after:inset-y-0 after:-left-[60%] after:w-[40%] after:skew-x-[-20deg] after:bg-[linear-gradient(100deg,transparent,rgba(255,255,255,0.35),transparent)] after:transition-[left] after:duration-[600ms] after:content-[''] hover:after:left-[120%] motion-reduce:after:hidden" %}
+{% set aed = '<span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span>' %}
+{% macro amount(v) %}<span class="inline-flex items-baseline gap-1 whitespace-nowrap">{{ aed|safe }}{{ '{:,.2f}'.format(v) }}</span>{% endmacro %}
+{# cancelled: amber; failed: red #}
+{% set ring = 'text-[#D97706]' if cancelled else 'text-[#DC2626]' %}
+{% set core = 'bg-[radial-gradient(circle_at_32%_28%,#FCD34D_0%,#F59E0B_45%,#B45309_100%)] shadow-[inset_0_2px_6px_rgba(255,255,255,0.45),inset_0_-8px_16px_rgba(120,53,15,0.35),0_18px_36px_-10px_rgba(180,83,9,0.6)]' if cancelled
+              else 'bg-[radial-gradient(circle_at_32%_28%,#FCA5A5_0%,#EF4444_45%,#991B1B_100%)] shadow-[inset_0_2px_6px_rgba(255,255,255,0.45),inset_0_-8px_16px_rgba(127,29,29,0.35),0_18px_36px_-10px_rgba(185,28,28,0.6)]' %}
+
+{% block content %}
+<section class="relative isolate overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,#FBF8FF_0%,#F1E9FF_45%,#E3D5FB_100%)] py-10 lg:py-16">
+  {% include "Client/components/ag_backdrop.html" %}
+
+  <div class="wrap relative">
+    <!-- hero -->
+    <div class="mx-auto mb-9 max-w-[660px] text-center">
+      <div class="relative mx-auto mb-[18px] h-[150px] w-[150px] animate-ag-bob [perspective:700px] motion-reduce:animate-none max-sm:h-[120px] max-sm:w-[120px]" aria-hidden="true">
+        <span class="absolute -bottom-[14px] left-[30px] right-[30px] h-4 rounded-[50%] bg-[radial-gradient(closest-side,rgba(18,11,46,0.28),transparent)] animate-ag-shadow motion-reduce:animate-none"></span>
+        <span class="absolute inset-0 {{ ring }} [transform-style:preserve-3d] [transform:rotateX(68deg)]">
+          <svg class="block h-full w-full animate-ag-spin opacity-[0.5] motion-reduce:animate-none" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="5 6"/></svg>
+        </span>
+        <span class="absolute inset-[12px] {{ ring }} [transform-style:preserve-3d] [transform:rotateX(68deg)_rotateY(28deg)]">
+          <svg class="block h-full w-full animate-ag-spin-rev opacity-[0.3] motion-reduce:animate-none" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="2 9"/></svg>
+        </span>
+        <span class="absolute inset-[37px] flex items-center justify-center rounded-full {{ core }} text-white animate-ag-pop motion-reduce:animate-none max-sm:inset-[30px]">
+          {% if cancelled %}
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path class="animate-ag-draw [stroke-dasharray:26] motion-reduce:animate-none" d="M18 6 6 18M6 6l12 12"/></svg>
+          {% else %}
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path class="animate-ag-draw [stroke-dasharray:26] motion-reduce:animate-none" d="M12 5v9M12 19h.01"/></svg>
+          {% endif %}
+        </span>
+      </div>
+      <h1 class="{{ fade }} m-0 text-[clamp(1.9rem,4.4vw,2.9rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#120B2E] [animation-delay:200ms]">{{ 'Payment cancelled' if cancelled else 'Payment failed' }}</h1>
+      <p class="{{ fade }} mx-auto mb-0 mt-4 max-w-[540px] text-[15px] leading-relaxed text-body [animation-delay:300ms]">
+        {% if cancelled %}
+        You cancelled the payment on {{ order.gateway_name }}, so your order was not placed and nothing was charged.
+        {% else %}
+        {{ order.gateway_name }} could not approve this payment, so your order was not placed and nothing was charged.
+        {% endif %}
+        Your cart is saved: try again or choose another payment method.
+      </p>
+      <div class="{{ fade }} mt-4 [animation-delay:400ms]">
+        <span class="{{ glass }} inline-flex items-center gap-2 rounded-full px-4 py-[7px] text-[13.5px] text-body">
+          Reference <strong class="text-ink">{{ order.number }}</strong>
+          <span class="rounded-full {{ 'bg-[#FEF3C7] text-[#92400E]' if cancelled else 'bg-[#FEE2E2] text-[#991B1B]' }} px-2 py-[2px] text-[11.5px] font-extrabold uppercase tracking-[0.04em]">{{ 'Cancelled' if cancelled else 'Not paid' }}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="mx-auto grid max-w-[1000px] items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <!-- what was in the order -->
+      <div class="{{ card }} [animation-delay:350ms]">
+        <h2 class="{{ h2 }}"><span class="{{ icon }}" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>Your Cart</h2>
+        <ul class="m-0 flex list-none flex-col gap-3 p-0">
+          {% for i in order['items'] %}
+          <li class="flex items-start justify-between gap-4 border-b border-[#ECE4F8] pb-3 text-[14px] last:border-b-0">
+            <span class="min-w-0">
+              <span class="block font-bold leading-snug text-ink">{{ i.name }}</span>
+              <span class="block text-[12.5px] text-muted">{{ [i.size, i.qty ~ ' × AED ' ~ '{:,.2f}'.format(i.price)]|select|join(' · ') }}</span>
+            </span>
+            <span class="shrink-0 font-extrabold text-ink">{{ amount(i.subtotal) }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="mt-[10px] flex items-center justify-between gap-3 rounded-2xl border border-[rgba(108,43,217,0.14)] bg-[linear-gradient(135deg,rgba(108,43,217,0.10),rgba(75,35,123,0.04))] px-4 py-[14px]">
+          <span class="text-[15px] font-extrabold text-ink">Total <span class="text-[12.5px] font-semibold text-muted">(incl. VAT)</span></span>
+          <span class="bg-[linear-gradient(135deg,#6C2BD9,#4B237B)] bg-clip-text text-[22px] font-black tracking-[-0.02em] text-transparent">{{ amount(order.total) }}</span>
+        </div>
+      </div>
+
+      <!-- what to do next -->
+      <div class="{{ card }} [animation-delay:450ms]">
+        <h2 class="{{ h2 }}"><span class="{{ icon }}" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>What you can do</h2>
+        <ol class="m-0 flex list-none flex-col gap-3 p-0 text-[14px] text-body">
+          <li class="flex gap-3"><span class="mt-px inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFE7FD] text-[12px] font-black text-[#4B237B]">1</span>
+            <span><strong class="text-ink">Try again</strong>{% if not cancelled %}: check your card details{{ ' or limit on ' ~ order.gateway_name if order.instalments else ', and that the card allows online payments' }}{% endif %}.</span></li>
+          <li class="flex gap-3"><span class="mt-px inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFE7FD] text-[12px] font-black text-[#4B237B]">2</span>
+            <span><strong class="text-ink">Choose another payment method</strong>, such as Cash on Delivery, in the Contact step.</span></li>
+          <li class="flex gap-3"><span class="mt-px inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFE7FD] text-[12px] font-black text-[#4B237B]">3</span>
+            <span><strong class="text-ink">Talk to us</strong>: we can help you finish the order on WhatsApp.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="{{ fade }} mx-auto mt-10 flex max-w-[1000px] flex-wrap items-center justify-center gap-3 [animation-delay:700ms]">
+      <a href="/tyres" class="{{ btn_glass }}">Continue Shopping</a>
+      {% if compyinfo and compyinfo.whatsapp_url %}
+      <a href="{{ compyinfo.whatsapp_url }}" target="_blank" rel="noopener" class="{{ btn_glass }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47 2.53 0 4.91.99 6.7 2.78a9.41 9.41 0 0 1 2.77 6.7c0 5.23-4.25 9.48-9.47 9.48zm8.06-17.54A11.33 11.33 0 0 0 12.04.62C5.76.62.65 5.73.65 12.01c0 2.01.52 3.97 1.52 5.69L.55 23.62l6.05-1.59a11.36 11.36 0 0 0 5.44 1.39h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.18-5.9-3.34-8.07z"/></svg>
+        WhatsApp Us<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      {% endif %}
+      <a href="/#checkout" class="{{ btn_primary }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Back to Checkout
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

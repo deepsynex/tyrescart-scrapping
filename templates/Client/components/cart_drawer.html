@@ -1,0 +1,32 @@
+<!-- ==========================================================================
+     TYRESVISION CART DRAWER (Alpine.js + Tailwind)
+     Same shell as the Product Enquiry drawer: slides in right to left, purple
+     left border, rounded left corners. State lives in Alpine.store('cart')
+     (static/js/cart.js); this file only binds to it.
+     Steps: 1 Cart, 2 Fitting (installer network), 3 Contact & vehicle, 4 Confirm.
+     ========================================================================== -->
+
+<div x-data x-cloak @keydown.escape.window="$store.cart.isOpen && $store.cart.hide()"
+     x-init="$watch('$store.cart.step', () => { if ($refs.cartBody) $refs.cartBody.scrollTop = 0 })"
+     x-effect="if ($store.cart.step === 3 && $store.cart.stepError && !$store.cart.stepProblem(3)) $store.cart.stepError = ''">
+  <!-- Backdrop -->
+  <div
+    class="fixed inset-0 z-[100000] h-screen w-screen bg-[rgba(15,23,42,0.55)] !touch-none !overscroll-none backdrop-blur-[2px] [transition:opacity_0.3s_cubic-bezier(0.16,1,0.3,1)]"
+    :class="$store.cart.isOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'"
+    @click="$store.cart.hide()"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Panel -->
+  <aside
+    id="tvCartPanel"
+    class="fixed bottom-0 left-auto right-0 top-0 z-[100005] flex h-[100dvh] w-[520px] max-w-[95vw] flex-col overflow-hidden rounded-l-[24px] border-l-[5px] border-l-[#8D25EB] bg-white !overscroll-contain [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease,visibility_0.35s_ease]"
+    :class="$store.cart.isOpen ? 'pointer-events-auto visible translate-x-0 shadow-[-14px_0_48px_rgba(0,0,0,0.26)]' : 'pointer-events-none invisible translate-x-full shadow-none'"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tvCartTitle"
+    :aria-hidden="(!$store.cart.isOpen).toString()"
+  >
+    {% with page = False %}{% include 'Client/components/cart_checkout.html' %}{% endwith %}
+  </aside>
+</div>

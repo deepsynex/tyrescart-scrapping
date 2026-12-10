@@ -780,6 +780,10 @@ class AttributeService:
                     elif code in prod_data and prod_data.get(code) is not None:
                         c_val = prod_data.get(code)
 
+                # Featured: the products.is_featured column (catalog star) is the source of truth.
+                if code == 'is_featured' and prod_data:
+                    c_val = bool(prod_data.get('is_featured'))
+
                 # Format numeric strings for select options like width/height/rim (e.g. 185.0 -> 185)
                 if code in ('width', 'height', 'rim') and c_val is not None:
                     try:

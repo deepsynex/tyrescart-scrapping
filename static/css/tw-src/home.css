@@ -1,0 +1,12 @@
+/* home pages: only CSS that Tailwind utilities cannot express (keyframes, rich text from the CMS or blog body, third-party widgets). Wrap rules in @layer components { } unless they must always be emitted. */
+
+/* Hero search modal (templates/Client/components/hero_search_widget.html):
+   backdrop fade and side-panel slide used via animate-[tvhm-bd-in_...] / animate-[tvhm-slide-left_...]. */
+@keyframes tvhm-bd-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tvhm-slide-left {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}

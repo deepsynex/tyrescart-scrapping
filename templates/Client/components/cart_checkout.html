@@ -1,0 +1,777 @@
+{# ==========================================================================
+   TYRESVISION CHECKOUT STEPS. Shared by the cart drawer (components/cart_drawer.html,
+   page=False) and the full checkout page (Client/checkout.html, page=True).
+   State: Alpine.store('cart'), static/js/cart.js.
+   page=False: header + progress, the current step in its own scroll area, totals + actions.
+   page=True: only the current step (and the empty-cart state); the checkout page draws its own
+   progress, scroll area and order summary around it.
+   ========================================================================== #}
+{% set cart_icon %}<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>{% endset %}
+{% set field_label = 'mb-[5px] block text-[12px] font-bold text-body' %}
+{% set field_input = 'box-border h-10 w-full rounded-[10px] border bg-white px-3 text-[13px] text-ink [outline:none] focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)] disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-muted' %}
+{% set field_err = 'mb-0 mt-1 text-[11.5px] font-semibold text-[#DC2626]' %}
+{% set step_title = 'm-0 text-[15px] font-extrabold text-ink' %}
+{% set step_sub = 'mb-4 mt-1 text-[12.5px] text-muted' %}
+{% set review_card = 'rounded-[14px] border-[1.5px] border-line bg-white p-4' %}
+{% set review_head = 'mb-2 flex items-center justify-between gap-3' %}
+{% set review_h = 'm-0 text-[12px] font-extrabold uppercase tracking-[0.05em] text-muted' %}
+{% set edit_btn = 'cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-extrabold text-brand-500 hover:underline' %}
+{% import 'Client/components/checkout_icons.html' as ci %}
+{% set field_border = 'border-[#CBD5E1]' %}
+{% set phone_shell = 'flex h-10 overflow-hidden rounded-[10px] border bg-white focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]' %}
+{% set phone_prefix = 'flex shrink-0 items-center gap-[6px] border-r border-[#CBD5E1] bg-[#F8FAFC] px-[10px] text-[12.5px] font-bold text-ink' %}
+{% set pay_list = 'flex flex-col px-2 py-2' %}
+{% set pay_item = 'flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-[10px] hover:bg-soft' %}
+{% set pay_full = '' %}
+{% if page %}
+  {# Checkout page look: taller rounded fields with an icon inside, icon headings, payment methods as cards. #}
+  {% set field_label = 'mb-[6px] block text-[12.5px] font-bold text-ink' %}
+  {% set field_input = 'box-border h-11 w-full rounded-[12px] border bg-white px-[14px] text-[13.5px] text-ink placeholder:text-[#9AA3B5] [outline:none] [transition:border-color_0.15s_ease,box-shadow_0.15s_ease] focus:border-brand-500 focus:shadow-[0_0_0_4px_rgba(124,58,237,0.12)] disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-muted' %}
+  {% set field_border = 'border-[#DFE3EC]' %}
+  {% set phone_shell = 'flex h-11 overflow-hidden rounded-[12px] border bg-white [transition:border-color_0.15s_ease,box-shadow_0.15s_ease] focus-within:border-brand-500 focus-within:shadow-[0_0_0_4px_rgba(124,58,237,0.12)]' %}
+  {% set phone_prefix = 'flex shrink-0 items-center gap-[6px] border-r border-[#DFE3EC] bg-[#FAFAFD] px-3 text-[13px] font-bold text-ink' %}
+  {% set pay_list = 'flex flex-col gap-2 px-5 pb-5 pt-4' %}
+  {% set pay_item = 'flex min-h-[48px] cursor-pointer items-center gap-3 rounded-[12px] border-[1.5px] px-3 py-2 [transition:all_0.15s_ease] [&_img]:max-w-[64px] [&_img]:h-[20px]' %}
+  {% set pay_full = '' %}
+{% endif %}
+{% set step_btn = 'flex h-8 w-8 cursor-pointer items-center justify-center border-0 bg-transparent text-[17px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500 disabled:cursor-not-allowed disabled:text-[#CBD5E1] disabled:hover:bg-transparent' %}
+
+{% if not page %}
+    <!-- 1. Header -->
+    <div class="shrink-0 border-b-[1.5px] border-[#F1F5F9] bg-white px-6 pb-[14px] pt-5 max-[480px]:px-4">
+     <div class="flex items-start justify-between">
+      <div class="flex flex-col">
+        <div class="flex items-center gap-[10px]">
+          <h2 id="tvCartTitle" class="m-0 text-[1.5rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#8D25EB]">Your Cart</h2>
+          <span x-show="$store.cart.count" x-text="$store.cart.tyreLabel($store.cart.count)"
+                class="inline-flex rounded-full border border-[#d8b4fe] bg-soft px-[10px] py-[2px] text-[12px] font-bold text-brand-500"></span>
+        </div>
+        <div class="mt-[5px] h-[3.5px] w-[28px] rounded-[2px] bg-brand-500 max-[768px]:h-[3px] max-[768px]:w-[22px]"></div>
+      </div>
+
+      <button
+        type="button"
+        @click="$store.cart.hide()"
+        class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-[#F1F5F9] text-muted [transition:all_0.2s_ease] hover:border-[#C0A8ED] hover:bg-soft hover:text-[#8D25EB]"
+        aria-label="Close cart"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+     </div>
+
+      <!-- Progress: done steps show a tick, the current one is filled; any step can be clicked
+           (going forward checks the steps before it first). -->
+      <nav x-show="$store.cart.items.length" aria-label="Checkout progress" class="mt-4">
+        <p class="mb-[10px] mt-0 text-[12px] font-semibold text-muted">
+          Step <span x-text="$store.cart.step"></span> of <span x-text="$store.cart.steps.length"></span>
+          <span class="text-body">&middot; <span x-text="['Cart', 'Fitting', 'Contact &amp; vehicle', 'Confirm'][$store.cart.step - 1]"></span></span>
+        </p>
+        <ol class="m-0 flex list-none items-start p-0">
+          <template x-for="(label, i) in $store.cart.steps" :key="label">
+            <li class="relative flex flex-1 flex-col items-center">
+              <span x-show="i > 0" aria-hidden="true" class="absolute right-1/2 top-[14px] h-[2px] w-full -translate-y-1/2 [transition:background-color_0.3s_ease]"
+                    :class="i < $store.cart.step ? 'bg-brand-500' : 'bg-line'"></span>
+              <button type="button" @click="$store.cart.goStep(i + 1)"
+                      :aria-current="$store.cart.step === i + 1 ? 'step' : null"
+                      :aria-label="label + (i + 1 < $store.cart.step ? ', done' : '')"
+                      class="relative z-[1] flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 text-[12px] font-extrabold [transition:all_0.2s_ease]"
+                      :class="i + 1 < $store.cart.step ? 'border-[#16A34A] bg-[#16A34A] text-white'
+                              : (i + 1 === $store.cart.step ? 'border-brand-500 bg-brand-500 text-white shadow-[0_4px_12px_rgba(124,58,237,0.35)]' : 'border-line bg-white text-muted hover:border-[#d8b4fe]')">
+                <svg x-show="i + 1 < $store.cart.step" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span x-show="i + 1 >= $store.cart.step" x-text="i + 1"></span>
+              </button>
+              <span class="mt-[5px] text-[10.5px] font-extrabold uppercase tracking-[0.05em]" x-text="label"
+                    :class="i + 1 < $store.cart.step ? 'text-[#16A34A]' : (i + 1 === $store.cart.step ? 'text-brand-500' : 'text-muted')"></span>
+            </li>
+          </template>
+        </ol>
+      </nav>
+    </div>
+{% endif %}
+
+    <!-- 2. Body: the current step, or the empty state -->
+{% if not page %}
+    <div x-ref="cartBody" class="flex-1 overflow-y-auto px-6 pb-6 pt-4 max-[480px]:px-4">
+{% endif %}
+      <!-- Step 1: Cart -->
+      <ul x-show="$store.cart.step === 1" class="m-0 {{ 'grid grid-cols-1 items-start min-[1480px]:grid-cols-2' if page else 'flex flex-col' }} list-none gap-3 p-0" aria-live="polite">
+        <template x-for="item in $store.cart.items" :key="item.key">
+          <li class="relative flex gap-3 rounded-[14px] border-[1.5px] p-3 [transition:border-color_0.3s_ease,background-color_0.3s_ease]"
+              :class="item.key === $store.cart.lastAddedKey ? 'border-[#d8b4fe] bg-soft' : 'border-line bg-white'">
+            <a :href="item.slug ? '/tyres/' + item.slug : null" class="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[10px] p-1">
+              <img :src="item.image" :alt="item.name" class="max-h-full max-w-full object-contain" loading="lazy"
+                   @error="$el.src = '/static/assets/images/no-image-available.svg'">
+            </a>
+
+            <div class="flex min-w-0 flex-1 flex-col">
+              <span x-show="item.brand" x-text="item.brand" class="text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted"></span>
+              <a :href="item.slug ? '/tyres/' + item.slug : null" x-text="item.name"
+                 class="line-clamp-2 pr-7 text-[14px] font-extrabold leading-[1.3] text-ink no-underline hover:text-brand-500"></a>
+              <div class="mt-[6px] flex flex-wrap items-center gap-[6px]">
+                <span x-show="item.size" x-text="item.size" class="rounded-md border border-[#d8b4fe] bg-soft px-2 py-[1px] text-[11.5px] font-bold text-brand-600"></span>
+                <span x-show="item.year" x-text="item.year" class="rounded-md border border-line bg-[#F8FAFC] px-2 py-[1px] text-[11.5px] font-bold text-body"></span>
+              </div>
+
+              <!-- Promotion: badge + whether this quantity earns it -->
+              <div x-show="item.offer" class="mt-[7px] flex flex-wrap items-center gap-[6px]">
+                <span class="inline-flex items-center gap-1 rounded-md bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-2 py-[2px] text-[10.5px] font-extrabold uppercase tracking-[0.04em] text-white">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
+                  <span x-text="item.offer"></span>
+                </span>
+                <span class="text-[11.5px] font-bold" :class="$store.cart.offerMet(item) ? 'text-[#15803D]' : 'text-[#B45309]'" x-text="$store.cart.offerHint(item)"></span>
+              </div>
+
+              <div class="mt-auto flex items-end justify-between gap-3 pt-[10px]">
+                <!-- Qty stepper -->
+                <div class="inline-flex items-center overflow-hidden rounded-[10px] border-[1.5px] border-line bg-white">
+                  <button type="button" class="{{ step_btn }}" @click="$store.cart.stepQty(item.key, -1)" :disabled="item.qty <= 1" aria-label="Decrease quantity">&minus;</button>
+                  <span class="min-w-[30px] text-center text-[14px] font-extrabold text-ink" x-text="item.qty"></span>
+                  <button type="button" class="{{ step_btn }}" @click="$store.cart.stepQty(item.key, 1)" :disabled="item.qty >= 20" aria-label="Increase quantity">&plus;</button>
+                </div>
+
+                <div class="flex flex-col items-end leading-tight">
+                  <span x-show="$store.cart.lineSaving(item) > 0" class="flex items-baseline gap-[2px] text-[12px] font-semibold text-[#94A3B8] line-through">
+                    <span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span>
+                    <span x-text="$store.cart.fmt(item.price * item.qty)"></span>
+                  </span>
+                  <span class="flex items-baseline gap-[3px] text-[16px] font-black text-ink">
+                    <span class="[font-family:UAEDirham,sans-serif] relative top-px text-[13px]">&#xe900;</span>
+                    <span x-text="$store.cart.fmt($store.cart.linePrice(item))"></span>
+                  </span>
+                  <span class="text-[11.5px] font-semibold text-muted">
+                    <span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span> <span x-text="$store.cart.fmt(item.price)"></span> / tyre
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" @click="$store.cart.remove(item.key)"
+                    class="absolute right-2 top-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#94A3B8] [transition:all_0.15s_ease] hover:bg-[#FEE2E2] hover:text-[#EF4444]"
+                    :aria-label="'Remove ' + item.name">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+            </button>
+          </li>
+        </template>
+      </ul>
+
+      <!-- Step 2: Fitting. "Select Installer": one row of dropdowns - Mode of Delivery, Service Location
+           (outlet / van), Pickup Location (van: the customer's address, the same contact.address the Contact
+           step shows), Preferred Date and Time. State in tvInstallers, choice in $store.cart.fitting,
+           date / slot / address in $store.cart.contact. -->
+      {% set fit_grid = 'grid grid-cols-1 gap-x-4 gap-y-[14px] sm:grid-cols-2 min-[1480px]:grid-cols-4' if page else 'grid grid-cols-2 gap-3 max-[440px]:grid-cols-1' %}
+      {% set fit_wide = 'sm:col-span-2' if page else 'col-span-full' %}
+      {% set fit_req = '<span class="ml-0.5 text-[#DC2626]" aria-hidden="true">*</span>' %}
+      {% set fit_select = field_input ~ ' cursor-pointer appearance-none pr-9 truncate' %}
+      {% set fit_chev = '<svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' %}
+      <section x-show="$store.cart.items.length && $store.cart.step === 2" x-data="tvInstallers" class="overflow-hidden py-0 rounded-[14px] border-[1.5px] border-line bg-white">
+        <div class="border-b border-[#F1F5F9] px-4 py-[14px]">
+          <h3 class="m-0 text-[14.5px] font-extrabold text-ink">Select Installer</h3>
+          <p class="mb-0 mt-[2px] truncate text-[12px] font-semibold" :class="$store.cart.fitting ? 'text-brand-500' : 'text-muted'" x-text="summary"></p>
+        </div>
+
+        <div class="bg-[#FCFBFE] px-4 pb-5 pt-4">
+          <div class="{{ fit_grid }}">
+            <!-- Mode of Delivery -->
+            <div class="min-w-0">
+              <label class="{{ field_label }}" for="tvFitMode">Mode of Delivery{{ fit_req|safe }}</label>
+              <div class="relative">
+                <select id="tvFitMode" :value="mode" @change="setMode($event.target.value)" class="{{ fit_select }} {{ field_border }}">
+                  <option value="outlet" x-text="'Install at Outlet' + modeFeeText('outlet')">Install at Outlet</option>
+                  <option value="van" x-text="'Mobile Van Service' + modeFeeText('van')">Mobile Van Service</option>
+                  <option value="shipping">Free Shipping - Without Fitting</option>
+                </select>
+                {{ fit_chev|safe }}
+              </div>
+            </div>
+
+            <!-- Service Location (outlet / van) -->
+            <div x-show="mode !== 'shipping'" class="min-w-0">
+              <label class="{{ field_label }}" for="tvFitLocation">Select Service Location{{ fit_req|safe }}</label>
+              <div class="relative">
+                <select id="tvFitLocation" :value="chosenId" @change="chooseById($event.target.value)" :disabled="loading || !partners.length"
+                        class="{{ fit_select }}" :class="missing('location') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('location')">
+                  <option value="" x-text="loading ? 'Loading locations…' : (partners.length ? 'Select Location' : 'No locations available')"></option>
+                  <template x-for="g in partnerGroups" :key="g.city">
+                    <optgroup :label="g.city">
+                      <template x-for="p in g.items" :key="p.id">
+                        <option :value="String(p.id)" :selected="String(p.id) === chosenId" x-text="partnerLabel(p)"></option>
+                      </template>
+                    </optgroup>
+                  </template>
+                </select>
+                {{ fit_chev|safe }}
+              </div>
+            </div>
+
+            <!-- Pickup Location (van only): where the van comes -->
+            <div x-show="mode === 'van'" class="min-w-0 {{ fit_wide }}" x-data="tvPickup"
+                 @tv-maps-failed.window="failed = true; suggestions = []"
+                 @click.outside="suggestions = []">
+              <label class="{{ field_label }}" for="tvFitPickup">Pickup Location{{ fit_req|safe }}</label>
+              <div class="relative">
+                <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-brand-500" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <input id="tvFitPickup" type="text" autocomplete="street-address"
+                       :placeholder="live ? 'Search your pickup address (building, street, area)' : 'Type your pickup address (building, street, area)'"
+                       x-model="$store.cart.contact.address" @input="onInput()" @focus="onFocus()" @keydown="keydown($event)"
+                       role="combobox" aria-autocomplete="list" aria-controls="tvFitPickupList" :aria-expanded="suggestions.length > 0"
+                       :aria-activedescendant="active > -1 ? 'tvFitPickupOpt' + active : null"
+                       class="{{ field_input }} !pl-10" :class="missing('pickup') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('pickup')">
+              </div>
+              <ul id="tvFitPickupList" role="listbox" x-show="suggestions.length" x-cloak aria-label="Address suggestions"
+                    class="mx-0 mb-0 mt-[6px] list-none overflow-hidden rounded-[12px] border border-line bg-white p-1 shadow-[0_14px_30px_-20px_rgba(30,15,60,0.45)]">
+                  <template x-for="s in suggestions" :key="s.i">
+                    <li :id="'tvFitPickupOpt' + s.i" role="option" :aria-selected="active === s.i">
+                      <button type="button" @mousedown.prevent @click="choose(s)" @mouseenter="active = s.i"
+                              class="flex w-full cursor-pointer items-start gap-[10px] rounded-[9px] border-0 px-3 py-[9px] text-left"
+                              :class="active === s.i ? 'bg-[#F5F0FF]' : 'bg-transparent'">
+                        <svg class="mt-[2px] shrink-0 text-[#8A93A6]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        <span class="min-w-0"><span class="block truncate text-[13px] font-bold text-ink" x-text="s.main"></span>
+                          <span class="block truncate text-[11.5px] text-muted" x-text="s.sub"></span></span>
+                      </button>
+                    </li>
+                  </template>
+                  <li aria-hidden="true" class="px-3 pb-1 pt-[2px] text-right text-[10px] text-[#9AA3B2]">powered by Google</li>
+                </ul>
+            </div>
+
+            <!-- Preferred Date -->
+            <div x-show="mode !== 'shipping'" class="min-w-0">
+              <label class="{{ field_label }}" for="tvFitDate">Preferred Date{{ fit_req|safe }}</label>
+              <div class="relative">
+                <select id="tvFitDate" x-model="$store.cart.contact.date" @change="$store.cart.stepError = ''; $store.cart.contact.slot = ''"
+                        :disabled="!chosenPartner || !dates.length"
+                        class="{{ fit_select }}" :class="missing('date') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('date')">
+                  <option value="" x-text="loading ? 'Loading…' : !chosenPartner ? 'Select a location first' : dates.length ? 'Select a Date' : 'No dates available'"></option>
+                  <template x-for="d in dates" :key="d.value">
+                    <option :value="d.value" :selected="d.value === $store.cart.contact.date" x-text="d.label"></option>
+                  </template>
+                </select>
+                {{ fit_chev|safe }}
+              </div>
+            </div>
+
+            <!-- Time -->
+            <div x-show="mode !== 'shipping'" class="min-w-0">
+              <label class="{{ field_label }}" for="tvFitSlot">Time{{ fit_req|safe }}</label>
+              <div class="relative">
+                <select id="tvFitSlot" x-model="$store.cart.contact.slot" @change="$store.cart.stepError = ''" :disabled="!daySlots.length"
+                        class="{{ fit_select }}" :class="missing('slot') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('slot')">
+                  <option value="" x-text="loading ? 'Loading…' : !$store.cart.contact.date ? 'Select a date first' : 'Select Time Slot'"></option>
+                  <template x-for="t in daySlots" :key="t">
+                    <option :value="t" :selected="t === $store.cart.contact.slot" x-text="t"></option>
+                  </template>
+                </select>
+                {{ fit_chev|safe }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Messages under the row -->
+          <div x-show="mode !== 'shipping' && failed && !loading" class="mt-3 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted">
+            <span>Couldn't load service locations.</span>
+            <button type="button" @click="load()" class="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-extrabold text-brand-500 hover:underline">Try again</button>
+          </div>
+          <div x-show="mode !== 'shipping' && loaded && !loading && !hasAny" class="mt-3 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted">
+            <span x-text="mode === 'van' ? 'No mobile vans are listed yet.' : 'No fitting outlets are listed yet.'"></span>
+            <a :href="'https://wa.me/' + (window.WA || '').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent('Hi TyresVision, I need help with tyre fitting for my order.')"
+               target="_blank" rel="noopener" class="font-extrabold text-brand-500 no-underline hover:underline">Ask us on WhatsApp</a>
+          </div>
+          <p x-show="chosenPartner && chosenPartner.address" class="mb-0 mt-3 flex items-start gap-[6px] text-[12px] leading-[1.45] text-muted">
+            <svg class="mt-[2px] shrink-0 text-brand-500" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span><span class="font-bold text-body" x-text="chosenPartner && chosenPartner.name"></span><span x-text="chosenPartner ? ' - ' + chosenPartner.address : ''"></span><span x-show="chosenPartner && hours(chosenPartner)" x-text="chosenPartner ? ' · ' + hours(chosenPartner) : ''"></span><b x-show="chosenPartner && Number(chosenPartner.fee) > 0" class="text-brand-500" x-text="chosenPartner ? ' · + AED ' + $store.cart.fmt(Number(chosenPartner.fee)) : ''"></b></span>
+          </p>
+          <p x-show="mode === 'shipping'" class="mb-0 mt-3 flex items-start gap-[6px] text-[12px] leading-[1.45] text-muted">
+            <svg class="mt-[2px] shrink-0 text-brand-500" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            <span>Free delivery to your door anywhere in the UAE within 24–48 hours. Fitting, balancing and valve replacement are not included.</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Step 3: Contact — checkout sections: Contact Information, Customer Details, Vehicle Information,
+           Payment Method and the Shipping Method chosen on the Fitting step -->
+      {% set co_card = 'overflow-hidden rounded-[12px] border border-line bg-white' %}
+      {% set co_head = 'm-0 bg-ink px-4 py-[10px] text-[14px] font-extrabold text-white' %}
+      {% set co_body = 'flex flex-col gap-3 px-4 pb-4 pt-3' %}
+      {% set co_gap = 'gap-4' %}
+      {% if page %}
+        {% set co_card = 'min-w-0 overflow-hidden rounded-[16px] border border-[#E6E0F2] bg-white shadow-[0_12px_26px_-22px_rgba(75,35,123,0.55)]' %}
+        {% set co_head = 'm-0 bg-[linear-gradient(120deg,#7C3AED_0%,#5B21B6_55%,#4B237B_100%)] px-5 py-[11px] text-[15px] font-extrabold tracking-[-0.005em] text-white' %}
+        {% set co_body = 'flex flex-col gap-[14px] px-5 pb-5 pt-4' %}
+        {% set co_gap = 'gap-5' %}
+      {% endif %}
+      {# Page, wide screens: two columns (contact + delivery details | vehicle, delivery method, payment), so the
+         step fits the screen without scrolling. In the drawer the column wrappers are not rendered. #}
+      {% set co_layout = 'flex flex-col ' ~ co_gap %}
+      {% if page %}{% set co_layout = 'grid grid-cols-1 items-start gap-5 min-[1480px]:grid-cols-2 min-[1480px]:gap-x-6' %}{% endif %}
+      {% set co_col = 'flex min-w-0 flex-col gap-5' %}
+      {% set req = '<span class="ml-0.5 text-[#DC2626]" aria-hidden="true">*</span>' %}
+      {% macro co_input(id, label, field, type='text', autocomplete='off', placeholder='', required=True, hint='', icon='') -%}
+        <div class="min-w-0">
+          <label class="{{ field_label }}" for="{{ id }}">{{ label }}{% if required %}{{ req|safe }}{% endif %}</label>
+          {% if page and icon %}<div class="relative">{{ ci.ico(icon, 'pointer-events-none absolute left-[14px] top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-[#8A93A6]') }}{% endif %}
+          <input id="{{ id }}" type="{{ type }}" autocomplete="{{ autocomplete }}" placeholder="{{ placeholder }}" x-model="$store.cart.contact.{{ field }}"
+                 class="{{ field_input }}{{ ' !pl-10' if page and icon }}" :class="$store.cart.fieldError('{{ field }}') ? 'border-[#DC2626]' : '{{ field_border }}'"
+                 :aria-invalid="!!$store.cart.fieldError('{{ field }}')"{% if required %} aria-required="true"{% endif %}>
+          {% if page and icon %}</div>{% endif %}
+          {% if hint %}<p class="mb-0 mt-1 text-[11.5px] text-muted" x-show="!$store.cart.fieldError('{{ field }}')">{{ hint }}</p>{% endif %}
+          <p x-show="$store.cart.fieldError('{{ field }}')" x-text="$store.cart.fieldError('{{ field }}')" class="{{ field_err }}"></p>
+        </div>
+      {%- endmacro %}
+      <section x-show="$store.cart.items.length && $store.cart.step === 3" class="{{ co_layout }} py-0">
+
+        {% set ac_input = field_input ~ ' ' ~ field_border %}
+        {% set ac_link = 'cursor-pointer border-0 bg-transparent p-0 font-bold text-brand-500 underline-offset-2 hover:underline' %}
+        {% set ac_btn = 'flex h-10 w-full cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-4 text-[13px] font-extrabold uppercase tracking-[0.4px] text-white disabled:cursor-wait disabled:opacity-70' %}
+        {% set google_btn %}
+          <a :href="$store.cart.googleUrl" x-show="$store.cart.googleEnabled"
+             class="inline-flex h-10 w-max items-center gap-[10px] rounded-full border border-[#CBD5E1] bg-white px-4 text-[13px] font-bold text-ink no-underline [transition:all_0.2s_ease] hover:border-[#94A3B8] hover:bg-[#F8FAFC]">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            Sign in with Google
+          </a>
+        {% endset %}
+        {% if page %}<div class="{{ co_col }}">{% endif %}
+        <div class="{{ co_card }}" x-data="tvAccount">
+          <h3 class="{{ co_head }}">Contact Information</h3>
+          <div class="{{ co_body }}">
+            <p x-show="$store.cart.accountError" x-text="$store.cart.accountError" role="alert" class="{{ field_err }} !mt-0"></p>
+
+            <!-- Signed in -->
+            <div x-show="$store.cart.customer" class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#d8b4fe] bg-soft px-3 py-[10px] text-[13px]">
+              <span class="min-w-0 text-body">Signed in as <b class="text-ink" x-text="$store.cart.customer && ([$store.cart.customer.first_name, $store.cart.customer.last_name].filter(Boolean).join(' ') || $store.cart.customer.email)"></b>
+                <span class="block text-[12px] text-muted [overflow-wrap:anywhere]" x-text="$store.cart.customer && $store.cart.customer.email"></span></span>
+              <button type="button" class="{{ ac_link }} text-[12.5px]" @click="$store.cart.signOut()">Sign out</button>
+            </div>
+
+            <!-- Guest: checkout email, or one of the account forms -->
+            <template x-if="!$store.cart.customer && !mode">
+              <div class="flex flex-col gap-3">
+                {% set regular_shopper %}
+                <p class="m-0 {{ 'text-[14px]' if page else 'text-[13px]' }} text-body">Regular shopper?
+                  <button type="button" class="{{ ac_link }}" @click="open('signin')">Sign in</button> or
+                  <button type="button" class="{{ ac_link }}" @click="open('register')">Create an Account</button></p>
+                {% endset %}
+                {% if page %}{{ regular_shopper }}{% endif %}
+                {{ co_input('tvCoEmail', 'Email address', 'email', type='email', autocomplete='email', placeholder='name@example.com', hint="We'll send your order confirmation here.", icon='mail') }}
+                {% if not page %}{{ regular_shopper }}{% endif %}
+                {{ google_btn }}
+              </div>
+            </template>
+            <div x-show="$store.cart.customer">
+              {{ co_input('tvCoEmailIn', 'Email address', 'email', type='email', autocomplete='email', hint="We'll send your order confirmation here.", icon='mail') }}
+            </div>
+
+            <form x-show="!$store.cart.customer && mode === 'signin'" class="flex flex-col gap-3" @submit.prevent="signIn()" novalidate>
+              <p class="m-0 text-[14px] font-extrabold text-ink">Sign in</p>
+              <div><label class="{{ field_label }}" for="tvAcEmail">Email address</label>
+                <input id="tvAcEmail" type="email" autocomplete="email" x-model="email" class="{{ ac_input }}"></div>
+              <div><label class="{{ field_label }}" for="tvAcPw">Password</label>
+                <input id="tvAcPw" type="password" autocomplete="current-password" x-model="password" class="{{ ac_input }}"></div>
+              <p x-show="error" x-text="error" role="alert" class="{{ field_err }} !mt-0"></p>
+              <button type="submit" class="{{ ac_btn }}" :disabled="busy" x-text="busy ? 'Signing in…' : 'Sign in'"></button>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                <button type="button" class="{{ ac_link }}" @click="open('forgot')">Forgot password?</button>
+                <span class="text-body">New here? <button type="button" class="{{ ac_link }}" @click="open('register')">Create an Account</button></span>
+              </div>
+              {{ google_btn }}
+              <button type="button" class="{{ ac_link }} self-start text-[12.5px] !text-muted" @click="close()">Continue as guest</button>
+            </form>
+
+            <form x-show="!$store.cart.customer && mode === 'register'" class="flex flex-col gap-3" @submit.prevent="register()" novalidate>
+              <p class="m-0 text-[14px] font-extrabold text-ink">Create an Account</p>
+              <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+                <div><label class="{{ field_label }}" for="tvAcFirst">First Name</label>
+                  <input id="tvAcFirst" type="text" autocomplete="given-name" x-model="firstName" class="{{ ac_input }}"></div>
+                <div><label class="{{ field_label }}" for="tvAcLast">Last Name</label>
+                  <input id="tvAcLast" type="text" autocomplete="family-name" x-model="lastName" class="{{ ac_input }}"></div>
+              </div>
+              <div><label class="{{ field_label }}" for="tvAcEmail2">Email address</label>
+                <input id="tvAcEmail2" type="email" autocomplete="email" x-model="email" class="{{ ac_input }}"></div>
+              <div><label class="{{ field_label }}" for="tvAcPw2">Password</label>
+                <input id="tvAcPw2" type="password" autocomplete="new-password" x-model="password" class="{{ ac_input }}">
+                <p class="mb-0 mt-1 text-[11.5px] text-muted">At least 8 characters, with letters and a number.</p></div>
+              <p x-show="error" x-text="error" role="alert" class="{{ field_err }} !mt-0"></p>
+              <button type="submit" class="{{ ac_btn }}" :disabled="busy" x-text="busy ? 'Creating account…' : 'Create account'"></button>
+              <p class="m-0 text-[12.5px] text-body">Already have an account? <button type="button" class="{{ ac_link }}" @click="open('signin')">Sign in</button></p>
+              {{ google_btn }}
+              <button type="button" class="{{ ac_link }} self-start text-[12.5px] !text-muted" @click="close()">Continue as guest</button>
+            </form>
+
+            <form x-show="!$store.cart.customer && mode === 'forgot'" class="flex flex-col gap-3" @submit.prevent="forgot()" novalidate>
+              <p class="m-0 text-[14px] font-extrabold text-ink">Reset your password</p>
+              <p class="m-0 text-[12.5px] text-muted">Enter your account email and we'll send you a link to choose a new password.</p>
+              <div><label class="{{ field_label }}" for="tvAcEmail3">Email address</label>
+                <input id="tvAcEmail3" type="email" autocomplete="email" x-model="email" class="{{ ac_input }}"></div>
+              <p x-show="error" x-text="error" role="alert" class="{{ field_err }} !mt-0"></p>
+              <p x-show="info" x-text="info" role="status" class="m-0 rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-[8px] text-[12.5px] font-semibold text-[#15803D]"></p>
+              <button type="submit" class="{{ ac_btn }}" :disabled="busy" x-text="busy ? 'Sending…' : 'Send reset link'"></button>
+              <button type="button" class="{{ ac_link }} self-start text-[12.5px]" @click="open('signin')">Back to sign in</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="{{ co_card }}">
+          <h3 class="{{ co_head }}">{% if page %}Address Information{% else %}Customer Details{% endif %}</h3>
+          <div class="{{ co_body }}">
+            {% if page %}
+            {% set co_select = field_input ~ ' cursor-pointer appearance-none pr-9' %}
+            {% set co_chev = '<svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' %}
+            {# Full Name: one field, split into contact.firstName / lastName (both required by the order API) #}
+            <div class="min-w-0" x-data="{ full: '' }"
+                 x-init="full = [$store.cart.contact.firstName, $store.cart.contact.lastName].filter(Boolean).join(' ')"
+                 x-effect="const j = [$store.cart.contact.firstName, $store.cart.contact.lastName].filter(Boolean).join(' '); if (document.activeElement !== $refs.fullName && j !== full.trim().replace(/\s+/g, ' ')) full = j">
+              <label class="{{ field_label }}" for="tvCoFullName">Full Name{{ req|safe }}</label>
+              <div class="relative">
+                {{ ci.ico('user', 'pointer-events-none absolute left-[14px] top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-[#8A93A6]') }}
+                <input id="tvCoFullName" x-ref="fullName" type="text" autocomplete="name" placeholder="First and last name" x-model="full"
+                       @input="$store.cart.setFullName(full)" aria-required="true"
+                       class="{{ field_input }} !pl-10" :class="($store.cart.fieldError('firstName') || $store.cart.fieldError('lastName')) ? 'border-[#DC2626]' : '{{ field_border }}'"
+                       :aria-invalid="!!($store.cart.fieldError('firstName') || $store.cart.fieldError('lastName'))">
+              </div>
+              <p x-show="$store.cart.fieldError('firstName') || $store.cart.fieldError('lastName')" class="{{ field_err }}"
+                 x-text="$store.cart.fieldError('firstName') ? 'Enter your full name.' : 'Enter your first and last name.'"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoCountry">Country{{ req|safe }}</label>
+                <div class="relative">
+                  <select id="tvCoCountry" class="{{ co_select }} {{ field_border }}" aria-describedby="tvCoCountryNote">
+                    <option value="AE" selected>United Arab Emirates</option>
+                  </select>
+                  {{ co_chev|safe }}
+                </div>
+                <span id="tvCoCountryNote" class="sr-only">We deliver within the UAE only.</span>
+              </div>
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoCity">City{{ req|safe }}</label>
+                <div class="relative">
+                  <select id="tvCoCity" x-model="$store.cart.contact.city" class="{{ co_select }}" aria-required="true"
+                          x-effect="$nextTick(() => { $el.value = $store.cart.contact.city })"
+                          :class="$store.cart.fieldError('city') ? 'border-[#DC2626]' : '{{ field_border }}'">
+                    <option value="">Select City</option>
+                    <template x-for="c in $store.cart.cities" :key="c"><option :value="c" x-text="c"></option></template>
+                  </select>
+                  {{ co_chev|safe }}
+                </div>
+                <p x-show="$store.cart.fieldError('city')" x-text="$store.cart.fieldError('city')" class="{{ field_err }}"></p>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label class="{{ field_label }}" for="tvCoPhone">Phone Number{{ req|safe }}</label>
+              <div class="relative">
+                {{ ci.ico('phone', 'pointer-events-none absolute left-[14px] top-1/2 h-[16px] w-[16px] -translate-y-1/2 text-[#8A93A6]') }}
+                <input id="tvCoPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" x-model="$store.cart.contact.phone"
+                       class="{{ field_input }} !pl-10" aria-required="true" :class="$store.cart.fieldError('phone') ? 'border-[#DC2626]' : '{{ field_border }}'"
+                       :aria-invalid="!!$store.cart.fieldError('phone')">
+              </div>
+              <p x-show="!$store.cart.fieldError('phone')" class="mb-0 mt-1 text-[11.5px] text-muted">For delivery questions.</p>
+              <p x-show="$store.cart.fieldError('phone')" class="{{ field_err }}">Enter a UAE mobile number, e.g. 05XXXXXXXX.</p>
+            </div>
+            {% else %}
+            <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+              {{ co_input('tvCoFirst', 'First Name', 'firstName', autocomplete='given-name', placeholder=('John' if page else ''), icon='user') }}
+              {{ co_input('tvCoLast', 'Last Name', 'lastName', autocomplete='family-name', placeholder=('Doe' if page else ''), icon='user') }}
+            </div>
+            <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoPhone">Phone Number{{ req|safe }}</label>
+                <div class="{{ phone_shell }}"
+                     :class="$store.cart.fieldError('phone') ? 'border-[#DC2626]' : '{{ field_border }}'">
+                  <span class="{{ phone_prefix }}">
+                    <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#00732F"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#000"/><rect width="5" height="12" fill="#FF0000"/></svg>
+                    +971
+                  </span>
+                  <input id="tvCoPhone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="5XXXXXXXX" x-model="$store.cart.contact.phone"
+                         class="min-w-0 flex-1 border-0 bg-transparent px-3 text-[13px] text-ink [outline:none]{{ ' placeholder:text-[#9AA3B5]' if page }}" aria-required="true"
+                         :aria-invalid="!!$store.cart.fieldError('phone')">
+                </div>
+                <p x-show="!$store.cart.fieldError('phone')" class="mb-0 mt-1 text-[11.5px] text-muted">For delivery questions.</p>
+                <p x-show="$store.cart.fieldError('phone')" x-text="$store.cart.fieldError('phone')" class="{{ field_err }}"></p>
+              </div>
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoCity">City{{ req|safe }}</label>
+                <select id="tvCoCity" x-model="$store.cart.contact.city" class="{{ field_input }}" aria-required="true"
+                        x-effect="$nextTick(() => { $el.value = $store.cart.contact.city })"
+                        :class="$store.cart.fieldError('city') ? 'border-[#DC2626]' : '{{ field_border }}'">
+                  <option value="">Select City</option>
+                  <template x-for="c in $store.cart.cities" :key="c"><option :value="c" x-text="c"></option></template>
+                </select>
+                <p x-show="$store.cart.fieldError('city')" x-text="$store.cart.fieldError('city')" class="{{ field_err }}"></p>
+              </div>
+            </div>
+            {% endif %}
+
+            <div x-show="$store.cart.needsAddress">
+              <label class="{{ field_label }}" for="tvCoAddress"><span x-text="$store.cart.fitting && $store.cart.fitting.mode === 'van' ? 'Where should the van come?' : 'Delivery address'"></span>{{ req|safe }}</label>
+              <textarea id="tvCoAddress" rows="2" autocomplete="street-address" placeholder="Building / villa, street, area" x-model="$store.cart.contact.address"
+                        class="{{ field_input }} h-auto py-[10px] leading-[1.45]" :class="$store.cart.fieldError('address') ? 'border-[#DC2626]' : '{{ field_border }}'"></textarea>
+              <p x-show="$store.cart.fieldError('address')" x-text="$store.cart.fieldError('address')" class="{{ field_err }}"></p>
+            </div>
+
+            <label class="flex cursor-pointer items-center gap-[10px] text-[13px] font-bold text-ink">
+              <input type="checkbox" x-model="$store.cart.contact.company" class="h-[18px] w-[18px] cursor-pointer accent-[#4B237B]">
+              Company Details <span class="font-medium text-muted">(Optional)</span>
+            </label>
+            <div x-show="$store.cart.contact.company" class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+              {{ co_input('tvCoCompany', 'Company Name', 'companyName', autocomplete='organization', icon='building') }}
+              {{ co_input('tvCoTrn', 'TRN', 'trn', placeholder='15 digits', required=False) }}
+            </div>
+          </div>
+        </div>
+        {% if page %}</div>{% endif %}
+
+        {% if page %}<div class="{{ co_col }}">{% endif %}
+        <div x-data="tvVehicle" class="{{ co_card }}">
+          <h3 class="{{ co_head }}">Vehicle Information</h3>
+          <div class="{{ co_body }}">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoPlate">Vehicle Plate</label>
+                <input id="tvCoPlate" type="text" placeholder="e.g. Dubai A 12345" x-model="$store.cart.contact.plate" class="{{ field_input }} {{ field_border }}">
+              </div>
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoMake">Make</label>
+                {% if page %}<div class="relative">{% endif %}<select id="tvCoMake" class="{{ field_input }}{{ ' cursor-pointer appearance-none pr-9' if page }} {{ field_border }}" @change="pickMake($event.target.value)"
+                        x-effect="makes.length; $nextTick(() => { $el.value = $store.cart.contact.makeSlug })">
+                  <option value="" x-text="makes.length ? 'Select Make' : 'Loading…'"></option>
+                  <template x-for="m in makes" :key="m.slug"><option :value="m.slug" x-text="m.name"></option></template>
+                </select>{% if page %}{{ co_chev|safe }}</div>{% endif %}
+              </div>
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoModel">Model</label>
+                {% if page %}<div class="relative">{% endif %}<select id="tvCoModel" class="{{ field_input }}{{ ' cursor-pointer appearance-none pr-9' if page }} {{ field_border }}" @change="pickModel($event.target.value)" :disabled="!models.length"
+                        x-effect="models.length; $nextTick(() => { $el.value = $store.cart.contact.modelSlug })">
+                  <option value="" x-text="loading === 'models' ? 'Loading…' : 'Select Model'"></option>
+                  <template x-for="m in models" :key="m.slug"><option :value="m.slug" x-text="m.name"></option></template>
+                </select>{% if page %}{{ co_chev|safe }}</div>{% endif %}
+              </div>
+              <div class="min-w-0">
+                <label class="{{ field_label }}" for="tvCoYear">Year</label>
+                {% if page %}<div class="relative">{% endif %}<select id="tvCoYear" class="{{ field_input }}{{ ' cursor-pointer appearance-none pr-9' if page }} {{ field_border }}" x-model="$store.cart.contact.year" :disabled="!years.length"
+                        x-effect="years.length; $nextTick(() => { $el.value = $store.cart.contact.year })">
+                  <option value="" x-text="loading === 'years' ? 'Loading…' : 'Select Year'"></option>
+                  <template x-for="y in years" :key="y.slug"><option :value="y.name" x-text="y.name"></option></template>
+                </select>{% if page %}{{ co_chev|safe }}</div>{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% if page %}
+        {# Shipping Methods: what was chosen on the Fitting step #}
+        <div class="{{ co_card }}">
+          <h3 class="{{ co_head }}">Shipping Methods</h3>
+          <div class="flex items-start justify-between gap-3 px-5 pb-4 pt-3 text-[13.5px] leading-[1.6] text-body">
+            <div class="min-w-0">
+              <p class="m-0">You have selected <b class="text-ink" x-text="$store.cart.shippingTitle"></b><b x-show="$store.cart.shippingFee > 0" class="text-brand-500" x-text="' (+ AED ' + $store.cart.fmt($store.cart.shippingFee) + ')'"></b></p>
+              <p x-show="$store.cart.needsSchedule" class="m-0 flex flex-wrap gap-x-5 text-[12.5px]">
+                <span>Date : <span class="font-semibold text-ink" x-text="$store.cart.fmtDate($store.cart.contact.date)"></span></span>
+                <span>Time : <span class="font-semibold text-ink" x-text="$store.cart.contact.slot"></span></span>
+              </p>
+              <p x-show="!$store.cart.needsSchedule" class="m-0 text-[12.5px]">Delivered to your address within 24–48 hours.</p>
+            </div>
+            <button type="button" @click="$store.cart.goStep(2)" class="mt-[2px] shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-extrabold text-brand-500 hover:underline">Change</button>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="{{ co_card }}">
+          <h3 class="{{ co_head }}">Payment Method</h3>
+          <div class="{{ pay_list }}" role="radiogroup" aria-label="Payment method">
+            <template x-for="m in $store.cart.paymentMethods" :key="m.id">
+              <label class="{{ pay_item }}"{% if page %} :class="$store.cart.contact.payment === m.id ? 'border-brand-500 bg-soft shadow-[0_10px_22px_-16px_rgba(124,58,237,0.8)]' : 'border-[#E4E7EF] bg-white hover:border-[#C9B5F2]'"{% endif %}>
+                <input type="radio" name="tvPayment" :value="m.id" x-model="$store.cart.contact.payment" class="h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#4B237B]">
+                <span class="min-w-0 flex-1 {{ 'text-[12.5px] leading-[1.3]' if page else 'text-[13px]' }} font-semibold text-ink"><span x-text="m.label"></span>
+                  <span x-show="m.fee > 0" class="block text-[11.5px] font-medium text-muted" x-text="'+ AED ' + $store.cart.fmt(m.fee) + ' ' + (m.fee_label || 'COD fee')"></span></span>
+                <img x-show="m.logo" :src="m.logo" :alt="m.label" class="h-[22px] max-w-[70px] shrink-0 object-contain">
+                <span x-show="!m.logo && m.badge === 'card'" class="shrink-0 rounded-md bg-[#1A1F71] px-2 py-[3px] text-[11px] font-black italic tracking-[0.02em] text-white">CARD</span>
+                <span x-show="!m.logo && m.badge === 'tabby'" class="shrink-0 rounded-md bg-[#3EEDBF] px-2 py-[3px] text-[12px] font-black text-black">tabby</span>
+                <span x-show="!m.logo && m.badge === 'tamara'" class="shrink-0 rounded-md bg-[linear-gradient(90deg,#FFC9A8_0%,#FFB3C7_50%,#D6B7FF_100%)] px-2 py-[3px] text-[12px] font-black text-black">tamara</span>
+              </label>
+            </template>
+            <p x-show="!$store.cart.paymentsLoaded" class="{{ pay_full }} m-0 px-2 py-[10px] text-[12.5px] font-semibold text-muted">Loading payment methods…</p>
+            <p x-show="$store.cart.paymentsLoaded && !$store.cart.paymentMethods.length" class="{{ pay_full }} m-0 px-2 py-[10px] text-[12.5px] font-semibold text-[#B45309]">No payment method is available for this order. Please contact us on WhatsApp.</p>
+            <p x-show="$store.cart.paymentMethod && $store.cart.paymentMethod.instructions" x-text="$store.cart.paymentMethod && $store.cart.paymentMethod.instructions"
+               class="{{ pay_full }} mx-2 mb-1 mt-1 rounded-[10px] bg-soft px-3 py-2 text-[12px] text-body"></p>
+            {# Tabby (Description type: PromoCard widget / text) and Tamara (cart widget) under the chosen method #}
+            <template x-if="$store.cart.paymentMethod && ['tabby', 'tamara'].includes($store.cart.paymentMethod.id)">
+              <div class="{{ pay_full }} mx-2 mb-1 mt-1">
+                <div x-show="($store.cart.paymentMethod.id === 'tabby' && $store.cart.paymentMethod.description === 'promocard') || ($store.cart.paymentMethod.id === 'tamara' && $store.cart.paymentMethod.widget)"
+                     x-effect="$store.cart.payWidget($el, $store.cart.paymentMethod)" class="min-h-[20px]"></div>
+                <p x-show="$store.cart.paymentMethod.note && !($store.cart.paymentMethod.id === 'tabby' && $store.cart.paymentMethod.description === 'promocard') && !($store.cart.paymentMethod.id === 'tamara' && $store.cart.paymentMethod.widget)"
+                   x-text="$store.cart.paymentMethod.note" class="m-0 rounded-[10px] bg-soft px-3 py-2 text-[12px] font-semibold text-body"></p>
+              </div>
+            </template>
+            <p x-show="$store.cart.fieldError('payment')" x-text="$store.cart.fieldError('payment')" class="{{ field_err }} {{ pay_full }} px-2"></p>
+          </div>
+        </div>
+
+        {% if page %}
+        <p class="m-0 -mt-2 flex items-center justify-center gap-2 rounded-[12px] bg-soft px-3 py-[9px] text-[12px] font-semibold text-body">
+          {{ ci.ico('shield', 'h-4 w-4 shrink-0 text-brand-500') }}Your payment information is secure and encrypted{{ ci.ico('lock', 'h-[13px] w-[13px] shrink-0 text-brand-500') }}
+        </p>
+        </div>
+        {% else %}
+        <div class="{{ co_card }}">
+          <h3 class="{{ co_head }}">Shipping Method</h3>
+          <div class="px-4 py-3 text-[13px] leading-[1.6] text-body">
+            <p class="m-0">You have selected <b class="text-ink" x-text="$store.cart.shippingTitle"></b></p>
+            <template x-if="$store.cart.needsSchedule">
+              <div>
+                <p class="m-0">Date : <span class="font-semibold text-ink" x-text="$store.cart.fmtDate($store.cart.contact.date)"></span></p>
+                <p class="m-0">Time : <span class="font-semibold text-ink" x-text="$store.cart.contact.slot"></span></p>
+              </div>
+            </template>
+            <p x-show="!$store.cart.needsSchedule" class="m-0">Delivered to your address within 24–48 hours.</p>
+            <button type="button" @click="$store.cart.goStep(2)" class="mt-1 cursor-pointer border-0 bg-transparent p-0 text-[13px] font-bold text-brand-500 underline underline-offset-2 hover:text-brand-600">Change store / delivery slot</button>
+          </div>
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- Step 4: Confirm -->
+      <section x-show="$store.cart.items.length && $store.cart.step === 4" class="{{ 'grid grid-cols-1 items-start gap-3 min-[1480px]:grid-cols-2' if page else 'flex flex-col gap-3' }} py-0">
+        <div class="{{ 'col-span-full' if page }}">
+          <h3 class="{{ step_title }}">Review your order</h3>
+          <p class="{{ step_sub }} !mb-0">Check everything before you place the order.</p>
+        </div>
+
+        <div class="{{ review_card }}">
+          <div class="{{ review_head }}"><h4 class="{{ review_h }}">Tyres</h4>{% if not page %}<button type="button" class="{{ edit_btn }}" @click="$store.cart.goStep(1)">Edit</button>{% endif %}</div>
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            <template x-for="item in $store.cart.items" :key="item.key">
+              <li class="flex items-start justify-between gap-3 text-[13px]">
+                <span class="min-w-0">
+                  <span class="block font-bold leading-tight text-ink" x-text="item.name"></span>
+                  <span class="text-[12px] text-muted" x-text="[item.size, item.qty + ' × ' + $store.cart.fmt(item.price)].filter(Boolean).join(' · ')"></span>
+                </span>
+                <span class="flex shrink-0 items-baseline gap-1 font-extrabold text-ink"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.linePrice(item))"></span></span>
+              </li>
+            </template>
+          </ul>
+        </div>
+
+        <div class="{{ review_card }}">
+          <div class="{{ review_head }}"><h4 class="{{ review_h }}">Shipping Method</h4><button type="button" class="{{ edit_btn }}" @click="$store.cart.goStep(2)">Edit</button></div>
+          <p class="m-0 text-[13px] font-bold text-ink" x-text="$store.cart.shippingTitle"></p>
+          <template x-if="$store.cart.needsSchedule">
+            <div class="mt-1 text-[12.5px] leading-[1.5] text-body">
+              <p x-show="$store.cart.fitting.address" class="m-0 text-muted" x-text="$store.cart.fitting.address"></p>
+              <p class="m-0 mt-1 font-semibold" x-text="$store.cart.fmtDate($store.cart.contact.date) + ', ' + $store.cart.contact.slot"></p>
+            </div>
+          </template>
+        </div>
+
+        <div class="{{ review_card }}">
+          <div class="{{ review_head }}"><h4 class="{{ review_h }}">Customer &amp; vehicle</h4><button type="button" class="{{ edit_btn }}" @click="$store.cart.goStep(3)">Edit</button></div>
+          <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-[6px] text-[12.5px] [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-ink [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-muted">
+            <dt>Name</dt><dd x-text="$store.cart.fullName"></dd>
+            <dt>Email</dt><dd x-text="$store.cart.contact.email"></dd>
+            <dt>Phone</dt><dd x-text="'+971 ' + $store.cart.contact.phone"></dd>
+            <dt>City</dt><dd x-text="$store.cart.contact.city"></dd>
+            <template x-if="$store.cart.needsAddress"><dt>Address</dt></template>
+            <template x-if="$store.cart.needsAddress"><dd x-text="$store.cart.contact.address"></dd></template>
+            <template x-if="$store.cart.contact.company"><dt>Company</dt></template>
+            <template x-if="$store.cart.contact.company"><dd x-text="$store.cart.contact.companyName + ($store.cart.contact.trn ? ' (TRN ' + $store.cart.contact.trn + ')' : '')"></dd></template>
+            <template x-if="$store.cart.contact.make || $store.cart.contact.plate"><dt>Vehicle</dt></template>
+            <template x-if="$store.cart.contact.make || $store.cart.contact.plate"><dd x-text="[$store.cart.contact.make, $store.cart.contact.model, $store.cart.contact.year].filter(Boolean).join(' ') + ($store.cart.contact.plate ? ' (' + $store.cart.contact.plate + ')' : '')"></dd></template>
+            <dt>Payment</dt><dd x-text="$store.cart.paymentLabel"></dd>
+          </dl>
+        </div>
+
+        <div class="{{ 'col-span-full' if page }}">
+          <label class="{{ field_label }}" for="tvCoNotes">Order Comment <span class="font-medium text-muted">(optional)</span></label>
+          <textarea id="tvCoNotes" rows="3" placeholder="Anything we should know?" x-model="$store.cart.contact.notes"
+                    class="{{ field_input }} h-auto border-[#CBD5E1] py-[10px] leading-[1.45]"></textarea>
+        </div>
+      </section>
+
+      <div x-show="!$store.cart.items.length" class="flex flex-col items-center px-4 py-16 text-center">
+        <span class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-soft text-brand-500">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ cart_icon }}</svg>
+        </span>
+        <p class="mb-1 text-[1.05rem] font-extrabold text-ink">Your cart is empty</p>
+        <p class="mb-5 max-w-[30ch] text-[13.5px] text-muted">Add tyres from any product page or listing and they'll show up here.</p>
+        <a href="/tyres" @click="$store.cart.hide()" class="inline-flex h-[42px] items-center justify-center rounded-[10px] bg-brand-500 px-5 text-[13.5px] font-extrabold text-white no-underline [transition:all_0.2s_ease] hover:bg-brand-600">Browse tyres</a>
+      </div>
+{% if not page %}
+    </div>
+{% endif %}
+
+{% if not page %}
+    <!-- 3. Footer: totals + actions -->
+    <div x-show="$store.cart.items.length" class="flex shrink-0 flex-col gap-3 border-t-[1.5px] border-[#F1F5F9] bg-white px-6 pb-6 pt-4 max-[480px]:px-4">
+      <!-- Totals: Discount (only when an offer applies), Subtotal (excl. tax) = Grand Total / 1.05, VAT = Grand Total - Subtotal, Grand Total -->
+      <!-- Full breakdown on Cart and Confirm; just the Grand Total while filling in Fitting / Contact. -->
+      <div x-show="$store.cart.savings > 0 && ($store.cart.step === 1 || $store.cart.step === 4)" class="flex items-baseline justify-between gap-3 border-b border-dashed border-line pb-3 text-[13.5px] font-bold text-[#15803D]">
+        <span class="inline-flex min-w-0 items-center gap-[6px]">
+          <svg class="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
+          <span class="truncate">Discount<span x-show="$store.cart.discountLabels" x-text="' (' + $store.cart.discountLabels + ')'"></span></span>
+        </span>
+        <span class="flex shrink-0 items-baseline gap-1">&minus;<span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.savings)"></span></span>
+      </div>
+
+      <div x-show="$store.cart.step === 1 || $store.cart.step === 4" class="flex flex-col gap-[7px] border-b border-dashed border-line pb-3">
+        <div class="flex items-baseline justify-between text-[13.5px] font-semibold text-body">
+          <span>Subtotal <span class="font-medium text-muted">(excl. tax)</span></span>
+          <span class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.subtotalExTax)"></span></span>
+        </div>
+        <div class="flex items-baseline justify-between text-[13.5px] font-semibold text-body">
+          <span>VAT <span class="font-medium text-muted">(5%)</span></span>
+          <span class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.vatShown)"></span></span>
+        </div>
+      </div>
+
+      <div x-show="$store.cart.fitting && $store.cart.step >= 2" class="flex items-start justify-between gap-3 text-[13.5px] font-semibold text-body">
+        <span>Shipping Fee <span x-show="$store.cart.shippingFee > 0" class="font-medium text-muted">(incl. VAT)</span>
+          <span class="block text-[11.5px] font-medium text-muted" x-text="$store.cart.shippingFeeLabel"></span></span>
+        <span x-show="$store.cart.shippingFee > 0" class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.shippingFee)"></span></span><span x-show="!$store.cart.shippingFee" class="font-bold text-[#15803D]">Free</span>
+      </div>
+
+      <div x-show="$store.cart.fee > 0" class="flex items-baseline justify-between text-[13.5px] font-semibold text-body">
+        <span><span x-text="$store.cart.feeLabel"></span> <span class="font-medium text-muted">(excl. tax)</span></span>
+        <span class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.feeExTax)"></span></span>
+      </div>
+
+      <div class="flex items-baseline justify-between">
+        <span class="text-[15px] font-extrabold text-ink">Grand Total</span>
+        <span class="flex items-baseline gap-1 text-[1.4rem] font-black tracking-[-0.02em] text-ink">
+          <span class="[font-family:UAEDirham,sans-serif] relative top-px text-[1.15rem]">&#xe900;</span>
+          <strong x-text="$store.cart.fmt($store.cart.grandTotal)"></strong>
+        </span>
+      </div>
+      <p x-show="$store.cart.step === 1" class="m-0 flex items-center gap-[6px] text-[12px] font-semibold text-muted">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-[#7C3AED]" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Fully fitted price: VAT, fitting, balancing and disposal included.
+      </p>
+
+      <div x-show="$store.cart.notice" x-text="$store.cart.notice" role="status"
+           class="rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-[10px] text-[12.5px] font-semibold text-[#92400E]"></div>
+
+      <label x-show="$store.cart.step === 4" class="flex cursor-pointer items-start gap-[10px] text-[13px] text-body">
+        <input type="checkbox" x-model="$store.cart.contact.terms" @change="$store.cart.stepError = ''" class="mt-px h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#4B237B]">
+        <span>I have read and agree to the Terms &amp; Conditions</span>
+      </label>
+
+      <div x-show="$store.cart.stepError" role="alert" class="flex items-start gap-2 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-[10px] text-[12.5px] font-semibold text-[#B91C1C]">
+        <svg class="mt-px shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span x-text="$store.cart.stepError"></span>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" x-show="$store.cart.step > 1" @click="$store.cart.back()"
+                class="flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[10px] border-[1.5px] border-line bg-white px-4 text-[13.5px] font-extrabold text-ink [transition:all_0.2s_ease] hover:border-[#d8b4fe] hover:text-brand-500">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Back
+        </button>
+        <button type="button" @click="$store.cart.step === 4 ? $store.cart.checkout() : $store.cart.next()" :disabled="$store.cart.placing"
+                class="flex h-[46px] min-w-0 flex-1 cursor-pointer disabled:cursor-wait disabled:opacity-75 items-center justify-center gap-2 rounded-[10px] border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-5 text-[14px] font-extrabold tracking-[0.4px] text-white shadow-[0_4px_14px_rgba(108,43,217,0.3)] [transition:all_0.2s_ease] hover:bg-[linear-gradient(135deg,#7C3AED_0%,#5B21B6_100%)]">
+          <span class="truncate uppercase" x-text="$store.cart.placing ? 'Placing order…' : [$store.cart.usePage ? 'Checkout' : 'Continue to fitting', 'Continue to contact', 'Review order', 'Place order'][$store.cart.step - 1]"></span>
+          <svg x-show="$store.cart.step < 4" class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+      <button type="button" x-show="$store.cart.step === 1" @click="$store.cart.hide()" class="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-bold text-brand-500 underline-offset-2 hover:underline">Continue shopping</button>
+    </div>
+{% endif %}

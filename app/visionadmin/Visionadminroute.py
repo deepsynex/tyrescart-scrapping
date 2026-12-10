@@ -524,6 +524,37 @@ def register_visionadmin_routes(app):
             section='klever_settings'
         )
 
+    @app.route('/visionadmin/settings/checkout', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_checkout_settings():
+        # Klever Settings > Checkout Config (checkout in the cart drawer or on the full /checkout page).
+        return render_template(
+            'visionadmin/checkout_settings.html',
+            page='checkout_config',
+            section='klever_settings'
+        )
+
+    @app.route('/visionadmin/settings/payments', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_payment_settings():
+        # Klever Settings > Payment Gateways: every gateway's config from one schema (layout only
+        # until the payment gateway config table is created).
+        from services.payment_gateway_schema import schema
+        return render_template(
+            'visionadmin/payment_settings.html',
+            page='payment_config',
+            section='klever_settings',
+            gateways=schema()
+        )
+
+    @app.route('/visionadmin/sales/orders', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_sales_orders():
+        # Sales > Orders: storefront orders (services/orders.py); data from /visionadmin/api/orders.
+        from services.orders import STATUSES, STATUS_LABELS
+        return render_template('visionadmin/orders.html', page='sales_orders', section='sales',
+                               statuses=[(s, STATUS_LABELS[s]) for s in STATUSES])
+
     @app.route('/visionadmin/settings/product-sync', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_auto_sync_settings():

@@ -133,6 +133,16 @@
         </button>
         <button 
           type="button" 
+          @click="setTab('featured')" 
+          :class="currentTab === 'featured' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+          class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer inline-flex items-center gap-1"
+          title="Starred products appear in the home page Popular Tyres section"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>Featured (<span x-text="counts.featured || 0"></span>)</span>
+        </button>
+        <button 
+          type="button" 
           @click="setTab('trash')" 
           :class="currentTab === 'trash' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
           class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer"
@@ -560,6 +570,9 @@
             <th class="p-4 w-10 text-center">
               <input type="checkbox" @change="toggleSelectAll($event)" :checked="isAllSelected()" class="w-4 h-4 rounded-sm border-slate-300 text-[#4B237B] focus:ring-[#4B237B]" />
             </th>
+            <th class="py-4 px-1 w-8 text-center" title="Featured: shown in the home page Popular Tyres section">
+              <svg class="w-3.5 h-3.5 inline-block text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </th>
             <th class="py-4 px-3 cursor-pointer select-none hover:text-slate-700" @click="toggleSort('display_name')">
               <span class="inline-flex items-center gap-1">
                 Product
@@ -601,6 +614,17 @@
               <!-- Row Checkbox -->
               <td class="p-4 text-center">
                 <input type="checkbox" :value="p.id" x-model="selectedIds" class="w-4 h-4 rounded-sm border-slate-300 text-[#4B237B] focus:ring-[#4B237B]" />
+              </td>
+
+              <!-- Featured star (home page Popular Tyres) -->
+              <td class="py-3 px-1 text-center">
+                <button type="button" x-show="currentTab !== 'trash'" @click="toggleFeatured(p)"
+                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg transition hover:bg-amber-50 cursor-pointer"
+                        :class="Number(p.is_featured) ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'"
+                        :title="Number(p.is_featured) ? 'Featured on the home page. Click to remove' : 'Feature on the home page (Popular Tyres)'"
+                        :aria-pressed="Number(p.is_featured) ? 'true' : 'false'">
+                  <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" :fill="Number(p.is_featured) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
               </td>
 
               <!-- Product (Image + Title) -->

@@ -23,6 +23,7 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
       '#tvProductEnquiryBackdrop.is-open',
       '#tvContactDrawerPanel.is-open',
       '#tvContactDrawerBackdrop.is-open',
+      '#tvCartPanel[aria-hidden="false"]',
       '#tv-overview-panel.is-open',
       '#tv-overview-backdrop.is-open',
       '#mobileNavDrawer.open',
@@ -72,6 +73,9 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
     document.documentElement.classList.add('tv-scroll-locked');
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = scrollbarWidth + 'px';
+      // Fixed elements (e.g. the floating WhatsApp button) sit against the viewport, not the
+      // padded body, so client.css moves them in by this width to keep them from shifting.
+      document.documentElement.style.setProperty('--tv-sbw', scrollbarWidth + 'px');
     }
   }
 
@@ -89,6 +93,7 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
         document.body.classList.remove('tv-modal-active');
         document.body.classList.remove('modal-open');
         document.body.style.paddingRight = '';
+        document.documentElement.style.removeProperty('--tv-sbw');
         if (_lockedScrollY >= 0) {
           var restoreY = _lockedScrollY;
           _lockedScrollY = -1;
@@ -1213,26 +1218,111 @@ function tvGetCountryFlagCode(countryName) {
   return '';
 }
 
+// Tailwind class strings for the product card (mirrors the c_* vars in templates/Client/ProductListing.html)
+const TVC = {
+  "card": "tv-product-card group/card bg-white border border-slate-300 rounded-[18px] overflow-hidden flex flex-col justify-between relative shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 min-w-0 p-0 cursor-default [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] hover:!border-brand-500",
+  "ribbon": "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden",
+  "ribbon_text": "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
+  "head": "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]",
+  "brand_wrap": "inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85] hover:scale-[1.03]",
+  "brand_img": "tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block",
+  "brand_fb": "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]",
+  "badge_wrap": "inline-flex items-center",
+  "badge": "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#EA580C] data-[category=budget]:border-[#C2410C] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#16A34A] data-[category=quality]:border-[#15803D] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white",
+  "img_area": "relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent",
+  "qv_btn": "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-[#FAF5FF] hover:scale-110 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]",
+  "img_link": "w-full h-full flex items-center justify-center no-underline bg-transparent",
+  "tyre_box": "w-full h-full flex items-center justify-center bg-transparent",
+  "img": "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block",
+  "oem": "absolute right-[-7px] bottom-[53px] z-[8] px-2 h-[6.425rem] overflow-y-auto overflow-x-hidden content-end [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d8e9f3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-500",
+  "oem_img": "max-h-[1.65rem] max-w-[1.55rem] mt-[0.45rem] min-[640px]:max-h-[1.75rem] min-[640px]:max-w-[1.738rem]",
+  "tti": "tyre-type-icons absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col cursor-pointer",
+  "warranty": "tv-card-warranty-badge absolute right-[-16px] bottom-0 z-[2] inline-flex items-center gap-[5px] pt-[5px] pr-2 pb-[6px] pl-[9px] rounded-l-[20px] rounded-r-none bg-[linear-gradient(135deg,#5B21B6_0%,#4b237b_100%)] text-white text-[11px] font-bold tracking-[0.03em] leading-none whitespace-nowrap shadow-[0_4px_12px_-3px_rgba(91,33,182,0.45)] pointer-events-none uppercase max-[640px]:right-[-14px]",
+  "bottom": "min-w-0 pt-4 px-[10px] pb-[10px] max-[640px]:pt-[14px] max-[640px]:pb-3",
+  "info": "flex flex-col min-w-0 mb-1",
+  "pat_row": "flex items-center justify-between gap-2 mb-[6px] min-h-[24px]",
+  "pat_link": "group/pl no-underline text-inherit block min-w-0 flex-1",
+  "pat": "tv-card-pattern text-[17px] font-bold text-ink leading-[1.28] m-0 overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:text-brand-500 group-hover/pl:text-brand-500",
+  "origin_wrap": "inline-flex justify-end items-center gap-2 min-h-[20px] mb-0 shrink-0",
+  "meta": "inline-flex items-center gap-1 whitespace-nowrap shrink-0 leading-none",
+  "meta_img": "h-[18px] w-auto block object-contain",
+  "origin": "tv-card-origin-row inline-flex items-center gap-1 text-[11.5px] font-semibold text-slate-500 uppercase tracking-[0.02em] mb-0",
+  "flag": "w-[26px] h-[19px] object-cover rounded-[3px] border border-line shrink-0",
+  "size_row": "flex items-center justify-between mb-[6px]",
+  "spec": "tv-card-spec-text text-[14.5px] font-semibold text-[#4a5c73] tracking-[-0.01em] leading-[1.2]",
+  "year": "tv-card-year-meta inline-flex items-center gap-1 text-[13px] font-semibold text-[#4a5c73]",
+  "year_svg": "text-[#4a5c73] shrink-0",
+  "binfo": "flex items-center justify-between",
+  "fitted": "inline-flex items-center gap-1 text-[#4a5c73] font-semibold text-[12px]",
+  "fitted_btn": "tv-fitted-info-btn inline-flex items-center cursor-pointer ml-[2px] text-slate-400 [transition:color_0.15s_ease]",
+  "par": "flex items-center justify-between pt-[7px]",
+  "pleft": "flex flex-col min-w-0 flex-1",
+  "pline": "flex items-baseline gap-1 leading-none",
+  "cur_ref": "[font-family:UAEDirham,sans-serif] relative text-[22px] font-black text-ink top-px",
+  "price": "tv-card-price-num text-[24px] font-bold text-[#051f38] tracking-[-0.01em] leading-none max-[1500px]:text-[22px]",
+  "per": "text-[15px] font-medium text-[#4a5c73] ml-[2px]",
+  "set4": "text-[15px] font-medium text-[#051f38] mt-[3px] [word-spacing:2px] whitespace-nowrap overflow-hidden text-ellipsis max-[1500px]:text-[14px]",
+  "cur_set": "[font-family:UAEDirham,sans-serif] relative top-px",
+  "actions": "!inline-flex items-center gap-[7px] shrink-0",
+  "wa": "tv-btn-card-wa inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center gap-[7px] rounded-lg bg-[#25D366] text-white border-none text-[13px] font-bold cursor-pointer [transition:all_0.25s_ease-in-out] whitespace-nowrap shrink-0 no-underline shadow-[0_2px_6px_rgba(37,211,102,0.28)] max-[1600px]:text-[12px] hover:bg-[#1eb956] hover:-translate-y-px hover:shadow-[0_4px_12px_rgba(37,211,102,0.4)]",
+  "wa_svg": "w-[18px] h-[18px] fill-white shrink-0",
+  "contact": "inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg bg-brand-500 text-white shadow-[0_2px_6px_rgba(75,35,123,0.25)] border-none cursor-pointer no-underline [transition:all_0.2s_ease] shrink-0 gap-0 whitespace-nowrap hover:bg-[#6D28D9] hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(109,40,217,0.35)] active:translate-y-0",
+  "contact_svg": "m-0 w-[18px] h-[18px] block shrink-0 text-white stroke-white",
+  "cart": "inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg border-none bg-ink text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-[#1c0b30]",
+  "sg_card": "tv-product-card tv-staggered-combined-card group/card [grid-column:span_2] flex flex-col justify-between relative min-w-0 cursor-default !p-0 overflow-hidden bg-white border-[1.5px] border-solid border-line rounded-2xl shadow-[0_4px_16px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 max-[640px]:[grid-column:span_1] hover:!border-brand-500",
+  "sg_body": "flex items-stretch w-full pt-3 px-[14px] pb-[10px] bg-white max-[520px]:flex-col max-[520px]:p-[10px]",
+  "sg_side": "flex-[1_1_50%] min-w-0 flex flex-col relative py-1 px-2",
+  "sg_div": "w-px bg-slate-100 my-[6px] mx-0 shrink-0 max-[520px]:w-full max-[520px]:h-px max-[520px]:my-3",
+  "sg_head": "flex items-center justify-between min-h-[28px] mb-1 w-full",
+  "sg_brand_img": "tv-card-brand-img max-h-[38px] max-w-[100px] w-auto h-auto object-contain block",
+  "sg_img_area": "relative w-full h-[185px] flex flex-col items-center justify-center mt-1 mx-0 mb-[10px] bg-transparent",
+  "sg_tyre_box": "w-[140px] h-[140px] flex items-center justify-center bg-transparent relative",
+  "sg_img": "tv-product-img max-h-[130px] max-w-[130px] w-auto h-auto object-contain bg-transparent block",
+  "sg_tti": "tyre-type-icons absolute right-0 bottom-6 z-[2] inline-flex text-center flex-col items-center cursor-pointer",
+  "sg_warranty": "tv-card-warranty-badge absolute right-0 bottom-0 z-[2] inline-flex items-center gap-[5px] py-1 px-2 rounded-xl bg-[linear-gradient(135deg,#5B21B6_0%,#4B237B_100%)] text-white text-[10.5px] font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_8px_rgba(75,35,123,0.35)] pointer-events-none uppercase",
+  "sg_bottom": "flex flex-col flex-1 min-w-0 p-0",
+  "sg_pat_row": "flex items-center justify-between gap-[6px] mb-[5px] min-h-[22px]",
+  "sg_pat": "tv-card-pattern text-[16px] font-bold text-ink leading-[1.25] m-0 overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:!text-brand-500 group-hover/pl:!text-brand-500",
+  "sg_meta": "inline-flex items-center gap-1 whitespace-nowrap",
+  "sg_size_row": "flex items-center justify-between mb-[5px]",
+  "sg_spec": "tv-card-spec-text text-[13.5px] font-semibold text-[#4a5c73] tracking-[-0.01em] leading-[1.2]",
+  "sg_year": "tv-card-year-meta inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4a5c73]",
+  "sg_binfo": "flex items-center justify-between text-[12px] mb-2 pb-[6px] border-b border-b-slate-100",
+  "sg_fitted": "inline-flex items-center gap-1 font-semibold text-[#E02424] text-[12px]",
+  "sg_pleft": "flex flex-col min-w-0 flex-1 mt-auto",
+  "sg_pline": "flex items-baseline gap-[3px] leading-none",
+  "sg_price": "tv-card-price-num text-[22px] font-extrabold text-[#051f38] tracking-[-0.01em] leading-none",
+  "sg_per": "text-[13.5px] font-medium text-muted ml-[2px]",
+  "sg_set2": "text-[13px] font-medium text-[#051f38] mt-[3px] [word-spacing:2px] whitespace-nowrap overflow-hidden text-ellipsis",
+  "sg_cur": "[font-family:UAEDirham,sans-serif] relative",
+  "sg_bar": "flex w-full mt-auto border-t border-t-line rounded-b-2xl overflow-hidden",
+  "sg_set4": "tv-staggered-set4-block flex-[1_1_50%] bg-black text-white flex items-center justify-center gap-[6px] py-[13px] px-[14px] text-[0.88rem] font-extrabold tracking-[0.02em] max-[480px]:py-3 max-[480px]:px-[6px] max-[480px]:text-[0.78rem] max-[480px]:gap-1",
+  "sg_set4_strong": "text-[1.05rem] text-white max-[480px]:text-[0.92rem]",
+  "sg_contact": "tv-staggered-contact-btn flex-[1_1_50%] w-auto min-w-0 max-w-none h-auto min-h-[44px] bg-brand-500 text-white flex items-center justify-center gap-2 py-[13px] px-[14px] text-[0.88rem] font-bold leading-[1.2] border-none rounded-none cursor-pointer no-underline [transition:all_0.2s_ease] hover:bg-[#5B21B6] hover:shadow-[inset_0_0_12px_rgba(255,255,255,0.15)] max-[480px]:py-3 max-[480px]:px-[6px] max-[480px]:text-[0.8rem] max-[480px]:gap-[5px]",
+  "sg_contact_span": "inline visible w-auto h-auto text-[0.88rem] leading-[inherit] text-white max-[480px]:text-[0.8rem]",
+  "sg_contact_svg": "block w-4 h-4 m-0 shrink-0 text-white max-[480px]:w-[14px] max-[480px]:h-[14px]"
+};
+
 function tvCardOriginHTML(originName, isRunflat, isEv) {
   var safeName = escapeHtml(originName);
   var code = tvGetCountryFlagCode(originName);
   var inner = '';
   if (code) {
-    inner = '<img src="https://flags.restcountries.com/v5/w640/' + code + '.png" alt="' + safeName + '" class="tv-card-origin-flag" loading="lazy" onerror="this.closest(\'.tv-card-origin-row\').querySelector(\'.tv-card-origin-fallback-text\').style.display=\'inline\';this.style.display=\'none\';">'
-      + '<span class="tv-card-origin-fallback-text" style="display:none;">' + safeName + '</span>';
+    inner = '<img src="https://flags.restcountries.com/v5/w640/' + code + '.png" alt="' + safeName + '" class="' + TVC.flag + '" loading="lazy" onerror="this.closest(\'.tv-card-origin-row\').querySelector(\'.tv-card-origin-fallback-text\').style.display=\'inline\';this.style.display=\'none\';">'
+      + '<span class="tv-card-origin-fallback-text hidden">' + safeName + '</span>';
   } else {
     inner = '<span>' + safeName + '</span>';
   }
   var evBadge = isEv
-    ? '<span class="tv-meta-item tv-meta-ev" title="Technology: Electric Vehicle Compatible (EV)"><span><img src="/static/assets/images/ev/ev-icon.webp" alt="EV Tyre" class="tv-card-ev-icon"></span></span>'
+    ? '<span class="' + TVC.meta + '" title="Technology: Electric Vehicle Compatible (EV)"><span><img src="/static/assets/images/ev/ev-icon.webp" alt="EV Tyre" class="' + TVC.meta_img + '"></span></span>'
     : '';
   var rfBadge = isRunflat
-    ? '<span class="tv-meta-item tv-meta-runflat" title="Technology: Run Flat"><span><img src="/static/assets/images/run-flat.svg" alt="Runflat"></span></span>'
+    ? '<span class="' + TVC.meta + '" title="Technology: Run Flat"><span><img src="/static/assets/images/run-flat.svg" alt="Runflat" class="' + TVC.meta_img + '"></span></span>'
     : '';
-  return '<div class="tv-card-origin-row-wrap">'
+  return '<div class="' + TVC.origin_wrap + '">'
     + evBadge
     + rfBadge
-    + '<span class="tv-card-origin-row" title="Origin: ' + safeName + '">' + inner + '</span>'
+    + '<span class="' + TVC.origin + '" title="Origin: ' + safeName + '">' + inner + '</span>'
     + '</div>';
 }
 
@@ -1240,8 +1330,8 @@ function tvCardCategoryBadgeHTML(categoryName) {
   if (!categoryName) return '';
   var safeName = escapeHtml(categoryName);
   var catLower = String(categoryName).toLowerCase().trim();
-  return '<div class="tv-card-badge-wrap">'
-    + '<span class="tv-card-badge tv-badge-category tv-category-' + catLower + '" data-category="' + catLower + '">'
+  return '<div class="' + TVC.badge_wrap + '">'
+    + '<span class="' + TVC.badge + '" data-category="' + catLower + '">'
     + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>'
     + '<span>' + safeName + '</span>'
     + '</span></div>';
@@ -1252,74 +1342,75 @@ function renderSkeletons(count) {
   if (!container) return;
   const num = count || window.PER_PAGE || 16;
   
+  const sk = 'bg-[linear-gradient(90deg,#edf2f7_0%,#e2e8f0_40%,#eaf0f7_50%,#e2e8f0_60%,#edf2f7_100%)] bg-[length:200%_100%] [animation:tvSkeletonShimmer_1.5s_ease-in-out_infinite]';
   let html = '';
   for (let i = 0; i < num; i++) {
     html += `
-      <div class="tv-product-card tv-card-skeleton" aria-hidden="true">
+      <div class="tv-product-card tv-card-skeleton pointer-events-none border border-line rounded-2xl bg-white min-h-[280px] flex flex-col justify-between overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.03)] relative min-w-0 p-0 cursor-default" aria-hidden="true">
         <!-- 1. Top Header Bar: Brand Logo Left & Top Rated Badge Right -->
-        <div class="tv-card-header-bar">
-          <div class="tv-skeleton-box" style="width: 82px; height: 26px; border-radius: 6px;"></div>
+        <div class="${TVC.head}">
+          <div class="${sk} w-[82px] h-[26px] rounded-md"></div>
         </div>
 
         <!-- 2. Centered Tyre Image Area -->
-        <div class="tv-card-img-area">
-          <div class="tv-btn-quickview" style="pointer-events: none; border-color: transparent; background: transparent;">
-            <div class="tv-skeleton-box" style="width: 100%; height: 100%; border-radius: 50%;"></div>
+        <div class="${TVC.img_area}">
+          <div class="absolute top-0 right-0 w-7 h-7 rounded-full border border-transparent bg-transparent backdrop-blur-[4px] flex items-center justify-center text-muted z-[5] p-0 shadow-none pointer-events-none">
+            <div class="${sk} w-full h-full rounded-full"></div>
           </div>
 
-          <div class="tv-card-img-link" style="display: flex; align-items: center; justify-content: center;">
-            <div class="tv-skeleton-box tv-skeleton-tyre"></div>
+          <div class="${TVC.img_link}">
+            <div class="${sk}"></div>
           </div>
 
-          <div class="car-brand-logos" style="opacity: 0.35;">
-            <div class="tv-skeleton-box" style="width: 18px; height: 18px; border-radius: 50%; margin-bottom: 4px;"></div>
-            <div class="tv-skeleton-box" style="width: 18px; height: 18px; border-radius: 50%;"></div>
+          <div class="${TVC.oem} opacity-[0.35]">
+            <div class="${sk} w-[18px] h-[18px] rounded-full mb-1"></div>
+            <div class="${sk} w-[18px] h-[18px] rounded-full"></div>
           </div>
 
-          <div class="tyre-type-icons" style="opacity: 0.35;">
-            <div class="tv-skeleton-box" style="width: 32px; height: 12px; border-radius: 3px;"></div>
+          <div class="absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col opacity-[0.35]">
+            <div class="${sk} w-8 h-3 rounded-[3px]"></div>
           </div>
 
-          <span class="tv-card-warranty-badge" style="background: transparent !important; box-shadow: none !important; padding: 0 !important; border: none !important;">
-            <div class="tv-skeleton-box" style="width: 104px; height: 22px; border-radius: 20px 0 0 20px;"></div>
+          <span class="absolute right-[-16px] bottom-0 z-[2] inline-flex items-center gap-[5px] p-0 rounded-l-[20px] rounded-r-none bg-transparent text-white text-[11px] font-bold tracking-[0.03em] leading-none whitespace-nowrap shadow-none pointer-events-none uppercase max-[640px]:right-[-14px]">
+            <div class="${sk} w-[104px] h-[22px] rounded-l-[20px] rounded-r-none"></div>
           </span>
         </div>
 
         <!-- 3. Bottom Detail Wrapper -->
-        <div class="product-bottom-detail">
-          <div class="tv-card-info-block">
+        <div class="${TVC.bottom}">
+          <div class="${TVC.info}">
             <!-- Row 1: Pattern Title (Left) & Origin/Runflat (Right) -->
-            <div class="tv-card-pattern-row" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
-              <div class="tv-skeleton-box" style="width: 58%; height: 20px; border-radius: 6px;"></div>
-              <div class="tv-skeleton-box" style="width: 50px; height: 18px; border-radius: 4px;"></div>
+            <div class="${TVC.pat_row}">
+              <div class="${sk} w-[58%] h-5 rounded-md"></div>
+              <div class="${sk} w-[50px] h-[18px] rounded"></div>
             </div>
 
             <!-- Row 3: Size Row: Size (Left) & Year (Right) -->
-            <div class="tv-card-size-row" style="margin-bottom: 6px;">
-              <div class="tv-skeleton-box" style="width: 110px; height: 16px; border-radius: 4px;"></div>
-              <div class="tv-skeleton-box" style="width: 48px; height: 16px; border-radius: 4px;"></div>
+            <div class="${TVC.size_row}">
+              <div class="${sk} w-[110px] h-4 rounded"></div>
+              <div class="${sk} w-12 h-4 rounded"></div>
             </div>
           </div>
 
           <!-- Bottom Info Strip: Fitted Included -->
-          <div class="tv-card-bottom-info">
-            <div class="tv-fitted-status">
-              <div class="tv-skeleton-box" style="width: 105px; height: 16px; border-radius: 4px;"></div>
+          <div class="${TVC.binfo}">
+            <div class="${TVC.fitted}">
+              <div class="${sk} w-[105px] h-4 rounded"></div>
             </div>
           </div>
 
           <!-- Price & Add to Cart Row -->
-          <div class="tv-card-price-action-row">
-            <div class="tv-card-pricing-left">
-              <div class="tv-card-main-price-line">
-                <div class="tv-skeleton-box" style="width: 88px; height: 24px; border-radius: 6px; margin-bottom: 4px;"></div>
+          <div class="${TVC.par}">
+            <div class="${TVC.pleft}">
+              <div class="${TVC.pline}">
+                <div class="${sk} w-[88px] h-6 rounded-md mb-1"></div>
               </div>
-              <div class="tv-card-set4-line">
-                <div class="tv-skeleton-box" style="width: 115px; height: 13px; border-radius: 4px;"></div>
+              <div class="${TVC.set4}">
+                <div class="${sk} w-[115px] h-[13px] rounded"></div>
               </div>
             </div>
 
-            <div class="tv-skeleton-box" style="width: 115px; height: 38px; border-radius: 8px;"></div>
+            <div class="${sk} w-[115px] h-[38px] rounded-lg"></div>
           </div>
         </div>
       </div>
@@ -1402,30 +1493,30 @@ function createStaggeredCombinedCardHTML(p) {
     const isEv = Boolean(item.is_ev || item.ev_rated === 1 || (item.ev_text && item.ev_text.toLowerCase() === 'ev'));
 
     const brandImgHTML = item.brand_logo
-      ? `<img src="${escapeHtml(item.brand_logo)}" alt="${bName}" class="tv-card-brand-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-         <span class="tv-card-brand-fallback" style="display:none;">${bName}</span>`
-      : `<span class="tv-card-brand-fallback">${bName}</span>`;
+      ? `<img src="${escapeHtml(item.brand_logo)}" alt="${bName}" class="${TVC.sg_brand_img}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+         <span class="${TVC.brand_fb} hidden">${bName}</span>`
+      : `<span class="${TVC.brand_fb}">${bName}</span>`;
 
     const carSvg = `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47.747 16.977" class="w-[1.75rem] h-[0.625rem]">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47.747 16.977" class="w-[2.25rem] h-[1rem]">
         <g transform="translate(0)">
           <path d="M-122.615,146.25a14.294,14.294,0,0,0,.9,1.807,1.609,1.609,0,0,0,.935.518c1.073.245,2.161.424,3.313.642a4.4,4.4,0,0,1,2.574-3.96,4.107,4.107,0,0,1,2.686-.294,4.432,4.432,0,0,1,3.413,4.935l21.435.432a4.315,4.315,0,0,1,1.162-4.224,4.061,4.061,0,0,1,3.118-1.236,4.36,4.36,0,0,1,4.163,5.139c.687-.113,1.356-.194,2.011-.338,1.472-.323,1.693-.616,1.987-2.158a5.746,5.746,0,0,0-.342-2.547,2.327,2.327,0,0,0-1.6-1.7,39.349,39.349,0,0,0-7.593-2.017,16.658,16.658,0,0,1-3.88-1.389c-1.793-.78-3.566-1.607-5.351-2.407a21.266,21.266,0,0,0-9.744-1.617,33.618,33.618,0,0,0-11.928,2.885,20.127,20.127,0,0,1-5.156,1.381c-1.089.153-1.255.357-1.256,1.444,0,.358-.012.716,0,1.073a2.047,2.047,0,0,1-.454,1.677,2.842,2.842,0,0,0-.391.931Zm30.034-4.853a.274.274,0,0,1-.12.014c-2.485-.069-4.97-.144-7.455-.2-.27-.007-.33-.139-.381-.359-.23-.982-.476-1.96-.714-2.939-.071-.291-.135-.584-.222-.962,3.475.284,6.78.76,9.465,2.868Zm-9.58-.407a.745.745,0,0,1-.153.049c-2.3-.068-4.594-.135-6.89-.218a.451.451,0,0,1-.317-.243,1.572,1.572,0,0,1,.174-1.881,8.174,8.174,0,0,0,.455-.7.938.938,0,0,1,.418-.325,17.885,17.885,0,0,1,5.381-.687.411.411,0,0,1,.315.232C-102.558,138.468-102.363,139.723-102.161,140.989Zm-11.361-.195a1.036,1.036,0,0,1,.612-1.247c.563-.291,1.137-.561,1.714-.823.506-.23,1.022-.436,1.534-.653-.557.9-1.154,1.725-1.762,2.543a.451.451,0,0,1-.3.172C-112.325,140.8-112.928,140.794-113.522,140.794Z" transform="translate(122.615 -135.806)" fill="currentColor"/>
         </g>
       </svg>`;
 
     return `
-      <div class="tv-staggered-side tv-staggered-${sideKey}">
+      <div class="tv-staggered-side tv-staggered-${sideKey} ${TVC.sg_side}">
         <!-- 1. Top Header Bar: Brand Logo (Left) & Category Badge (Right) -->
-        <div class="tv-card-header-bar">
-          <a href="/tyres/brands/${bSlug}" class="tv-card-brand-wrap" title="View ${bName} brand page" onclick="event.stopPropagation();">
+        <div class="${TVC.sg_head}">
+          <a href="/tyres/brands/${bSlug}" class="${TVC.brand_wrap}" title="View ${bName} brand page" onclick="event.stopPropagation();">
             ${brandImgHTML}
           </a>
           ${tvCardCategoryBadgeHTML(itemCategory)}
         </div>
 
         <!-- 2. Centered Tyre Image Area -->
-        <div class="tv-card-img-area">
-          <button class="tv-btn-quickview" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view"
+        <div class="${TVC.sg_img_area}">
+          <button class="${TVC.qv_btn}" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view"
                   data-slug="${itemSlug}" data-image="${itemImg}" data-title="${itemFullTitle}"
                   data-price="${itemPrice}" data-set2-price="${itemSet2}"
                   data-size="${escapeHtml(itemSize)}" data-year="${escapeHtml(itemYear)}" data-warranty="${escapeHtml(itemWarranty)}">
@@ -1435,35 +1526,35 @@ function createStaggeredCombinedCardHTML(p) {
             </svg>
           </button>
 
-          <a href="/tyres/${itemSlug}" class="tv-card-img-link" title="${itemPattern}">
-            <div class="tv-card-tyre-box">
-              <img src="${itemImg}" alt="${itemPattern}" class="tv-product-img" loading="lazy">
+          <a href="/tyres/${itemSlug}" class="${TVC.img_link}" title="${itemPattern}">
+            <div class="${TVC.sg_tyre_box}">
+              <img src="${itemImg}" alt="${itemPattern}" class="${TVC.sg_img}" loading="lazy">
             </div>
           </a>
 
-          <div class="tyre-type-icons" onclick="event.stopPropagation(); openTyreVehicleModal(this);" style="cursor: pointer;" title="View Compatible Vehicles">
+          <div class="${TVC.sg_tti}" onclick="event.stopPropagation(); openTyreVehicleModal(this);" title="View Compatible Vehicles">
             <span>${carSvg}</span>
           </div>
 
-          <span class="tv-card-warranty-badge">
+          <span class="${TVC.sg_warranty}">
             <span>${itemWarranty}</span>
           </span>
         </div>
 
         <!-- 3. Product Info Block & Bottom Details -->
-        <div class="product-bottom-detail">
-          <div class="tv-card-info-block">
-            <div class="tv-card-pattern-row">
-              <a href="/tyres/${itemSlug}" class="tv-card-pattern-link" title="${itemPattern}">
-                <h3 class="tv-card-pattern">${itemPattern}</h3>
+        <div class="${TVC.sg_bottom}">
+          <div class="${TVC.info}">
+            <div class="${TVC.sg_pat_row}">
+              <a href="/tyres/${itemSlug}" class="${TVC.pat_link}" title="${itemPattern}">
+                <h3 class="${TVC.sg_pat}">${itemPattern}</h3>
               </a>
               ${tvCardOriginHTML(itemOrigin, isRunflat, isEv)}
             </div>
 
-            <div class="tv-card-size-row">
-              <span class="tv-card-spec-text">${itemSize}</span>
-              <span class="tv-card-year-meta" title="Manufacturing Year">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="${TVC.sg_size_row}">
+              <span class="${TVC.sg_spec}">${itemSize}</span>
+              <span class="${TVC.sg_year}" title="Manufacturing Year">
+                <svg class="${TVC.year_svg}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="16" y1="2" x2="16" y2="6"></line>
                   <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -1474,29 +1565,29 @@ function createStaggeredCombinedCardHTML(p) {
             </div>
           </div>
 
-          <div class="tv-card-bottom-info">
+          <div class="${TVC.sg_binfo}">
             
 
-            <div class="tv-fitted-status onclick="event.stopPropagation(); openFittedPriceModal(event);" role="button" tabindex="0" title="View fitted details"">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="${TVC.sg_fitted} onclick="event.stopPropagation(); openFittedPriceModal(event);" role="button" tabindex="0" title="View fitted details"">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" class="shrink-0" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
                 <line x1="7" y1="7" x2="7.01" y2="7"></line>
               </svg>
               <span>Fitted Included</span>
-              <span class="tv-fitted-info-btn">
-                <svg class="w-[0.713rem] md:w-[0.813rem] h-auto" width="13" height="13" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 32a224 224 0 1 1 0 448 224 224 0 1 1 0-448zm0 480A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM208 352c-8.8 0-16 7.2-16 16s7.2 16 16 16h96c8.8 0 16-7.2 16-16s-7.2-16-16-16H272V240c0-8.8-7.2-16-16-16H216c-8.8 0-16 7.2-16 16s7.2 16 16 16h24v96H208zm48-168a24 24 0 1 0 0-48 24 24 0 1 0 0 48z"></path></svg>
+              <span class="${TVC.fitted_btn}">
+                <svg class="w-[0.713rem] md:w-[0.813rem] h-auto fill-[#000000a1] shrink-0" width="13" height="13" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 32a224 224 0 1 1 0 448 224 224 0 1 1 0-448zm0 480A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM208 352c-8.8 0-16 7.2-16 16s7.2 16 16 16h96c8.8 0 16-7.2 16-16s-7.2-16-16-16H272V240c0-8.8-7.2-16-16-16H216c-8.8 0-16 7.2-16 16s7.2 16 16 16h24v96H208zm48-168a24 24 0 1 0 0-48 24 24 0 1 0 0 48z"></path></svg>
               </span>
             </div>
           </div>
 
-          <div class="tv-card-pricing-left">
-            <div class="tv-card-main-price-line">
-              <span class="currency-dirham tv-ref-curr">&#xe900;</span>
-              <strong class="tv-card-price-num">${itemDisplayPrice}</strong>
-              <span class="tv-card-per-tyre">/tyre</span>
+          <div class="${TVC.sg_pleft}">
+            <div class="${TVC.sg_pline}">
+              <span class="${TVC.cur_ref}">&#xe900;</span>
+              <strong class="${TVC.sg_price}">${itemDisplayPrice}</strong>
+              <span class="${TVC.sg_per}">/tyre</span>
             </div>
-            <div class="tv-card-set4-line">
-              Set of 2 &bull; <span class="currency-dirham">&#xe900;</span> ${itemDisplaySet2}
+            <div class="${TVC.sg_set2}">
+              Set of 2 &bull; <span class="${TVC.sg_cur}">&#xe900;</span> ${itemDisplaySet2}
             </div>
           </div>
         </div>
@@ -1508,7 +1599,7 @@ function createStaggeredCombinedCardHTML(p) {
   const rearColHTML = renderSideHTML(rear, 'rear', '2025');
 
   return `
-    <div class="tv-product-card tv-staggered-combined-card"
+    <div class="${TVC.sg_card}"
          data-slug="${slug}"
          data-brand="${cardBrandSlug}"
          data-brand-name="${brandName}"
@@ -1521,33 +1612,33 @@ function createStaggeredCombinedCardHTML(p) {
          data-rear-price="${rearPrice}">
 
       <!-- Dual Tyres Top Container -->
-      <div class="tv-staggered-dual-body">
+      <div class="${TVC.sg_body}">
         ${frontColHTML}
         <!-- CENTER VERTICAL DIVIDER -->
-        <div class="tv-staggered-dual-divider"></div>
+        <div class="${TVC.sg_div}"></div>
         ${rearColHTML}
       </div>
 
       <!-- BOTTOM ACTION BAR: SET OF 4 PRICE (Left) + CONTACT US (Right) -->
-      <div class="tv-staggered-bottom-bar">
-        <div class="tv-staggered-set4-block">
+      <div class="${TVC.sg_bar}">
+        <div class="${TVC.sg_set4}">
           <span>SET OF 4</span>
-          <span class="currency-dirham">&#xe900;</span>
-          <strong>${totPriceFormatted}</strong>
+          <span class="${TVC.sg_cur}">&#xe900;</span>
+          <strong class="${TVC.sg_set4_strong}">${totPriceFormatted}</strong>
         </div>
 
-        <button type="button" class="tv-staggered-contact-btn"
+        <button type="button" class="${TVC.sg_contact}"
                 data-product-name="Front Tyre: ${escapeHtml(front.brand_name || brandName)} ${escapeHtml(front.full_size_spec || '')} ${escapeHtml(front.pattern_name || patternTitle)} ${escapeHtml(front.year || '')} &amp; Rear Tyre: ${escapeHtml(rear.brand_name || brandName)} ${escapeHtml(rear.full_size_spec || '')} ${escapeHtml(rear.pattern_name || patternTitle)} ${escapeHtml(rear.year || '')}"
                 data-tyre-size="Front: ${escapeHtml(front.full_size_spec || '')} + Rear: ${escapeHtml(rear.full_size_spec || '')}"
                 data-brand="${brandName}"
                 data-price="${totPrice}"
                 onclick="event.stopPropagation(); openProductEnquiryDrawer(this);"
                 aria-label="Contact about ${displayName}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="${TVC.sg_contact_svg}">
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
             <polyline points="22,6 12,13 2,6"></polyline>
           </svg>
-          <span>Contact Us</span>
+          <span class="${TVC.sg_contact_span}">Contact Us</span>
         </button>
       </div>
 
@@ -1567,8 +1658,8 @@ function createProductCardHTML(p) {
     const ribbonClass = isArrival ? 'tv-ribbon-green' : '';
     offerBannerHTML = `
           <!-- 0. Top Offer Ribbon (Only when offer exists) -->
-          <div class="tv-card-offer-ribbon ${ribbonClass}">
-            <span class="tv-offer-ribbon-text">${escapeHtml(p.offer_banner)}</span>
+          <div class="${TVC.ribbon} ${ribbonClass}">
+            <span class="${TVC.ribbon_text}">${escapeHtml(p.offer_banner)}</span>
           </div>`;
   }
 
@@ -1580,10 +1671,10 @@ function createProductCardHTML(p) {
   let brandLogoHTML = '';
   if (p.brand_logo) {
     brandLogoHTML = `
-              <img src="${escapeHtml(p.brand_logo)}" alt="${brandName}" class="tv-card-brand-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-              <span class="tv-card-brand-fallback" style="display:none;">${brandName}</span>`;
+              <img src="${escapeHtml(p.brand_logo)}" alt="${brandName}" class="${TVC.brand_img}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+              <span class="${TVC.brand_fb} hidden">${brandName}</span>`;
   } else {
-    brandLogoHTML = `<span class="tv-card-brand-fallback">${brandName}</span>`;
+    brandLogoHTML = `<span class="${TVC.brand_fb}">${brandName}</span>`;
   }
 
   // Pattern / Model Name (Brand name removed)
@@ -1643,10 +1734,10 @@ function createProductCardHTML(p) {
 
   const sizeBlockHTML = `
               <!-- 3. Product Size -->
-              <div class="tv-card-size-row">
-                <span class="tv-card-spec-text">${sizeSpec}</span>
-                <span class="tv-card-year-meta" title="Manufacturing Year">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <div class="${TVC.size_row}">
+                <span class="${TVC.spec}">${sizeSpec}</span>
+                <span class="${TVC.year}" title="Manufacturing Year">
+                  <svg class="${TVC.year_svg}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="16" y1="2" x2="16" y2="6"></line>
                     <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -1661,23 +1752,23 @@ function createProductCardHTML(p) {
     const set2Val = p.set_of_2_price ? (typeof p.set_of_2_price === 'number' ? p.set_of_2_price : parseFloat(p.set_of_2_price)) : (priceVal * 2);
     const set2Formatted = (set2Val % 1 === 0) ? set2Val.toFixed(0) : set2Val.toFixed(2);
     pricingBlockHTML = `
-                <div class="tv-card-main-price-line">
-                  <span class="currency-dirham tv-ref-curr">&#xe900;</span>
-                  <strong class="tv-card-price-num">${displayPrice}</strong>
-                  <span class="tv-card-per-tyre">/tyre</span>
+                <div class="${TVC.pline}">
+                  <span class="${TVC.cur_ref}">&#xe900;</span>
+                  <strong class="${TVC.price}">${displayPrice}</strong>
+                  <span class="${TVC.per}">/tyre</span>
                 </div>
-                <div class="tv-card-set4-line">
-                  Set of 2: <span class="currency-dirham">&#xe900;</span> ${set2Formatted}
+                <div class="${TVC.set4}">
+                  Set of 2: <span class="${TVC.cur_set}">&#xe900;</span> ${set2Formatted}
                 </div>`;
   } else {
     pricingBlockHTML = `
-                <div class="tv-card-main-price-line">
-                  <span class="currency-dirham tv-ref-curr">&#xe900;</span>
-                  <strong class="tv-card-price-num">${displayPrice}</strong>
-                  <span class="tv-card-per-tyre">/tyre</span>
+                <div class="${TVC.pline}">
+                  <span class="${TVC.cur_ref}">&#xe900;</span>
+                  <strong class="${TVC.price}">${displayPrice}</strong>
+                  <span class="${TVC.per}">/tyre</span>
                 </div>
-                <div class="tv-card-set4-line">
-                  Set of 4 &bull; <span class="currency-dirham">&#xe900;</span> ${setOf4Formatted}
+                <div class="${TVC.set4}">
+                  Set of 4 &bull; <span class="${TVC.cur_set}">&#xe900;</span> ${setOf4Formatted}
                 </div>`;
   }
 
@@ -1687,7 +1778,7 @@ function createProductCardHTML(p) {
   const waTarget = (typeof WA !== 'undefined' && WA) || window.WA || (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || '971505069575';
 
   return `
-        <div class="tv-product-card ${hasOffer ? 'has-offer' : ''} ${isStaggered ? 'tv-staggered-card' : ''}"
+        <div class="${TVC.card} ${hasOffer ? 'has-offer' : ''} ${isStaggered ? 'tv-staggered-card' : ''}"
              data-slug="${slugVal}"
              onclick="handleProductCardClick(event, '${slugVal}')"
              data-brand="${cardBrandSlug}"
@@ -1727,27 +1818,27 @@ function createProductCardHTML(p) {
           ${offerBannerHTML}
 
           <!-- 1. Top Header Bar: Brand Logo (Left) & Category Badge (Right) -->
-          <div class="tv-card-header-bar">
-            <a href="/tyres/brands/${cardBrandSlug}" class="tv-card-brand-wrap" title="View ${brandName} brand page" onclick="event.stopPropagation();">
+          <div class="${TVC.head}">
+            <a href="/tyres/brands/${cardBrandSlug}" class="${TVC.brand_wrap}" title="View ${brandName} brand page" onclick="event.stopPropagation();">
               ${brandLogoHTML}
             </a>
             ${tvCardCategoryBadgeHTML(categoryVal)}
           </div>
 
           <!-- 2. Centered Tyre Image (Transparent / Clean - No background color) -->
-          <div class="tv-card-img-area">
-            <button class="tv-btn-quickview" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view">
+          <div class="${TVC.img_area}">
+            <button class="${TVC.qv_btn}" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
             </button>
 
-            <a href="/tyres/${slugVal}" class="tv-card-img-link" title="${patternTitle}">
-              <div class="tv-card-tyre-box tv-img-loading">
+            <a href="/tyres/${slugVal}" class="${TVC.img_link}" title="${patternTitle}">
+              <div class="${TVC.tyre_box} tv-img-loading">
                 <img src="${imgPath}" 
                      alt="${patternTitle}" 
-                     class="tv-product-img" 
+                     class="${TVC.img}" 
                      loading="lazy" 
                      onload="this.parentElement.classList.remove('tv-img-loading')"
                      onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
@@ -1755,13 +1846,13 @@ function createProductCardHTML(p) {
             </a>
 
             ${(p.oem_logos && p.oem_logos.length > 0) ? `
-            <div class="car-brand-logos">
-              ${p.oem_logos.map(l => `<img src="${l.image_url}" alt="${l.name || 'Brand Image'}" title="${l.name || 'Brand Image'} Approved OEM Tyre">`).join('')}
+            <div class="${TVC.oem}">
+              ${p.oem_logos.map(l => `<img src="${l.image_url}" class="${TVC.oem_img}" alt="${l.name || 'Brand Image'}" title="${l.name || 'Brand Image'} Approved OEM Tyre">`).join('')}
             </div>` : ''}
 
-            <div class="tyre-type-icons" onclick="event.stopPropagation(); openTyreVehicleModal(this);" style="cursor: pointer;" title="View Compatible Vehicles">
+            <div class="${TVC.tti}" onclick="event.stopPropagation(); openTyreVehicleModal(this);" title="View Compatible Vehicles">
               <span>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47.747 16.977" class="w-[1.75rem] sm:w-[2.25rem] h-[0.625rem] sm:h-[1rem]">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47.747 16.977" class="w-[2.25rem] h-[1rem]">
                      <g id="Group_243" data-name="Group 243" transform="translate(0)">
                         <path id="Path_411" data-name="Path 411" d="M-122.615,146.25a14.294,14.294,0,0,0,.9,1.807,1.609,1.609,0,0,0,.935.518c1.073.245,2.161.424,3.313.642a4.4,4.4,0,0,1,2.574-3.96,4.107,4.107,0,0,1,2.686-.294,4.432,4.432,0,0,1,3.413,4.935l21.435.432a4.315,4.315,0,0,1,1.162-4.224,4.061,4.061,0,0,1,3.118-1.236,4.36,4.36,0,0,1,4.163,5.139c.687-.113,1.356-.194,2.011-.338,1.472-.323,1.693-.616,1.987-2.158a5.746,5.746,0,0,0-.342-2.547,2.327,2.327,0,0,0-1.6-1.7,39.349,39.349,0,0,0-7.593-2.017,16.658,16.658,0,0,1-3.88-1.389c-1.793-.78-3.566-1.607-5.351-2.407a21.266,21.266,0,0,0-9.744-1.617,33.618,33.618,0,0,0-11.928,2.885,20.127,20.127,0,0,1-5.156,1.381c-1.089.153-1.255.357-1.256,1.444,0,.358-.012.716,0,1.073a2.047,2.047,0,0,1-.454,1.677,2.842,2.842,0,0,0-.391.931Zm30.034-4.853a.274.274,0,0,1-.12.014c-2.485-.069-4.97-.144-7.455-.2-.27-.007-.33-.139-.381-.359-.23-.982-.476-1.96-.714-2.939-.071-.291-.135-.584-.222-.962,3.475.284,6.78.76,9.465,2.868Zm-9.58-.407a.745.745,0,0,1-.153.049c-2.3-.068-4.594-.135-6.89-.218a.451.451,0,0,1-.317-.243,1.572,1.572,0,0,1,.174-1.881,8.174,8.174,0,0,0,.455-.7.938.938,0,0,1,.418-.325,17.885,17.885,0,0,1,5.381-.687.411.411,0,0,1,.315.232C-102.558,138.468-102.363,139.723-102.161,140.989Zm-11.361-.195a1.036,1.036,0,0,1,.612-1.247c.563-.291,1.137-.561,1.714-.823.506-.23,1.022-.436,1.534-.653-.557.9-1.154,1.725-1.762,2.543a.451.451,0,0,1-.3.172C-112.325,140.8-112.928,140.794-113.522,140.794Z" transform="translate(122.615 -135.806)" />
                         <path id="Path_412" data-name="Path 412" d="M512.565,314.14a3.6,3.6,0,1,0,3.6,3.624A3.629,3.629,0,0,0,512.565,314.14Zm.312,1.314,1.1.473c-.269.253-.451.444-.653.61-.235.192-.407.1-.443-.176A8.107,8.107,0,0,1,512.877,315.454Zm0,4.553c0-.385-.021-.647.006-.906s.2-.346.412-.185.426.372.718.632Zm-2.582-2.585.5-1.186c.23.3.4.5.543.717.06.089.121.236.086.313a.392.392,0,0,1-.29.149C510.886,317.437,510.64,317.422,510.295,317.422Zm.463,1.772-.445-1.135c.352,0,.615-.021.874.005.3.03.368.2.177.436C511.2,318.705,511.02,318.9,510.757,319.194Zm4.1-1.678-1.151-.247c.2-.267.4-.534.6-.8.012-.015.057,0,.144-.009Zm-.416,1.52-.189.072c-.151-.194-.314-.38-.449-.584a.47.47,0,0,1-.082-.321c.014-.063.158-.13.248-.137.259-.018.52-.006.861-.006Zm-2.194-3.58a7.38,7.38,0,0,1-.008.906c-.039.276-.2.369-.445.165-.2-.165-.407-.324-.714-.568Zm-1.139,4.083c.3-.255.48-.424.679-.567a.428.428,0,0,1,.309-.082c.067.017.138.154.145.242.019.255.007.513.007.871Z" transform="translate(-503.07 -304.356)" />
@@ -1771,18 +1862,18 @@ function createProductCardHTML(p) {
               </span>
             </div>
 
-            <span class="tv-card-warranty-badge">
+            <span class="${TVC.warranty}">
               <span>${warrantyText}</span>
             </span>
           </div>
 
-          <div class="product-bottom-detail">
+          <div class="${TVC.bottom}">
             <!-- 3. Product Info Block -->
-            <div class="tv-card-info-block">
+            <div class="${TVC.info}">
               <!-- Product Pattern / Model Name (Left) & Origin/Runflat (Right) -->
-              <div class="tv-card-pattern-row">
-                <a href="/tyres/${slugVal}" class="tv-card-pattern-link" title="${patternTitle}">
-                  <h3 class="tv-card-pattern">
+              <div class="${TVC.pat_row}">
+                <a href="/tyres/${slugVal}" class="${TVC.pat_link}" title="${patternTitle}">
+                  <h3 class="${TVC.pat}">
                     ${patternTitle}
                   </h3>
                 </a>
@@ -1793,33 +1884,33 @@ function createProductCardHTML(p) {
             </div>
 
             <!-- 5. Bottom Info Strip: In Stock | Fitted Included -->
-            <div class="tv-card-bottom-info">
+            <div class="${TVC.binfo}">
               
 
-              <div class="tv-fitted-status">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <div class="${TVC.fitted}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" class="shrink-0" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
                   <line x1="7" y1="7" x2="7.01" y2="7"></line>
                 </svg>
                 <span>Fitted Included</span>
-                <span class="tv-fitted-info-btn" onclick="event.stopPropagation(); openFittedPriceModal(event);" role="button" tabindex="0" title="View fitted details">
-                  <svg class="w-[0.713rem] md:w-[0.813rem] h-auto" width="13" height="13" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 32a224 224 0 1 1 0 448 224 224 0 1 1 0-448zm0 480A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM208 352c-8.8 0-16 7.2-16 16s7.2 16 16 16h96c8.8 0 16-7.2 16-16s-7.2-16-16-16H272V240c0-8.8-7.2-16-16-16H216c-8.8 0-16 7.2-16 16s7.2 16 16 16h24v96H208zm48-168a24 24 0 1 0 0-48 24 24 0 1 0 0 48z"></path></svg>
+                <span class="${TVC.fitted_btn}" onclick="event.stopPropagation(); openFittedPriceModal(event);" role="button" tabindex="0" title="View fitted details">
+                  <svg class="w-[0.713rem] md:w-[0.813rem] h-auto fill-[#000000a1] shrink-0" width="13" height="13" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 32a224 224 0 1 1 0 448 224 224 0 1 1 0-448zm0 480A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM208 352c-8.8 0-16 7.2-16 16s7.2 16 16 16h96c8.8 0 16-7.2 16-16s-7.2-16-16-16H272V240c0-8.8-7.2-16-16-16H216c-8.8 0-16 7.2-16 16s7.2 16 16 16h24v96H208zm48-168a24 24 0 1 0 0-48 24 24 0 1 0 0 48z"></path></svg>
                 </span>
               </div>
             </div>
 
             <!-- 4. Price & Actions Row -->
-            <div class="tv-card-price-action-row">
-              <div class="tv-card-pricing-left">
+            <div class="${TVC.par}">
+              <div class="${TVC.pleft}">
                 ${pricingBlockHTML}
               </div>
 
-              <div class="tv-card-actions-right">
+              <div class="${TVC.actions}">
                 <!-- WhatsApp Enquiry Button (Before Contact Button) -->
                 <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(waMessage)}" 
                    target="_blank" 
                    rel="noopener" 
-                   class="tv-btn-card-wa" 
+                   class="${TVC.wa}" 
                    data-product-name="${cleanTitle}"
                    data-enquiry-for="Product Enquiry: ${cleanTitle}"
                    data-form-type="product_card_whatsapp"
@@ -1828,23 +1919,32 @@ function createProductCardHTML(p) {
                    onclick="event.stopPropagation()" 
                    title="Chat on WhatsApp"
                    aria-label="Inquire on WhatsApp">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-                  <span class="tv-wa-btn-label">WhatsApp</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="${TVC.wa_svg}"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+                  <span class="hidden">WhatsApp</span>
                 </a>
 
                 <!-- Contact Button -->
                 <button type="button" 
-                        class="tv-btn-card-contact" 
+                        class="${TVC.contact}" 
                         data-product-name="${cleanTitle}"
                         data-tyre-size="${escapeHtml(waTyreSize)}"
                         data-brand="${brandName}"
                         data-price="${waPrice}"
                         onclick="event.stopPropagation(); openProductEnquiryDrawer(this);" 
                         aria-label="Contact about ${cleanTitle}">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="${TVC.contact_svg}">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                   </svg>
-                  <span class="tv-btn-contact-text">Contact</span>
+                  <span class="hidden">Contact</span>
+                </button>
+
+                <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
+                <button type="button"
+                        class="${TVC.cart}"
+                        @click.stop="$store.cart.addFromCard($el)"
+                        title="Add to cart"
+                        aria-label="Add ${cleanTitle} to cart">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 </button>
               </div>
             </div>
@@ -2124,16 +2224,16 @@ function updateQuickViewPrices() {
   if (priceEl) priceEl.textContent = p.toFixed(2);
 
   const totalEl = document.getElementById('tv-qv-total-price');
-  if (totalEl) totalEl.innerHTML = `<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ${total}`;
+  if (totalEl) totalEl.innerHTML = `<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ${total}`;
 
   const qtyLabelEl = document.getElementById('tv-qv-selected-qty-label');
   if (qtyLabelEl) qtyLabelEl.textContent = q;
 
   const set2El = document.getElementById('tv-qv-set2');
-  if (set2El) set2El.innerHTML = `<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ${set2Total}`;
+  if (set2El) set2El.innerHTML = `<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ${set2Total}`;
 
   const set4El = document.getElementById('tv-qv-set4');
-  if (set4El) set4El.innerHTML = `<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ${set4Total}`;
+  if (set4El) set4El.innerHTML = `<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ${set4Total}`;
 }
 
 function stepQuickViewQty(delta) {
@@ -2147,20 +2247,20 @@ function stepQuickViewQty(delta) {
 }
 
 function addQuickViewToCart(btn) {
-  if (!currentQuickViewProduct) return;
-  const { fullTitle, price, offer } = currentQuickViewProduct;
-  const total = calculateSetPrice(price, currentQuickViewQty, offer);
-
-  const origHTML = btn.innerHTML;
-  btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Added';
-  btn.style.background = '#008738';
-
-  showToast(`Added ${currentQuickViewQty}x ${fullTitle} to cart!`);
-
-  setTimeout(() => {
-    btn.innerHTML = origHTML;
-    btn.style.background = '';
-  }, 2000);
+  if (!currentQuickViewProduct || !window.Alpine) return;
+  const p = currentQuickViewProduct;
+  // Hand over to the cart store (static/js/cart.js); it opens the cart drawer.
+  if (typeof closeQuickView === 'function') closeQuickView();
+  Alpine.store('cart').add({
+    sku: p.sku,
+    name: p.fullTitle,
+    brand: p.brandName,
+    size: p.size,
+    year: p.year,
+    image: p.image,
+    price: p.price,
+    offer: p.offer || ''
+  }, currentQuickViewQty);
 }
 
 function toggleQuickViewWishlist(btn) {
@@ -2240,6 +2340,7 @@ function renderPaginationControls(totalP, curP) {
 
   const controls = document.getElementById('pagination-controls');
   if (!controls) return;
+  const pageBtnCls = 'min-w-[40px] h-10 py-0 px-[10px] inline-flex items-center justify-center border border-line bg-white text-slate-600 text-[0.95rem] font-bold rounded-[10px] cursor-pointer [transition:all_0.18s_cubic-bezier(0.16,1,0.3,1)] no-underline shadow-[0_1px_3px_rgba(0,0,0,0.05)] select-none [&:hover:not(:disabled):not(.active)]:border-[#8229DE] [&:hover:not(:disabled):not(.active)]:text-[#8229DE] [&:hover:not(:disabled):not(.active)]:bg-[#FAF5FF] [&.active]:!bg-[#8229DE] [&.active]:!border-[#8229DE] [&.active]:!text-white [&.active]:shadow-[0_4px_12px_rgba(130,41,222,0.25)] [&.active]:cursor-default disabled:opacity-[0.45] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:border-line disabled:text-slate-400 disabled:shadow-none max-[640px]:min-w-[34px] max-[640px]:h-[34px] max-[640px]:px-[6px] max-[640px]:text-[0.85rem] max-[640px]:rounded-lg';
 
   if (totalP <= 0 || (typeof window.totalCount !== 'undefined' && window.totalCount === 0)) {
     controls.style.display = 'none';
@@ -2250,7 +2351,7 @@ function renderPaginationControls(totalP, curP) {
   let html = '';
   // Prev button
   const prevDisabled = curP <= 1 ? 'disabled' : '';
-  html += `<button type="button" class="tv-page-btn" ${prevDisabled} onclick="goToPage(${curP - 1})" aria-label="Previous page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>`;
+  html += `<button type="button" class="${pageBtnCls}" ${prevDisabled} onclick="goToPage(${curP - 1})" aria-label="Previous page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>`;
 
   // Smart page numbers
   const pagesToShow = [];
@@ -2270,16 +2371,16 @@ function renderPaginationControls(totalP, curP) {
 
   pagesToShow.forEach(p => {
     if (p === '...') {
-      html += `<span class="tv-page-ellipsis">&hellip;</span>`;
+      html += `<span class="inline-flex items-center justify-center w-8 min-w-[28px] h-10 text-muted font-bold text-[1rem] tracking-[1px] max-[640px]:px-[2px] max-[640px]:text-[0.85rem]">&hellip;</span>`;
     } else {
       const activeCls = p === curP ? ' active' : '';
-      html += `<button type="button" class="tv-page-btn${activeCls}" onclick="goToPage(${p})">${p}</button>`;
+      html += `<button type="button" class="${pageBtnCls}${activeCls}" onclick="goToPage(${p})">${p}</button>`;
     }
   });
 
   // Next button
   const nextDisabled = curP >= totalP ? 'disabled' : '';
-  html += `<button type="button" class="tv-page-btn" ${nextDisabled} onclick="goToPage(${curP + 1})" aria-label="Next page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>`;
+  html += `<button type="button" class="${pageBtnCls}" ${nextDisabled} onclick="goToPage(${curP + 1})" aria-label="Next page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>`;
 
   controls.innerHTML = html;
 }
@@ -2498,11 +2599,11 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
     if (!data.products || data.products.length === 0) {
       if (!isLoadMore) {
         container.innerHTML = `
-          <div class="tv-empty-catalog" style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: #fff; border-radius: 16px; border: 1px dashed #CBD5E1;">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" style="margin: 0 auto 16px; display: block;"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-            <h3 style="font-size: 1.25rem; font-weight: 700; color: #0F172A; margin-bottom: 8px;">No Tyres Found Matching Your Criteria</h3>
-            <p style="color: #64748B; font-size: 0.95rem; max-width: 420px; margin: 0 auto 16px;">Try adjusting or clearing your sidebar filters to see more tyre options.</p>
-            <button type="button" class="tv-btn-clear-filters" onclick="clearAllFilters()" style="display: inline-block; width: auto; padding: 8px 20px;">Clear All Filters</button>
+          <div class="col-span-full text-center py-[60px] px-5 bg-white rounded-2xl border border-dashed border-slate-300">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" class="mt-0 mx-auto mb-4 block"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <h3 class="text-[1.25rem] font-bold text-ink mb-2">No Tyres Found Matching Your Criteria</h3>
+            <p class="text-muted text-[0.95rem] max-w-[420px] mt-0 mx-auto mb-4">Try adjusting or clearing your sidebar filters to see more tyre options.</p>
+            <button type="button" class="inline-block w-auto py-2 px-5 bg-[#0000000d] border border-line rounded-[10px] text-[#DC2626] text-[0.88rem] font-bold cursor-pointer [transition:all_0.15s_ease] text-center hover:bg-[#FEF2F2] hover:border-[#FECACA]" onclick="clearAllFilters()">Clear All Filters</button>
           </div>
         `;
       }
@@ -2552,7 +2653,7 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
         breadcrumbCurrent.textContent = brandName;
       }
       if (heroTitle) {
-        heroTitle.innerHTML = `Buy ${brandName} Tyres <span class="tv-hero-gradient-text">Online UAE</span>`;
+        heroTitle.innerHTML = `Buy ${brandName} Tyres <span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">Online UAE</span>`;
       }
       if (heroSub) {
         heroSub.textContent = `Looking for ${brandName} tyres in Dubai and Abu Dhabi? Shop online from a wide selection of tyre sizes with fast delivery throughout the UAE.`;
@@ -2568,7 +2669,7 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
       if (data.is_staggered) {
         document.title = `Staggered Tyres (${data.front_size_label || ''} + ${data.rear_size_label || ''}) | TyresVision`;
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = `Staggered (${data.front_size_label || ''} + ${data.rear_size_label || ''})`;
-        if (heroTitle) heroTitle.innerHTML = `Staggered Tyres <span class="tv-hero-gradient-text">(Front: ${data.front_size_label || ''} • Rear: ${data.rear_size_label || ''})</span>`;
+        if (heroTitle) heroTitle.innerHTML = `Staggered Tyres <span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">(Front: ${data.front_size_label || ''} • Rear: ${data.rear_size_label || ''})</span>`;
         if (heading) heading.textContent = `${window.totalCount.toLocaleString()} Car Tyres`;
       } else {
         document.title = 'Car Tyres Dubai & Abu Dhabi | Buy Premium Tyres Online | TyresVision';
@@ -2579,7 +2680,7 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
           breadcrumbCurrent.textContent = 'Car Tyres';
         }
         if (heroTitle) {
-          heroTitle.innerHTML = 'Buy All Types of Tyres <span class="tv-hero-gradient-text">Online in UAE</span>';
+          heroTitle.innerHTML = 'Buy All Types of Tyres <span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">Online in UAE</span>';
         }
         if (heroSub) {
           heroSub.textContent = 'Choose from a wide range of premium tyres for a safer and smoother journey.';
@@ -2971,8 +3072,8 @@ function updateSliderTrack() {
 function updatePriceDisplay(minVal, maxVal) {
   const minLabel = document.getElementById('min-price-display');
   const maxLabel = document.getElementById('price-slider-val');
-  if (minLabel) minLabel.innerHTML = '<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ' + Math.round(minVal).toLocaleString();
-  if (maxLabel) maxLabel.innerHTML = '<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ' + Math.round(maxVal).toLocaleString();
+  if (minLabel) minLabel.innerHTML = '<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ' + Math.round(minVal).toLocaleString();
+  if (maxLabel) maxLabel.innerHTML = '<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ' + Math.round(maxVal).toLocaleString();
 }
 
 function onPriceSliderInput(type) {
@@ -3050,13 +3151,13 @@ function clearAllFilters() {
   if (minSlider) {
     minSlider.value = minSlider.min;
     const minLabel = document.getElementById('min-price-display');
-    if (minLabel) minLabel.innerHTML = '<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ' + parseInt(minSlider.min).toLocaleString();
+    if (minLabel) minLabel.innerHTML = '<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ' + parseInt(minSlider.min).toLocaleString();
   }
   const maxSlider = document.getElementById('max-price-slider');
   if (maxSlider) {
     maxSlider.value = maxSlider.max;
     const maxLabel = document.getElementById('price-slider-val');
-    if (maxLabel) maxLabel.innerHTML = '<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ' + parseInt(maxSlider.max).toLocaleString();
+    if (maxLabel) maxLabel.innerHTML = '<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ' + parseInt(maxSlider.max).toLocaleString();
   }
   updateSliderTrack();
   const sortSelect = document.getElementById('sort-select');
@@ -3261,12 +3362,12 @@ function removeFilter(type, value) {
     if (minSlider) {
       minSlider.value = minSlider.min;
       const minLabel = document.getElementById('min-price-display');
-      if (minLabel) minLabel.innerHTML = '<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ' + parseInt(minSlider.min).toLocaleString();
+      if (minLabel) minLabel.innerHTML = '<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ' + parseInt(minSlider.min).toLocaleString();
     }
     if (maxSlider) {
       maxSlider.value = maxSlider.max;
       const maxLabel = document.getElementById('price-slider-val');
-      if (maxLabel) maxLabel.innerHTML = '<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ' + parseInt(maxSlider.max).toLocaleString();
+      if (maxLabel) maxLabel.innerHTML = '<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ' + parseInt(maxSlider.max).toLocaleString();
     }
     updateSliderTrack();
     filterProducts();
@@ -3394,10 +3495,10 @@ function renderAppliedFilters() {
   };
 
   list.innerHTML = activeFilters.map(f => `
-    <span class="tv-applied-chip" data-facet="${escapeFn(f.type)}" data-val="${escapeFn(f.val)}">
-      <span class="tv-chip-prefix">${escapeFn(f.facetLabel)}:</span>
-      <span class="tv-chip-value">${escapeFn(f.displayVal)}</span>
-      <button type="button" class="tv-chip-remove" onclick="removeFilter('${escapeFn(f.type)}', '${escapeFn(f.val)}')" aria-label="Remove ${escapeFn(f.facetLabel)}: ${escapeFn(f.displayVal)} filter">
+    <span class="inline-flex items-center gap-[6px] bg-[#F3E8FF] border border-[#D8B4FE] text-brand-500 text-[0.78rem] font-semibold py-1 px-[10px] rounded-full leading-[1.25] [transition:all_0.15s_ease] select-none [animation:tvChipFadeIn_0.2s_ease-out] hover:bg-[#EDE9FE] hover:border-[#C084FC]" data-facet="${escapeFn(f.type)}" data-val="${escapeFn(f.val)}">
+      <span class="text-[#7C3AED] font-medium text-[0.74rem]">${escapeFn(f.facetLabel)}:</span>
+      <span class="text-[#3B0764] font-bold">${escapeFn(f.displayVal)}</span>
+      <button type="button" class="inline-flex items-center justify-center w-4 h-4 ml-[2px] p-0 bg-transparent border-none rounded-full text-[#7C3AED] cursor-pointer [transition:background_0.15s_ease,color_0.15s_ease,transform_0.15s_ease] hover:bg-[#DDD6FE] hover:text-[#1E1B4B] hover:scale-110" onclick="removeFilter('${escapeFn(f.type)}', '${escapeFn(f.val)}')" aria-label="Remove ${escapeFn(f.facetLabel)}: ${escapeFn(f.displayVal)} filter">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -3500,67 +3601,67 @@ function openFittedPriceModal(e) {
   if (!modal) {
     // Dynamic fallback injection if modal markup is not present in DOM
     const modalHTML = `
-    <div id="tv-fitted-price-modal" class="tv-fitted-modal-overlay" onclick="handleFittedModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-fitted-modal-title">
-      <div class="tv-fitted-modal-container" onclick="event.stopPropagation()">
-        <div class="tv-fitted-modal-card">
-          <div class="tv-fitted-modal-header">
-            <h2 id="tv-fitted-modal-title" class="tv-fitted-modal-title">Fully Fitted <span class="tv-text-green">Price per tyre</span></h2>
-            <button type="button" class="tv-fitted-modal-close" onclick="closeFittedPriceModal()" aria-label="Close modal">
+    <div id="tv-fitted-price-modal" class="tv-fitted-modal-overlay group/fm fixed inset-0 z-[100000] bg-[rgba(15,23,42,0.65)] backdrop-blur-[4px] flex items-center justify-end opacity-0 pointer-events-none [transition:opacity_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.open]:opacity-100 [&.open]:pointer-events-auto ![touch-action:none] ![overscroll-behavior:none] max-[768px]:items-stretch" onclick="handleFittedModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-fitted-modal-title">
+      <div class="w-full h-[100dvh] max-h-screen bg-white border-l-[5px] border-l-[#8D25EB] rounded-l-[24px] rounded-r-none shadow-none translate-x-full flex flex-col overflow-hidden max-[768px]:max-w-[100vw] max-[768px]:rounded-none max-[768px]:border-l-4 max-w-[680px] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease] group-[.open]/fm:translate-x-0 group-[.open]/fm:shadow-[-14px_0_48px_rgba(0,0,0,0.28)]" onclick="event.stopPropagation()">
+        <div class="w-full max-w-full m-0 pt-8 px-9 pb-9 overflow-y-auto box-border ![overscroll-behavior:contain] max-[768px]:pt-6 max-[768px]:px-5 max-[768px]:pb-8 max-[768px]:max-h-screen">
+          <div class="flex items-center justify-between pb-5 border-b-[1.5px] border-b-slate-100 gap-4">
+            <h2 id="tv-fitted-modal-title" class="text-[1.65rem] font-extrabold text-[#8D25EB] tracking-[-0.02em] m-0 leading-[1.25] max-[768px]:text-[1.28rem]">Fully Fitted <span class="text-slate-600">Price per tyre</span></h2>
+            <button type="button" class="w-9 h-9 rounded-full border border-line bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer [transition:all_0.2s_ease] p-0 shrink-0 hover:bg-[#f7f4fd] hover:text-[#8D25EB] hover:border-[#c0a8ed] hover:scale-[1.06]" onclick="closeFittedPriceModal()" aria-label="Close modal">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             </button>
           </div>
-          <div class="tv-fitted-modal-body">
-            <p class="tv-fitted-highlight-note">There are NO EXTRAS to pay on the day of your visit - in relation to the tyre fitting.</p>
-            <h3 class="tv-fitted-included-heading">THE FOLLOWING IS INCLUDED IN THE PRICE,</h3>
-            <ul class="tv-fitted-features-list">
-              <li>
-                <span class="tv-check-icon-wrap">
+          <div class="pt-6">
+            <p class="text-[1.05rem] font-extrabold text-ink mt-0 mb-5 leading-[1.5] max-[768px]:text-[0.92rem]">There are NO EXTRAS to pay on the day of your visit - in relation to the tyre fitting.</p>
+            <h3 class="text-[0.84rem] font-extrabold uppercase tracking-[0.05em] text-[#8D25EB] mt-0 mb-4">THE FOLLOWING IS INCLUDED IN THE PRICE,</h3>
+            <ul class="list-none p-0 m-0 flex flex-col gap-[14px]">
+              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
+                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </span>
                 <span>VAT</span>
               </li>
-              <li>
-                <span class="tv-check-icon-wrap">
+              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
+                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </span>
                 <span>Fitting (Bead lock wheel etc. excluded)</span>
               </li>
-              <li>
-                <span class="tv-check-icon-wrap">
+              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
+                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </span>
                 <span>Balancing</span>
               </li>
-              <li>
-                <span class="tv-check-icon-wrap">
+              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
+                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </span>
                 <span>New rubber valve (standard valve only)</span>
               </li>
-              <li>
-                <span class="tv-check-icon-wrap">
+              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
+                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </span>
                 <span>Delivery to installer</span>
               </li>
-              <li>
-                <span class="tv-check-icon-wrap">
+              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
+                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </span>
                 <span>Disposal of old tyres</span>
               </li>
-              <li>
-                <span class="tv-check-icon-wrap">
+              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
+                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </span>
                 <span>On purchase of 4 tyres, 1  scheduled instance of tyre rotation every 20,000kms per year</span>
               </li>
             </ul>
-            <div class="tv-fitted-modal-footer">
-              <button type="button" class="tv-btn-modal-done" onclick="closeFittedPriceModal()">
+            <div class="mt-6 pt-[18px] border-t border-t-slate-100 flex justify-end">
+              <button type="button" class="bg-[#8D25EB] text-white font-bold text-[0.95rem] py-[10px] px-8 rounded-[10px] border-none cursor-pointer shadow-[0_4px_14px_rgba(74,7,135,0.25)] [transition:all_0.18s_ease] hover:bg-[#008738] hover:-translate-y-px hover:shadow-[0_6px_18px_rgba(0,135,56,0.3)]" onclick="closeFittedPriceModal()">
                 Got It
               </button>
             </div>
@@ -4833,7 +4934,7 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
               <button type="button" onclick="window.toggleDrawerBranch('${escapeHtml(branch.id)}')" class="tv-btn-popover-close">✕</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 mb-3 gap-[14px] min-[560px]:gap-[18px]">
               <div>
                 <label class="block text-[11px] font-bold text-gray-700 mb-1">Preferred Date</label>
                 <select id="popover-date-${escapeHtml(branch.id)}" class="w-full h-8 px-2 text-xs border border-gray-300 rounded-lg outline-none focus:border-black bg-white">
@@ -4968,7 +5069,7 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
             class="tv-form-input mb-2.5"
           />
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 mb-3 gap-[14px] min-[560px]:gap-[18px]">
             <div>
               <label class="block text-[10.5px] font-bold text-gray-700 mb-1">Preferred Date</label>
               <select id="van-date-${escapeHtml(van.id)}" class="tv-form-select">
@@ -5185,7 +5286,7 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
         ${selectedTimeSlot ? ` • <span><strong class="text-gray-900">Time:</strong> ${selectedTimeSlot}</span>` : ''}
       `;
     } else {
-      var sName = selectedStore ? selectedStore.name : 'TyresVision Al Quoz Hub';
+      var sName = selectedStore ? selectedStore.name : 'Not selected';
       summaryEl.innerHTML = `
         <span><strong class="text-gray-900">Mode:</strong> Install at Outlet</span> • 
         <span><strong class="text-gray-900">Installer:</strong> ${escapeHtml(sName)}</span>
@@ -5321,7 +5422,7 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
         if (successPhone) successPhone.textContent = cleanPhone;
         if (successService) {
           successService.textContent = deliveryMode === 'install_outlet' ?
-            'Installer Workshop Fitting (' + (selectedStore ? selectedStore.name : 'Al Quoz Hub') + ')' :
+            'Installer Workshop Fitting (' + (selectedStore ? selectedStore.name : 'outlet not selected') + ')' :
             deliveryMode === 'mobile_van' ? 'Mobile Van Doorstep Fitting' : 'Direct Tyre Shipping';
         }
         if (successPayment) {
@@ -5412,25 +5513,7 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
     }, 1200);
   };
 
-  window.addQuickViewToCart = function(btn) {
-    if (!window.currentQuickViewProduct) return;
-    var p = window.currentQuickViewProduct;
-    var qty = window.currentQuickViewQty || 4;
-
-    addTyreToCart({
-      title: p.fullTitle || p.name || 'Tyre',
-      price: p.price,
-      qty: qty,
-      image: p.image || '',
-      size: p.size || '',
-      sku: p.sku || 'SKU-QV'
-    });
-
-    if (typeof closeQuickView === 'function') closeQuickView();
-    if (typeof showToast === 'function') {
-      showToast('Added ' + qty + 'x ' + p.fullTitle + ' to cart!', 'success');
-    }
-  };
+  // addQuickViewToCart is defined above (it hands over to Alpine.store('cart'), static/js/cart.js).
 
   window.addToCartPDP = function(productId, title, price) {
     var input = document.getElementById('pdp-qty-input');
@@ -5654,12 +5737,12 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
         var yearText = sortedYears.join(', ');
 
         modelChips.push(
-          '<a class="tv-vehicle-model-chip group" href="/tyres/cars/' + escapeHtml(mSlug) + '/' + escapeHtml(mod.slug) + '" title="View tyres for ' + escapeHtml(mName) + ' ' + escapeHtml(modName) + '">' +
-            '<div class="tv-model-chip-content">' +
-              '<span class="tv-model-chip-name">' + escapeHtml(modName) + '</span>' +
-              (yearText ? '<span class="tv-model-chip-year">' + escapeHtml(yearText) + '</span>' : '') +
+          '<a class="tv-vehicle-model-chip group group/chip flex items-center justify-between py-2 px-[10px] bg-[#faf5ff] border border-[#ede9fe] rounded-[10px] no-underline [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] cursor-pointer hover:bg-[#f3e8ff] hover:border-[#c084fc] hover:-translate-y-[1.5px] hover:shadow-[0_4px_12px_rgba(124,58,237,0.12)]" href="/tyres/cars/' + escapeHtml(mSlug) + '/' + escapeHtml(mod.slug) + '" title="View tyres for ' + escapeHtml(mName) + ' ' + escapeHtml(modName) + '">' +
+            '<div class="flex flex-col items-start text-left min-w-0">' +
+              '<span class="text-[12.5px] font-bold text-[#1e1b4b] leading-[1.25] whitespace-nowrap overflow-hidden text-ellipsis max-w-[120px] [transition:color_0.15s_ease] group-hover/chip:text-[#4b237b]">' + escapeHtml(modName) + '</span>' +
+              (yearText ? '<span class="text-[10.5px] font-semibold text-[#7c3aed] bg-[rgba(255,255,255,0.9)] border border-[#e9d5ff] py-[1.5px] px-[6px] rounded-[5px] mt-[3px] leading-[1.2] inline-block">' + escapeHtml(yearText) + '</span>' : '') +
             '</div>' +
-            '<svg class="tv-model-chip-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+            '<svg class="text-[#c084fc] opacity-60 shrink-0 ml-[6px] [transition:all_0.15s_ease] group-hover/chip:text-[#7c3aed] group-hover/chip:opacity-100 group-hover/chip:translate-x-[2px]" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
               '<path d="M5 12h14M12 5l7 7-7 7"/>' +
             '</svg>' +
           '</a>'
@@ -5667,19 +5750,19 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       });
 
       var cardHtml =
-        '<div class="tv-vehicle-make-card" data-make="' + escapeHtml(mName.toLowerCase()) + '">' +
-          '<div class="tv-make-card-header">' +
-            '<div class="tv-make-brand-wrap">' +
-              '<div class="tv-make-logo-box">' +
-                '<img src="' + escapeHtml(logoUrl) + '" alt="' + escapeHtml(mName) + '" onerror="this.onerror=null; this.src=\'/static/assets/images/cars-logo/' + escapeHtml(mSlug) + '.webp\';" />' +
+        '<div class="tv-vehicle-make-card bg-white border-[1.5px] border-solid border-[#f3e8ff] border-l-4 border-l-[#7c3aed] rounded-[14px] py-[14px] px-4 shadow-[0_2px_8px_-2px_rgba(75,35,123,0.04),0_1px_3px_rgba(0,0,0,0.02)] [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] hover:border-[#d8b4fe] hover:border-l-[#4b237b] hover:shadow-[0_8px_24px_-4px_rgba(75,35,123,0.1)] hover:-translate-y-px" data-make="' + escapeHtml(mName.toLowerCase()) + '">' +
+          '<div class="flex items-center justify-between mb-3 gap-3">' +
+            '<div class="flex items-center gap-[10px]">' +
+              '<div class="w-[38px] h-[38px] min-w-[38px] min-h-[38px] rounded-[10px] bg-[#faf5ff] border border-[#ede9fe] flex items-center justify-center p-[5px] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">' +
+                '<img class="max-w-full max-h-full w-auto h-auto object-contain" src="' + escapeHtml(logoUrl) + '" alt="' + escapeHtml(mName) + '" onerror="this.onerror=null; this.src=\'/static/assets/images/cars-logo/' + escapeHtml(mSlug) + '.webp\';" />' +
               '</div>' +
-              '<div class="tv-make-name-wrap">' +
-                '<h4 class="tv-make-title">' + escapeHtml(mName) + '</h4>' +
+              '<div>' +
+                '<h4 class="text-[13.5px] font-extrabold uppercase text-[#2a0e4e] tracking-[0.04em] m-0">' + escapeHtml(mName) + '</h4>' +
               '</div>' +
             '</div>' +
-            '<span class="tv-make-count-pill">' + modelCount + ' ' + (modelCount === 1 ? 'Model' : 'Models') + '</span>' +
+            '<span class="text-[11px] font-bold text-[#7c3aed] bg-[#f5f3ff] border border-[#ddd6fe] py-[3px] px-[9px] rounded-full whitespace-nowrap">' + modelCount + ' ' + (modelCount === 1 ? 'Model' : 'Models') + '</span>' +
           '</div>' +
-          '<div class="tv-make-models-grid">' +
+          '<div class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2 pt-[10px] border-t border-t-[#faf5ff] max-[480px]:grid-cols-[repeat(2,1fr)] max-[480px]:gap-[6px]">' +
             modelChips.join('\n') +
           '</div>' +
         '</div>';

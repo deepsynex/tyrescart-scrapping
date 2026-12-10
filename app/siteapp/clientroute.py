@@ -33,6 +33,49 @@ from i18n import (
 
 site_bp = Blueprint('site', __name__)
 
+# Promotion filter. Options are the active cart price rules, keyed like
+# promo_key('Free Wheel Alignment') == 'free_wheel_alignment'. A product's promotion is its
+# attributes_json `promotion` value (falling back to `offers`); PROMO_KEY_SQL derives the same
+# key from it in MySQL 8, so counting and filtering both compare keys and never depend on the
+# letter case of the stored text (LIKE on the JSON column is case-sensitive).
+PROMO_KEY_SQL = (
+    "TRIM(BOTH '_' FROM REGEXP_REPLACE(LOWER(COALESCE("
+    "NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.attributes_json, '$.promotion')), ''), 'None'), "
+    "JSON_UNQUOTE(JSON_EXTRACT(p.attributes_json, '$.offers')))), '[^a-z0-9]+', '_'))"
+)
+
+
+def promo_key(text):
+    return re.sub(r'[^a-z0-9]+', '_', (text or '').strip().lower()).strip('_')
+
+
+@site_bp.app_context_processor
+def _checkout_type():
+    """Klever Settings > Checkout Config for the storefront (layout.html -> window.TV_CHECKOUT_TYPE):
+    'drawer' = the whole checkout in the cart drawer, 'page' = cart review in the drawer, then /checkout."""
+    if request.path.startswith(('/visionadmin', '/visonadmin', '/admin', '/tcsadmin', '/api/', '/static/')):
+        return {}
+    try:
+        from models.setting import Setting
+        cfg = Setting.get_checkout_settings()
+        # Pickup Location map (cart.js tvPickup): the admin's key, else GOOGLE_MAPS_API_KEY from .env.
+        return {'checkout_type': cfg['checkout_type'],
+                'google_maps_key': cfg['google_maps_key'] or os.environ.get('GOOGLE_MAPS_API_KEY', '').strip()}
+    except Exception:
+        logger.exception('checkout settings unavailable')
+        return {'checkout_type': 'drawer', 'google_maps_key': ''}
+
+
+@site_bp.app_context_processor
+def _tw_client_asset_version():
+    """Cache-busting version for static/css/tw-client.css (templates/Client/layout.html): the file's
+    modification time, so browsers fetch the stylesheet again after every Tailwind rebuild."""
+    try:
+        path = os.path.join(current_app.static_folder, 'css', 'tw-client.css')
+        return {'tw_client_v': int(os.path.getmtime(path))}
+    except OSError:
+        return {'tw_client_v': ''}
+
 # This file is app/siteapp/clientroute.py, so the project root (where
 # robots.txt/sitemap.xml live, alongside app/, scrapers/, templates/) is
 # two directories up (siteapp -> app -> root).
@@ -151,6 +194,55 @@ def _get_home_sections(locale: str = None):
         return []
 
 
+def _service_pages(slugs):
+    """Active CMS service pages by slug -> {'url', 'image'} for the home "Complete Car Care" cards: each card links
+    to its page and shows the banner image uploaded for it in admin Pages. Missing / inactive pages are left out."""
+    from db import get_connection
+    out = {}
+    try:
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT slug, banner_image FROM pages WHERE deleted_at IS NULL AND is_active = 1 AND slug IN %s",
+                            [tuple(slugs)])
+                for r in cur.fetchall():
+                    out[r['slug']] = {'url': '/' + r['slug'], 'image': (r.get('banner_image') or '').strip()}
+        finally:
+            conn.close()
+    except Exception:
+        logger.exception('home: service pages lookup failed')
+    return out
+
+
+CARE_SERVICE_SLUGS = ('mobile-tyre-fitting', 'wheel-alignment', 'wheel-balancing', 'car-battery-replacement', 'oil-change')
+
+
+def _get_featured_products(locale, limit=12):
+    """Products starred (is_featured) in the visionadmin product catalog, for the
+    home page "Popular Tyres" carousel. In-stock first, then sort_order, newest first."""
+    import db
+    try:
+        conn = db.get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    SELECT p.*, b.name as brand_name, b.slug as brand_slug, b.logo as brand_logo
+                    FROM products p
+                    LEFT JOIN brands b ON p.brand_id = b.id
+                    WHERE p.is_featured = 1 AND p.deleted_at IS NULL
+                      AND p.status = 'active' AND p.website_id = 1
+                    ORDER BY (p.stock_status = 'in_stock') DESC, p.sort_order ASC, p.id DESC
+                    LIMIT %s
+                """, (limit,))
+                rows = cur.fetchall() or []
+        finally:
+            conn.close()
+        return [_format_product_for_client(r, locale) for r in rows]
+    except Exception as err:
+        current_app.logger.warning(f"Error fetching featured products for home: {err}")
+        return []
+
+
 @site_bp.route('/')
 @site_bp.route('/home')
 def home():
@@ -185,7 +277,8 @@ def home():
     seo = seo_builder.build_homepage_seo(home_title, home_desc, faqs=home_faqs if home_faqs else None)
     resp = make_response(render_template(
         'Client/Home.html', sections=sections, locale=locale, page=page, slug='home',
-        page_title=home_title, page_desc=home_desc, **seo
+        page_title=home_title, page_desc=home_desc,
+        popular_products=_get_featured_products(locale), care_pages=_service_pages(CARE_SERVICE_SLUGS), **seo
     ))
     resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
     return resp
@@ -202,7 +295,9 @@ def home_locale(lang_code):
     session['site_locale'] = code
     sections = _get_home_sections(code)
     home_page = Page.find_by_slug('home')
-    resp = make_response(render_template('Client/Home.html', sections=sections, locale=code, page=home_page, slug='home'))
+    resp = make_response(render_template('Client/Home.html', sections=sections, locale=code, page=home_page, slug='home',
+                                         popular_products=_get_featured_products(code),
+                                         care_pages=_service_pages(CARE_SERVICE_SLUGS)))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
     return resp
 
@@ -1208,6 +1303,8 @@ def _format_product_for_client(p, locale='en'):
     p_dict['tyres_category'] = cat_val
 
     p_dict['full_title'] = f"{p_dict['brand_name']} {p_dict['full_size_spec']} {p_dict['pattern_name']} {yr_val}".strip()
+    # Featured attribute (catalog star); display placement to be decided.
+    p_dict['is_featured'] = bool(p_dict.get('is_featured'))
     p_dict['fitted_text'] = attr.get('price_included_text') or 'Fitted Price'
 
     # OEM Car Brand Logos
@@ -1268,8 +1365,7 @@ def _get_base_static_metadata():
                 r_name = (r.get('name') or '').strip()
                 if not r_name:
                     continue
-                p_key = re.sub(r'[^a-z0-9]+', '_', r_name.lower()).strip('_')
-                promos.append({'key': p_key, 'label': r_name, 'count': 0})
+                promos.append({'key': promo_key(r_name), 'label': r_name, 'count': 0})
 
             res = {'brands': brands, 'promotions': promos}
             with _BASE_STATIC_LOCK:
@@ -1546,12 +1642,23 @@ def _get_base_sidebar_filters(locale='en'):
                 r_name = (r.get('name') or '').strip()
                 if not r_name:
                     continue
-                p_key = re.sub(r'[^a-z0-9]+', '_', r_name.lower()).strip('_')
                 filter_promotions.append({
-                    'key': p_key,
+                    'key': promo_key(r_name),
                     'label': r_name,
                     'count': 0
                 })
+
+            # Unfiltered product count per promotion (same scope as the faceted counts).
+            if filter_promotions:
+                cur.execute(f"""
+                    SELECT {PROMO_KEY_SQL} AS pkey, COUNT(*) AS cnt
+                    FROM products p
+                    WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.website_id = 1
+                    GROUP BY pkey
+                """)
+                promo_counts = {r['pkey']: int(r['cnt']) for r in cur.fetchall() if r.get('pkey')}
+                for pr in filter_promotions:
+                    pr['count'] = promo_counts.get(pr['key'], 0)
 
             cur.execute("""
                 SELECT MIN(price) as min_p, MAX(price) as max_p
@@ -2551,24 +2658,13 @@ def _fetch_catalog_products(args, locale='en'):
             promos = []
             for p_entry in raw_promos:
                 for p_part in p_entry.split(','):
-                    pr = p_part.strip().lower()
+                    pr = promo_key(p_part)  # accepts keys, slugs (free-wheel-alignment) or labels
                     if pr and pr not in promos:
                         promos.append(pr)
 
             if promos:
-                pr_clauses = []
-                for pr in promos:
-                    if pr in ('buy_3_get_1_', 'buy-3-get-1-', 'buy 3 get 1 '):
-                        pr_clauses.append("(p.attributes_json LIKE '%%Buy 3 Get 1 %%' OR p.attributes_json LIKE '%%BUY 3 GET 1%%')")
-                    elif pr in ('_wheel_alignment', '-wheel-alignment', ' wheel alignment'):
-                        pr_clauses.append("(p.attributes_json LIKE '%% Wheel Alignment%%' OR p.attributes_json LIKE '%% WHEEL ALIGNMENT%%')")
-                    elif pr in ('top_savings', 'top-savings', 'top savings'):
-                        pr_clauses.append("(p.attributes_json LIKE '%%Top Savings%%' OR p.attributes_json LIKE '%%TOP SAVINGS%%')")
-                    else:
-                        pr_clean = pr.replace('_', ' ').replace('-', ' ')
-                        pr_clauses.append(f"(p.attributes_json LIKE '%%{pr_clean}%%')")
-                if pr_clauses:
-                    clauses['promo'][0].append("(" + " OR ".join(pr_clauses) + ")")
+                clauses['promo'][0].append(f"({PROMO_KEY_SQL}) IN ({', '.join(['%s'] * len(promos))})")
+                clauses['promo'][1].extend(promos)
 
             # 12. Search query (leveraging FULLTEXT index idx_products_fulltext_search)
             search = args.get('search') or args.get('q')
@@ -2807,18 +2903,13 @@ def _fetch_catalog_products(args, locale='en'):
                 # 7. Promotions facet
                 pr_where, pr_params = get_where_except('promo')
                 cur.execute(f"""
-                    SELECT 
-                        SUM(CASE WHEN p.attributes_json LIKE '%%Buy 3 Get 1 %%' OR p.attributes_json LIKE '%%BUY 3 GET 1%%' THEN 1 ELSE 0 END) as buy_3_get_1_,
-                        SUM(CASE WHEN p.attributes_json LIKE '%% Wheel Alignment%%' OR p.attributes_json LIKE '%% WHEEL ALIGNMENT%%' THEN 1 ELSE 0 END) as _wheel_alignment
+                    SELECT {PROMO_KEY_SQL} AS pkey, COUNT(*) AS cnt
                     FROM products p
                     LEFT JOIN brands b ON p.brand_id = b.id
                     WHERE {pr_where}
+                    GROUP BY pkey
                 """, pr_params)
-                pr_row = cur.fetchone() or {}
-                facets['promotions'] = {
-                    'buy_3_get_1_': int(pr_row.get('buy_3_get_1_') or 0),
-                    '_wheel_alignment': int(pr_row.get('_wheel_alignment') or 0)
-                }
+                facets['promotions'] = {r['pkey']: int(r['cnt']) for r in cur.fetchall() if r.get('pkey')}
 
                 # 8. Runflat facet
                 rf_where, rf_params = get_where_except('runflat')
@@ -3106,9 +3197,10 @@ def _render_product_listing(locale, filter_path=None):
     active_sort = combined_args.get('sort') or 'price-asc'
     active_promotions = []
     for pr in (combined_args.getlist('promotion') or combined_args.getlist('promotions') or combined_args.getlist('offer') or combined_args.getlist('offers')):
-        p_clean = pr.lower().strip()
-        if p_clean:
-            active_promotions.extend([p_clean, p_clean.replace('-', '_'), p_clean.replace('_', '-')])
+        for part in pr.split(','):
+            p_clean = promo_key(part)
+            if p_clean:
+                active_promotions.extend([p_clean, p_clean.replace('_', '-')])
 
     base_filters = _get_base_sidebar_filters(locale)
     filter_tyres_categories = base_filters['filter_tyres_categories']
@@ -3414,6 +3506,7 @@ def _render_product_detail(slug_or_id, locale=None):
                 'price_set4_regular_formatted': f"{price_f * 4:,.2f}",
                 'image_path': img_path,
                 'in_stock': p_row.get('stock_status') == 'in_stock',
+                'is_featured': bool(p_row.get('is_featured')),  # Featured attribute (catalog star)
                 'short_desc': short_desc,
                 'description': desc,
                 'meta_description': meta_desc_val,
@@ -3551,11 +3644,18 @@ def _render_product_detail(slug_or_id, locale=None):
                 breadcrumb_items=breadcrumb_items,
             )
 
+            try:
+                from services import tamara as tamara_pay
+                tw = tamara_pay.widget_config()
+                tamara_widget = tw if tw and tw['product'] else None
+            except Exception:
+                tamara_widget = None
             resp = make_response(render_template(
                 'Client/ProductDetail.html',
                 product=product,
                 related_products=related_products,
                 locale=locale,
+                tamara_widget=tamara_widget,
                 **seo
             ))
             resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
@@ -5060,182 +5160,122 @@ def _haversine_km(lat1, lon1, lat2, lon2):
     return round(R * c, 2)
 
 
+# The B2C store whose locations the website shows (stores.code); see _storefront_view_ids().
+STOREFRONT_STORE_CODE = 'tyresvision_uae'
+
+
+def _storefront_view_ids(cur):
+    """Store view ids (English, Arabic) of the website's store, for the store_views filter."""
+    cur.execute("""SELECT sv.id FROM store_views sv JOIN stores s ON s.id = sv.store_id
+                   WHERE s.code = %s AND s.deleted_at IS NULL""", [STOREFRONT_STORE_CODE])
+    return {str(r['id']) for r in cur.fetchall() or []}
+
+
+def _shown_on_storefront(store_views, view_ids):
+    """storelocator.store_views is a JSON list of store view ids or ['all']; empty means all."""
+    if isinstance(store_views, str):
+        try:
+            store_views = json.loads(store_views)
+        except ValueError:
+            store_views = None
+    if not store_views:
+        return True
+    views = {str(v) for v in store_views}
+    return 'all' in views or bool(views & view_ids)
+
+
+def _hours_rows(*texts):
+    """Opening-hours text from the admin form ("Mon - Sat: 08:00 AM - 09:00 PM") as
+    [label, hours] pairs. Splits on the first ": " only, so times like 08:00 stay whole."""
+    rows = []
+    for text in texts:
+        text = (text or '').strip()
+        if not text:
+            continue
+        label, sep, hours = text.partition(': ')
+        rows.append([label.strip(), hours.strip()] if sep else ['Open', text])
+    return rows
+
+
+def _to_float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 @site_bp.route('/api/store-locator', methods=['GET'])
 def api_store_locator():
-    """Returns fitting partner centres, mobile fitting vans, cities, and time slots."""
+    """Fitting partner outlets and mobile fitting vans from the admin Store Locator
+    (storelocator table): active, not deleted, not "coming soon", and shown on this store.
+    With ?lat=&lng= each one gets its distance in km and the lists are sorted nearest first."""
+    from db import get_connection
+
     user_lat = request.args.get('lat', type=float)
     user_lng = request.args.get('lng', type=float)
 
-    cities = ["All", "Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Fujairah", "Umm Al Quwain"]
+    from services import fitting_schedule
+    branches, vans = [], []
+    try:
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                view_ids = _storefront_view_ids(cur)
+                cur.execute("""
+                    SELECT id, name, category, is_mobile_van, shipping_amount, city, region, address,
+                           latitude, longitude, phone, email, opening_hours_one, opening_hours_two, store_views,
+                           skip_days, cutoff_time, skip_hours
+                    FROM storelocator
+                    WHERE status = 1 AND is_deleted = 0 AND coming_soon = 0
+                    ORDER BY installer_sort_order ASC, name ASC, id ASC
+                """)
+                rows = cur.fetchall() or []
+        finally:
+            conn.close()
+    except Exception:
+        logger.exception('store locator query failed')
+        return jsonify({'success': False, 'message': 'Fitting partners are unavailable right now.'}), 500
 
-    branches = [
-        {
-            "id": "branch-dxb-alquoz",
-            "name": "TyresVision Al Quoz Fitment Hub",
-            "city": "Dubai",
-            "address": "Street 8, Al Quoz Industrial Area 3, Dubai",
-            "lat": 25.1325,
-            "lng": 55.2341,
-            "distance": 3.2,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "alquoz@tyresvision.com",
-            "installer_type": "Certified Hub",
-            "openingHoursByDay": [["Mon - Sat", "08:00 AM - 09:00 PM"], ["Sun", "09:00 AM - 07:00 PM"]]
-        },
-        {
-            "id": "branch-dxb-deira",
-            "name": "TyresVision Deira Fitting Centre",
-            "city": "Dubai",
-            "address": "Al Khabaisi, Deira (Opposite City Centre), Dubai",
-            "lat": 25.2638,
-            "lng": 55.3374,
-            "distance": 8.5,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "deira@tyresvision.com",
-            "installer_type": "Independent Installer",
-            "openingHoursByDay": [["Mon - Sat", "08:30 AM - 08:30 PM"], ["Sun", "09:00 AM - 06:00 PM"]]
-        },
-        {
-            "id": "branch-dxb-rasalkhor",
-            "name": "TyresVision Ras Al Khor Workshop",
-            "city": "Dubai",
-            "address": "Ras Al Khor Industrial 2, Near Auto Market, Dubai",
-            "lat": 25.1769,
-            "lng": 55.3524,
-            "distance": 11.0,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "rasalkhor@tyresvision.com",
-            "installer_type": "Certified Partner",
-            "openingHoursByDay": [["Mon - Sat", "08:00 AM - 08:00 PM"]]
-        },
-        {
-            "id": "branch-auh-mussafah",
-            "name": "TyresVision Mussafah Central Garage",
-            "city": "Abu Dhabi",
-            "address": "M-14, Industrial Area, Mussafah, Abu Dhabi",
-            "lat": 24.3411,
-            "lng": 54.5123,
-            "distance": 14.2,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "mussafah@tyresvision.com",
-            "installer_type": "Certified Hub",
-            "openingHoursByDay": [["Sat - Thu", "08:00 AM - 09:00 PM"], ["Fri", "02:00 PM - 08:00 PM"]]
-        },
-        {
-            "id": "branch-auh-khalidiya",
-            "name": "TyresVision Al Khalidiya Express",
-            "city": "Abu Dhabi",
-            "address": "Zayed the First St, Al Khalidiyah, Abu Dhabi",
-            "lat": 24.4721,
-            "lng": 54.3482,
-            "distance": 18.0,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "khalidiya@tyresvision.com",
-            "installer_type": "Independent Installer",
-            "openingHoursByDay": [["Mon - Sat", "08:30 AM - 08:30 PM"]]
-        },
-        {
-            "id": "branch-shj-industrial",
-            "name": "TyresVision Sharjah Industrial 4",
-            "city": "Sharjah",
-            "address": "Industrial Area 4, Next to BMW Road, Sharjah",
-            "lat": 25.3214,
-            "lng": 55.4011,
-            "distance": 16.5,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "sharjah@tyresvision.com",
-            "installer_type": "Certified Partner",
-            "openingHoursByDay": [["Sat - Thu", "08:00 AM - 09:30 PM"]]
-        },
-        {
-            "id": "branch-ajm-newind",
-            "name": "TyresVision Ajman New Industrial Hub",
-            "city": "Ajman",
-            "address": "New Industrial Area, Sheikh Ammar St, Ajman",
-            "lat": 25.3982,
-            "lng": 55.4871,
-            "distance": 22.0,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "ajman@tyresvision.com",
-            "installer_type": "Certified Partner",
-            "openingHoursByDay": [["Sat - Thu", "08:30 AM - 09:00 PM"]]
-        },
-        {
-            "id": "branch-rak-nakheel",
-            "name": "TyresVision Ras Al Khaimah Al Nakheel",
-            "city": "Ras Al Khaimah",
-            "address": "Al Muntasir Rd, Al Nakheel, Ras Al Khaimah",
-            "lat": 25.7912,
-            "lng": 55.9723,
-            "distance": 68.0,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "email": "rak@tyresvision.com",
-            "installer_type": "Independent Installer",
-            "openingHoursByDay": [["Sat - Thu", "08:00 AM - 08:30 PM"]]
+    for r in rows:
+        if not _shown_on_storefront(r.get('store_views'), view_ids):
+            continue
+        is_van = bool(r.get('is_mobile_van'))
+        item = {
+            'id': f"sl-{r['id']}",
+            'name': r.get('name') or '',
+            'city': (r.get('city') or r.get('region') or '').strip(),
+            'address': r.get('address') or '',
+            'lat': _to_float(r.get('latitude')),
+            'lng': _to_float(r.get('longitude')),
+            'phone': r.get('phone') or '',
+            'email': r.get('email') or '',
+            'installer_type': r.get('category') or ('Mobile Van' if is_van else ''),
+            'openingHoursByDay': _hours_rows(r.get('opening_hours_one'), r.get('opening_hours_two')),
+            # Dates it can fit, each with its time slots (indexes into timeSlots): services/fitting_schedule.py
+            'availability': fitting_schedule.availability(r),
         }
-    ]
-
-    mobileVans = [
-        {
-            "id": "van-dxb-01",
-            "name": "Mobile Van #1 — Dubai & Northern Emirates",
-            "city": "Dubai",
-            "address": "Doorstep Service (Dubai, Sharjah, Ajman, RAK)",
-            "lat": 25.2048,
-            "lng": 55.2708,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "shipping_fee": "",
-            "installer_type": "Mobile Van",
-            "delivery_mode": "mobile_van"
-        },
-        {
-            "id": "van-auh-02",
-            "name": "Mobile Van #2 — Abu Dhabi & Al Ain Fleet",
-            "city": "Abu Dhabi",
-            "address": "Doorstep Service (Abu Dhabi, Khalifa City, Yas, Al Ain)",
-            "lat": 24.4539,
-            "lng": 54.3773,
-            "phone": "+971 50 506 9575",
-            "whatsapp": "+971553859285",
-            "shipping_fee": "",
-            "installer_type": "Mobile Van",
-            "delivery_mode": "mobile_van"
-        }
-    ]
-
-    timeSlots = [
-        "09:00 AM - 11:00 AM",
-        "11:00 AM - 01:00 PM",
-        "02:00 PM - 04:00 PM",
-        "04:00 PM - 06:00 PM",
-        "06:00 PM - 08:00 PM"
-    ]
+        # Price of this outlet / van (storelocator.shipping_amount, VAT-inclusive); 0 = free. The order adds it to
+        # the total on the server (services/orders.py looks it up again), the cart only shows it.
+        fee = float(r.get('shipping_amount') or 0)
+        item['fee'] = round(fee, 2)
+        if is_van:
+            item.update({'delivery_mode': 'mobile_van', 'shipping_fee': f'{fee:.2f}' if fee else ''})
+            vans.append(item)
+        else:
+            branches.append(item)
 
     if user_lat is not None and user_lng is not None:
-        for b in branches:
-            b['distance'] = _haversine_km(user_lat, user_lng, b['lat'], b['lng'])
-        branches.sort(key=lambda x: x['distance'])
+        for item in branches + vans:
+            if item['lat'] is not None and item['lng'] is not None:
+                item['distance'] = _haversine_km(user_lat, user_lng, item['lat'], item['lng'])
+        far = float('inf')
+        branches.sort(key=lambda x: x.get('distance', far))
+        vans.sort(key=lambda x: x.get('distance', far))
 
-        for v in mobileVans:
-            v['distance'] = _haversine_km(user_lat, user_lng, v['lat'], v['lng'])
-        mobileVans.sort(key=lambda x: x['distance'])
-
-    return jsonify({
-        "success": True,
-        "cities": cities,
-        "branches": branches,
-        "mobileVans": mobileVans,
-        "timeSlots": timeSlots
-    })
+    cities = ['All'] + sorted({i['city'] for i in branches + vans if i['city']})
+    from services.orders import TIME_SLOTS  # the slots place-order accepts
+    return jsonify({'success': True, 'cities': cities, 'branches': branches,
+                    'mobileVans': vans, 'timeSlots': TIME_SLOTS})
 
 
 @site_bp.route('/api/vehicles', methods=['GET'])

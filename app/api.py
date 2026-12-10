@@ -2110,6 +2110,24 @@ def register_visionadmin_api_routes(app):
             'message': 'Margin settings saved. They apply to the next Product Sync.'
         })
 
+    # 5.0.2 CHECKOUT CONFIG (Klever Settings) - checkout in the cart drawer or on the /checkout page
+    @app.route('/visionadmin/api/settings/checkout', methods=['GET'])
+    def visionadmin_get_checkout_settings():
+        from models.setting import Setting
+        return jsonify({'success': True, 'settings': Setting.get_checkout_settings()})
+
+    @app.route('/visionadmin/api/settings/checkout', methods=['POST', 'PUT'])
+    @require_csrf
+    def visionadmin_save_checkout_settings():
+        from models.setting import Setting
+        data = request.get_json(silent=True) or {}
+        try:
+            saved = Setting.set_checkout_settings(data.get('checkout_type'), data.get('google_maps_key'))
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        return jsonify({'success': True, 'settings': saved,
+                        'message': 'Checkout settings saved. The website uses them straight away.'})
+
     # 5.1 COMPANY & CONTACT INFO CONFIGURATION API (Dynamic WhatsApp & Call Number)
     @app.route('/visionadmin/api/company-info', methods=['GET'])
     @app.route('/visionadmin/api/v1/company-info', methods=['GET'])
@@ -2128,6 +2146,9 @@ def register_visionadmin_api_routes(app):
     def visionadmin_save_company_info():
         from models.setting import Setting
         data = request.get_json(silent=True) or request.form.to_dict() or {}
+        email = str(data.get('email') or '').strip()
+        if email and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]{2,}', email):
+            return jsonify({'success': False, 'message': 'Enter a valid contact email, e.g. care@tyresvision.com.'}), 400
         Setting.set_company_info(data)
         updated = Setting.get_company_info()
         return jsonify({
@@ -5068,6 +5089,75 @@ def register_visionadmin_api_routes(app):
             app.logger.exception(f"Elasticsearch cleanup failed: {e}")
             return jsonify({'success': False, 'error': f'Reindex cleanup failed: {e}'}), 500
 
+    # Sales > Orders: storefront orders placed from the cart (services/orders.py).
+    @app.route('/visionadmin/api/orders', methods=['GET'])
+    def visionadmin_api_orders():
+        from services import orders
+        try:
+            rows, total = orders.admin_list(request.args.get('q', ''), request.args.get('status', ''),
+                                            request.args.get('page', 1, type=int), request.args.get('per_page', 25, type=int))
+        except Exception as e:
+            app.logger.exception(f"Orders failed to load: {e}")
+            return jsonify({'success': False, 'error': f'Could not load the orders: {e}'}), 500
+        return jsonify({'success': True, 'orders': rows, 'total': total})
+
+    @app.route('/visionadmin/api/orders/<int:order_id>', methods=['GET'])
+    def visionadmin_api_order(order_id):
+        from services import orders
+        order = orders.get(order_id)
+        if not order:
+            return jsonify({'success': False, 'error': 'Order not found.'}), 404
+        return jsonify({'success': True, 'order': order})
+
+    @app.route('/visionadmin/api/orders/<int:order_id>/status', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_order_status(order_id):
+        from services import orders
+        body = request.get_json(silent=True) or {}
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        before = orders.get(order_id)
+        try:
+            order = orders.set_status(order_id, body.get('status'), body.get('comment'), body.get('customer_visible'), user_id)
+        except orders.OrderError as e:
+            return jsonify({'success': False, 'error': e.message}), e.status
+        log_activity(entity_type='order', entity_id=order_id, action='update',
+                     old_values={'status': before['status'] if before else None}, new_values={'status': order['status']},
+                     user_id=user_id)
+        return jsonify({'success': True, 'order': order, 'message': f"Order {order['number']} is now {order['status_label']}."})
+
+    # Klever Settings > Payment Gateways: payment_gateway_config table (services/payment_config.py).
+    @app.route('/visionadmin/api/settings/payments', methods=['GET'])
+    def visionadmin_api_payment_config():
+        from services import payment_config
+        try:
+            values = payment_config.admin_values()
+        except Exception as e:
+            app.logger.exception(f"Payment config failed to load: {e}")
+            return jsonify({'success': False, 'error': f'Could not load the payment settings: {e}'}), 500
+        return jsonify({'success': True, 'values': values, 'can_edit': session.get('role') in ('SuperAdmin', 'Admin')})
+
+    @app.route('/visionadmin/api/settings/payments', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_payment_config_save():
+        from services import payment_config
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can change payment settings.'}), 403
+        body = request.get_json(silent=True) or {}
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        try:
+            values, changed = payment_config.save(body.get('values'), body.get('clear'), user_id=user_id)
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        except Exception as e:
+            app.logger.exception(f"Payment config failed to save: {e}")
+            return jsonify({'success': False, 'error': f'Could not save the payment settings: {e}'}), 500
+        if changed:
+            # Setting paths only, never the values (keys are secret).
+            log_activity(entity_type='setting', entity_id=0, action='update',
+                         new_values={'payment_gateway_config': changed}, user_id=user_id)
+        return jsonify({'success': True, 'values': values,
+                        'message': f'Saved {len(changed)} change{"s" if len(changed) != 1 else ""}.' if changed else 'No changes to save.'})
+
     # Klever Settings > Auto Product Sync: the same sync on a timer, plus "Run now".
     @app.route('/visionadmin/api/products/sync/auto', methods=['GET'])
     def visionadmin_api_product_auto_sync_status():
@@ -5292,7 +5382,8 @@ def register_visionadmin_api_routes(app):
             year=year if year else None,
             oem_tyres=oem_tyres if oem_tyres else None,
             attr_code=attr_code if attr_code else None,
-            attr_value=attr_value if attr_value not in (None, '') else None
+            attr_value=attr_value if attr_value not in (None, '') else None,
+            featured=request.args.get('featured') in ('1', 'true', 'yes')
         )
         counts = Product.get_counts()
         result['counts'] = counts
@@ -5492,6 +5583,34 @@ def register_visionadmin_api_routes(app):
 
 def register_client_api_routes(app):
     """Registers all public, un-prefixed /api/* endpoints for the client storefront."""
+
+    @app.route('/api/checkout/payment-methods', methods=['GET'])
+    def client_checkout_payment_methods():
+        """Enabled store-checkout payment methods (Klever Settings > Payment Gateways), no keys.
+        ?total= keeps only the methods whose min / max allow that order total; ?fitting=, ?city=, ?skus= (comma
+        separated) apply the COD rules; ?email=, ?phone= feed Tabby's pre-check ('Hide methods if not available').
+        Tabby gets its widget keys (public key, merchant code), Tamara its cart widget (Tamara Widgets)."""
+        from services import payment_config, tabby, tamara
+        total = request.args.get('total')
+        skus = [x for x in (request.args.get('skus') or '').split(',') if x.strip()][:100]
+        try:
+            methods = payment_config.public_methods(total, request.args.get('fitting'), request.args.get('city'), skus)
+            out = []
+            for m in methods:
+                if m['id'] == 'tabby':
+                    if (payment_config.get('tabby', 'tabby_api', 'hide_unavailable') == '1' and total
+                            and not tabby.available(total, request.args.get('email', ''), request.args.get('phone', ''))):
+                        continue
+                    m.update(tabby.widget_keys())
+                elif m['id'] == 'tamara':
+                    w = tamara.widget_config()
+                    if w and w['cart']:
+                        m['widget'] = {'public_key': w['public_key'], 'script': w['script']}
+                out.append(m)
+        except Exception as e:
+            app.logger.exception(f"Payment methods failed: {e}")
+            return jsonify({'success': False, 'methods': [], 'error': 'Payment methods are unavailable right now.'}), 500
+        return jsonify({'success': True, 'methods': out})
 
     # =========================================================================
     # 1. BLOG JSON API (GET BLOG FROM DATABASE)
