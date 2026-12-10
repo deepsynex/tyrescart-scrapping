@@ -68,10 +68,10 @@ def _checkout_type():
 
 @site_bp.app_context_processor
 def _tw_client_asset_version():
-    """Cache-busting version for static/css/tw-client.css (templates/Client/layout.html): the file's
+    """Cache-busting version for static/css/tailwind.css (templates/Client/layout.html): the file's
     modification time, so browsers fetch the stylesheet again after every Tailwind rebuild."""
     try:
-        path = os.path.join(current_app.static_folder, 'css', 'tw-client.css')
+        path = os.path.join(current_app.static_folder, 'css', 'tailwind.css')
         return {'tw_client_v': int(os.path.getmtime(path))}
     except OSError:
         return {'tw_client_v': ''}

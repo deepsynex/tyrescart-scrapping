@@ -1,6 +1,6 @@
 {# Background scene of the checkout result pages (order_success.html, payment_result.html): drifting light orbs,
    faint tyre-tread rings and a perspective grid floor. Put it first inside a `relative isolate overflow-hidden`
-   section. Animations: tailwind.client.config.js (ag-*), off for reduced motion. #}
+   section. Animations: tailwind.config.js (ag-*), off for reduced motion. #}
 <div class="pointer-events-none absolute inset-0" aria-hidden="true">
   <span class="absolute -left-[140px] -top-[120px] h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(124,58,237,0.30),rgba(124,58,237,0))] animate-ag-drift motion-reduce:animate-none max-sm:h-[320px] max-sm:w-[320px]"></span>
   <span class="absolute -right-[120px] top-[80px] h-[460px] w-[460px] rounded-full bg-[radial-gradient(closest-side,rgba(192,38,211,0.20),rgba(192,38,211,0))] animate-ag-drift [animation-delay:-6s] [animation-duration:19s] motion-reduce:animate-none max-sm:h-[320px] max-sm:w-[320px]"></span>

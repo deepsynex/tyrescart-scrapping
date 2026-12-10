@@ -2,9 +2,9 @@
     "Print Receipt" button on the thank-you page. A standalone page (no site header/footer); it opens the print
     dialog once on load unless ?print=0. order: services/orders.py get(), history already limited to
     customer-visible entries.
-    Tailwind only (static/css/tw-client.css, so <html id="tv">). Phone layout uses `phone:` (screen only, see
-    tailwind.client.config.js) so a printed A4 page always gets the full layout; `[page:receipt]` picks the A4
-    @page in tw-client.input.css. -#}
+    Tailwind only (static/css/tailwind.css, so <html id="tv">). Phone layout uses `phone:` (screen only, see
+    tailwind.config.js) so a printed A4 page always gets the full layout; `[page:receipt]` picks the A4
+    @page in tailwind.input.css. -#}
 {%- set aed = '<span class="not-italic [font-family:UAEDirham,sans-serif]">&#xe900;</span>' -%}
 {%- macro amount(v) %}<span class="whitespace-nowrap">{{ aed|safe }}&nbsp;{{ '{:,.2f}'.format(v) }}</span>{% endmacro -%}
 {%- macro aedtxt(v) %}AED&nbsp;{{ '{:,.2f}'.format(v) }}{% endmacro -%}
@@ -27,7 +27,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Receipt - Order # {{ order.number }} | TyresVision</title>
 <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/images/logo/favicon.ico') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/tw-client.css') }}?v={{ tw_client_v or '' }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}?v={{ tw_client_v or '' }}">
 </head>
 <body class="m-0 bg-[#F6F3FB] pb-0 text-[14px] leading-normal text-[#120B2E] [-webkit-print-color-adjust:exact] [page:receipt] [print-color-adjust:exact] print:bg-white print:text-[12.5px]">
 <main class="mx-auto max-w-[1060px] px-6 pb-12 pt-7 phone:px-3 phone:pb-9 phone:pt-[18px] print:max-w-none print:p-0">
