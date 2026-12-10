@@ -1,0 +1,96 @@
+{% extends "visionadmin/base.html" %}
+{% block title %}Checkout Config - VisionAdmin CMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-5xl">
+
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+    <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <span>Klever Settings</span>
+    <span class="text-slate-300">&gt;</span>
+    <span class="text-[#0E1108] font-extrabold">Checkout Config</span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-3xl p-6 sm:p-8 border border-[#E8EDE4] shadow-[0_4px_20px_-2px_rgba(14,17,8,0.03)] relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-64 h-64 bg-[#f7f4fd]/50 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="space-y-2 relative z-10">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0E1108] tracking-tight">Checkout Config</h1>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium">Choose where customers complete their order on the website.</p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0 relative z-10">
+      <button type="button" id="btn-save-checkout" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#4B237B] hover:bg-[#2b1247] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#4B237B]/20 hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Save Configuration</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Card -->
+  <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.04),0_0_0_1px_rgba(241,245,249,0.9)] space-y-8">
+    <form id="checkout-settings-form" class="space-y-7" novalidate>
+      <fieldset class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start">
+        <legend class="sr-only">Checkout method</legend>
+        <div class="sm:col-span-4 space-y-0.5">
+          <span class="block text-sm font-bold text-slate-800">Checkout Method</span>
+          <span class="text-[11px] font-semibold text-slate-400 block">[global]</span>
+        </div>
+        <div class="sm:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="group relative flex cursor-pointer flex-col gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 transition has-[:checked]:border-[#4B237B] has-[:checked]:bg-[#f7f4fd] hover:border-[#4B237B]/40">
+            <input type="radio" name="checkout_type" value="drawer" class="peer absolute right-4 top-4 h-4 w-4 accent-[#4B237B]">
+            <!-- mini preview: page with a side panel -->
+            <div class="flex h-24 overflow-hidden rounded-xl border border-slate-200 bg-slate-50" aria-hidden="true">
+              <div class="flex-1 space-y-1.5 p-2.5"><div class="h-2 w-2/3 rounded bg-slate-200"></div><div class="h-2 w-1/2 rounded bg-slate-200"></div><div class="h-8 rounded bg-slate-200/70"></div></div>
+              <div class="w-2/5 space-y-1.5 border-l border-slate-200 bg-white p-2"><div class="h-2 w-3/4 rounded bg-[#4B237B]/60"></div><div class="h-2 rounded bg-slate-200"></div><div class="h-2 rounded bg-slate-200"></div><div class="mt-auto h-3 rounded bg-[#4B237B]/80"></div></div>
+            </div>
+            <div>
+              <span class="block text-sm font-extrabold text-slate-900">Cart Drawer</span>
+              <span class="mt-1 block text-[11.5px] font-medium leading-relaxed text-slate-500">All four steps (Cart, Fitting, Contact, Confirm) run in the side panel, so customers never leave the page they are on.</span>
+            </div>
+          </label>
+          <label class="group relative flex cursor-pointer flex-col gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 transition has-[:checked]:border-[#4B237B] has-[:checked]:bg-[#f7f4fd] hover:border-[#4B237B]/40">
+            <input type="radio" name="checkout_type" value="page" class="peer absolute right-4 top-4 h-4 w-4 accent-[#4B237B]">
+            <!-- mini preview: full-page checkout -->
+            <div class="flex h-24 gap-1.5 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2" aria-hidden="true">
+              <div class="w-1/5 space-y-1.5"><div class="h-2 rounded bg-[#4B237B]/60"></div><div class="h-2 rounded bg-slate-200"></div><div class="h-2 rounded bg-slate-200"></div></div>
+              <div class="flex-1 space-y-1.5 rounded-lg bg-white p-1.5"><div class="h-2 w-1/2 rounded bg-slate-200"></div><div class="h-5 rounded bg-slate-200/70"></div><div class="h-5 rounded bg-slate-200/70"></div></div>
+              <div class="w-1/4 space-y-1.5 rounded-lg bg-white p-1.5"><div class="h-2 rounded bg-[#4B237B]/60"></div><div class="h-2 rounded bg-slate-200"></div><div class="h-3 rounded bg-[#4B237B]/80"></div></div>
+            </div>
+            <div>
+              <span class="block text-sm font-extrabold text-slate-900">Checkout Page</span>
+              <span class="mt-1 block text-[11.5px] font-medium leading-relaxed text-slate-500">Customers review the cart in the side panel, then "Checkout" opens the full page (/checkout) for Fitting, Contact &amp; Payment and Review.</span>
+            </div>
+          </label>
+          <p id="checkout-error" class="hidden md:col-span-2 text-[11px] text-rose-600 font-bold"></p>
+        </div>
+      </fieldset>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start pt-6 border-t border-slate-100">
+        <div class="sm:col-span-4 space-y-0.5">
+          <label for="google_maps_key" class="block text-sm font-bold text-slate-800">Google Maps API Key</label>
+          <span class="text-[11px] font-semibold text-slate-400 block">[global] Pickup Location suggestions</span>
+        </div>
+        <div class="sm:col-span-8 max-w-xl">
+          <input type="text" id="google_maps_key" autocomplete="off" spellcheck="false" placeholder="AIza..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-xs" />
+          <p id="maps-key-error" class="hidden text-[11px] text-rose-600 font-bold mt-1.5"></p>
+          <p class="text-[11px] text-slate-400 font-medium mt-1.5 leading-relaxed">With a key, the Mobile Van <b>Pickup Location</b> field suggests UAE addresses as customers type; the chosen address's exact point is saved on the order for the van driver.
+            Leave empty to keep it a plain text field. In Google Cloud, enable <b>Maps JavaScript API</b> (loads Google's code) and <b>Places API (New)</b>,
+            and restrict the key to your website (HTTP referrers, e.g. <span class="font-mono">tyresvision.com/*</span>).</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 text-xs text-amber-900 font-medium leading-relaxed">
+        <p class="font-extrabold mb-1">How this is applied</p>
+        <p>The change is live as soon as you save. Customers already part-way through checkout keep their cart and details; links to /checkout open the cart drawer while Cart Drawer is selected.</p>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/visionadmin/klever_settings.js?v=20261209a"></script>
+{% endblock %}

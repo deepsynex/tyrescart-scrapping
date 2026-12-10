@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const waDisplayInput = document.getElementById('whatsapp_display_number');
   const phoneDisplayInput = document.getElementById('phone_number');
   const phoneCallInput = document.getElementById('phone_call_number');
+  const emailInput = document.getElementById('contact_email');
 
   // Preview elements
   const linkWaPreview = document.getElementById('link-wa-preview');
@@ -111,6 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (waDisplayInput) waDisplayInput.value = info.whatsapp_display_number || info.whatsapp_display || '+971 50 506 9575';
         if (phoneDisplayInput) phoneDisplayInput.value = info.phone_number || info.phone || '+971 50 506 9575';
         if (phoneCallInput) phoneCallInput.value = info.phone_call_number || info.phone_call || '+971505069575';
+        if (emailInput) emailInput.value = info.email || '';
         updatePreview();
       }
     } catch (err) {
@@ -131,7 +133,8 @@ document.addEventListener('DOMContentLoaded', function () {
       whatsapp_number: cleanDigits(waNumInput ? waNumInput.value : ''),
       whatsapp_display_number: waDisplayInput ? waDisplayInput.value.trim() : '',
       phone_number: phoneDisplayInput ? phoneDisplayInput.value.trim() : '',
-      phone_call_number: cleanTel(phoneCallInput ? phoneCallInput.value : '')
+      phone_call_number: cleanTel(phoneCallInput ? phoneCallInput.value : ''),
+      email: emailInput ? emailInput.value.trim() : ''
     };
 
     try {
@@ -152,6 +155,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (waDisplayInput) waDisplayInput.value = info.whatsapp_display_number;
           if (phoneDisplayInput) phoneDisplayInput.value = info.phone_number;
           if (phoneCallInput) phoneCallInput.value = info.phone_call_number;
+          if (emailInput) emailInput.value = info.email || '';
           updatePreview();
         }
       } else {

@@ -1,31 +1,47 @@
 {# =========================================================================
    HERO SEARCH WIDGET
    Cards open a slide-in modal overlay (no dropdowns, chip/card-based)
+   Styled with Tailwind utilities. The modal content is built in JS below from the
+   class strings in TVHM (not TVC: client.js already declares a global const TVC); the @keyframes it uses live in static/css/tw-src/home.css.
    ========================================================================= #}
-
-{# ── Inline styles for the modal overlay ── #}
-{# ── Styles for hero search widget & overview drawer have been moved to static/css/client.css ── #}
+{%- set hs_grid = 'grid gap-[8px] max-[1180px]:gap-[10px] max-[480px]:gap-[8px]' -%}
+{%- set hs_card = 'group/opt flex items-center gap-[6px] px-[8px] py-[12px] bg-white border-[1.5px] border-solid border-line rounded-[14px] no-underline text-inherit [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] cursor-pointer min-w-0 overflow-hidden hover:border-[#7C3AED] hover:shadow-[0_0_0_3px_rgba(124,58,237,0.12)] hover:-translate-y-[2px] hover:bg-[#FAF5FF] max-[480px]:py-[10px]' -%}
+{%- set hs_icon = 'shrink-0 w-[32px] h-[32px] rounded-[50%] bg-[#F3F4F6] flex items-center justify-center text-[#4B5563] [transition:background_0.2s,color_0.2s] group-hover/opt:bg-[#EDE9FE] group-hover/opt:text-[#7C3AED] max-[480px]:w-[28px] max-[480px]:h-[28px]' -%}
+{%- set hs_text = 'flex-1 min-w-0 flex flex-col gap-[1px]' -%}
+{%- set hs_label = 'text-[9px] font-semibold text-[#9CA3AF] tracking-[0.06em] uppercase leading-none whitespace-nowrap max-[480px]:text-[8.5px]' -%}
+{%- set hs_name = 'text-[13px] font-bold text-[#111827] leading-[1.3] max-[480px]:text-[12px]' -%}
+{%- set hs_arrow = 'shrink-0 w-[28px] h-[28px] rounded-[50%] bg-[#c0a8ed] flex items-center justify-center text-white [transition:background_0.2s,transform_0.2s] group-hover/opt:bg-[#8600ff] group-hover/opt:scale-[1.08] max-[480px]:w-[24px] max-[480px]:h-[24px]' -%}
+{%- set hs_arrow_svg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>' -%}
+{%- set hs_size_svg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/></svg>' -%}
+{%- set hs_car_svg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V9c0-.9.6-1.7 1.4-1.9L6 6h12l3.6 1.1A2 2 0 0 1 23 9v6a2 2 0 0 1-2 2h-2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>' -%}
+{%- macro hs_option(tag, attrs, icon, label, name) -%}
+<{{ tag }} {{ attrs | safe }} class="{{ hs_card }}">
+          <div class="{{ hs_icon }}">{{ icon | safe }}</div>
+          <div class="{{ hs_text }}"><span class="{{ hs_label }}">{{ label }}</span><span class="{{ hs_name }}">{{ name }}</span></div>
+          <div class="{{ hs_arrow }}">{{ hs_arrow_svg | safe }}</div>
+        </{{ tag }}>
+{%- endmacro %}
 
 {# ── Modal overlay ── #}
-<div id="tvHeroModal" aria-modal="true" role="dialog" onclick="tvHeroModalClose(event)">
-  <div class="tvhm-panel" id="tvhmPanel">
-    <div class="tvhm-header">
-      <button type="button" class="tvhm-header-back-btn" id="tvhmBackBtn" onclick="tvHeroGoBack()" aria-label="Go Back" title="Previous step" style="display:none;">
+<div id="tvHeroModal" class="hidden fixed inset-0 z-[9000] bg-[rgba(15,23,42,0.6)] backdrop-blur-[8px] animate-[tvhm-bd-in_0.22s_ease] [&.open]:flex [&.open]:items-stretch [&.open]:justify-end [&.open]:p-0" aria-modal="true" role="dialog" onclick="tvHeroModalClose(event)">
+  <div class="w-[min(660px,100vw)] h-[100dvh] max-h-[100dvh] bg-white border-l-[5px] border-solid border-l-[#8D25EB] rounded-l-[24px] rounded-r-none shadow-[-14px_0_48px_rgba(0,0,0,0.26)] flex flex-col overflow-hidden animate-[tvhm-slide-left_0.32s_cubic-bezier(0.16,1,0.3,1)] origin-right relative max-[640px]:w-[100vw] max-[640px]:max-w-[100vw] max-[640px]:rounded-none max-[640px]:border-l-0 max-[640px]:animate-[tvhm-slide-left_0.28s_cubic-bezier(0.16,1,0.3,1)]" id="tvhmPanel">
+    <div class="flex items-center gap-[12px] pt-[18px] px-[20px] pb-[14px] border-b-[1.5px] border-solid border-b-[#F1F5F9] shrink-0 max-[640px]:pt-[14px] max-[640px]:px-[16px] max-[640px]:pb-[12px]">
+      <button type="button" class="items-center justify-center w-[40px] h-[40px] rounded-[50%] bg-[#EDE9FE] text-[#6320EE] border-[1.5px] border-solid border-[#C4B5FD] cursor-pointer shrink-0 [transition:all_0.18s] [&_svg]:stroke-[#6320EE] hover:bg-[#DDD6FE] hover:border-[#A78BFA] hover:text-[#4C1D95] hover:scale-[1.05]" id="tvhmBackBtn" onclick="tvHeroGoBack()" aria-label="Go Back" title="Previous step" style="display:none;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
       </button>
-      <div class="tvhm-header-icon" id="tvhmHeaderIcon">
+      <div class="flex items-center justify-center w-[44px] h-[44px] rounded-[50%] bg-[#EDE9FE] text-[#6320EE] shrink-0 max-[640px]:w-[38px] max-[640px]:h-[38px]" id="tvhmHeaderIcon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
-      <div class="tvhm-title-wrap">
-        <span class="tvhm-badge" id="tvhmBadge">SEARCH BY</span>
-        <h2 class="tvhm-title" id="tvhmTitle">Size</h2>
+      <div class="flex-1 min-w-0">
+        <span class="block text-[11px] font-bold text-[#6320EE] uppercase tracking-[0.08em] mb-[2px] max-[640px]:text-[10px] max-[640px]:mb-[1px]" id="tvhmBadge">SEARCH BY</span>
+        <h2 class="text-[21px] font-extrabold text-ink leading-[1.2] m-0 tracking-[-0.015em] max-[640px]:text-[18px]" id="tvhmTitle">Size</h2>
       </div>
-      <button type="button" class="tvhm-close" onclick="tvHeroModalClose(null,true)" aria-label="Close">
+      <button type="button" class="w-[36px] h-[36px] rounded-[50%] border-[1.5px] border-solid border-line bg-[#F8FAFC] text-muted flex items-center justify-center cursor-pointer shrink-0 [transition:all_0.18s] hover:bg-[#FEE2E2] hover:border-[#FECACA] hover:text-[#DC2626] hover:scale-[1.05] max-[640px]:w-[34px] max-[640px]:h-[34px]" onclick="tvHeroModalClose(null,true)" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <div class="tvhm-body" id="tvhmBody"></div>
-    <div class="tvhm-footer" id="tvhmFooter" style="display:none;"></div>
+    <div class="flex-1 overflow-y-auto pt-[18px] px-[18px] pb-[28px] scroll-smooth [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D1D5DB] [&::-webkit-scrollbar-thumb]:rounded-[10px] max-[640px]:pt-[14px] max-[640px]:px-[16px] max-[640px]:pb-[20px] max-[640px]:[-webkit-overflow-scrolling:touch]" id="tvhmBody"></div>
+    <div class="flex items-center justify-between px-[24px] py-[16px] border-t-[1.5px] border-solid border-t-[#F1F5F9] bg-white shrink-0 gap-[12px] max-[640px]:pt-[10px] max-[640px]:px-[14px] max-[640px]:pb-[max(14px,env(safe-area-inset-bottom))] max-[640px]:gap-[8px] max-[640px]:shadow-[0_-4px_18px_rgba(0,0,0,0.07)]" id="tvhmFooter" style="display:none;"></div>
   </div>
 </div>
 
@@ -114,6 +130,116 @@
 </div>
 
 <script>
+/* ══════════════════════════════════════════════════════
+   TAILWIND CLASS STRINGS for the markup built below.
+   tvhm-size-chip / tvhm-chip / tvhm-make-logo-card / tvhm-brand-card stay as
+   querySelector hooks; .selected / .active / .done are JS state classes.
+══════════════════════════════════════════════════════ */
+var TVHM = {
+  accent: 'text-[#6C2BD9] font-black',
+  stepRow: 'flex items-center justify-between mb-[16px] max-[1024px]:mb-[6px]',
+  stepDots: 'flex items-center gap-[6px]',
+  stepDot: 'w-[8px] h-[8px] rounded-[50%] bg-[#E2E8F0] [transition:all_0.22s_cubic-bezier(0.16,1,0.3,1)] [&.active]:bg-[#6C2BD9] [&.active]:w-[22px] [&.active]:rounded-[10px] [&.active]:scale-[1.3] [&.done]:bg-[#10B981]',
+  stepText: 'text-[11px] font-extrabold text-muted tracking-[0.08em] uppercase',
+  sizeHero: 'grid grid-cols-[1.15fr_1fr] gap-[16px] mb-[18px] items-stretch max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-0 max-[1024px]:mb-[8px]',
+  heroInfo: 'flex flex-col justify-center',
+  stepTitle: 'text-[30px] font-black text-ink m-[0_0_6px] tracking-[-0.02em] leading-[1.15] max-[1024px]:text-[22px] max-[1024px]:leading-[1.2] max-[1024px]:mb-[3px]',
+  stepSub: 'text-[13.5px] text-muted m-[0_0_12px] leading-[1.45] max-[1024px]:text-[12.5px] max-[1024px]:mb-[6px] max-[1024px]:leading-[1.35]',
+  tipBox: 'bg-[#F8FAFC] border-[1.5px] border-solid border-[#EDE9FE] rounded-[16px] px-[15px] py-[13px] flex gap-[12px] items-start mt-[6px] shadow-[0_2px_8px_rgba(108,43,217,0.04)] max-[1024px]:hidden',
+  tipIcon: 'w-[32px] h-[32px] rounded-[50%] bg-[#6C2BD9] text-white flex items-center justify-center shrink-0 shadow-[0_3px_8px_rgba(108,43,217,0.3)] mt-[1px]',
+  tipContent: 'flex-1 min-w-0',
+  tipHeading: 'text-[13.5px] font-extrabold text-ink m-[0_0_3px] tracking-[-0.01em]',
+  tipDesc: 'text-[12px] text-muted leading-[1.45] m-0',
+  tyreVisual: 'relative bg-[radial-gradient(circle_at_60%_50%,rgba(108,43,217,0.07)_0%,rgba(255,255,255,0)_72%)] border-0 rounded-[20px] flex items-center justify-center min-h-[245px] p-[8px] overflow-visible max-[1024px]:hidden',
+  tyreBadge: 'absolute top-[2px] left-1/2 -translate-x-1/2 bg-[#6C2BD9] text-white px-[18px] py-[6px] rounded-[12px] shadow-[0_6px_20px_rgba(108,43,217,0.4)] flex flex-col items-center justify-center z-10 whitespace-nowrap pointer-events-none [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)]',
+  badgeLabel: 'text-[10.5px] font-semibold opacity-95 leading-[1.2] tracking-[0.01em]',
+  badgeVal: 'text-[14.5px] font-extrabold leading-[1.2]',
+  tyreImg: 'max-h-[220px] w-auto max-w-full object-contain block select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.16)]',
+  selectorBar: 'flex items-center justify-between gap-[12px] mt-[4px] mb-[12px] max-[640px]:gap-[8px] max-[640px]:mb-[8px]',
+  selectorLbl: 'text-[11px] font-bold text-muted uppercase tracking-[0.08em] m-0 max-[640px]:text-[10.5px]',
+  searchBox: 'relative w-[180px] max-[640px]:w-[140px] max-[640px]:shrink-0',
+  searchBoxSvg: 'absolute left-[11px] top-1/2 -translate-y-1/2 text-[#94A3B8] pointer-events-none max-[640px]:w-[13px] max-[640px]:h-[13px]',
+  searchBoxInput: 'w-full py-[8px] pr-[12px] pl-[34px] border-[1.5px] border-solid border-line rounded-[12px] text-[12.5px] font-semibold text-ink bg-[#F8FAFC] [outline:none] [transition:border-color_0.15s,box-shadow_0.15s] box-border focus:border-[#6C2BD9] focus:bg-white focus:shadow-[0_0_0_3px_rgba(108,43,217,0.12)] max-[640px]:h-[34px]',
+  chipsGrid: 'grid grid-cols-[repeat(6,1fr)] gap-[10px] max-h-[clamp(230px,35vh,340px)] overflow-y-auto pt-[4px] px-[4px] pb-[8px] mb-[8px] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-thumb]:bg-[#CBD5E1] [&::-webkit-scrollbar-thumb]:rounded-[6px] max-[640px]:grid-cols-[repeat(4,1fr)] max-[640px]:gap-[8px] max-[640px]:max-h-none max-[640px]:overflow-y-visible max-[640px]:pt-[2px] max-[640px]:px-0 max-[640px]:pb-[16px] max-[640px]:mb-0 max-[360px]:grid-cols-[repeat(3,1fr)] max-[360px]:gap-[6px]',
+  sizeChip: 'tvhm-size-chip px-[4px] py-[10px] bg-white border-[1.5px] border-solid border-line rounded-[12px] text-[14px] font-bold text-ink-2 text-center cursor-pointer [transition:all_0.15s_ease] select-none shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:border-[#C4B5FD] hover:bg-[#F5F3FF] hover:text-[#6C2BD9] hover:-translate-y-[1px] [&.selected]:!border-[#6C2BD9] [&.selected]:!bg-[#6C2BD9] [&.selected]:!text-white [&.selected]:shadow-[0_8px_22px_rgba(108,43,217,0.38)] [&.selected]:font-extrabold [&.selected]:!-translate-y-[2px]',
+  chipsMsg: 'col-[1/-1] text-center p-[24px] text-[13px] font-semibold text-[#9CA3AF] mb-[22px]',
+  emptyNote: 'px-[4px] py-[14px] text-[13px] font-semibold text-[#9CA3AF] mb-[22px]',
+  pillsRow: 'flex items-center flex-wrap gap-[8px] mt-[14px] max-[640px]:mt-[6px] max-[640px]:gap-[6px]',
+  pill: 'group/pill inline-flex items-center justify-center gap-[8px] px-[14px] py-[6px] rounded-[9999px] bg-[#008A44] border-0 text-white text-[13.5px] font-bold leading-[1.2] cursor-pointer [transition:all_0.15s_ease] shadow-[0_2px_8px_rgba(0,138,68,0.22)] whitespace-nowrap hover:bg-[#007338] hover:-translate-y-[1px] hover:shadow-[0_4px_12px_rgba(0,138,68,0.32)] active:translate-y-0 max-[640px]:px-[10px] max-[640px]:py-[5px] max-[640px]:text-[12px]',
+  pillIcon: 'inline-block stroke-white [transition:transform_0.15s_ease,opacity_0.15s_ease] opacity-90 group-hover/pill:scale-[1.15] group-hover/pill:opacity-100',
+  backBtn: 'inline-flex items-center gap-[8px] px-[24px] py-[12px] rounded-[14px] bg-[#F1F5F9] border-[1.5px] border-solid border-line text-body text-[14px] font-bold cursor-pointer [transition:all_0.15s_ease] hover:bg-[#E2E8F0] hover:text-ink max-[640px]:px-[16px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[13.5px] max-[640px]:rounded-[12px] max-[640px]:shrink-0 max-[640px]:gap-[6px]',
+  nextBtn: 'inline-flex items-center gap-[8px] px-[28px] py-[12px] rounded-[14px] bg-[#6C2BD9] border-0 text-white text-[14px] font-extrabold cursor-pointer [transition:all_0.15s_ease] shadow-[0_8px_24px_rgba(108,43,217,0.35)] ml-auto hover:bg-[#5B21B6] hover:shadow-[0_10px_28px_rgba(108,43,217,0.45)] hover:-translate-y-[1px] disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none max-[640px]:px-[16px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[13.5px] max-[640px]:rounded-[12px] max-[640px]:flex-1 max-[640px]:justify-center max-[640px]:gap-[6px]',
+  searchBtn: 'inline-flex items-center gap-[8px] px-[28px] py-[12px] rounded-[14px] bg-[linear-gradient(135deg,#10B981,#059669)] border-0 text-white text-[14px] font-extrabold cursor-pointer [transition:all_0.15s_ease] shadow-[0_4px_14px_rgba(16,185,129,0.3)] ml-0 hover:bg-[linear-gradient(135deg,#059669,#047857)] hover:shadow-[0_6px_18px_rgba(16,185,129,0.4)] hover:-translate-y-[1px] disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-[0_6px_18px_rgba(16,185,129,0.4)] max-[640px]:px-[16px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[13.5px] max-[640px]:rounded-[12px] max-[640px]:flex-1 max-[640px]:justify-center max-[640px]:gap-[6px]',
+  rearBtn: 'inline-flex items-center justify-center gap-[6px] px-[22px] py-[12px] rounded-[14px] bg-[#008A44] border-0 text-white text-[13.5px] font-bold cursor-pointer [transition:all_0.15s_ease] shadow-[0_4px_14px_rgba(0,138,68,0.25)] whitespace-nowrap hover:bg-[#007338] hover:shadow-[0_6px_18px_rgba(0,138,68,0.35)] hover:-translate-y-[1px] active:translate-y-0 disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none max-[640px]:px-[12px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[12px] max-[640px]:rounded-[12px] max-[640px]:shrink-0',
+  footerActions: 'inline-flex items-center gap-[10px] ml-auto max-[640px]:flex max-[640px]:flex-1 max-[640px]:gap-[8px] max-[640px]:ml-0',
+  navRow: 'flex items-center mb-[12px]',
+  bodyBack: 'inline-flex items-center gap-[6px] px-[12px] py-[5px] rounded-[8px] bg-[#F8FAFC] text-[#475569] text-[12px] font-bold border-[1.5px] border-solid border-line cursor-pointer [transition:all_0.18s] leading-[1.3] [&_svg]:stroke-[#475569] [&_svg]:shrink-0 hover:bg-[#EDE9FE] hover:text-[#6320EE] hover:border-[#C4B5FD] hover:-translate-x-[2px] [&:hover_svg]:stroke-[#6320EE]',
+  selectedSize: 'flex flex-row flex-wrap gap-[8px] mb-[14px]',
+  sizeBadge: 'inline-flex flex-row items-center gap-[5px] px-[10px] py-[5px] bg-[#F5F3FF] border-[1.5px] border-solid border-[#C4B5FD] rounded-[10px] cursor-pointer leading-[1.2] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] hover:bg-[#EDE9FE] hover:border-[#A78BFA] hover:text-[#6D28D9] hover:-translate-y-[1px] hover:shadow-[0_4px_12px_rgba(124,58,237,0.15)]',
+  sizeBadgeLbl: 'text-[11px] font-bold text-[#7C3AED] uppercase tracking-[0.04em]',
+  sizeBadgeVal: 'text-[12px] font-extrabold text-[#7C3AED] whitespace-nowrap',
+  sectionLbl: 'text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.08em] m-[0_0_10px]',
+  spinner: 'flex items-center gap-[10px] py-[20px] text-[#9CA3AF]',
+  spinnerBrand: 'flex items-center gap-[10px] py-[24px] text-[#9CA3AF]',
+  spinPath: 'animate-[spin_.9s_linear_infinite] origin-center',
+  error: 'p-[20px] text-center text-[#EF4444] text-[13px]',
+  msgBox: 'p-[24px] text-center text-[13px]',
+  searchWrap: 'relative mb-[18px]',
+  searchSvg: 'absolute left-[12px] top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none',
+  searchInput: 'w-full pt-[11px] pr-[14px] pb-[11px] pl-[38px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[10px] text-[14px] text-[#111827] [outline:none] [transition:border-color_0.18s] box-border focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.1)]',
+  makeGrid: 'grid grid-cols-[repeat(5,1fr)] gap-[10px] mb-[18px] max-[445px]:grid-cols-[repeat(3,1fr)]',
+  makeCard: 'tvhm-make-logo-card flex flex-col items-center gap-[6px] px-[8px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer [transition:all_0.18s] hover:border-[#A78BFA] hover:bg-[#F5F3FF] hover:-translate-y-[2px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.12)]',
+  makeImg: 'w-[64px] h-[34px] object-contain',
+  makeName: 'text-[11px] font-bold text-[#374151] text-center leading-[1.2]',
+  chips: 'flex flex-wrap gap-[8px] mb-[22px]',
+  chip: 'tvhm-chip px-[14px] py-[7px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[20px] text-[13px] font-semibold text-[#374151] bg-[#F9FAFB] cursor-pointer [transition:all_0.18s] select-none hover:border-[#A78BFA] hover:text-[#7C3AED] hover:bg-[#F5F3FF]',
+  cardsList: 'flex flex-row gap-[10px] w-[30%]',
+  engineCard: 'group/eng items-center justify-between gap-[8px] px-[14px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer text-left [transition:all_0.18s] w-full box-border hover:border-[#7C3AED] hover:bg-[#FAF5FF] hover:-translate-y-[2px] hover:shadow-[0_10px_24px_-4px_rgba(124,58,237,0.16)]',
+  engineLeft: 'flex flex-col gap-[3px] min-w-0',
+  engineName: 'text-[14px] font-bold text-[#111827]',
+  engineSpec: 'text-[12px] text-[#6B7280]',
+  engineFuel: 'text-[12px] text-[#7C3AED] font-semibold whitespace-nowrap shrink-0 [transition:transform_0.2s_ease] group-hover/eng:scale-[1.05]',
+  noteP: 'text-[#6B7280] text-[13px] py-[16px]',
+  actionBtn: 'flex items-center justify-center gap-[8px] w-full px-[20px] py-[13px] border-0 rounded-[12px] bg-[linear-gradient(135deg,#7C3AED,#9333EA)] text-white text-[15px] font-bold cursor-pointer [transition:opacity_0.18s,transform_0.18s] mt-[6px] no-underline hover:opacity-90 hover:-translate-y-[1px] active:translate-y-0',
+  optionsCount: 'text-[14.5px] font-medium text-muted m-[14px_0_16px_2px] tracking-[-0.01em]',
+  fitGrid: 'grid grid-cols-[repeat(2,1fr)] gap-[14px] content-between max-[532px]:grid-cols-[repeat(1,1fr)]',
+  fitCard: 'relative flex items-center bg-white border-[1.5px] border-solid border-[#CBD5E1] rounded-[12px] pt-[15px] px-[14px] pb-[13px] cursor-pointer text-left box-border [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] shadow-[0_1px_3px_rgba(0,0,0,0.04)] [font-family:inherit] w-full hover:border-[#007A3D] hover:-translate-y-[2px] hover:shadow-[0_8px_22px_rgba(0,0,0,0.08)]',
+  fitTag: 'absolute -top-[11px] left-[10px] px-[8px] py-[3px] rounded-[5px] text-[10px] font-extrabold tracking-[0.04em] uppercase leading-[1.2] shadow-[0_2px_4px_rgba(0,0,0,0.12)] pointer-events-none text-white',
+  fitTagFactory: 'bg-[#007A3D]',
+  fitTagOptional: 'bg-black',
+  fitBody: 'flex items-center gap-[14px]',
+  fitAxle: 'flex items-center gap-[6px]',
+  axleBadge: 'inline-flex items-center justify-center w-[22px] h-[22px] rounded-[4px] text-[11px] font-extrabold text-white leading-none shrink-0',
+  axleF: 'bg-[#00875A]',
+  axleR: 'bg-[#1D68CD]',
+  axleSize: 'text-[15px] font-bold text-ink-2 tracking-[-0.01em] whitespace-nowrap',
+  brandsGrid: 'grid grid-cols-[repeat(3,1fr)] gap-[10px] mb-[18px]',
+  brandCard: 'tvhm-brand-card group/bc flex flex-col items-center justify-center gap-[7px] px-[8px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer no-underline text-[#374151] [transition:all_0.18s] min-h-[84px] box-border hover:border-[#A78BFA] hover:bg-[#F5F3FF] hover:-translate-y-[2px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.12)]',
+  brandImg: 'w-[64px] h-[36px] object-contain grayscale-[0.2] [transition:filter_0.18s] group-hover/bc:grayscale-0',
+  brandName: 'text-[11px] font-bold text-[#374151] text-center leading-[1.2] [word-break:break-word]',
+  brandPh: 'w-[64px] h-[36px] flex items-center justify-center text-[15px] font-extrabold text-[#7C3AED] bg-[#EDE9FE] rounded-[8px]',
+  allLink: 'flex items-center justify-center gap-[6px] mt-[14px] p-[10px] rounded-[10px] border-[1.5px] border-dashed border-[#C4B5FD] text-[#7C3AED] text-[13px] font-semibold no-underline [transition:background_0.18s] hover:bg-[#F5F3FF]',
+  prodCard: 'group/bp flex items-center gap-[12px] px-[14px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[14px] bg-white no-underline text-inherit [transition:all_0.18s_ease] w-full box-border hover:border-[#7C3AED] hover:bg-[#F5F3FF] hover:-translate-y-[1px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.1)]',
+  prodImg: 'w-[58px] h-[58px] object-contain shrink-0 bg-[#F9FAFB] rounded-[8px] p-[4px] border border-solid border-[#F3F4F6]',
+  prodDetails: 'flex flex-col gap-[3px] min-w-0 flex-1',
+  prodPattern: 'text-[11px] font-bold text-[#7C3AED] uppercase tracking-[0.04em]',
+  prodName: 'text-[13px] font-bold text-[#111827] leading-[1.3] line-clamp-2',
+  prodTags: 'flex items-center gap-[6px] flex-wrap mt-[2px]',
+  prodBadge: 'text-[10px] font-bold px-[6px] py-[2px] rounded-[6px]',
+  prodBadgeGrey: 'bg-[#F3F4F6] text-[#4B5563]',
+  prodBadgeRf: 'bg-[#FEF3C7] text-[#92400E]',
+  prodBadgeEv: 'bg-[#E0E7FF] text-[#3730A3]',
+  prodRight: 'flex flex-col items-end gap-[6px] shrink-0',
+  prodPrice: 'text-[15px] font-extrabold text-[#111827] whitespace-nowrap',
+  prodOld: 'line-through text-[#9CA3AF] text-[11px] font-bold mr-[4px]',
+  prodAed: 'text-[10px] font-bold text-[#6B7280]',
+  prodArrow: 'w-[28px] h-[28px] rounded-[50%] bg-[#EDE9FE] text-[#7C3AED] flex items-center justify-center [transition:all_0.18s] group-hover/bp:bg-[#7C3AED] group-hover/bp:text-white group-hover/bp:translate-x-[2px]',
+  evGrid: 'grid grid-cols-[1fr_1fr] gap-[10px] mb-[22px]',
+  evCard: 'flex flex-col gap-[4px] p-[14px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer no-underline [transition:all_0.18s] hover:border-[#A78BFA] hover:bg-[#F5F3FF] hover:-translate-y-[2px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.12)]',
+  evLabel: 'text-[10px] font-bold text-[#7C3AED] uppercase tracking-[0.06em]',
+  evName: 'text-[14px] font-bold text-[#111827]',
+  evSub: 'text-[11px] text-[#6B7280]'
+};
 /* ══════════════════════════════════════════════════════
    MODAL PORTAL
    #tvHeroModal is authored inside .hero-grid, which sets its own
@@ -410,10 +536,10 @@ function _tvRenderSizePanel(body, tab) {
 
   if (s.step === 1) {
     stepTitle = isWheel
-      ? 'Select Wheel<br><span class="tvhm-accent-purple">Diameter</span>'
+      ? 'Select Wheel<br><span class="' + TVHM.accent + '">Diameter</span>'
       : (isMoto
-          ? 'Select Tyre<br><span class="tvhm-accent-purple">Width</span>'
-          : 'Select Tyre<br><span class="tvhm-accent-purple">Width</span>');
+          ? 'Select Tyre<br><span class="' + TVHM.accent + '">Width</span>'
+          : 'Select Tyre<br><span class="' + TVHM.accent + '">Width</span>');
     stepSub = isWheel ? 'Choose the wheel rim size in inches.' : 'Choose the width of your tyre in millimetres (mm)';
     badgeLabel = isWheel ? 'Wheel Rim' : 'Tyre Width';
     badgeUnit = isWheel ? '"' : ' mm';
@@ -427,10 +553,10 @@ function _tvRenderSizePanel(body, tab) {
       : 'Tyre width is the distance across the tyre from sidewall to sidewall.';
   } else if (s.step === 2) {
     stepTitle = isWheel
-      ? 'Select Wheel<br><span class="tvhm-accent-purple">Width</span>'
+      ? 'Select Wheel<br><span class="' + TVHM.accent + '">Width</span>'
       : (isMoto
-          ? 'Select Aspect<br><span class="tvhm-accent-purple">Ratio</span>'
-          : 'Select Tyre<br><span class="tvhm-accent-purple">Height</span>');
+          ? 'Select Aspect<br><span class="' + TVHM.accent + '">Ratio</span>'
+          : 'Select Tyre<br><span class="' + TVHM.accent + '">Height</span>');
     stepSub = isWheel ? 'Choose the rim width in inches (J).' : 'Choose the aspect ratio (height as % of width).';
     badgeLabel = isWheel ? 'Wheel Width' : 'Tyre Height';
     badgeUnit = isWheel ? '' : '%';
@@ -443,7 +569,7 @@ function _tvRenderSizePanel(body, tab) {
       ? 'Wheel width is the distance between the inner and outer bead seats in inches.'
       : 'Tyre height or profile is the sidewall height as a percentage of tyre width.';
   } else if (s.step === 3) {
-    stepTitle = 'Select<br><span class="tvhm-accent-purple">Rim Size</span>';
+    stepTitle = 'Select<br><span class="' + TVHM.accent + '">Rim Size</span>';
     stepSub = 'Choose the diameter of the wheel rim in inches.';
     badgeLabel = 'Rim Size';
     badgeUnit = '"';
@@ -487,14 +613,14 @@ function _tvRenderSizePanel(body, tab) {
     var stepDotsHtml = '';
     for (var i = 1; i <= totalSteps; i++) {
       var dotCls = i === s.step ? 'active' : (i < s.step ? 'done' : '');
-      stepDotsHtml += '<div class="tvhm-step-dot ' + dotCls + '"></div>';
+      stepDotsHtml += '<div class="' + TVHM.stepDot + ' ' + dotCls + '"></div>';
     }
 
     var chipsHtml = '';
     if (isLoading) {
-      chipsHtml = '<div class="tvhm-chips-loading" style="grid-column: 1 / -1; text-align: center; padding: 24px;">Loading available sizes…</div>';
+      chipsHtml = '<div class="' + TVHM.chipsMsg + '">Loading available sizes…</div>';
     } else if (!options || !options.length) {
-      chipsHtml = '<div class="tvhm-empty-note" style="grid-column: 1 / -1; text-align: center; padding: 24px;">No options found for this selection.</div>';
+      chipsHtml = '<div class="' + TVHM.chipsMsg + '">No options found for this selection.</div>';
     } else {
       if (currentSelectedVal && options.indexOf(currentSelectedVal) === -1) {
         currentSelectedVal = '';
@@ -504,7 +630,7 @@ function _tvRenderSizePanel(body, tab) {
       }
       options.forEach(function(opt) {
         var isSel = Boolean(currentSelectedVal && opt === currentSelectedVal);
-        chipsHtml += '<button type="button" class="tvhm-size-chip' + (isSel ? ' selected' : '') + '"'
+        chipsHtml += '<button type="button" class="' + TVHM.sizeChip + (isSel ? ' selected' : '') + '"'
           + ' data-val="' + opt + '"'
           + ' onclick="tvSelectSizeChip(\'' + opt + '\')"'
           + ' ondblclick="tvSelectSizeChip(\'' + opt + '\', true)"'
@@ -559,11 +685,11 @@ function _tvRenderSizePanel(body, tab) {
 
     var pillsHtml = '';
     if (pillsList.length > 0) {
-      pillsHtml = '<div class="tvhm-active-pills-row">';
+      pillsHtml = '<div class="' + TVHM.pillsRow + '">';
       pillsList.forEach(function(pill) {
-        pillsHtml += '<button type="button" class="tvhm-filter-pill" onclick="tvRemoveFilter(\'' + pill.key + '\')" title="Remove ' + pill.label + '">'
+        pillsHtml += '<button type="button" class="' + TVHM.pill + '" onclick="tvRemoveFilter(\'' + pill.key + '\')" title="Remove ' + pill.label + '">'
           + '<span>' + pill.label + '</span>'
-          + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="tvhm-pill-close-icon">'
+          + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="' + TVHM.pillIcon + '">'
           + '<line x1="18" y1="6" x2="6" y2="18"></line>'
           + '<line x1="6" y1="6" x2="18" y2="18"></line>'
           + '</svg>'
@@ -573,50 +699,50 @@ function _tvRenderSizePanel(body, tab) {
     }
 
     var tipBoxHtml = ''
-      + '<div class="tvhm-tip-box">'
-      + '  <div class="tvhm-tip-icon">'
+      + '<div class="' + TVHM.tipBox + '">'
+      + '  <div class="' + TVHM.tipIcon + '">'
       + '    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
       + '      <path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>'
       + '    </svg>'
       + '  </div>'
-      + '  <div class="tvhm-tip-content">'
-      + '    <h4 class="tvhm-tip-heading">' + tipTitle + '</h4>'
-      + '    <p class="tvhm-tip-desc">' + tipDesc + '</p>'
+      + '  <div class="' + TVHM.tipContent + '">'
+      + '    <h4 class="' + TVHM.tipHeading + '">' + tipTitle + '</h4>'
+      + '    <p class="' + TVHM.tipDesc + '">' + tipDesc + '</p>'
       + '  </div>'
       + '</div>';
 
     var displayBadgeVal = currentSelectedVal ? (currentSelectedVal + badgeUnit) : '';
 
     var html = ''
-      + '<div class="tvhm-step-row">'
-      + '  <div class="tvhm-step-dots">' + stepDotsHtml + '</div>'
-      + '  <span class="tvhm-step-text">STEP ' + s.step + ' OF ' + totalSteps + '</span>'
+      + '<div class="' + TVHM.stepRow + '">'
+      + '  <div class="' + TVHM.stepDots + '">' + stepDotsHtml + '</div>'
+      + '  <span class="' + TVHM.stepText + '">STEP ' + s.step + ' OF ' + totalSteps + '</span>'
       + '</div>'
-      + '<div class="tvhm-size-hero">'
-      + '  <div class="tvhm-hero-info">'
-      + '    <h3 class="tvhm-step-title">' + stepTitle + '</h3>'
-      + '    <p class="tvhm-step-sub">' + stepSub + '</p>'
+      + '<div class="' + TVHM.sizeHero + '">'
+      + '  <div class="' + TVHM.heroInfo + '">'
+      + '    <h3 class="' + TVHM.stepTitle + '">' + stepTitle + '</h3>'
+      + '    <p class="' + TVHM.stepSub + '">' + stepSub + '</p>'
       +      pillsHtml
       +      tipBoxHtml
       + '  </div>'
-      + '  <div class="tvhm-tyre-visual">'
-      + '    <div class="tvhm-tyre-badge" id="tvhmTyreBadge"' + (displayBadgeVal ? '' : ' style="display:none;"') + '>'
-      + '      <span class="tvhm-badge-label-line" id="tvBadgeLabel">' + badgeLabel + '</span>'
-      + '      <strong class="tvhm-badge-val-line" id="tvBadgeVal">' + displayBadgeVal + '</strong>'
+      + '  <div class="' + TVHM.tyreVisual + '">'
+      + '    <div class="' + TVHM.tyreBadge + '" id="tvhmTyreBadge"' + (displayBadgeVal ? '' : ' style="display:none;"') + '>'
+      + '      <span class="' + TVHM.badgeLabel + '" id="tvBadgeLabel">' + badgeLabel + '</span>'
+      + '      <strong class="' + TVHM.badgeVal + '" id="tvBadgeVal">' + displayBadgeVal + '</strong>'
       + '    </div>'
-      + '    <img src="/static/assets/images/tyre-visual-3d.webp" alt="Tyre Visual" class="tvhm-tyre-img" />'
+      + '    <img src="/static/assets/images/tyre-visual-3d.webp" alt="Tyre Visual" class="' + TVHM.tyreImg + '" />'
       + '  </div>'
       + '</div>'
-      + '<div class="tvhm-selector-bar">'
-      + '  <p class="tvhm-selector-lbl">' + selectorLabel + '</p>'
-      + '  <div class="tvhm-search-box">'
-      + '    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+      + '<div class="' + TVHM.selectorBar + '">'
+      + '  <p class="' + TVHM.selectorLbl + '">' + selectorLabel + '</p>'
+      + '  <div class="' + TVHM.searchBox + '">'
+      + '    <svg class="' + TVHM.searchBoxSvg + '" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
       + '      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
       + '    </svg>'
-      + '    <input type="text" id="tvSizeSearchInput" placeholder="' + searchPlaceholder + '" oninput="tvFilterSizeChips(this.value)" autocomplete="off" />'
+      + '    <input type="text" id="tvSizeSearchInput" class="' + TVHM.searchBoxInput + '" placeholder="' + searchPlaceholder + '" oninput="tvFilterSizeChips(this.value)" autocomplete="off" />'
       + '  </div>'
       + '</div>'
-      + '<div class="tvhm-chips-grid" id="tvSizeChipsGrid">'
+      + '<div class="' + TVHM.chipsGrid + '" id="tvSizeChipsGrid">'
       +    chipsHtml
       + '</div>';
 
@@ -624,26 +750,26 @@ function _tvRenderSizePanel(body, tab) {
 
     if (footer) {
       var backBtnHtml = (s.step > 1 || s.selectingRear)
-        ? '<button type="button" class="tvhm-back-btn" onclick="tvSizeBack()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>'
-        : '<button type="button" class="tvhm-back-btn" onclick="tvHeroModalClose(null,true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>';
+        ? '<button type="button" class="' + TVHM.backBtn + '" onclick="tvSizeBack()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>'
+        : '<button type="button" class="' + TVHM.backBtn + '" onclick="tvHeroModalClose(null,true)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>';
 
       var nextBtnHtml = '';
       if (s.step === 1) {
         var hasWidth = Boolean(s.width);
-        nextBtnHtml = '<button type="button" class="tvhm-next-btn" id="tvSizeNextBtn" onclick="tvSizeNext()" ' + (hasWidth ? '' : 'disabled') + '>Next: Tyre Height <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>';
+        nextBtnHtml = '<button type="button" class="' + TVHM.nextBtn + '" id="tvSizeNextBtn" onclick="tvSizeNext()" ' + (hasWidth ? '' : 'disabled') + '>Next: Tyre Height <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>';
       } else if (s.step === 2 && !isWheel) {
         var hasProfile = Boolean(s.profile);
-        nextBtnHtml = '<button type="button" class="tvhm-next-btn" id="tvSizeNextBtn" onclick="tvSizeNext()" ' + (hasProfile ? '' : 'disabled') + '>Next: Rim Size <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>';
+        nextBtnHtml = '<button type="button" class="' + TVHM.nextBtn + '" id="tvSizeNextBtn" onclick="tvSizeNext()" ' + (hasProfile ? '' : 'disabled') + '>Next: Rim Size <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>';
       } else {
         var hasRim = isWheel ? Boolean(s.profile) : Boolean(s.rim);
         var searchBtnText = s.selectingRear ? 'Search Staggered Tyres' : 'Search Tyres';
-        var searchBtnHtml = '<button type="button" class="tvhm-next-btn tvhm-search-action-btn" id="tvSizeNextBtn" onclick="tvSizeSearch()" ' + (hasRim ? '' : 'disabled') + '>' + searchBtnText + ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>';
+        var searchBtnHtml = '<button type="button" class="' + TVHM.searchBtn + '" id="tvSizeNextBtn" onclick="tvSizeSearch()" ' + (hasRim ? '' : 'disabled') + '>' + searchBtnText + ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>';
         
         var diffRearBtnHtml = (!isWheel && !s.selectingRear)
-          ? '<button type="button" class="tvhm-different-rear-btn" id="tvChooseRearSizeBtn" onclick="tvChooseRearSize()" ' + (hasRim ? '' : 'disabled') + '>+ Different Rear Size</button>'
+          ? '<button type="button" class="' + TVHM.rearBtn + '" id="tvChooseRearSizeBtn" onclick="tvChooseRearSize()" ' + (hasRim ? '' : 'disabled') + '>+ Different Rear Size</button>'
           : '';
 
-        nextBtnHtml = '<div class="tvhm-footer-actions">'
+        nextBtnHtml = '<div class="' + TVHM.footerActions + '">'
           + searchBtnHtml
           + diffRearBtnHtml
           + '</div>';
@@ -934,35 +1060,35 @@ function _tvRenderVehiclePanel(body, tab) {
   function makeBreadcrumb() {
     if (!s.makeSlug && !s.model) return '';
     var backLbl = tvHeroGetBackLabel();
-    var b = '<div class="tvhm-nav-row">'
-      + '<button type="button" class="tvhm-body-back-btn" onclick="tvHeroGoBack()" title="' + _esc(backLbl) + '">'
+    var b = '<div class="' + TVHM.navRow + '">'
+      + '<button type="button" class="' + TVHM.bodyBack + '" onclick="tvHeroGoBack()" title="' + _esc(backLbl) + '">'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
       + '<span>' + _esc(backLbl) + '</span></button>'
       + '</div>';
-    b += '<div class="tvhm-selected-size">';
-    if (s.makeSlug) b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvGoToStep(\'make\')" title="Change Make"><span class="tvhm-size-badge-lbl">Make</span>'
-      + '<span class="tvhm-size-badge-val">' + _esc(s.makeName || s.makeSlug) + ' ✕</span></button>';
-    if (s.modelSlug) b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvGoToStep(\'model\')" title="Change Model"><span class="tvhm-size-badge-lbl">Model</span>'
-      + '<span class="tvhm-size-badge-val">' + _esc(s.modelName || s.modelSlug) + ' ✕</span></button>';
-    if (s.year) b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvGoToStep(\'year\')" title="Change Car Year"><span class="tvhm-size-badge-lbl">Car Year</span>'
-      + '<span class="tvhm-size-badge-val">' + _esc(s.year) + ' ✕</span></button>';
-    if (s.engineTrim) b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvGoToStep(\'engine\')" title="Change Engine"><span class="tvhm-size-badge-lbl">Engine</span>'
-      + '<span class="tvhm-size-badge-val">' + _esc(s.engineTrim) + ' ✕</span></button>';
+    b += '<div class="' + TVHM.selectedSize + '">';
+    if (s.makeSlug) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'make\')" title="Change Make"><span class="' + TVHM.sizeBadgeLbl + '">Make</span>'
+      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.makeName || s.makeSlug) + ' ✕</span></button>';
+    if (s.modelSlug) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'model\')" title="Change Model"><span class="' + TVHM.sizeBadgeLbl + '">Model</span>'
+      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.modelName || s.modelSlug) + ' ✕</span></button>';
+    if (s.year) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'year\')" title="Change Car Year"><span class="' + TVHM.sizeBadgeLbl + '">Car Year</span>'
+      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.year) + ' ✕</span></button>';
+    if (s.engineTrim) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'engine\')" title="Change Engine"><span class="' + TVHM.sizeBadgeLbl + '">Engine</span>'
+      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.engineTrim) + ' ✕</span></button>';
     return b + '</div>';
   }
 
   function renderSpinner(msg) {
     body.innerHTML = makeBreadcrumb()
-      + '<p class="tvhm-section-lbl">' + msg + '</p>'
-      + '<div style="display:flex;align-items:center;gap:10px;padding:20px 0;color:#9CA3AF;">'
-      + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6" style="animation:spin .9s linear infinite;transform-origin:center"/></svg>'
-      + '<span style="font-size:13px;color:#6B7280">Loading…</span>'
+      + '<p class="' + TVHM.sectionLbl + '">' + msg + '</p>'
+      + '<div class="' + TVHM.spinner + '">'
+      + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.5" stroke-linecap="round"><path class="' + TVHM.spinPath + '" d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>'
+      + '<span class="text-[13px] text-[#6B7280]">Loading…</span>'
       + '</div>';
   }
 
   function renderError(msg) {
     body.innerHTML = makeBreadcrumb()
-      + '<div style="padding:20px;text-align:center;color:#EF4444;font-size:13px">⚠ ' + _esc(msg) + '</div>';
+      + '<div class="' + TVHM.error + '">⚠ ' + _esc(msg) + '</div>';
   }
 
   // ── STEP 1: Select Make ────────────────────────────────────────────────────
@@ -1068,16 +1194,16 @@ function _tvRenderVehiclePanel(body, tab) {
 
 /* Make grid with logos */
 function _renderMakeGrid(body, makes) {
-  var html = '<div class="tvhm-search-input-wrap">'
-    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
-    + '<input id="tvVehSearch" class="tvhm-search-input" type="text" placeholder="Search make (e.g. Toyota, BMW, Porsche)…" oninput="tvVehFilterMake(this.value)" autocomplete="off">'
+  var html = '<div class="' + TVHM.searchWrap + '">'
+    + '<svg class="' + TVHM.searchSvg + '" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+    + '<input id="tvVehSearch" class="' + TVHM.searchInput + '" type="text" placeholder="Search make (e.g. Toyota, BMW, Porsche)…" oninput="tvVehFilterMake(this.value)" autocomplete="off">'
     + '</div>';
-  html += '<p class="tvhm-section-lbl">Select Make (' + makes.length + ' available)</p>';
-  html += '<div class="tvhm-make-logo-grid" id="tvMakeGrid">';
+  html += '<p class="' + TVHM.sectionLbl + '">Select Make (' + makes.length + ' available)</p>';
+  html += '<div class="' + TVHM.makeGrid + '" id="tvMakeGrid">';
   makes.forEach(function(m) {
-    html += '<button class="tvhm-make-logo-card" onclick="tvSelectMake(\'' + m.slug + '\',\'' + m.name.replace(/'/g,"\\'") + '\')">'
-      + '<img src="' + m.logo + '" alt="' + m.name + '" loading="lazy" onerror="this.style.opacity=0">'
-      + '<span>' + m.name + '</span></button>';
+    html += '<button class="' + TVHM.makeCard + '" onclick="tvSelectMake(\'' + m.slug + '\',\'' + m.name.replace(/'/g,"\\'") + '\')">'
+      + '<img class="' + TVHM.makeImg + '" src="' + m.logo + '" alt="' + m.name + '" loading="lazy" onerror="this.style.opacity=0">'
+      + '<span class="' + TVHM.makeName + '">' + m.name + '</span></button>';
   });
   html += '</div>';
   body.innerHTML = html;
@@ -1088,13 +1214,13 @@ function _renderMakeGrid(body, makes) {
 /* Model chips */
 function _renderModelChips(body, models, breadcrumb) {
   var html = breadcrumb;
-  html += '<div class="tvhm-search-input-wrap">'
-    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
-    + '<input id="tvModelSearch" class="tvhm-search-input" type="text" placeholder="Search model…" oninput="tvVehFilterModel(this.value)" autocomplete="off">'
+  html += '<div class="' + TVHM.searchWrap + '">'
+    + '<svg class="' + TVHM.searchSvg + '" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+    + '<input id="tvModelSearch" class="' + TVHM.searchInput + '" type="text" placeholder="Search model…" oninput="tvVehFilterModel(this.value)" autocomplete="off">'
     + '</div>';
-  html += '<p class="tvhm-section-lbl">Select Model</p><div class="tvhm-chips" id="tvModelChips">';
+  html += '<p class="' + TVHM.sectionLbl + '">Select Model</p><div class="' + TVHM.chips + '" id="tvModelChips">';
   models.forEach(function(m) {
-    html += '<button class="tvhm-chip" onclick="tvSelectModel(\'' + m.slug + '\',\'' + m.name.replace(/'/g,"\\'") + '\')">' + m.name + '</button>';
+    html += '<button class="' + TVHM.chip + '" onclick="tvSelectModel(\'' + m.slug + '\',\'' + m.name.replace(/'/g,"\\'") + '\')">' + m.name + '</button>';
   });
   html += '</div>';
   body.innerHTML = html;
@@ -1105,9 +1231,9 @@ function _renderModelChips(body, models, breadcrumb) {
 /* Year chips */
 function _renderYearChips(body, years, breadcrumb) {
   var html = breadcrumb;
-  html += '<p class="tvhm-section-lbl">Select Car Model Year</p><div class="tvhm-chips">';
+  html += '<p class="' + TVHM.sectionLbl + '">Select Car Model Year</p><div class="' + TVHM.chips + '">';
   years.forEach(function(y) {
-    html += '<button class="tvhm-chip" onclick="tvSelectYear(\'' + y + '\')">' + y + '</button>';
+    html += '<button class="' + TVHM.chip + '" onclick="tvSelectYear(\'' + y + '\')">' + y + '</button>';
   });
   html += '</div>';
   body.innerHTML = html;
@@ -1118,23 +1244,23 @@ function _renderEngineCards(body, engines, breadcrumb, tab) {
   var dest = tab === 'car-wheels' ? '/wheels' : '/tyres';
   var html = breadcrumb;
   if (!engines.length) {
-    html += '<p style="color:#6B7280;font-size:13px;padding:16px 0">No specific engines listed. Browse all tyres for ' + _esc(_tvState.makeName) + ' ' + _esc(_tvState.modelName) + ':</p>';
-    html += '<a href="' + dest + '/cars/' + encodeURIComponent(_tvState.makeSlug) + '/' + encodeURIComponent(_tvState.modelSlug) + '" class="tvhm-action-btn" style="text-decoration:none;display:flex">'
+    html += '<p class="' + TVHM.noteP + '">No specific engines listed. Browse all tyres for ' + _esc(_tvState.makeName) + ' ' + _esc(_tvState.modelName) + ':</p>';
+    html += '<a href="' + dest + '/cars/' + encodeURIComponent(_tvState.makeSlug) + '/' + encodeURIComponent(_tvState.modelSlug) + '" class="' + TVHM.actionBtn + '">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
       + 'Find Tyres</a>';
     body.innerHTML = html;
     return;
   }
-  html += '<p class="tvhm-section-lbl">Select Engine / Trim</p><div class="tvhm-cards-list">';
+  html += '<p class="' + TVHM.sectionLbl + '">Select Engine / Trim</p><div class="' + TVHM.cardsList + '">';
   engines.forEach(function(e) {
     var fuelIcon = e.fuel === 'Electric' ? '⚡' : e.fuel === 'Diesel' ? '🛢' : '⛽';
-    html += '<button type="button" class="tvhm-engine-card" onclick="tvSelectEngine(\''
+    html += '<button type="button" class="' + TVHM.engineCard + '" onclick="tvSelectEngine(\''
       + e.slug + '\',\'' + e.trim.replace(/'/g,"\\'") + '\',\'' + dest + '\')">'
-      + '<div class="tvhm-engine-card-left">'
-      + '<span class="tvhm-engine-name">' + e.trim + '</span>'
-      + (e.engine ? '<span class="tvhm-engine-spec">' + e.engine + '</span>' : '')
+      + '<div class="' + TVHM.engineLeft + '">'
+      + '<span class="' + TVHM.engineName + '">' + e.trim + '</span>'
+      + (e.engine ? '<span class="' + TVHM.engineSpec + '">' + e.engine + '</span>' : '')
       + '</div>'
-      + '<span class="tvhm-engine-fuel">' + fuelIcon + ' ' + (e.fuel || '') + '</span>'
+      + '<span class="' + TVHM.engineFuel + '">' + fuelIcon + ' ' + (e.fuel || '') + '</span>'
       + '</button>';
   });
   html += '</div>';
@@ -1146,19 +1272,19 @@ function _renderTyreSizeOptions(body, sizes, breadcrumb, tab) {
   var dest = tab === 'car-wheels' ? '/wheels' : '/tyres';
   var html = breadcrumb;
   if (!sizes || !sizes.length) {
-    html += '<p style="color:#6B7280;font-size:13px;padding:16px 0">No tyre size specifications found for this trim. Browse all tyres for ' + _esc(_tvState.makeName) + ' ' + _esc(_tvState.modelName) + ':</p>';
-    html += '<a href="' + dest + '/cars/' + encodeURIComponent(_tvState.makeSlug) + '/' + encodeURIComponent(_tvState.modelSlug) + '" class="tvhm-action-btn" style="text-decoration:none;display:flex">'
+    html += '<p class="' + TVHM.noteP + '">No tyre size specifications found for this trim. Browse all tyres for ' + _esc(_tvState.makeName) + ' ' + _esc(_tvState.modelName) + ':</p>';
+    html += '<a href="' + dest + '/cars/' + encodeURIComponent(_tvState.makeSlug) + '/' + encodeURIComponent(_tvState.modelSlug) + '" class="' + TVHM.actionBtn + '">'
       + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
       + 'Browse All Tyres</a>';
     body.innerHTML = html;
     return;
   }
 
-  html += '<div class="tvhm-options-count">' + sizes.length + ' option' + (sizes.length === 1 ? '' : 's') + ' available</div>';
-  html += '<div class="tvhm-fitment-cards-grid">';
+  html += '<div class="' + TVHM.optionsCount + '">' + sizes.length + ' option' + (sizes.length === 1 ? '' : 's') + ' available</div>';
+  html += '<div class="' + TVHM.fitGrid + '">';
   sizes.forEach(function(sz) {
     var isStock = sz.isFactory !== undefined ? sz.isFactory : sz.is_stock;
-    var badgeClass = isStock ? 'factory' : 'optional';
+    var badgeClass = isStock ? TVHM.fitTagFactory : TVHM.fitTagOptional;
     var badgeText = isStock ? 'FACTORY SIZE' : 'OPTIONAL SIZE';
     var frontLabel = sz.label || sz.front_tire || (sz.width + '/' + sz.height + 'R' + sz.rim);
     var rearLabel = sz.rearLabel || (sz.rear ? (sz.rear.width + '/' + sz.rear.height + 'R' + sz.rear.rim) : frontLabel);
@@ -1166,20 +1292,20 @@ function _renderTyreSizeOptions(body, sizes, breadcrumb, tab) {
     var rearSlug = sz.rear_slug || (sz.rear ? (sz.rear.width + '-' + sz.rear.height + '-' + sz.rear.rim) : frontSlug);
     var isStaggered = Boolean(rearLabel && rearLabel !== frontLabel);
 
-    var contentHtml = '<div class="tvhm-fitment-body">'
-      + '<div class="tvhm-fitment-axle">'
-      + '<span class="tvhm-axle-badge tvhm-axle-f">F</span>'
-      + '<span class="tvhm-axle-size">' + _esc(frontLabel) + '</span>'
+    var contentHtml = '<div class="' + TVHM.fitBody + '">'
+      + '<div class="' + TVHM.fitAxle + '">'
+      + '<span class="' + TVHM.axleBadge + ' ' + TVHM.axleF + '">F</span>'
+      + '<span class="' + TVHM.axleSize + '">' + _esc(frontLabel) + '</span>'
       + '</div>'
-      + '<div class="tvhm-fitment-axle">'
-      + '<span class="tvhm-axle-badge tvhm-axle-r">R</span>'
-      + '<span class="tvhm-axle-size">' + _esc(rearLabel) + '</span>'
+      + '<div class="' + TVHM.fitAxle + '">'
+      + '<span class="' + TVHM.axleBadge + ' ' + TVHM.axleR + '">R</span>'
+      + '<span class="' + TVHM.axleSize + '">' + _esc(rearLabel) + '</span>'
       + '</div>'
       + '</div>';
 
-    html += '<button type="button" class="tvhm-fitment-card' + (isStaggered ? ' is-staggered' : ' is-square') + '" onclick="tvSelectTyreSize(\''
+    html += '<button type="button" class="' + TVHM.fitCard + (isStaggered ? ' is-staggered' : ' is-square') + '" onclick="tvSelectTyreSize(\''
       + _esc(frontSlug) + '\',\'' + _esc(rearSlug || frontSlug) + '\',\'' + dest + '\')">'
-      + '<span class="tvhm-fitment-tag ' + badgeClass + '">' + badgeText + '</span>'
+      + '<span class="' + TVHM.fitTag + ' ' + badgeClass + '">' + badgeText + '</span>'
       + contentHtml
       + '</button>';
   });
@@ -1276,31 +1402,31 @@ function _tvRenderBrandsPanel(body) {
   function makeBrandBreadcrumb() {
     if (!s.brandSlug) return '';
     var backLbl = tvHeroGetBackLabel();
-    var b = '<div class="tvhm-nav-row">'
-      + '<button type="button" class="tvhm-body-back-btn" onclick="tvHeroGoBack()" title="' + _esc(backLbl) + '">'
+    var b = '<div class="' + TVHM.navRow + '">'
+      + '<button type="button" class="' + TVHM.bodyBack + '" onclick="tvHeroGoBack()" title="' + _esc(backLbl) + '">'
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
       + '<span>' + _esc(backLbl) + '</span></button>'
       + '</div>';
-    b += '<div class="tvhm-selected-size">';
+    b += '<div class="' + TVHM.selectedSize + '">';
     if (s.brandSlug) {
-      b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvBrandGoToStep(\'brand\')" title="Change Brand">'
-        + '<span class="tvhm-size-badge-lbl">Brand</span>'
-        + '<span class="tvhm-size-badge-val">' + _esc(s.brandName || s.brandSlug) + ' ✕</span></button>';
+      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'brand\')" title="Change Brand">'
+        + '<span class="' + TVHM.sizeBadgeLbl + '">Brand</span>'
+        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.brandName || s.brandSlug) + ' ✕</span></button>';
     }
     if (s.width) {
-      b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvBrandGoToStep(\'width\')" title="Change Width">'
-        + '<span class="tvhm-size-badge-lbl">Width</span>'
-        + '<span class="tvhm-size-badge-val">' + _esc(s.width) + ' ✕</span></button>';
+      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'width\')" title="Change Width">'
+        + '<span class="' + TVHM.sizeBadgeLbl + '">Width</span>'
+        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.width) + ' ✕</span></button>';
     }
     if (s.profile) {
-      b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvBrandGoToStep(\'profile\')" title="Change Profile">'
-        + '<span class="tvhm-size-badge-lbl">Profile</span>'
-        + '<span class="tvhm-size-badge-val">' + _esc(s.profile) + ' ✕</span></button>';
+      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'profile\')" title="Change Profile">'
+        + '<span class="' + TVHM.sizeBadgeLbl + '">Profile</span>'
+        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.profile) + ' ✕</span></button>';
     }
     if (s.rim) {
-      b += '<button type="button" class="tvhm-size-badge tvhm-size-badge-btn" onclick="tvBrandGoToStep(\'rim\')" title="Change Rim">'
-        + '<span class="tvhm-size-badge-lbl">Rim</span>'
-        + '<span class="tvhm-size-badge-val">' + _esc(s.rim) + ' ✕</span></button>';
+      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'rim\')" title="Change Rim">'
+        + '<span class="' + TVHM.sizeBadgeLbl + '">Rim</span>'
+        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.rim) + ' ✕</span></button>';
     }
     b += '</div>';
     return b;
@@ -1308,10 +1434,10 @@ function _tvRenderBrandsPanel(body) {
 
   function renderBrandSpinner(msg) {
     body.innerHTML = makeBrandBreadcrumb()
-      + '<p class="tvhm-section-lbl">' + msg + '</p>'
-      + '<div style="display:flex;align-items:center;gap:10px;padding:24px 0;color:#9CA3AF;">'
-      + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6" style="animation:spin .9s linear infinite;transform-origin:center"/></svg>'
-      + '<span style="font-size:13px;font-weight:600;color:#6B7280">Loading…</span>'
+      + '<p class="' + TVHM.sectionLbl + '">' + msg + '</p>'
+      + '<div class="' + TVHM.spinnerBrand + '">'
+      + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"><path class="' + TVHM.spinPath + '" d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>'
+      + '<span class="text-[13px] font-semibold text-[#6B7280]">Loading…</span>'
       + '</div>';
   }
 
@@ -1332,9 +1458,9 @@ function _tvRenderBrandsPanel(body) {
         }
       })
       .catch(function(e) {
-        body.innerHTML = '<div style="padding:24px;text-align:center;color:#EF4444;font-size:13px">'
-          + '<p style="margin-bottom:12px">⚠ Could not load tyre brands.</p>'
-          + '<button type="button" class="tvhm-chip" onclick="_allBrandsCache=null;_tvRenderBrandsPanel(document.getElementById(\'tvhmBody\'))">Retry</button>'
+        body.innerHTML = '<div class="' + TVHM.msgBox + ' text-[#EF4444]">'
+          + '<p class="mb-[12px]">⚠ Could not load tyre brands.</p>'
+          + '<button type="button" class="' + TVHM.chip + '" onclick="_allBrandsCache=null;_tvRenderBrandsPanel(document.getElementById(\'tvhmBody\'))">Retry</button>'
           + '</div>';
       });
     return;
@@ -1430,26 +1556,26 @@ function _tvRenderBrandsPanel(body) {
     })
     .catch(function(e){
       body.innerHTML = makeBrandBreadcrumb()
-        + '<div style="padding:24px;text-align:center;color:#6B7280;font-size:13px">'
-        + '<p style="margin-bottom:12px">No specific tyres found for this size in stock.</p>'
-        + '<a href="/tyres/brand/' + encodeURIComponent(s.brandSlug) + '" class="tvhm-action-btn" style="text-decoration:none">Browse All ' + _esc(s.brandName) + ' Tyres</a>'
+        + '<div class="' + TVHM.msgBox + ' text-[#6B7280]">'
+        + '<p class="mb-[12px]">No specific tyres found for this size in stock.</p>'
+        + '<a href="/tyres/brand/' + encodeURIComponent(s.brandSlug) + '" class="' + TVHM.actionBtn + '">Browse All ' + _esc(s.brandName) + ' Tyres</a>'
         + '</div>';
     });
 }
 
 function _renderBrandChipsStep(body, breadcrumb, label, options, onclickFn) {
   var html = breadcrumb;
-  html += '<p class="tvhm-section-lbl">Select ' + label + '</p>';
+  html += '<p class="' + TVHM.sectionLbl + '">Select ' + label + '</p>';
   if (!options || !options.length) {
-    html += '<p class="tvhm-empty-note">No ' + label.toLowerCase() + ' options found for this brand.</p>'
-      + '<a href="/tyres/brands/' + encodeURIComponent(_tvState.brandSlug) + '" class="tvhm-all-link">'
+    html += '<p class="' + TVHM.emptyNote + '">No ' + label.toLowerCase() + ' options found for this brand.</p>'
+      + '<a href="/tyres/brands/' + encodeURIComponent(_tvState.brandSlug) + '" class="' + TVHM.allLink + '">'
       + 'Browse all tyres for ' + _esc(_tvState.brandName) + '</a>';
     body.innerHTML = html;
     return;
   }
-  html += '<div class="tvhm-chips">';
+  html += '<div class="' + TVHM.chips + '">';
   options.forEach(function(o) {
-    html += '<button type="button" class="tvhm-chip" onclick="' + onclickFn + '(\'' + _esc(o) + '\')">' + _esc(o) + '</button>';
+    html += '<button type="button" class="' + TVHM.chip + '" onclick="' + onclickFn + '(\'' + _esc(o) + '\')">' + _esc(o) + '</button>';
   });
   html += '</div>';
   body.innerHTML = html;
@@ -1461,46 +1587,46 @@ function _renderBrandProductsStep(body, breadcrumb, res) {
   var html = breadcrumb;
 
   if (!prods.length) {
-    html += '<div style="padding:24px;text-align:center;color:#6B7280;font-size:13px">'
-      + '<p style="margin-bottom:12px">No tyres currently in stock for this exact size.</p>'
-      + '<a href="' + catalogUrl + '" class="tvhm-action-btn" style="text-decoration:none">Browse All ' + _esc(_tvState.brandName) + ' Tyres</a>'
+    html += '<div class="' + TVHM.msgBox + ' text-[#6B7280]">'
+      + '<p class="mb-[12px]">No tyres currently in stock for this exact size.</p>'
+      + '<a href="' + catalogUrl + '" class="' + TVHM.actionBtn + '">Browse All ' + _esc(_tvState.brandName) + ' Tyres</a>'
       + '</div>';
     body.innerHTML = html;
     return;
   }
 
-  html += '<p class="tvhm-section-lbl">' + prods.length + ' Tyre' + (prods.length > 1 ? 's' : '') + ' Available</p>';
-  html += '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">';
+  html += '<p class="' + TVHM.sectionLbl + '">' + prods.length + ' Tyre' + (prods.length > 1 ? 's' : '') + ' Available</p>';
+  html += '<div class="flex flex-col gap-[10px] mb-[16px]">';
 
   prods.forEach(function(p) {
     var priceDisplay = p.sale_price ? p.sale_price.toFixed(2) : p.price.toFixed(2);
-    var oldPriceHtml = p.sale_price ? '<span style="text-decoration:line-through;color:#9CA3AF;font-size:11px;margin-right:4px;">' + p.price.toFixed(2) + '</span>' : '';
+    var oldPriceHtml = p.sale_price ? '<span class="' + TVHM.prodOld + '">' + p.price.toFixed(2) + '</span>' : '';
     var imgTag = p.image
-      ? '<img src="' + _esc(p.image) + '" alt="' + _esc(p.name) + '" class="tvhm-brand-prod-img" onerror="this.onerror=null;this.src=\'/static/assets/images/online-tyres-shop-dubai.webp\';">'
-      : '<img src="/static/assets/images/online-tyres-shop-dubai.webp" alt="Tyre" class="tvhm-brand-prod-img">';
+      ? '<img src="' + _esc(p.image) + '" alt="' + _esc(p.name) + '" class="' + TVHM.prodImg + '" onerror="this.onerror=null;this.src=\'/static/assets/images/online-tyres-shop-dubai.webp\';">'
+      : '<img src="/static/assets/images/online-tyres-shop-dubai.webp" alt="Tyre" class="' + TVHM.prodImg + '">';
 
-    html += '<a href="' + _esc(p.url) + '" class="tvhm-brand-prod-card">'
+    html += '<a href="' + _esc(p.url) + '" class="' + TVHM.prodCard + '">'
       + imgTag
-      + '<div class="tvhm-brand-prod-details">'
-      + (p.pattern ? '<span class="tvhm-brand-prod-pattern">' + _esc(p.pattern) + '</span>' : '')
-      + '<span class="tvhm-brand-prod-name">' + _esc(p.name) + '</span>'
-      + '<div class="tvhm-brand-prod-tags">'
-      + '<span class="tvhm-brand-prod-badge">' + _esc(p.tire_size) + '</span>'
-      + (p.load_index || p.speed_rating ? '<span class="tvhm-brand-prod-badge">' + _esc(p.load_index) + _esc(p.speed_rating) + '</span>' : '')
-      + (p.run_flat ? '<span class="tvhm-brand-prod-badge rf">Run-Flat</span>' : '')
-      + (p.ev_rated ? '<span class="tvhm-brand-prod-badge ev">⚡ EV</span>' : '')
+      + '<div class="' + TVHM.prodDetails + '">'
+      + (p.pattern ? '<span class="' + TVHM.prodPattern + '">' + _esc(p.pattern) + '</span>' : '')
+      + '<span class="' + TVHM.prodName + '">' + _esc(p.name) + '</span>'
+      + '<div class="' + TVHM.prodTags + '">'
+      + '<span class="' + TVHM.prodBadge + ' ' + TVHM.prodBadgeGrey + '">' + _esc(p.tire_size) + '</span>'
+      + (p.load_index || p.speed_rating ? '<span class="' + TVHM.prodBadge + ' ' + TVHM.prodBadgeGrey + '">' + _esc(p.load_index) + _esc(p.speed_rating) + '</span>' : '')
+      + (p.run_flat ? '<span class="' + TVHM.prodBadge + ' ' + TVHM.prodBadgeRf + '">Run-Flat</span>' : '')
+      + (p.ev_rated ? '<span class="' + TVHM.prodBadge + ' ' + TVHM.prodBadgeEv + '">⚡ EV</span>' : '')
       + '</div>'
       + '</div>'
-      + '<div class="tvhm-brand-prod-right">'
-      + '<div class="tvhm-brand-prod-price">' + oldPriceHtml + '<span>AED </span>' + priceDisplay + '</div>'
-      + '<div class="tvhm-brand-prod-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>'
+      + '<div class="' + TVHM.prodRight + '">'
+      + '<div class="' + TVHM.prodPrice + '">' + oldPriceHtml + '<span class="' + TVHM.prodAed + '">AED </span>' + priceDisplay + '</div>'
+      + '<div class="' + TVHM.prodArrow + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>'
       + '</div>'
       + '</a>';
   });
 
   html += '</div>';
 
-  html += '<a href="' + catalogUrl + '" class="tvhm-action-btn" style="text-decoration:none;display:flex">'
+  html += '<a href="' + catalogUrl + '" class="' + TVHM.actionBtn + '">'
     + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
     + 'View All ' + prods.length + ' Tyres in Catalog</a>';
 
@@ -1508,34 +1634,34 @@ function _renderBrandProductsStep(body, breadcrumb, res) {
 }
 
 function _renderBrandsGrid(body, brands) {
-  var html = '<div class="tvhm-search-input-wrap">'
-    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
-    + '<input id="tvBrandSearch" class="tvhm-search-input" type="text" placeholder="Search ' + brands.length + '+ tyre brands (e.g. Michelin, Pirelli)…" oninput="tvBrandFilter(this.value)" autocomplete="off">'
+  var html = '<div class="' + TVHM.searchWrap + '">'
+    + '<svg class="' + TVHM.searchSvg + '" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+    + '<input id="tvBrandSearch" class="' + TVHM.searchInput + '" type="text" placeholder="Search ' + brands.length + '+ tyre brands (e.g. Michelin, Pirelli)…" oninput="tvBrandFilter(this.value)" autocomplete="off">'
     + '</div>';
 
-  html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
-    + '<p class="tvhm-section-lbl" id="tvBrandCountLbl" style="margin-bottom:0">All Brands (' + brands.length + ' available)</p>'
+  html += '<div class="flex items-center justify-between mb-[10px]">'
+    + '<p class="' + TVHM.sectionLbl + ' !mb-0" id="tvBrandCountLbl">All Brands (' + brands.length + ' available)</p>'
     + '</div>';
 
-  html += '<div class="tvhm-brands-grid" id="tvBrandGrid">';
+  html += '<div class="' + TVHM.brandsGrid + '" id="tvBrandGrid">';
   brands.forEach(function(b) {
     var logoHtml = b.logo
-      ? '<img src="' + _esc(b.logo) + '" alt="' + _esc(b.name) + '" loading="lazy" onerror="this.onerror=null;this.style.display=\'none\';var sib=this.nextElementSibling;if(sib)sib.style.display=\'flex\';">'
-        + '<div class="tvhm-brand-placeholder" style="display:none">' + _esc(b.name.charAt(0)) + '</div>'
-      : '<div class="tvhm-brand-placeholder">' + _esc(b.name.charAt(0)) + '</div>';
+      ? '<img class="' + TVHM.brandImg + '" src="' + _esc(b.logo) + '" alt="' + _esc(b.name) + '" loading="lazy" onerror="this.onerror=null;this.style.display=\'none\';var sib=this.nextElementSibling;if(sib)sib.style.display=\'flex\';">'
+        + '<div class="' + TVHM.brandPh + '" style="display:none">' + _esc(b.name.charAt(0)) + '</div>'
+      : '<div class="' + TVHM.brandPh + '">' + _esc(b.name.charAt(0)) + '</div>';
 
-    html += '<button type="button" class="tvhm-brand-card" onclick="tvSelectBrand(\'' + _esc(b.slug) + '\',\'' + _esc(b.name).replace(/'/g,"\\'") + '\',\'' + _esc(b.logo || '').replace(/'/g,"\\'") + '\')" data-name="' + _esc(b.name.toLowerCase()) + '" title="' + _esc(b.name) + '">'
+    html += '<button type="button" class="' + TVHM.brandCard + '" onclick="tvSelectBrand(\'' + _esc(b.slug) + '\',\'' + _esc(b.name).replace(/'/g,"\\'") + '\',\'' + _esc(b.logo || '').replace(/'/g,"\\'") + '\')" data-name="' + _esc(b.name.toLowerCase()) + '" title="' + _esc(b.name) + '">'
           + logoHtml
-          + '<span>' + _esc(b.name) + '</span></button>';
+          + '<span class="' + TVHM.brandName + '">' + _esc(b.name) + '</span></button>';
   });
   html += '</div>';
 
-  html += '<div id="tvBrandNoResults" style="display:none;padding:32px 16px;text-align:center;color:#6B7280;font-size:13px">'
-    + '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round" style="margin:0 auto 10px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'
-    + 'No tyre brands found matching "<span id="tvBrandQuery" style="font-weight:700;color:#111827"></span>".'
+  html += '<div id="tvBrandNoResults" class="px-[16px] py-[32px] text-center text-[#6B7280] text-[13px]" style="display:none">'
+    + '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round" class="m-[0_auto_10px]"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'
+    + 'No tyre brands found matching "<span id="tvBrandQuery" class="font-bold text-[#111827]"></span>".'
     + '</div>';
 
-  html += '<a href="/tyres" class="tvhm-all-link">'
+  html += '<a href="/tyres" class="' + TVHM.allLink + '">'
         + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'
         + 'Browse All Tyres in Catalog</a>';
 
@@ -1636,17 +1762,17 @@ function _tvRenderEVPanel(body) {
     {label:'BYD', name:'Seal / Atto 3', sub:'Standard · Performance', q:'BYD'},
     {label:'Lucid', name:'Air', sub:'Grand Touring · Pure', q:'Lucid+Air'}
   ];
-  var html = '<p class="tvhm-section-lbl">Choose your EV Model</p>';
-  html += '<div class="tvhm-ev-grid">';
+  var html = '<p class="' + TVHM.sectionLbl + '">Choose your EV Model</p>';
+  html += '<div class="' + TVHM.evGrid + '">';
   evModels.forEach(function(m) {
-    html += '<a href="/tyres?q=' + m.q + '" class="tvhm-ev-card">'
-          + '<span class="tvhm-ev-card-label">' + m.label + '</span>'
-          + '<span class="tvhm-ev-card-name">' + m.name + '</span>'
-          + '<span class="tvhm-ev-card-sub">' + m.sub + '</span>'
+    html += '<a href="/tyres?q=' + m.q + '" class="' + TVHM.evCard + '">'
+          + '<span class="' + TVHM.evLabel + '">' + m.label + '</span>'
+          + '<span class="' + TVHM.evName + '">' + m.name + '</span>'
+          + '<span class="' + TVHM.evSub + '">' + m.sub + '</span>'
           + '</a>';
   });
   html += '</div>';
-  html += '<a href="/tyres/ev" class="tvhm-all-link">'
+  html += '<a href="/tyres/ev" class="' + TVHM.allLink + '">'
         + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'
         + 'Browse All EV Tyres</a>';
   body.innerHTML = html;

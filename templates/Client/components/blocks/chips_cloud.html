@@ -1,13 +1,13 @@
 <!-- Block: Interactive Chips Cloud -->
-<div class="dynamic-chips-block" style="margin-top:24px;margin-bottom:24px;">
+<div class="mt-[24px] mb-[24px]">
   {% if block.heading %}
-    <div style="margin-bottom:12px;">
-      <h4 style="font-size:1.1rem;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;margin:0;">
-        <span style="display:inline-block;width:4px;height:18px;background:var(--green);border-radius:2px;"></span>
+    <div class="mb-[12px]">
+      <h4 class="text-[1.1rem] font-extrabold text-ink flex items-center gap-[8px] m-0">
+        <span class="inline-block w-[4px] h-[18px] bg-brand-500 rounded-[2px]"></span>
         <span>{{ block.heading }}</span>
       </h4>
       {% if block.description %}
-        <p style="font-size:0.88rem;color:var(--slate);margin:4px 0 0 12px;">{{ block.description }}</p>
+        <p class="text-[0.88rem] text-body m-[4px_0_0_12px]">{{ block.description }}</p>
       {% endif %}
     </div>
   {% endif %}
@@ -17,7 +17,7 @@
     {% set chip_list = block['chips'].split('·') %}
   {% endif %}
 
-  <div class="chips-grid" style="display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:10px;">
+  <div class="flex flex-wrap gap-[8px_10px] mt-[10px]">
     {% for c in chip_list %}
     {% set c_clean = c | trim %}
     {% if c_clean %}
@@ -25,11 +25,8 @@
       <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ wa_text | urlencode }}" 
          target="_blank" 
          rel="noopener" 
-         class="chip chip-interactive" 
-         style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:100px;font-size:0.86rem;font-weight:700;color:var(--ink);text-decoration:none;transition:all 0.15s ease;"
-         onmouseover="this.style.borderColor='var(--green)';this.style.background='var(--green-tint)';this.style.transform='translateY(-1px)';"
-         onmouseout="this.style.borderColor='var(--line)';this.style.background='#fff';this.style.transform='none';">
-        <span class="dot" style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;"></span>
+         class="chip-interactive inline-flex items-center gap-[7px] px-[14px] py-[8px] bg-white border border-line rounded-[100px] text-[0.86rem] font-bold text-ink no-underline cursor-pointer relative overflow-hidden [transition:all_0.15s_ease] hover:border-brand-500 hover:bg-soft hover:-translate-y-[1px] hover:shadow-[0_8px_24px_rgba(75,35,123,0.14)]">
+        <span class="w-[6px] h-[6px] rounded-[50%] bg-brand-500 shrink-0 opacity-50 cursor-pointer"></span>
         <span>{{ c_clean }}</span>
       </a>
     {% endif %}

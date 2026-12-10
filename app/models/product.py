@@ -313,7 +313,8 @@ class Product:
                         COUNT(CASE WHEN deleted_at IS NULL AND stock_status = 'in_stock' THEN 1 END) as in_stock,
                         COUNT(CASE WHEN deleted_at IS NULL AND stock_status = 'out_of_stock' THEN 1 END) as out_of_stock,
                         COUNT(CASE WHEN deleted_at IS NULL AND status = 'inactive' THEN 1 END) as inactive,
-                        COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as trash_count
+                        COUNT(CASE WHEN deleted_at IS NOT NULL THEN 1 END) as trash_count,
+                        COUNT(CASE WHEN deleted_at IS NULL AND is_featured = 1 THEN 1 END) as featured
                     FROM products
                 """)
                 row = cursor.fetchone() or {}
@@ -323,6 +324,7 @@ class Product:
                     'out_of_stock': row.get('out_of_stock', 0),
                     'inactive': row.get('inactive', 0),
                     'trash': row.get('trash_count', 0),
+                    'featured': row.get('featured', 0),
                 }
         finally:
             conn.close()
@@ -337,7 +339,8 @@ class Product:
                  rim_size: str = None, speed_rating: str = None,
                  country_of_origin: str = None, year = None,
                  oem_tyres = None,
-                 attr_code: str = None, attr_value: str = None):
+                 attr_code: str = None, attr_value: str = None,
+                 featured: bool = False):
         conn = get_connection()
         try:
             with conn.cursor() as cursor:
@@ -406,6 +409,10 @@ class Product:
                 if status:
                     where_clauses.append("p.status = %s")
                     params.append(status)
+
+                if featured:
+                    # Starred in the catalog: shown in the home page "Popular Tyres" carousel.
+                    where_clauses.append("p.is_featured = 1")
 
                 if stock_status:
                     where_clauses.append("p.stock_status = %s")
@@ -1028,6 +1035,12 @@ class Product:
         finally:
             conn.close()
 
+    @staticmethod
+    def _truthy(val):
+        if isinstance(val, str):
+            return val.strip().lower() in ('1', 'true', 'yes', 'y', 'on')
+        return bool(val)
+
     @classmethod
     def update(cls, product_id: int, data: dict, user_id: int = None):
         conn = get_connection()
@@ -1174,6 +1187,20 @@ class Product:
                 elif not isinstance(dyn_attrs, dict):
                     dyn_attrs = None
 
+                # "Featured" = the catalog star (home page Popular Tyres). The products.is_featured
+                # column is the source of truth; the `is_featured` attribute (EAV value and
+                # attributes_json key) mirrors it. The star sends only the top-level flag, the
+                # product form sends both (kept equal by products.js syncDynamicField).
+                featured_val = None
+                if 'is_featured' in data:
+                    featured_val = cls._truthy(data['is_featured'])
+                elif dyn_attrs and 'is_featured' in dyn_attrs:
+                    featured_val = cls._truthy(dyn_attrs['is_featured'])
+                    fields.append("is_featured = %s")
+                    params.append(1 if featured_val else 0)
+                if featured_val is not None and dyn_attrs is not None:
+                    dyn_attrs['is_featured'] = 'Yes' if featured_val else 'No'
+
                 for str_col in ['image_path', 'image_alt', 'small_image', 'small_image_alt', 'canonical_url']:
                     if str_col in data:
                         fields.append(f"{str_col} = %s")
@@ -1285,6 +1312,15 @@ class Product:
                     fields.append("attribute_set_id = %s")
                     params.append(cls._safe_int(data['attribute_set_id'], 1))
 
+                if featured_val is not None and dyn_attrs is None:
+                    # Star toggle: no form attributes sent, so mirror the flag into attributes_json here.
+                    star_attrs = parse_json_dict(existing.get('attributes_json')) if existing.get('attributes_json') else {}
+                    if not isinstance(star_attrs, dict):
+                        star_attrs = {}
+                    star_attrs['is_featured'] = 'Yes' if featured_val else 'No'
+                    fields.append("attributes_json = %s")
+                    params.append(json.dumps(star_attrs, ensure_ascii=False))
+
                 if 'dynamic_attributes' in data or 'attributes_json' in data:
                     existing_attrs = parse_json_dict(existing.get('attributes_json')) if existing.get('attributes_json') else {}
                     if not isinstance(existing_attrs, dict):
@@ -1335,6 +1371,18 @@ class Product:
                         oem_attr = cursor.fetchone()
                         if oem_attr:
                             cursor.execute("DELETE FROM product_attribute_values WHERE product_id = %s AND attribute_id = %s", (product_id, oem_attr['id']))
+
+                # Mirror the Featured flag into its EAV attribute value (see featured_val above).
+                if featured_val is not None:
+                    cursor.execute("SELECT id FROM attributes WHERE code = 'is_featured' AND deleted_at IS NULL")
+                    feat_attr = cursor.fetchone()
+                    if feat_attr:
+                        try:
+                            AttributeService.save_product_scoped_attribute(
+                                product_id=product_id, attribute_id=feat_attr['id'],
+                                value=featured_val, user_id=user_id)
+                        except Exception:
+                            pass
 
                 # Sync product websites
                 if 'website_ids' in data or 'website_id' in data:

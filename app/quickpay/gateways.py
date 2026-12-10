@@ -1,11 +1,12 @@
 """
-Tabby, Tamara and Stripe checkout + verification, ported from tabby-process.php /
-tamara-process.php / stripe-process.php.
+Tabby, Tamara, Stripe and TotalPay checkout + verification, ported from tabby-process.php /
+tamara-process.php / stripe-process.php / totalpay-process.php.
 
 start_checkout() returns (redirect_url, gateway_reference, request_payload, response_body).
 verify() asks the gateway itself whether a payment went through, so a hand-typed
 success URL can never mark an order paid: returns 'paid', 'failed' or 'pending'.
 """
+import hashlib
 from datetime import datetime, timezone
 
 import requests
@@ -253,13 +254,96 @@ def _stripe_verify(session_id):
     return 'pending'
 
 
+# --------------------------------------------------------------------------- TotalPay
+
+TOTALPAY_DEFAULT_ENDPOINT = 'https://checkout.totalpay.global/api/v1/session'
+TOTALPAY_PAID = {'settled'}
+TOTALPAY_FAILED = {'decline', 'void', 'refund', 'reversal', 'chargeback'}
+
+
+def totalpay_hash(*parts):
+    """TotalPay signature: sha1(md5(UPPERCASE(concatenated fields + password))), hex digests."""
+    joined = ''.join(str(p) for p in parts).upper()
+    return hashlib.sha1(hashlib.md5(joined.encode('utf-8')).hexdigest().encode('ascii')).hexdigest()
+
+
+def _totalpay_endpoint():
+    return (config.get('TOTALPAY_API_ENDPOINT') or TOTALPAY_DEFAULT_ENDPOINT).rstrip('/')
+
+
+def _totalpay_checkout(order_ref, o):
+    """Hosted TotalPay checkout (card, Apple Pay, Google Pay), as totalpay-process.php.
+    Our order_ref is TotalPay's order number, so it is also the reference we verify by."""
+    api_key, password = config.get('TOTALPAY_KEY'), config.get('TOTALPAY_PASS')
+    if not api_key or not password:
+        raise GatewayError('TotalPay is not configured in .env.quickpay.')
+    app_name, currency = config.get('APP_NAME', 'TyresCart.ae'), config.get('CURRENCY', 'AED').upper()
+    amount, description = _money(o['amount']), f'Tyres from {app_name}'
+    base = _app_url()
+    name = o['customer_name'] if ' ' in o['customer_name'] else f"{o['customer_name']} {o['customer_name']}"
+    payload = {
+        'merchant_key': api_key,
+        'operation': 'purchase',
+        'methods': ['card', 'applepay', 'googlepay'],
+        'order': {'number': order_ref, 'amount': amount, 'currency': currency, 'description': description},
+        'success_url': f'{base}/success?gateway=totalpay&order_ref={order_ref}',
+        'cancel_url': f'{base}/cancel?gateway=totalpay&order_ref={order_ref}',
+        'expiry_url': f'{base}/cancel?gateway=totalpay&order_ref={order_ref}&expired=1',
+        'customer': {'name': name, 'email': o['email']},
+        'billing_address': {'country': config.get('COUNTRY', 'AE'), 'city': o['city'], 'address': o['city'],
+                            'phone': o['phone']},
+        'recurring_init': 'false',
+        'hash': totalpay_hash(order_ref, amount, currency, description, password),
+    }
+    logged = {**payload, 'merchant_key': '***'}
+    try:
+        resp = requests.post(_totalpay_endpoint(), json=payload, timeout=TIMEOUT,
+                             headers={'Content-Type': 'application/json', 'Accept': 'application/json'})
+        body = resp.json() if resp.content else {}
+    except (requests.RequestException, ValueError) as e:
+        config.log_event('totalpay', {'request': logged, 'error': str(e)})
+        raise GatewayError(f'totalpay request failed: {e}') from e
+    config.log_event('totalpay', {'request': logged, 'status': resp.status_code, 'response': body})
+    if resp.status_code >= 400 or not body.get('redirect_url'):
+        raise GatewayError(f'TotalPay did not return a checkout link (HTTP {resp.status_code}).')
+    return body['redirect_url'], order_ref, logged, body
+
+
+def _totalpay_verify(order_ref):
+    """Status by our order number. Unpaid sessions answer 'Order does not exist' (HTTP 400): pending."""
+    api_key, password = config.get('TOTALPAY_KEY'), config.get('TOTALPAY_PASS')
+    url = _totalpay_endpoint().rsplit('/session', 1)[0] + '/payment/status'
+    try:
+        resp = requests.post(url, timeout=TIMEOUT, json={
+            'merchant_key': api_key, 'order_id': order_ref, 'hash': totalpay_hash(order_ref, password)})
+        body = resp.json() if resp.content else {}
+    except (requests.RequestException, ValueError) as e:
+        config.log_event('totalpay_verify', {'order_ref': order_ref, 'error': str(e)})
+        return 'pending'
+    if isinstance(body, list):  # only when a `size` is requested; newest first
+        body = body[0] if body else {}
+    status = str(body.get('status') or '').lower()
+    config.log_event('totalpay_verify', {'order_ref': order_ref, 'http': resp.status_code, 'status': status,
+                                         'payment_id': body.get('payment_id'), 'reason': body.get('reason'),
+                                         'error': body.get('error_message')})
+    if status in TOTALPAY_PAID:
+        return 'paid'
+    if status in TOTALPAY_FAILED:
+        return 'failed'
+    return 'pending'
+
+
 # --------------------------------------------------------------------------- dispatch
 
 METHODS = {'tamara': 'Tamara', 'tabby': 'Tabby'}          # /quick-order-payment
 CARD_METHODS = {'stripe': 'Credit / debit card'}          # /quick-order-payment-card-stripe
-ALL_METHODS = {**METHODS, **CARD_METHODS}
-_CHECKOUT = {'tabby': _tabby_checkout, 'tamara': _tamara_checkout, 'stripe': _stripe_checkout}
-_VERIFY = {'tabby': _tabby_verify, 'tamara': _tamara_verify, 'stripe': _stripe_verify}
+TOTALPAY_METHODS = {'totalpay': 'Credit / debit card'}    # /quick-order-payment-card
+ALL_METHODS = {**METHODS, **CARD_METHODS, **TOTALPAY_METHODS}
+CARD_GATEWAYS = ('stripe', 'totalpay')                    # shown to customers as "card"
+_CHECKOUT = {'tabby': _tabby_checkout, 'tamara': _tamara_checkout, 'stripe': _stripe_checkout,
+             'totalpay': _totalpay_checkout}
+_VERIFY = {'tabby': _tabby_verify, 'tamara': _tamara_verify, 'stripe': _stripe_verify,
+           'totalpay': _totalpay_verify}
 
 
 def start_checkout(gateway, order_ref, order):

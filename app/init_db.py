@@ -561,6 +561,70 @@ def update_legacy_stopped_logs(cursor):
     )
 
 
+def seed_featured_attribute(cursor):
+    """Boolean product attribute `is_featured` ("Featured"), mirrored from the
+    products.is_featured column, i.e. the star in VisionAdmin > Product Catalog
+    (starred products show in the home page "Popular Tyres" section).
+    Product.update keeps the column, this attribute's EAV value and
+    attributes_json['is_featured'] in sync. Idempotent; an attribute an admin
+    deleted (deleted_at set) is left alone."""
+    import json as _json
+    cursor.execute("SHOW TABLES LIKE 'attributes'")
+    if not cursor.fetchone():
+        return
+    cursor.execute("SELECT id, deleted_at FROM attributes WHERE code = 'is_featured'")
+    row = cursor.fetchone()
+    if row and row['deleted_at']:
+        return
+    if row:
+        attr_id = row['id']
+    else:
+        cursor.execute("""
+            INSERT INTO attributes (code, name, type, scope, is_required, is_unique, is_filterable,
+                                    is_searchable, is_comparable, is_visible_on_front, is_system, sort_order)
+            VALUES ('is_featured', %s, 'boolean', 'global', 0, 0, 1, 0, 0, 1, 0, 0)
+        """, (_json.dumps({'en': 'Featured', 'ar': 'مميز'}, ensure_ascii=False),))
+        attr_id = cursor.lastrowid
+
+    # Show it in the product form of every attribute set: its "product_details"
+    # group, else "general", else its first group.
+    cursor.execute("""
+        SELECT s.id AS set_id,
+               (SELECT g.id FROM attribute_groups g WHERE g.attribute_set_id = s.id
+                ORDER BY (g.code = 'product_details') DESC, (g.code = 'general') DESC, g.sort_order, g.id
+                LIMIT 1) AS group_id
+        FROM attribute_sets s
+        WHERE s.deleted_at IS NULL
+          AND NOT EXISTS (SELECT 1 FROM attribute_group_attributes aga
+                          JOIN attribute_groups g2 ON g2.id = aga.attribute_group_id
+                          WHERE g2.attribute_set_id = s.id AND aga.attribute_id = %s)
+    """, (attr_id,))
+    for r in cursor.fetchall():
+        if not r['group_id']:
+            continue
+        cursor.execute("SELECT COALESCE(MAX(sort_order), 0) + 10 AS nxt FROM attribute_group_attributes WHERE attribute_group_id = %s",
+                       (r['group_id'],))
+        cursor.execute("""
+            INSERT IGNORE INTO attribute_group_attributes (attribute_group_id, attribute_id, sort_order)
+            VALUES (%s, %s, %s)
+        """, (r['group_id'], attr_id, cursor.fetchone()['nxt']))
+
+    # Backfill the attribute value for products already starred.
+    cursor.execute("""
+        INSERT INTO product_attribute_values (product_id, attribute_id, value_boolean)
+        SELECT p.id, %s, 1 FROM products p
+        WHERE p.is_featured = 1
+          AND NOT EXISTS (SELECT 1 FROM product_attribute_values v
+                          WHERE v.product_id = p.id AND v.attribute_id = %s
+                            AND v.website_id IS NULL AND v.store_id IS NULL AND v.store_view_id IS NULL)
+    """, (attr_id, attr_id))
+    cursor.execute("""
+        UPDATE products
+        SET attributes_json = JSON_SET(COALESCE(attributes_json, JSON_OBJECT()), '$.is_featured', 'Yes')
+        WHERE is_featured = 1
+    """)
+
+
 def seed_default_about_us_sections(cursor):
     """Populates default predefined sections for about-us if empty."""
     import json
@@ -1419,10 +1483,14 @@ def main():
             cursor.execute(CREATE_PAGE_SECTIONS_TBL)
             cursor.execute(CREATE_BLOGS_TBL)
             cursor.execute(CREATE_STORELOCATOR_TBL)
+            # Klever Settings > Payment Gateways (one row per setting, like Magento core_config_data)
+            from services.payment_config import CREATE_TABLE_SQL as CREATE_PAYMENT_GATEWAY_CONFIG_TBL
+            cursor.execute(CREATE_PAYMENT_GATEWAY_CONFIG_TBL)
             add_missing_columns(cursor)
             cleanup_deprecated_tables(cursor)
             add_missing_indexes(cursor)
             update_legacy_stopped_logs(cursor)
+            seed_featured_attribute(cursor)
             seed_default_about_us_sections(cursor)
             seed_default_home_sections(cursor)
         conn.commit()

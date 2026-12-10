@@ -1,0 +1,25 @@
+/* listing pages: only CSS that Tailwind utilities cannot express (keyframes, rich text from the CMS or blog body, third-party widgets). Wrap rules in @layer components { } unless they must always be emitted. */
+
+/* Product card offer ribbon shine (after:[animation:tvRibbonShine_...] in ProductListing.html / client.js TVC.ribbon)
+   and skeleton shimmer (client.js renderSkeletons). Same frames as the legacy client.css keyframes. */
+@keyframes tvRibbonShine {
+  0% { left: -60%; }
+  55%, 100% { left: 130%; }
+}
+@keyframes tvSkeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+/* Applied-filter chip entrance (client.js renderAppliedFilters). */
+@keyframes tvChipFadeIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@layer components {
+  /* Catalogue hero banner image. Kept here because the file name contains underscores, which the
+     minified Tailwind build mangles inside an arbitrary bg-[url(...)] value. */
+  .tv-cat-banner-bg {
+    background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('/static/assets/images/products/car_tyres_banner.webp');
+  }
+}

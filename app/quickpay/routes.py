@@ -2,10 +2,11 @@
 /quick-order-payment pages (port of the PHP quick-order-payment app).
 
   GET  /quick-order-payment                 instalments form (?order_amount= pre-fills the amount)
+  GET  /quick-order-payment-card            card form (TotalPay: card, Apple Pay, Google Pay), same fields
   GET  /quick-order-payment-card-stripe     card form (Stripe), same fields
-  POST /quick-order-payment/pay             validate, save the order, redirect to Tabby / Tamara / Stripe
+  POST /quick-order-payment/pay             validate, save the order, redirect to the gateway
   GET  /quick-order-payment/success|cancel|failure   gateway return pages
-  POST /quick-order-payment/notify/tabby|tamara      gateway webhooks
+  POST /quick-order-payment/notify/tabby|tamara|totalpay   gateway webhooks
 Car make / model / year dropdowns use the site's own /api/vehicle-search/* endpoints.
 """
 import re
@@ -16,15 +17,17 @@ from flask import jsonify, redirect, render_template, request, session, url_for
 
 from . import config, emails, gateways, store
 from .service import DISPLAY_LABELS, confirm_payment, display_ref
-from . import quickpay_bp, quickpay_card_bp
+from . import quickpay_bp, quickpay_card_bp, quickpay_totalpay_bp
 
 CITIES = ['Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah', 'Al Ain']
 MIN_AMOUNT = Decimal('10')
 
-# The two forms: the methods each offers and its amount limit (the PHP card page capped at 20,000).
+# The forms: the methods each offers and its amount limit (the PHP card pages capped at 20,000).
 PAGES = {
     'instalments': {'endpoint': 'quickpay.form', 'methods': gateways.METHODS, 'max': Decimal('100000')},
     'card': {'endpoint': 'quickpay_card.card_form', 'methods': gateways.CARD_METHODS, 'max': Decimal('20000')},
+    'totalpay_card': {'endpoint': 'quickpay_totalpay.totalpay_form', 'methods': gateways.TOTALPAY_METHODS,
+                      'max': Decimal('20000')},
 }
 PAGE_OF_GATEWAY = {g: name for name, page in PAGES.items() for g in page['methods']}
 
@@ -34,11 +37,13 @@ def _page(name):
 
 
 def _form_url(gateway):
-    return url_for(PAGES[PAGE_OF_GATEWAY.get(gateway, 'instalments')]['endpoint'])
+    # The TotalPay page also answers at '/quick-order-payment-card/'; link the canonical, slash-less one.
+    return url_for(PAGES[PAGE_OF_GATEWAY.get(gateway, 'instalments')]['endpoint']).rstrip('/') or '/'
 
 
 @quickpay_bp.after_request
 @quickpay_card_bp.after_request
+@quickpay_totalpay_bp.after_request
 def _no_cache(response):
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
@@ -71,6 +76,12 @@ def form():
 @quickpay_card_bp.route('', methods=['GET'])
 def card_form():
     return _render_form('card')
+
+
+@quickpay_totalpay_bp.route('', methods=['GET'])
+@quickpay_totalpay_bp.route('/', methods=['GET'])  # the PHP page lived at /quick-order-payment-card/
+def totalpay_form():
+    return _render_form('totalpay_card')
 
 
 def _validate(form_data, page):
@@ -135,7 +146,7 @@ def pay():
         redirect_url, reference, req_payload, resp_body = gateways.start_checkout(method, order_ref, order)
     except gateways.GatewayError as e:
         store.mark_error(order_ref, e)
-        name = 'card' if method == 'stripe' else gateways.ALL_METHODS[method]
+        name = 'card' if method in gateways.CARD_GATEWAYS else gateways.ALL_METHODS[method]
         other = ' or choose another method' if len(PAGES[page]['methods']) > 1 else ''
         session['qop_errors'] = {'__general': f'Sorry, there was an error processing your {name} payment. Please try again{other}.'}
         session['qop_old'] = old
@@ -148,9 +159,14 @@ def pay():
 
 def _order_from_return():
     """Which order a gateway return URL refers to: Tamara sends orderId, Tabby payment_id,
-    Stripe session_id on success and our own order_ref (with gateway=stripe) on cancel.
+    Stripe session_id on success and our own order_ref (with gateway=stripe) on cancel;
+    TotalPay always comes back with gateway=totalpay&order_ref (checked first: TotalPay may
+    also append its own payment_id, which must not be mistaken for Tabby's).
     Returns (gateway, order or None, reference as sent)."""
     args = request.args
+    if args.get('gateway') == 'totalpay' and args.get('order_ref'):
+        order = store.get_by_order_ref(args['order_ref'])
+        return 'totalpay', (order if order and order['gateway'] == 'totalpay' else None), args['order_ref']
     if args.get('orderId'):
         gateway, reference = 'tamara', args['orderId']
     elif args.get('payment_id'):
@@ -168,7 +184,8 @@ def _order_from_return():
 def _result(kind, gateway, order, reference, reason=None):
     label, shown = display_ref(order) if order else (DISPLAY_LABELS.get(gateway), reference)
     return render_template('quickpay/result.html', kind=kind, order=order, robots_noindex=True, label=label,
-                           reference=shown, reason=reason, retry_url=_form_url(gateway))
+                           reference=shown, reason=reason,
+                           retry_url=emails.with_amount(_form_url(gateway), order['amount'] if order else None))
 
 
 @quickpay_bp.route('/success')
@@ -225,3 +242,19 @@ def notify_tamara():
     data = request.get_json(silent=True) or {}
     config.log_event('tamara_notify', data)
     return _webhook('tamara', data.get('order_id'))
+
+
+@quickpay_bp.route('/notify/totalpay', methods=['POST'])
+def notify_totalpay():
+    """TotalPay callback (form-encoded, set up in the TotalPay admin panel). Its signature is
+    checked, then the order is confirmed through the status API like every other webhook.
+    TotalPay ignores the response body but needs a 2xx, and does not retry."""
+    data = request.form.to_dict() or (request.get_json(silent=True) or {})
+    config.log_event('totalpay_notify', {k: v for k, v in data.items() if k not in ('card', 'card_token')})
+    expected = gateways.totalpay_hash(data.get('id', ''), data.get('order_number', ''), data.get('order_amount', ''),
+                                      data.get('order_currency', ''), data.get('order_description', ''),
+                                      config.get('TOTALPAY_PASS') or '')
+    if not data.get('hash') or not secrets.compare_digest(expected, str(data.get('hash'))):
+        config.log_event('totalpay_notify', 'signature mismatch: ignored')
+        return jsonify({'status': 'ignored'})
+    return _webhook('totalpay', data.get('order_number'))

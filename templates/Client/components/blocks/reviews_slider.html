@@ -1,19 +1,19 @@
 <!-- Block: Customer Reviews -->
-<div class="dynamic-reviews-block" style="margin-top:24px;margin-bottom:24px;">
+<div class="mt-[24px] mb-[24px]">
   {% set rev_items = block['items'] if ('items' in block and block['items']) else (block['reviews'] if ('reviews' in block and block['reviews']) else []) %}
-  <div class="grid g3" style="gap:16px;margin-top:16px;">
+  <div class="grid grid-cols-[1fr] min-[640px]:grid-cols-[repeat(2,1fr)] min-[980px]:grid-cols-[repeat(3,1fr)] gap-[16px] mt-[16px]">
     {% for r in rev_items %}
     {% set r_quote = r.quote.ar if (is_ar and r.quote and r.quote.ar) else (r.quote.en if (r.quote and r.quote.en) else (r.quote or '')) %}
     {% set r_auth = r.author.ar if (is_ar and r.author and r.author.ar) else (r.author.en if (r.author and r.author.en) else (r.author or 'Verified Customer')) %}
     {% set r_loc = r.location.ar if (is_ar and r.location and r.location.ar) else (r.location.en if (r.location and r.location.en) else (r.location or 'Dubai')) %}
-    <div class="quote card p-5" style="background:#fff;border:1px solid var(--line);border-radius:16px;">
-      <div class="stars" style="color:#f59e0b;font-size:1rem;margin-bottom:8px;" aria-label="5 stars">★★★★★</div>
-      <blockquote style="font-size:0.92rem;color:var(--ink);font-style:italic;line-height:1.55;margin:0 0 14px;">&ldquo;{{ r_quote }}&rdquo;</blockquote>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="width:34px;height:34px;border-radius:50%;background:var(--green-tint);color:var(--green-deep);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">{{ loop.index }}</span>
+    <div class="bg-white border border-line rounded-[16px] px-[24px] py-[26px] shadow-card will-change-transform [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_cubic-bezier(0.16,1,0.3,1),border-color_0.3s_ease] hover:shadow-float hover:-translate-y-[4px] max-[559px]:px-[16px] max-[559px]:py-[18px]">
+      <div class="text-[#f59e0b] text-[1rem] mb-[8px] tracking-[2px]" aria-label="5 stars">★★★★★</div>
+      <blockquote class="text-[0.92rem] text-ink italic leading-[1.55] m-[0_0_14px]">&ldquo;{{ r_quote }}&rdquo;</blockquote>
+      <div class="flex items-center gap-[10px]">
+        <span class="w-[34px] h-[34px] rounded-[50%] bg-soft text-brand-600 font-black flex items-center justify-center text-[0.85rem]">{{ loop.index }}</span>
         <div>
-          <b style="font-size:0.9rem;display:block;color:var(--ink);">{{ r_auth }}</b>
-          <span style="font-size:0.75rem;color:var(--slate);">{{ r_loc }}</span>
+          <b class="text-[0.9rem] block text-ink">{{ r_auth }}</b>
+          <span class="text-[0.75rem] text-body">{{ r_loc }}</span>
         </div>
       </div>
     </div>

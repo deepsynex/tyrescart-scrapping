@@ -2,25 +2,25 @@
 {% set titles = {'success': 'Payment successful', 'confirming': "We're confirming your payment",
                  'cancel': 'Payment cancelled', 'failure': 'Payment failed'} %}
 {% set icons = {'success': '✓', 'confirming': '…', 'cancel': '!', 'failure': '✕'} %}
+{% set icon_colours = {'success': 'bg-[#DCFCE7] text-[#15803D]', 'confirming': 'bg-lilac text-brand-500',
+                       'cancel': 'bg-[#FEF3C7] text-[#B45309]', 'failure': 'bg-[#FEE2E2] text-[#B91C1C]'} %}
 
 {% block title %}{{ titles[kind] }} | TyresVision{% endblock %}
 {% block canonical_url %}https://www.tyresvision.com/quick-order-payment{% endblock %}
 
-{# No site navigation or footer on the payment pages. #}
+{# No site navigation, footer or sticky mobile bar on the payment pages. #}
 {% block site_header %}{% endblock %}
 {% block site_footer %}{% endblock %}
-
-{% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='quickpay/quickpay.css') }}?v=11">
-{% endblock %}
+{% block mobile_cta %}{% endblock %}
+{% block body_class %}pb-0{% endblock %}
 
 {% block content %}
-<section class="qp-section">
+<section class="flex min-h-svh flex-col justify-center bg-soft py-5">
   <div class="wrap">
-    <div class="qp-result-brand"><a class="qp-logo" href="/" aria-label="TyresVision home"><img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}" alt="TyresVision" width="200" height="34"></a></div>
-    <div class="qp-card qp-result is-{{ kind }}">
-      <div class="qp-result-icon" aria-hidden="true">{{ icons[kind] }}</div>
-      <h1>{{ titles[kind] }}</h1>
+    <div class="text-center"><a class="mx-auto mb-[14px] block w-max" href="/" aria-label="TyresVision home"><img class="block h-[34px] w-auto" src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}" alt="TyresVision" width="200" height="34"></a></div>
+    <div class="mx-auto max-w-[620px] rounded-[20px] border border-line bg-white p-[clamp(20px,3vw,32px)] text-center shadow-float [&_p]:text-body">
+      <div class="mx-auto mb-[14px] grid h-16 w-16 place-items-center rounded-full text-[1.8rem] font-extrabold {{ icon_colours[kind] }}" aria-hidden="true">{{ icons[kind] }}</div>
+      <h1 class="mb-2 mt-0 text-[clamp(1.4rem,3vw,1.9rem)] font-extrabold text-ink">{{ titles[kind] }}</h1>
 
       {% if kind == 'success' %}
         <p>Thank you. Your payment went through and your order is being processed. We've emailed your confirmation and our team will contact you shortly.</p>
@@ -29,26 +29,26 @@
       {% elif kind == 'cancel' %}
         <p>You cancelled the payment, so your order hasn't been placed and nothing was charged.</p>
       {% else %}
-        <p>The payment couldn't be completed, so nothing was charged. {% if order and order.gateway == 'stripe' %}You can try again with the same or another card.{% else %}You can try again or choose the other payment method.{% endif %}</p>
+        <p>The payment couldn't be completed, so nothing was charged. {% if order and order.gateway in ('stripe', 'totalpay') %}You can try again with the same or another card.{% else %}You can try again or choose the other payment method.{% endif %}</p>
       {% endif %}
 
       {% if reference %}
-        <dl class="qp-ref">
+        <dl class="mx-0 my-[18px] grid gap-[6px] rounded-xl border border-line bg-[#F8FAFC] px-4 py-[14px] text-left text-[.86rem] [&_dd]:m-0 [&_dd]:text-right [&_dd]:font-bold [&_dd]:text-ink [&_dd]:[overflow-wrap:anywhere] [&_div]:flex [&_div]:justify-between [&_div]:gap-3 [&_dt]:font-semibold [&_dt]:text-muted">
           <div><dt>{{ label or 'Payment reference' }}</dt><dd>{{ reference }}</dd></div>
           {% if order %}<div><dt>Amount</dt><dd>AED {{ '{:,.2f}'.format(order.amount|float) }}</dd></div>{% endif %}
           {% if reason %}<div><dt>Reason</dt><dd>{{ reason|capitalize }}</dd></div>{% endif %}
         </dl>
       {% endif %}
 
-      <div class="qp-actions">
+      <div class="mt-[18px] flex flex-wrap justify-center gap-[10px]">
         {% if kind in ('cancel', 'failure') %}
-          <a class="tv-contact-submit-btn" href="{{ retry_url or url_for('quickpay.form') }}">Try again</a>
+          <a class="flex w-auto cursor-pointer items-center justify-center rounded-full border-0 bg-brand-500 px-[22px] py-[11px] text-[0.9rem] font-extrabold text-white no-underline shadow-[0_4px_14px_rgba(75,35,123,0.28)] [transition:background_0.2s,transform_0.2s,box-shadow_0.2s] hover:-translate-y-px hover:bg-[#6D28D9] hover:shadow-[0_6px_18px_rgba(109,40,217,0.38)] active:translate-y-0 motion-reduce:transition-none" href="{{ retry_url or url_for('quickpay.form') }}">Try again</a>
         {% endif %}
-        <a class="qp-link-btn" href="/">Back to TyresVision</a>
+        <a class="inline-flex items-center rounded-full border-[1.5px] border-line bg-white px-[22px] py-[11px] text-[.9rem] font-bold text-ink no-underline hover:border-brand-500 hover:text-brand-500" href="/">Back to TyresVision</a>
         <a class="btn btn-wa" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, about my payment' ~ (' ' ~ reference if reference else '') ~ ' (' ~ titles[kind]|lower ~ ')')|urlencode }}" target="_blank" rel="noopener">WhatsApp us</a>
       </div>
 
-      <p class="qp-note">Keep the reference above handy if you contact our team.</p>
+      <p class="mt-[18px] text-[.8rem]">Keep the reference above handy if you contact our team.</p>
     </div>
   </div>
 </section>

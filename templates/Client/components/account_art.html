@@ -1,0 +1,50 @@
+{#- Shared art for the customer login / register pages: faint tyre-tread rings (part="rings", inside the
+    section) and the tyre on a neon purple light trail (part="tyre", optional size = tyre px: 300 (default) or 380).
+    Tailwind only: each size has its own literal classes in SIZES (Tailwind can't read sizes built at runtime). -#}
+{% if part == "rings" %}
+  <!-- Faint tyre tread rings in the background -->
+  <svg class="pointer-events-none absolute -left-[180px] -top-[220px] h-[620px] w-[620px] text-brand-500 opacity-[0.07]" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="6 5"/>
+    <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" stroke-width="3"/>
+    <circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="3 7"/>
+  </svg>
+  <svg class="pointer-events-none absolute -right-[160px] -top-[120px] h-[560px] w-[560px] text-brand-500 opacity-[0.06]" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="6 5"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-width="3"/>
+  </svg>
+{% else %}
+  {%- set SIZES = {300: {'box': 'h-[370px]', 'shadow': 'left-[30px] w-[240px]', 'img': 'h-[300px] w-[300px]'},
+                   380: {'box': 'h-[450px]', 'shadow': 'left-[38px] w-[304px]', 'img': 'h-[380px] w-[380px]'}} -%}
+  {%- set S = size if size in SIZES else 300 -%}
+  {%- set cls = SIZES[S] -%}
+  {%- set H = S + 70 -%}
+  {%- set trail = 'M -70 ' ~ (H - 120) ~ ' C ' ~ (S * 0.15) ~ ' ' ~ (H + 8) ~ ', ' ~ (S * 0.95) ~ ' ' ~ (H + 4) ~ ', ' ~ (S + 150) ~ ' ' ~ (H - 70)
+                 ~ ' S ' ~ (S + 430) ~ ' ' ~ (H - 210) ~ ', ' ~ (S + 560) ~ ' ' ~ (H - 300) -%}
+  {%- set trail2 = 'M -40 ' ~ (H - 92) ~ ' C ' ~ (S * 0.2) ~ ' ' ~ (H + 26) ~ ', ' ~ (S * 1.0) ~ ' ' ~ (H + 20) ~ ', ' ~ (S + 170) ~ ' ' ~ (H - 46)
+                  ~ ' S ' ~ (S + 440) ~ ' ' ~ (H - 180) ~ ', ' ~ (S + 560) ~ ' ' ~ (H - 262) -%}
+      <!-- Tyre on a neon purple light trail -->
+      <div class="pointer-events-none relative mt-6 max-lg:hidden {{ cls.box }}" aria-hidden="true">
+        <span class="absolute bottom-[34px] h-[30px] rounded-[50%] bg-[#120B2E]/35 blur-[16px] {{ cls.shadow }}"></span>
+        <img src="{{ url_for('static', filename='assets/about/wheel-rim.webp') }}" alt=""
+             class="absolute -left-[30px] bottom-[40px] object-contain mix-blend-multiply {{ cls.img }}">
+        <svg class="absolute left-0 top-0 overflow-visible" width="{{ S + 560 }}" height="{{ H }}" viewBox="0 0 {{ S + 560 }} {{ H }}" fill="none">
+          <defs>
+            <linearGradient id="tvTrailGlow" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7C3AED" stop-opacity="0"/><stop offset="0.2" stop-color="#7C3AED"/>
+              <stop offset="0.7" stop-color="#A855F7"/><stop offset="1" stop-color="#C084FC" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="tvTrailCore" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.25" stop-color="#F5E8FF"/>
+              <stop offset="0.6" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9D5FF" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="tvTrailBlur" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+            <filter id="tvTrailSoft" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="2.5"/></filter>
+          </defs>
+          <path d="{{ trail }}" stroke="url(#tvTrailGlow)" stroke-width="34" stroke-linecap="round" filter="url(#tvTrailBlur)" opacity="0.75"/>
+          <path d="{{ trail }}" stroke="#C026D3" stroke-width="12" stroke-linecap="round" filter="url(#tvTrailSoft)" opacity="0.55"/>
+          <path d="{{ trail }}" stroke="url(#tvTrailCore)" stroke-width="4" stroke-linecap="round"/>
+          <path d="{{ trail2 }}" stroke="url(#tvTrailGlow)" stroke-width="14" stroke-linecap="round" filter="url(#tvTrailBlur)" opacity="0.6"/>
+          <path d="{{ trail2 }}" stroke="url(#tvTrailCore)" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+        </svg>
+      </div>
+{% endif %}

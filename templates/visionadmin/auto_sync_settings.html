@@ -1,0 +1,329 @@
+{% extends "visionadmin/base.html" %}
+{% block title %}Auto Product Sync - VisionAdmin CMS{% endblock %}
+{% block main_width %}max-w-none{% endblock %}
+
+{% set card = 'bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.04),0_0_0_1px_rgba(241,245,249,0.9)]' %}
+{% set row = 'grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start py-6 border-b border-slate-100 last:border-b-0' %}
+{% set row_label = 'sm:col-span-4 space-y-0.5' %}
+{% set row_body = 'sm:col-span-8' %}
+{% set check_box = 'w-4 h-4 rounded border-slate-300 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer disabled:cursor-not-allowed' %}
+{% set btn_ghost = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:border-[#4B237B] hover:text-[#4B237B] text-xs sm:text-sm font-extrabold transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed' %}
+
+{% block content %}
+<div class="space-y-6 w-full min-w-0 max-w-full" x-data="autoSyncPage()" x-init="init()" x-cloak>
+
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+    <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    <span>Klever Settings</span>
+    <span class="text-slate-300">&gt;</span>
+    <span class="text-[#0E1108] font-extrabold">Auto Product Sync</span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-3xl p-6 sm:p-8 border border-[#E8EDE4] shadow-[0_4px_20px_-2px_rgba(14,17,8,0.03)] relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-64 h-64 bg-[#f7f4fd]/50 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="space-y-2 relative z-10">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0E1108] tracking-tight">Auto Product Sync</h1>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium max-w-xl">Keep the catalog in step with Tyrescart on a timer: add new products, update changed ones and delete the ones Tyrescart no longer lists. You can also run it yourself at any time.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0 relative z-10">
+      <button type="button" class="{{ btn_ghost }}" @click="runNow(true)" :disabled="!canEdit || running || starting"
+              title="Shows what a sync would change, without changing anything">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Dry run</span>
+      </button>
+      <button type="button" class="{{ btn_ghost }}" @click="runNow(false)" :disabled="!canEdit || running || starting">
+        <svg class="w-4 h-4" :class="running && 'animate-spin'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span x-text="running ? 'Running…' : 'Run now'"></span>
+      </button>
+      <button type="button" @click="save()" :disabled="!canEdit || saving"
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#4B237B] hover:bg-[#2b1247] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#4B237B]/20 hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span x-text="saving ? 'Saving…' : 'Save Configuration'"></span>
+      </button>
+    </div>
+  </div>
+
+  <p x-show="loadError" x-text="loadError" class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm font-bold text-rose-800"></p>
+  <p x-show="loaded && !canEdit" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs font-bold text-slate-600">Only Admin and Super Admin users can change these settings or run a sync.</p>
+
+  <!-- Status -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4" x-show="loaded">
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-2">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Automatic sync</p>
+      <p class="flex items-center gap-2 text-lg font-black" :class="saved.enabled ? 'text-emerald-700' : 'text-slate-500'">
+        <span class="w-2.5 h-2.5 rounded-full" :class="saved.enabled ? 'bg-emerald-500' : 'bg-slate-300'"></span>
+        <span x-text="scheduleText()"></span>
+      </p>
+      <p class="text-xs font-semibold text-slate-500" x-text="nextRunText()"></p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-2 md:col-span-2">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400" x-text="running ? 'Running now' : 'Last run'"></p>
+      <template x-if="!last">
+        <p class="text-sm font-bold text-slate-500">No sync has run yet.</p>
+      </template>
+      <template x-if="last">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold" :class="statusClass(last.status)" x-text="statusLabel(last.status)"></span>
+            <span class="text-xs font-bold text-slate-600" x-text="(last.dry_run ? 'Dry run' : (last.trigger_type === 'auto' ? 'Automatic' : 'Run now')) + ' · ' + last.started_at + ' (' + ago(last.started_ago_s) + ')'"></span>
+          </div>
+          <p class="text-sm font-bold text-slate-800" x-text="last.message"></p>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs font-bold text-slate-500">
+            <span>Fetched <b class="text-slate-900" x-text="num(last.fetched)"></b></span>
+            <span>Added <b class="text-emerald-700" x-text="num(last.created)"></b></span>
+            <span>Updated <b class="text-blue-700" x-text="num(last.updated)"></b></span>
+            <span>Deleted <b class="text-rose-700" x-text="num(last.deleted)"></b></span>
+            <span x-show="last.failed">Failed <b class="text-rose-700" x-text="num(last.failed)"></b></span>
+          </div>
+          <ul x-show="(last.details.warnings || []).length" class="space-y-1 rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-xs font-semibold text-amber-900 list-disc pl-7">
+            <template x-for="w in last.details.warnings || []" :key="w"><li x-text="w"></li></template>
+          </ul>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="{{ card }}" x-show="loaded">
+    <form class="divide-y divide-slate-100" @submit.prevent="save()" novalidate>
+
+      <div class="{{ row }} !pt-0">
+        <div class="{{ row_label }}">
+          <span class="block text-sm font-bold text-slate-800">Automatic sync</span>
+          <span class="text-[11px] font-semibold text-slate-400 block">[global]</span>
+        </div>
+        <div class="{{ row_body }} space-y-3">
+          <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+            <button type="button" role="switch" :aria-checked="form.enabled.toString()" @click="canEdit && (form.enabled = !form.enabled)" :disabled="!canEdit"
+                    class="relative w-11 h-6 rounded-full transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed" :class="form.enabled ? 'bg-[#4B237B]' : 'bg-slate-300'">
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200" :class="form.enabled && 'translate-x-5'"></span>
+            </button>
+            <span class="text-sm font-bold text-slate-700" x-text="form.enabled ? 'On' : 'Off'"></span>
+          </label>
+          <div class="space-y-3">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="radio" name="schedule" value="daily" x-model="form.schedule" :disabled="!canEdit" class="w-4 h-4 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer">
+              <span class="text-sm font-semibold text-slate-700">Every day at</span>
+            </label>
+            <div x-show="form.schedule === 'daily'" class="pl-7 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <template x-for="(t, i) in form.daily_times" :key="i">
+                  <span class="inline-flex items-center gap-1">
+                    <input type="time" x-model="form.daily_times[i]" :disabled="!canEdit" :aria-label="'Run time ' + (i + 1)"
+                           class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    <button type="button" x-show="form.daily_times.length > 1" @click="form.daily_times.splice(i, 1)" :disabled="!canEdit"
+                            class="w-7 h-7 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" :aria-label="'Remove ' + t">&times;</button>
+                  </span>
+                </template>
+                <button type="button" @click="form.daily_times.push('00:00')" x-show="form.daily_times.length < 12" :disabled="!canEdit"
+                        class="text-xs font-extrabold text-[#4B237B] hover:underline cursor-pointer">+ Add a time</button>
+              </div>
+              <p class="text-[11px] text-slate-400 font-medium">UAE time. If the server was down at that moment, it runs within the next 3 hours.</p>
+            </div>
+
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="radio" name="schedule" value="interval" x-model="form.schedule" :disabled="!canEdit" class="w-4 h-4 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer">
+              <span class="text-sm font-semibold text-slate-700">Every</span>
+              <input id="interval" type="number" min="5" max="1440" step="1" x-model.number="form.interval_minutes" :disabled="!canEdit || form.schedule !== 'interval'"
+                     class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:opacity-50">
+              <span class="text-sm font-semibold text-slate-700">minutes</span>
+            </label>
+            <p x-show="form.schedule === 'interval'" class="pl-7 text-[11px] text-slate-400 font-medium">At least 5 minutes, counted from the start of the last run.</p>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium">A run that's still going is never started twice; the next one waits for it.</p>
+        </div>
+      </div>
+
+      <div class="{{ row }}">
+        <div class="{{ row_label }}">
+          <span class="block text-sm font-bold text-slate-800">Categories</span>
+          <span class="text-[11px] font-semibold text-slate-400 block">Which Tyrescart parts categories to sync</span>
+        </div>
+        <div class="{{ row_body }} flex flex-wrap gap-x-6 gap-y-3">
+          <template x-for="c in categories" :key="c.key">
+            <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" class="{{ check_box }}" :value="c.key" x-model="form.categories" :disabled="!canEdit">
+              <span x-text="c.label"></span>
+            </label>
+          </template>
+        </div>
+      </div>
+
+      <div class="{{ row }}">
+        <div class="{{ row_label }}">
+          <span class="block text-sm font-bold text-slate-800">What each run does</span>
+        </div>
+        <div class="{{ row_body }} space-y-4">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" class="{{ check_box }} mt-0.5" x-model="form.add_new" :disabled="!canEdit">
+            <span><span class="block text-sm font-bold text-slate-800">Add new products</span>
+              <span class="block text-xs text-slate-500 font-medium">Products on Tyrescart that aren't in the catalog yet, with their images and categories.</span></span>
+          </label>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" class="{{ check_box }} mt-0.5" x-model="form.update_changed" :disabled="!canEdit">
+            <span><span class="block text-sm font-bold text-slate-800">Update changed products</span>
+              <span class="block text-xs text-slate-500 font-medium">Only the fields ticked below. Products you moved to Trash are left there.</span></span>
+          </label>
+          <div class="flex items-start gap-3">
+            <input id="del" type="checkbox" class="{{ check_box }} mt-0.5" x-model="form.delete_missing" :disabled="!canEdit">
+            <div class="space-y-2">
+              <label for="del" class="cursor-pointer"><span class="block text-sm font-bold text-slate-800">Delete products Tyrescart no longer lists</span>
+                <span class="block text-xs text-slate-500 font-medium">Permanently. Each one is checked on Tyrescart again first, and products used in orders are always kept.</span></label>
+              <div x-show="form.delete_missing" class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-600">
+                <label for="limit">Skip deleting when more than</label>
+                <input id="limit" type="number" min="0" step="1" x-model.number="form.delete_limit" :disabled="!canEdit"
+                       class="w-24 px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <span>products would go in one category</span>
+              </div>
+              <p x-show="form.delete_missing" class="text-[11px] text-slate-400 font-medium">A safety limit: a big drop usually means a Tyrescart problem. When it's hit, nothing is deleted and the run shows a warning so you can review them in Product Sync.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="{{ row }}" x-show="form.update_changed">
+        <div class="{{ row_label }}">
+          <span class="block text-sm font-bold text-slate-800">Fields to update</span>
+          <button type="button" class="text-[11px] font-extrabold text-[#4B237B] hover:underline cursor-pointer" @click="form.fields = defaultFields()" :disabled="!canEdit">Use the defaults</button>
+        </div>
+        <div class="{{ row_body }} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2.5">
+          <template x-for="f in fields" :key="f.key">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" class="{{ check_box }}" :value="f.key" x-model="form.fields" :disabled="!canEdit">
+              <span x-text="f.label"></span>
+            </label>
+          </template>
+        </div>
+      </div>
+
+      <div class="pt-6">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 text-xs text-amber-900 font-medium leading-relaxed">
+          <p class="font-extrabold mb-1">Prices</p>
+          <p>Synced prices use the <b x-text="margin === null ? '?' : margin + '%'"></b> margin from <a href="/visionadmin/settings/margin" class="font-extrabold underline">Margin Config</a>. Check it before turning automatic sync on.</p>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Sync log: one row per run, each with a CSV of every product it checked -->
+  {% set th = 'px-3 py-3 text-left align-middle font-bold text-white border-r border-[#6b625c] last:border-r-0' %}
+  {% set tf = 'px-3 py-3 align-top border-r border-slate-200 last:border-r-0' %}
+  {% set fin = 'no-custom-dropdown no-va-select w-full px-2 py-1.5 border border-slate-300 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600' %}
+  {% set td = 'px-3 py-3 align-top border-r border-dashed border-slate-200 last:border-r-0' %}
+  <div class="{{ card }} !p-0 overflow-hidden" x-show="loaded">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-6 sm:px-8 py-5 border-b border-slate-100">
+      <div>
+        <h2 class="text-sm font-black uppercase tracking-wider text-slate-500">Sync log</h2>
+        <p class="text-xs font-semibold text-slate-400 mt-0.5"><span x-text="num(log.total)"></span> records found</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+        <button type="button" @click="loadLog(1)" class="px-4 py-2 rounded-lg bg-[#4B237B] hover:bg-[#2b1247] text-white cursor-pointer">Search</button>
+        <button type="button" @click="resetLogFilters()" class="px-3 py-2 rounded-lg border border-slate-300 hover:border-[#4B237B] hover:text-[#4B237B] cursor-pointer">Reset filter</button>
+        <select x-model.number="log.perPage" @change="loadLog(1)" aria-label="Rows per page" class="no-custom-dropdown px-2 py-2 rounded-lg border border-slate-300 bg-white">
+          <option value="20">20 per page</option><option value="50">50 per page</option><option value="100">100 per page</option>
+        </select>
+        <button type="button" @click="loadLog(log.page - 1)" :disabled="log.page <= 1" class="w-8 h-8 rounded-lg border border-slate-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Previous page">&lsaquo;</button>
+        <span>Page <span x-text="log.page"></span> of <span x-text="log.pages"></span></span>
+        <button type="button" @click="loadLog(log.page + 1)" :disabled="log.page >= log.pages" class="w-8 h-8 rounded-lg border border-slate-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" aria-label="Next page">&rsaquo;</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[1280px] text-xs border-collapse">
+        <thead class="bg-[#514943]">
+          <tr>
+            <th class="{{ th }} w-[110px]">
+              <button type="button" @click="log.sort = log.sort === 'desc' ? 'asc' : 'desc'; loadLog(1)" class="flex w-full items-center justify-between gap-2 cursor-pointer" :aria-label="'Sort by ID, ' + (log.sort === 'desc' ? 'newest first' : 'oldest first')">
+                <span>ID</span><span aria-hidden="true" x-text="log.sort === 'desc' ? '&darr;' : '&uarr;'"></span>
+              </button>
+            </th>
+            <th class="{{ th }}">Sync Name</th>
+            <th class="{{ th }} w-[190px]">Executed Date &amp; Time</th>
+            <th class="{{ th }} w-[110px]">Status</th>
+            <th class="{{ th }}">Total Records</th>
+            <th class="{{ th }}">Total Success Records</th>
+            <th class="{{ th }}">Total Failed Records</th>
+            <th class="{{ th }} w-[100px]">Run Method</th>
+            <th class="{{ th }}">Execution End Time</th>
+            <th class="{{ th }} w-[220px]">Log File</th>
+          </tr>
+          <tr class="bg-slate-100" @keydown.enter.prevent="loadLog(1)">
+            <td class="{{ tf }} space-y-1.5">
+              <input type="number" min="1" placeholder="From" x-model="log.f.id_from" class="{{ fin }}" aria-label="ID from">
+              <input type="number" min="1" placeholder="To" x-model="log.f.id_to" class="{{ fin }}" aria-label="ID to">
+            </td>
+            <td class="{{ tf }}"></td>
+            <td class="{{ tf }} space-y-1.5">
+              <input type="date" x-model="log.f.date_from" @change="loadLog(1)" class="{{ fin }}" aria-label="Executed from">
+              <input type="date" x-model="log.f.date_to" @change="loadLog(1)" class="{{ fin }}" aria-label="Executed to">
+            </td>
+            <td class="{{ tf }}">
+              <select x-model="log.f.status" @change="loadLog(1)" class="{{ fin }}" aria-label="Status">
+                <option value=""></option><option value="success">Success</option><option value="partial">Success, with warnings</option>
+                <option value="failed">Failed</option><option value="running">Running</option><option value="interrupted">Interrupted</option>
+              </select>
+            </td>
+            <td class="{{ tf }}"></td><td class="{{ tf }}"></td><td class="{{ tf }}"></td>
+            <td class="{{ tf }}">
+              <select x-model="log.f.method" @change="loadLog(1)" class="{{ fin }}" aria-label="Run method">
+                <option value=""></option><option value="auto">Auto</option><option value="manual">Manual</option><option value="dry">Dry run</option>
+              </select>
+            </td>
+            <td class="{{ tf }}"></td><td class="{{ tf }}"></td>
+          </tr>
+        </thead>
+        <tbody x-show="!log.runs.length">
+          <tr><td colspan="10" class="px-4 py-8 text-center text-sm font-semibold text-slate-500" x-text="log.loading ? 'Loading…' : 'No runs match these filters.'"></td></tr>
+        </tbody>
+        <template x-for="(r, i) in log.runs" :key="r.id">
+          <tbody>
+            <tr class="text-slate-700 tabular-nums cursor-pointer hover:bg-[#f7f4fd]" :class="i % 2 ? 'bg-slate-50' : 'bg-white'"
+                @click="open = open === r.id ? null : r.id" :aria-expanded="(open === r.id).toString()">
+              <td class="{{ td }}" x-text="r.id"></td>
+              <td class="{{ td }} whitespace-nowrap" x-text="r.name"></td>
+              <td class="{{ td }} whitespace-nowrap" x-text="r.started_at"></td>
+              <td class="{{ td }} whitespace-nowrap"><span class="font-semibold" :class="statusText(r.status)" x-text="logStatus(r.status)"></span></td>
+              <td class="{{ td }}" x-text="num(totalRecords(r))"></td>
+              <td class="{{ td }}" x-text="num(successRecords(r))"></td>
+              <td class="{{ td }}" :class="failedRecords(r) && 'text-rose-700 font-bold'" x-text="num(failedRecords(r))"></td>
+              <td class="{{ td }}" x-text="r.method"></td>
+              <td class="{{ td }} whitespace-nowrap" x-text="r.finished_at || ''"></td>
+              <td class="{{ td }} [overflow-wrap:anywhere]">
+                <a x-show="r.has_log" :href="'/visionadmin/api/products/sync/auto/runs/' + r.id + '/log'" @click.stop
+                   class="text-blue-600 hover:underline" x-text="r.log_file"></a>
+              </td>
+            </tr>
+            <tr x-show="open === r.id" class="bg-[#fbfaff]">
+              <td colspan="10" class="px-4 py-4 space-y-3 text-xs border-b border-slate-200">
+                <p class="font-bold text-slate-800" x-text="r.message"></p>
+                <div class="flex flex-wrap gap-2 font-semibold text-slate-600">
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Fetched <b x-text="num(r.fetched)"></b></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Added <b class="text-emerald-700" x-text="num(r.created)"></b></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Updated <b class="text-blue-700" x-text="num(r.updated)"></b></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Deleted <b class="text-rose-700" x-text="num(r.deleted)"></b></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Took <b x-text="duration(r.duration_s)"></b></span>
+                </div>
+                <ul x-show="(r.details.warnings || []).length" class="list-disc pl-5 space-y-1 font-semibold text-amber-800">
+                  <template x-for="w in r.details.warnings || []" :key="w"><li x-text="w"></li></template>
+                </ul>
+                <div x-show="(r.details.failures || []).length">
+                  <p class="font-extrabold text-rose-700 mb-1">Failed products</p>
+                  <ul class="space-y-0.5 font-medium text-rose-800">
+                    <template x-for="(f, j) in r.details.failures || []" :key="j"><li><b x-text="f.sku"></b>: <span x-text="f.error"></span></li></template>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </template>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/visionadmin/klever_settings.js?v=20261209a"></script>
+{% endblock %}

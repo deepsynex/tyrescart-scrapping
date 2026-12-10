@@ -132,6 +132,27 @@
               <p class="text-[11px] text-slate-400 font-medium mt-1.5">Direct tel link generated: <span id="link-call-preview" class="text-purple-700 font-bold">tel:+971505069575</span></p>
             </div>
           </div>
+
+          <!-- Contact Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start pt-6 border-t border-slate-100">
+            <div class="sm:col-span-4 space-y-0.5">
+              <label for="contact_email" class="block text-sm font-bold text-slate-800">
+                Contact Email
+              </label>
+              <span class="text-[11px] font-semibold text-slate-400 block">Shown in the footer (Contact) and used as the support email in emails</span>
+            </div>
+            <div class="sm:col-span-8 max-w-md">
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-purple-700">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                  </svg>
+                </span>
+                <input type="email" id="contact_email" name="email" placeholder="care@tyresvision.com" autocomplete="off" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#4B237B] shadow-xs" />
+              </div>
+              <p class="text-[11px] text-slate-400 font-medium mt-1.5">Visitors get a mailto: link, e.g. care@tyresvision.com</p>
+            </div>
+          </div>
         </div>
       </div>
 

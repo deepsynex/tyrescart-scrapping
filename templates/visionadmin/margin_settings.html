@@ -1,0 +1,92 @@
+{% extends "visionadmin/base.html" %}
+{% block title %}Margin Config - VisionAdmin CMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-5xl">
+
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+    <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+    <span>Klever Settings</span>
+    <span class="text-slate-300">&gt;</span>
+    <span class="text-[#0E1108] font-extrabold">Margin Config</span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-3xl p-6 sm:p-8 border border-[#E8EDE4] shadow-[0_4px_20px_-2px_rgba(14,17,8,0.03)] relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-64 h-64 bg-[#f7f4fd]/50 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="space-y-2 relative z-10">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0E1108] tracking-tight">Margin Config</h1>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium">Set the margin Product Sync adds on top of Tyrescart prices. Tyrescart prices already include VAT, so no VAT is added.</p>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0 relative z-10">
+      <button type="button" id="btn-save-margin" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#4B237B] hover:bg-[#2b1247] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#4B237B]/20 hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Save Configuration</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Card -->
+  <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.04),0_0_0_1px_rgba(241,245,249,0.9)] space-y-8">
+
+    <form id="margin-settings-form" class="space-y-7" novalidate>
+
+      <!-- Margin % -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start pb-6 border-b border-slate-100">
+        <div class="sm:col-span-4 space-y-0.5">
+          <label for="margin_percent" class="block text-sm font-bold text-slate-800">Sync Price Margin</label>
+          <span class="text-[11px] font-semibold text-slate-400 block">[global]</span>
+        </div>
+        <div class="sm:col-span-8 max-w-md">
+          <div class="relative">
+            <input type="number" id="margin_percent" min="0" max="500" step="0.01" inputmode="decimal" placeholder="0"
+              class="w-full pl-4 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-xs" />
+            <span class="absolute inset-y-0 right-4 flex items-center text-sm font-black text-slate-400 pointer-events-none">%</span>
+          </div>
+          <p id="margin-error" class="hidden text-[11px] text-rose-600 font-bold mt-1.5"></p>
+          <p class="text-[11px] text-slate-400 font-medium mt-1.5">Between 0% and 500%. 0% imports Tyrescart's price unchanged.</p>
+        </div>
+      </div>
+
+      <!-- How it applies -->
+      <div class="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 text-xs text-amber-900 font-medium leading-relaxed">
+        <p class="font-extrabold mb-1">How this is applied</p>
+        <p>The margin is used the next time you run Product Sync. Prices already in the catalog only change when Sync shows them as an update and you import that update.</p>
+      </div>
+
+      <!-- Live Example -->
+      <div class="pt-6 border-t border-slate-200">
+        <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-3">Price Example</h3>
+
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
+          <div class="max-w-xs">
+            <label for="example_price" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Tyrescart price (AED, incl. VAT)</label>
+            <input type="number" id="example_price" min="0" step="0.01" value="100"
+              class="w-full px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white shadow-xs" />
+          </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+              <dt class="text-[11px] font-bold text-slate-400">+ Margin (<span id="ex-margin-pct">0</span>%)</dt>
+              <dd id="ex-with-margin" class="font-black text-slate-900 mt-0.5">AED 100.00</dd>
+            </div>
+            <div class="bg-[#f7f4fd] rounded-xl border border-[#4B237B]/20 px-4 py-3">
+              <dt class="text-[11px] font-bold text-[#4B237B]">Catalog price (rounded up)</dt>
+              <dd id="ex-final" class="font-black text-[#4B237B] mt-0.5">AED 100</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/visionadmin/klever_settings.js?v=20261209a"></script>
+{% endblock %}

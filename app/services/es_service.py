@@ -7,6 +7,7 @@ single product synchronization, and faceted search.
 import os
 import json
 import logging
+import time
 from datetime import datetime
 from decimal import Decimal
 from typing import Dict, List, Optional, Tuple, Any, Generator
@@ -83,6 +84,23 @@ class ElasticsearchService:
         self.api_key = api_key or ES_API_KEY
         self.timeout = timeout
         self._client: Optional[Elasticsearch] = None
+        # Single-product index/delete calls skip Elasticsearch until this time after it was
+        # unreachable, so a bulk save or delete doesn't wait out a timeout on every product.
+        self._down_until = 0.0
+
+    # Seconds to stop trying single-product updates after a connection failure.
+    DOWN_RETRY_AFTER = 60
+
+    def _is_down(self) -> bool:
+        return time.time() < self._down_until
+
+    def _note_failure(self, error: Exception) -> None:
+        """Connection problems (not bad documents) pause single-product calls for a minute."""
+        if 'Connection' in type(error).__name__ or 'timed out' in str(error).lower():
+            if not self._is_down():
+                logger.warning("Elasticsearch unreachable (%s); skipping search index updates for %ss. "
+                               "Run Reindex once it is back.", type(error).__name__, self.DOWN_RETRY_AFTER)
+            self._down_until = time.time() + self.DOWN_RETRY_AFTER
 
     def get_client(self) -> Optional[Elasticsearch]:
         if not HAS_ELASTICSEARCH:
@@ -496,6 +514,8 @@ class ElasticsearchService:
 
     def index_single_product(self, product_id: int, only_active: bool = False) -> bool:
         """Indexes or updates a single product into Elasticsearch by its ID."""
+        if self._is_down():
+            return False
         client = self.get_client()
         if not client:
             return False
@@ -523,6 +543,7 @@ class ElasticsearchService:
                 client.index(index=self.index_name, id=str(product_id), document=doc)
                 return True
         except Exception as e:
+            self._note_failure(e)
             logger.error("Failed to index single product #%d: %s", product_id, e)
             return False
         finally:
@@ -530,6 +551,8 @@ class ElasticsearchService:
 
     def delete_single_product(self, product_id: int) -> bool:
         """Deletes a product document from Elasticsearch."""
+        if self._is_down():
+            return False
         client = self.get_client()
         if not client:
             return False
@@ -537,6 +560,7 @@ class ElasticsearchService:
             client.delete(index=self.index_name, id=str(product_id), ignore=[404])
             return True
         except Exception as e:
+            self._note_failure(e)
             logger.error("Failed to delete product #%d from Elasticsearch: %s", product_id, e)
             return False
 

@@ -1,9 +1,10 @@
 """
 Safety net for payments whose customer never came back to the success page
-(port of cron-check-tabby.php, extended to Stripe card payments).
+(port of cron-check-tabby.php, extended to Stripe and TotalPay card payments).
 
 - Tabby: its account-level webhook still points at TyresCart, so this is what records them here.
 - Stripe: the PHP app had no Stripe webhook either; this covers a customer who closes the tab.
+- TotalPay: its callback is sent once with no retries, so this catches any it misses.
 
 Run every 5 minutes from the project root:
   */5 * * * * cd /path/to/project && venv/bin/python app/quickpay/check_pending.py
@@ -19,7 +20,7 @@ from quickpay import config, store  # noqa: E402
 from quickpay.service import confirm_payment  # noqa: E402
 
 # gateway -> the .env.quickpay key it needs
-CHECKED = {'tabby': 'TABBY_API_KEY', 'stripe': 'STRIPE_SECRET_KEY'}
+CHECKED = {'tabby': 'TABBY_API_KEY', 'stripe': 'STRIPE_SECRET_KEY', 'totalpay': 'TOTALPAY_KEY'}
 
 
 def main():

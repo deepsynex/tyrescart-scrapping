@@ -1,7 +1,7 @@
 <!-- ==========================================================================
      TYRESVISION OVERVIEW DRAWER / CART & CHECKOUT MODULE (PURPLE THEME)
      Scoped under unique parent class: .tv-cart-drawer
-     All styles defined in static/css/client.css (zero inline styles)
+     Styled with Tailwind utilities (+ static/css/tw-src/drawers.css for JS-rebuilt class names)
      ========================================================================== -->
 
 <!-- ── Floating Side Trigger Tab (Right edge) ──
@@ -21,10 +21,29 @@
   <span id="tv-overview-badge" class="tv-side-tab-badge">0</span>
 </button> -->
 
+{#- JS hooks (static/js/client.js) kept on purpose:
+    - .tv-cart-drawer on the panel: legacy client.css still styles the markup client.js injects in here
+      (cart item cards, branch / van cards, popovers) through `.tv-cart-drawer .tv-...` selectors.
+    - .tv-city-pill, .tv-mode-icon-circle, .tv-radio-circle, .tv-phone-input are queried; .is-open / .is-active /
+      .is-checked / .is-current are toggled (styled with [&.is-x]: variants).
+    - #tv-step-circle-N / #tv-step-lbl-N and #tv-coupon-status-msg get their className replaced by JS, so the
+      .tv-step-circle / .tv-step-lbl / .tv-coupon-feedback look lives in static/css/tw-src/drawers.css.
+    - Elements that stay hidden until JS sets style.display carry `hidden`. -#}
+{% set grad_btn = 'cursor-pointer border-0 bg-[linear-gradient(135deg,#6D28D9_0%,#5B21B6_100%)] uppercase text-white [transition:all_0.2s_ease] hover:bg-[linear-gradient(135deg,#5B21B6_0%,#4C1D95_100%)]' %}
+{% set ov_focus = '[outline:none] focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]' %}
+{% set acc_body = 'border-t border-[#f1f5f9] px-4 pb-4 pt-[14px]' %}
+{% set ov_card = 'overflow-hidden rounded-xl border border-line bg-white' %}
+{% set ov_card_head = 'flex items-center gap-[6px] border-b border-[#DDD6FE] bg-[#FAF5FF] px-[14px] py-[10px] text-[#6D28D9]' %}
+{% set ov_card_h4 = 'm-0 text-[11px] font-extrabold tracking-[0.06em] text-[#4C1D95]' %}
+{% set city_pill = 'tv-city-pill cursor-pointer whitespace-nowrap rounded-full border border-[#cbd5e1] bg-white px-3 py-[5px] text-[11px] font-bold text-[#475569] [transition:all_0.2s_ease] hover:border-[#DDD6FE] hover:text-[#6D28D9] [&.is-active]:border-[#6D28D9] [&.is-active]:bg-[#6D28D9] [&.is-active]:text-white [&.is-active]:shadow-[0_2px_8px_rgba(109,40,217,0.3)]' %}
+{% set mode_card = 'flex cursor-pointer flex-col items-center rounded-xl border-[1.5px] border-line bg-white px-2 py-[10px] text-center [transition:all_0.2s_ease] hover:border-[#DDD6FE] [&.is-active]:border-[#7C3AED] [&.is-active]:bg-[#FAF5FF] [&.is-active]:shadow-[0_4px_14px_rgba(124,58,237,0.15)]' %}
+{% set mode_icon = 'tv-mode-icon-circle mb-[6px] flex h-8 w-8 items-center justify-center rounded-full bg-[#f1f5f9] text-muted [transition:all_0.2s_ease] [&.is-active]:bg-[#7C3AED] [&.is-active]:text-white [&.is-active]:shadow-[0_4px_12px_rgba(124,58,237,0.35)]' %}
+{% set pay_opt = 'flex cursor-pointer items-start gap-[10px] rounded-[10px] border-[1.5px] border-line px-3 py-[10px] [transition:all_0.2s_ease] hover:border-[#DDD6FE] [&.is-active]:border-[#7C3AED] [&.is-active]:bg-[#FAF5FF] [&.is-active]:shadow-[0_2px_8px_rgba(124,58,237,0.12)]' %}
+{% set radio = 'tv-radio-circle group/rc relative mt-[2px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2 border-[#cbd5e1] [transition:all_0.2s_ease] [&.is-checked]:border-[#7C3AED]' %}
 <!-- ── Backdrop Overlay ── -->
 <div
   id="tv-overview-backdrop"
-  class="tv-drawer-backdrop"
+  class="pointer-events-none fixed inset-0 z-[9990] bg-[rgba(15,23,42,0.65)] opacity-0 backdrop-blur-[4px] [transition:opacity_0.3s_cubic-bezier(0.16,1,0.3,1)] [&.is-open]:pointer-events-auto [&.is-open]:opacity-100"
   onclick="closeOverviewDrawer()"
   aria-hidden="true"
 ></div>
@@ -32,32 +51,32 @@
 <!-- ── Overview Drawer Panel (Unique Parent: .tv-cart-drawer) ── -->
 <aside
   id="tv-overview-panel"
-  class="tv-overview-drawer-panel tv-cart-drawer"
+  class="tv-cart-drawer fixed inset-y-0 left-auto right-0 z-[9995] flex w-full max-w-[440px] translate-x-full flex-col overflow-hidden rounded-l-[24px] border-l-[5px] border-l-[#8D25EB] bg-white shadow-none !overscroll-contain [transition:transform_0.34s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.34s_ease] sm:max-w-[540px] md:max-w-[600px] [&.is-open]:translate-x-0 [&.is-open]:shadow-[-16px_0_52px_rgba(15,23,42,0.28)]"
   role="dialog"
   aria-modal="true"
   aria-label="Tyres & Fitment Overview"
 >
   <!-- 1. Header -->
-  <div class="tv-drawer-header">
-    <div class="tv-drawer-header-left">
-      <div class="tv-drawer-logo-wrap">
+  <div class="flex shrink-0 items-center justify-between border-b border-[#f1f5f9] bg-white px-5 py-[14px]">
+    <div class="flex items-center gap-3">
+      <div class="flex h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-[9px] border border-line bg-[#f8fafc]">
         <img
           src="{{ url_for('static', filename='assets/images/logo/tyresvision-icon-symbol.webp') }}"
           alt="TyresVision"
-          class="tv-drawer-logo-img"
+          class="block h-[22px] max-h-[34px] w-[22px] max-w-[145px] object-contain"
           onerror="this.src='/static/assets/images/favicon-color.webp'"
         />
       </div>
       <div>
-        <h2 class="tv-drawer-title">Tyres &amp; fitment</h2>
-        <div class="tv-qv-title-bar"></div>
+        <h2 class="m-0 text-[1.35rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#8D25EB]">Tyres &amp; fitment</h2>
+        <div class="mt-[5px] h-[3.5px] w-[28px] rounded-[2px] bg-brand-500 max-[768px]:h-[3px] max-[768px]:w-[22px]"></div>
       </div>
     </div>
 
     <button
       type="button"
       onclick="closeOverviewDrawer()"
-      class="tv-drawer-close-btn"
+      class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-[#f1f5f9] text-muted [transition:all_0.2s_ease] hover:scale-[1.06] hover:border-[#c0a8ed] hover:bg-soft hover:text-[#8D25EB]"
       aria-label="Close Overview"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -68,57 +87,57 @@
   </div>
 
   <!-- 2. SUCCESS SCREEN (Visible when order is confirmed) -->
-  <div id="tv-drawer-success-screen" class="tv-drawer-success-screen">
-    <div class="tv-success-content">
-      <div class="tv-success-icon-wrap">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="tv-success-check-icon">
+  <div id="tv-drawer-success-screen" class="hidden flex-1 flex-col justify-between overflow-y-auto bg-white px-6 py-7">
+    <div class="flex flex-col items-center text-center">
+      <div class="mb-[14px] flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#a7f3d0] bg-[#ecfdf5]">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-[#059669]">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
         </svg>
       </div>
-      <span class="tv-success-pill">Order Confirmed</span>
-      <h3 class="tv-success-title">Thank You For Your Purchase!</h3>
-      <p class="tv-success-desc">Your tyre order has been successfully placed with TyresVision.</p>
+      <span class="mb-2 inline-block rounded-full border border-[#DDD6FE] bg-[#EDE9FE] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#5B21B6]">Order Confirmed</span>
+      <h3 class="mx-0 mb-[6px] mt-0 text-[20px] font-black tracking-[-0.02em] text-ink">Thank You For Your Purchase!</h3>
+      <p class="mx-0 mb-5 mt-0 max-w-[320px] text-[13px] text-muted">Your tyre order has been successfully placed with TyresVision.</p>
 
-      <div class="tv-success-receipt">
-        <div class="tv-receipt-row">
-          <span class="tv-receipt-label">Order Number:</span>
-          <span id="tv-success-ordernumber" class="tv-receipt-val tv-receipt-ordernumber"></span>
+      <div class="mb-4 w-full rounded-[14px] border border-[#DDD6FE] bg-[#FAF5FF] p-4 text-left">
+        <div class="flex items-center justify-between border-b border-[#f1f5f9] py-[6px] text-[12px] last:border-b-0">
+          <span class="font-medium text-muted">Order Number:</span>
+          <span id="tv-success-ordernumber" class="text-[14px] font-black tracking-[0.05em] text-[#5B21B6]"></span>
         </div>
-        <div class="tv-receipt-row">
-          <span class="tv-receipt-label">Customer:</span>
-          <span id="tv-success-customer" class="tv-receipt-val"></span>
+        <div class="flex items-center justify-between border-b border-[#f1f5f9] py-[6px] text-[12px] last:border-b-0">
+          <span class="font-medium text-muted">Customer:</span>
+          <span id="tv-success-customer" class="font-bold text-ink"></span>
         </div>
-        <div class="tv-receipt-row">
-          <span class="tv-receipt-label">Phone:</span>
-          <span id="tv-success-phone" class="tv-receipt-val"></span>
+        <div class="flex items-center justify-between border-b border-[#f1f5f9] py-[6px] text-[12px] last:border-b-0">
+          <span class="font-medium text-muted">Phone:</span>
+          <span id="tv-success-phone" class="font-bold text-ink"></span>
         </div>
-        <div class="tv-receipt-row">
-          <span class="tv-receipt-label">Service:</span>
-          <span id="tv-success-service" class="tv-receipt-val"></span>
+        <div class="flex items-center justify-between border-b border-[#f1f5f9] py-[6px] text-[12px] last:border-b-0">
+          <span class="font-medium text-muted">Service:</span>
+          <span id="tv-success-service" class="font-bold text-ink"></span>
         </div>
-        <div class="tv-receipt-row">
-          <span class="tv-receipt-label">Payment:</span>
-          <span id="tv-success-payment" class="tv-receipt-val"></span>
+        <div class="flex items-center justify-between border-b border-[#f1f5f9] py-[6px] text-[12px] last:border-b-0">
+          <span class="font-medium text-muted">Payment:</span>
+          <span id="tv-success-payment" class="font-bold text-ink"></span>
         </div>
       </div>
 
-      <div class="tv-warranty-banner">
-        <div class="tv-warranty-header">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="tv-warranty-shield-icon">
+      <div class="w-full rounded-xl border border-line bg-[#f8fafc] px-[14px] py-3 text-left">
+        <div class="mb-1 flex items-center gap-[6px] text-[12px] font-extrabold text-ink">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-[#6D28D9]">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
           <span> Manufacturer Warranty Included</span>
         </div>
-        <p class="tv-warranty-sub">Our fitment specialist will contact you on WhatsApp regarding appointment updates.</p>
+        <p class="m-0 text-[11px] leading-[1.4] text-muted">Our fitment specialist will contact you on WhatsApp regarding appointment updates.</p>
       </div>
     </div>
 
-    <div class="tv-success-footer">
+    <div class="mt-6 w-full">
       <button
         type="button"
         onclick="resetDrawerAndContinue()"
-        class="tv-btn-continue-shop"
+        class="{{ grad_btn }} w-full rounded-[10px] p-[14px] text-[13px] font-extrabold tracking-[0.08em] shadow-[0_4px_14px_rgba(91,33,182,0.35)] hover:-translate-y-px hover:shadow-[0_6px_20px_rgba(91,33,182,0.45)]"
       >
         Continue Shopping
       </button>
@@ -126,22 +145,22 @@
   </div>
 
   <!-- 3. MAIN ACCORDION PURCHASE FLOW -->
-  <div id="tv-drawer-main-flow" class="tv-drawer-flow-body">
+  <div id="tv-drawer-main-flow" class="flex flex-1 flex-col gap-3 overflow-y-auto px-[18px] pb-6 pt-[14px]">
     
     <!-- ── PROGRESS STEPPER ── -->
-    <div class="tv-progress-section">
-      <div class="tv-progress-head">
-        <h3 class="tv-progress-heading">Progress</h3>
-        <p id="tv-progress-subtitle" class="tv-progress-sub">Step 2 of 5 • Shopping Cart</p>
+    <div class="mb-1 rounded-[14px] border border-line bg-[#f8fafc] px-4 py-[14px]">
+      <div class="mb-3">
+        <h3 class="m-0 text-[13px] font-extrabold tracking-[-0.01em] text-ink">Progress</h3>
+        <p id="tv-progress-subtitle" class="mx-0 mb-0 mt-[2px] text-[11px] text-muted">Step 2 of 5 • Shopping Cart</p>
       </div>
 
-      <div class="tv-stepper-wrap">
-        <div class="tv-stepper-track-bg"></div>
-        <div id="tv-stepper-fill-bar" class="tv-stepper-track-fill"></div>
+      <div class="relative px-1 pb-0 pt-[6px]">
+        <div class="absolute left-[14px] right-[14px] top-[19px] z-0 h-[2px] bg-line"></div>
+        <div id="tv-stepper-fill-bar" class="absolute left-[14px] top-[19px] z-[1] h-[2px] w-1/4 bg-[linear-gradient(90deg,#8B5CF6_0%,#6D28D9_100%)] [transition:width_0.3s_cubic-bezier(0.16,1,0.3,1)]"></div>
 
-        <div class="tv-stepper-steps">
+        <div class="relative z-[2] flex justify-between">
           <!-- Step 1 -->
-          <button type="button" class="tv-step-node" onclick="closeOverviewDrawer(); window.location.href='/tyres';">
+          <button type="button" class="flex cursor-pointer flex-col items-center gap-[6px] border-0 bg-transparent p-0" onclick="closeOverviewDrawer(); window.location.href='/tyres';">
             <span class="tv-step-circle is-checked">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </span>
@@ -149,25 +168,25 @@
           </button>
 
           <!-- Step 2 -->
-          <button type="button" class="tv-step-node" onclick="setOverviewActiveSection('cart')">
+          <button type="button" class="flex cursor-pointer flex-col items-center gap-[6px] border-0 bg-transparent p-0" onclick="setOverviewActiveSection('cart')">
             <span id="tv-step-circle-2" class="tv-step-circle is-current">2</span>
             <span id="tv-step-lbl-2" class="tv-step-lbl is-current">Cart</span>
           </button>
 
           <!-- Step 3 -->
-          <button type="button" class="tv-step-node" onclick="setOverviewActiveSection('fitting')">
+          <button type="button" class="flex cursor-pointer flex-col items-center gap-[6px] border-0 bg-transparent p-0" onclick="setOverviewActiveSection('fitting')">
             <span id="tv-step-circle-3" class="tv-step-circle">3</span>
             <span id="tv-step-lbl-3" class="tv-step-lbl">Fitting</span>
           </button>
 
           <!-- Step 4 -->
-          <button type="button" class="tv-step-node" onclick="setOverviewActiveSection('contact')">
+          <button type="button" class="flex cursor-pointer flex-col items-center gap-[6px] border-0 bg-transparent p-0" onclick="setOverviewActiveSection('contact')">
             <span id="tv-step-circle-4" class="tv-step-circle">4</span>
             <span id="tv-step-lbl-4" class="tv-step-lbl">Contact</span>
           </button>
 
           <!-- Step 5 -->
-          <div class="tv-step-node">
+          <div class="flex cursor-pointer flex-col items-center gap-[6px] border-0 bg-transparent p-0">
             <span id="tv-step-circle-5" class="tv-step-circle">5</span>
             <span id="tv-step-lbl-5" class="tv-step-lbl">Confirm</span>
           </div>
@@ -176,46 +195,46 @@
     </div>
 
     <!-- ── ACCORDION 1: SHOPPING CART ROW ── -->
-    <div class="tv-accordion-row">
+    <div class="overflow-hidden rounded-[14px] border border-line bg-white [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] hover:border-[#cbd5e1]">
       <button
         type="button"
-        class="tv-accordion-header"
+        class="flex w-full cursor-pointer items-center justify-between border-0 bg-white px-4 py-[14px] text-left [transition:background_0.2s_ease] hover:bg-[#f8fafc]"
         onclick="toggleOverviewSection('cart')"
         aria-expanded="true"
       >
-        <div class="tv-accordion-title-wrap">
-          <h3 class="tv-accordion-title">2. Shopping Cart</h3>
-          <p id="tv-cart-summary-text" class="tv-accordion-summary">0 tyres selected</p>
+        <div class="min-w-0 flex-1">
+          <h3 class="m-0 text-[14px] font-extrabold tracking-[-0.01em] text-ink">2. Shopping Cart</h3>
+          <p id="tv-cart-summary-text" class="mx-0 mb-0 mt-[2px] text-[11px] text-muted">0 tyres selected</p>
         </div>
-        <div class="tv-accordion-meta">
-          <div id="tv-cart-total-badge" class="tv-header-price-badge">
-            <span class="tv-price-lbl">Order Total</span>
-            <span id="tv-header-order-total" class="tv-price-val">AED 0.00</span>
+        <div class="flex items-center gap-[10px]">
+          <div id="tv-cart-total-badge" class="hidden text-right">
+            <span class="block text-[9px] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">Order Total</span>
+            <span id="tv-header-order-total" class="block text-[13px] font-black text-[#5B21B6]">AED 0.00</span>
           </div>
-          <svg id="tv-cart-chevron" class="tv-chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg id="tv-cart-chevron" class="shrink-0 text-[#94a3b8] [transition:transform_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.is-open]:rotate-180 [&.is-open]:text-[#6D28D9]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </div>
       </button>
 
       <!-- Cart Section Content -->
-      <div id="tv-cart-section-body" class="tv-accordion-body">
+      <div id="tv-cart-section-body" class="{{ acc_body }}">
         
         <!-- Cart Empty State -->
-        <div id="tv-cart-empty-view" class="tv-empty-cart-box">
-          <div class="tv-empty-icon-wrap">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="tv-empty-cart-svg">
+        <div id="tv-cart-empty-view" class="hidden rounded-xl border border-dashed border-[#cbd5e1] bg-[#fafafa] px-4 py-7 text-center">
+          <div class="mb-[10px] inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#DDD6FE] bg-[#FAF5FF]">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="text-[#7C3AED]">
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
               <line x1="3" y1="6" x2="21" y2="6"></line>
               <path d="M16 10a4 4 0 0 1-8 0"></path>
             </svg>
           </div>
-          <h4 class="tv-empty-title">Your cart is empty</h4>
-          <p class="tv-empty-text">You haven't added any tyres to your cart yet. Explore our genuine tyres with  local fitment.</p>
+          <h4 class="mx-0 mb-1 mt-0 text-[14px] font-extrabold text-ink">Your cart is empty</h4>
+          <p class="mx-auto mb-4 mt-0 max-w-[280px] text-[12px] leading-[1.45] text-muted">You haven't added any tyres to your cart yet. Explore our genuine tyres with  local fitment.</p>
           <button
             type="button"
             onclick="closeOverviewDrawer(); window.location.href='/tyres';"
-            class="tv-btn-browse"
+            class="{{ grad_btn }} inline-flex items-center gap-[6px] rounded-lg px-5 py-[10px] text-[12px] font-extrabold tracking-[0.06em] shadow-[0_4px_14px_rgba(91,33,182,0.35)] hover:-translate-y-px hover:shadow-[0_6px_20px_rgba(91,33,182,0.45)]"
           >
             <span>Browse Tyres</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -223,89 +242,89 @@
         </div>
 
         <!-- Cart Filled State -->
-        <div id="tv-cart-filled-view" class="tv-cart-filled-container">
+        <div id="tv-cart-filled-view" class="flex flex-col gap-3">
           <!-- Top Order Total Strip -->
-          <div class="tv-cart-total-strip">
+          <div class="flex items-center justify-between rounded-[10px] border border-[#DDD6FE] bg-[#FAF5FF] px-[14px] py-[10px]">
             <div>
-              <span class="tv-total-strip-label">Order Total</span>
-              <span id="tv-total-strip-tyres" class="tv-total-strip-sub">0 tyres in your cart</span>
+              <span class="block text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#4C1D95]">Order Total</span>
+              <span id="tv-total-strip-tyres" class="block text-[11px] text-[#6D28D9]">0 tyres in your cart</span>
             </div>
-            <span id="tv-total-strip-amount" class="tv-total-strip-val">AED 0.00</span>
+            <span id="tv-total-strip-amount" class="text-[17px] font-black text-[#5B21B6]">AED 0.00</span>
           </div>
 
           <!-- Items List -->
-          <div id="tv-cart-items-list" class="tv-items-list">
+          <div id="tv-cart-items-list" class="flex flex-col gap-2">
             <!-- Dynamically populated via client.js -->
           </div>
 
           <!-- Coupon & Comments Accordions -->
-          <div class="tv-sub-accordions-card">
+          <div class="overflow-hidden rounded-xl border border-line bg-[#f8fafc]">
             <!-- Coupon Accordion -->
-            <div class="tv-sub-accordion">
-              <button type="button" class="tv-sub-acc-btn" onclick="toggleSubAccordion('coupon')">
-                <span class="tv-sub-acc-label-wrap">
+            <div class="p-0">
+              <button type="button" class="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-[14px] py-[10px] text-[12px] font-bold text-[#475569] hover:text-ink" onclick="toggleSubAccordion('coupon')">
+                <span class="flex items-center gap-[6px]">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                   <span>Apply Coupon Code</span>
                 </span>
-                <svg id="tv-chevron-coupon" class="tv-sub-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <svg id="tv-chevron-coupon" class="text-[#94a3b8] [transition:transform_0.2s_ease] [&.is-open]:rotate-180 [&.is-open]:text-[#6D28D9]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
-              <div id="tv-sub-acc-coupon-body" class="tv-sub-acc-body">
-                <div id="tv-coupon-applied-box" class="tv-coupon-active-box">
-                  <span id="tv-coupon-active-tag" class="tv-coupon-tag">CODE</span>
-                  <button type="button" onclick="removeDrawerCoupon()" class="tv-btn-coupon-remove">Remove</button>
+              <div id="tv-sub-acc-coupon-body" class="hidden px-[14px] pb-3 pt-0">
+                <div id="tv-coupon-applied-box" class="mb-2 hidden items-center justify-between rounded-lg border border-[#DDD6FE] bg-[#EDE9FE] px-3 py-2">
+                  <span id="tv-coupon-active-tag" class="text-[11px] font-extrabold tracking-[0.04em] text-[#5B21B6]">CODE</span>
+                  <button type="button" onclick="removeDrawerCoupon()" class="cursor-pointer border-0 bg-transparent text-[11px] font-bold text-[#ef4444]">Remove</button>
                 </div>
-                <div id="tv-coupon-input-form" class="tv-coupon-input-wrap">
+                <div id="tv-coupon-input-form" class="flex gap-[6px]">
                   <input
                     type="text"
                     id="tv-drawer-coupon-code"
                     placeholder="Enter coupon code (e.g. TYRES10)"
-                    class="tv-input-coupon"
+                    class="h-[34px] flex-1 rounded-lg border border-[#cbd5e1] bg-white px-[10px] text-[12px] {{ ov_focus }}"
                   />
-                  <button type="button" onclick="applyDrawerCoupon()" class="tv-btn-apply-coupon">
+                  <button type="button" onclick="applyDrawerCoupon()" class="h-[34px] cursor-pointer rounded-lg border-0 bg-[#6D28D9] px-[14px] text-[11px] font-extrabold uppercase tracking-[0.06em] text-white [transition:all_0.2s_ease] hover:bg-[#5B21B6]">
                     Apply
                   </button>
                 </div>
-                <p id="tv-coupon-status-msg" class="tv-coupon-feedback"></p>
+                <p id="tv-coupon-status-msg" class="tv-coupon-feedback hidden"></p>
               </div>
             </div>
 
             <!-- Order Comments Accordion -->
-            <div class="tv-sub-accordion tv-sub-acc-border">
-              <button type="button" class="tv-sub-acc-btn" onclick="toggleSubAccordion('comments')">
-                <span class="tv-sub-acc-label-wrap">
+            <div class="border-t border-[#f1f5f9] p-0">
+              <button type="button" class="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-[14px] py-[10px] text-[12px] font-bold text-[#475569] hover:text-ink" onclick="toggleSubAccordion('comments')">
+                <span class="flex items-center gap-[6px]">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                   <span>Do you have any comments regarding the order?</span>
                 </span>
-                <svg id="tv-chevron-comments" class="tv-sub-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <svg id="tv-chevron-comments" class="text-[#94a3b8] [transition:transform_0.2s_ease] [&.is-open]:rotate-180 [&.is-open]:text-[#6D28D9]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
-              <div id="tv-sub-acc-comments-body" class="tv-sub-acc-body">
+              <div id="tv-sub-acc-comments-body" class="hidden px-[14px] pb-3 pt-0">
                 <textarea
                   id="tv-drawer-order-comments"
                   rows="2"
                   placeholder="Special fitment instructions, vehicle notes, or preferred timings..."
-                  class="tv-textarea-comments"
+                  class="box-border w-full resize-y rounded-lg border border-[#cbd5e1] bg-white px-[10px] py-2 text-[12px] {{ ov_focus }}"
                 ></textarea>
               </div>
             </div>
           </div>
 
           <!-- Order Summary Pricing Breakdown -->
-          <div class="tv-summary-breakdown-card">
-            <div class="tv-summary-row">
-              <span class="tv-summary-row-lbl">Subtotal</span>
-              <span id="tv-calc-subtotal" class="tv-summary-row-val">AED 0.00</span>
+          <div class="flex flex-col gap-2 rounded-xl border border-line bg-white px-[14px] py-3">
+            <div class="flex items-center justify-between text-[12px]">
+              <span class="font-semibold text-muted">Subtotal</span>
+              <span id="tv-calc-subtotal" class="font-bold text-ink">AED 0.00</span>
             </div>
-            <div class="tv-summary-row tv-summary-row-">
+            <div class="flex items-center justify-between text-[12px] font-semibold text-[#059669]">
               <span>Professional Fitting</span>
               <span class="font-black"></span>
             </div>
-            <div id="tv-calc-discount-row" class="tv-summary-row tv-summary-row-discount">
+            <div id="tv-calc-discount-row" class="hidden items-center justify-between text-[12px] font-semibold text-[#059669]">
               <span>Discount</span>
               <span id="tv-calc-discount">-AED 0.00</span>
             </div>
-            <div class="tv-summary-total-row">
+            <div class="flex items-center justify-between border-t border-[#f1f5f9] pt-2 text-[13px] font-black text-ink">
               <span>ORDER TOTAL</span>
-              <span id="tv-calc-grand-total" class="tv-summary-total-val">AED 0.00</span>
+              <span id="tv-calc-grand-total" class="text-[16px] font-black text-[#5B21B6]">AED 0.00</span>
             </div>
           </div>
 
@@ -314,7 +333,7 @@
             type="button"
             id="tv-btn-continue-to-installer"
             onclick="setOverviewActiveSection('fitting')"
-            class="tv-btn-step-continue"
+            class="{{ grad_btn }} flex w-full items-center justify-center gap-2 rounded-[10px] p-[13px] text-[12px] font-extrabold tracking-[0.08em] shadow-[0_4px_14px_rgba(91,33,182,0.3)] hover:-translate-y-px hover:shadow-[0_6px_20px_rgba(91,33,182,0.45)]"
           >
             <span>CONTINUE TO INSTALLER NETWORK</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -324,56 +343,56 @@
     </div>
 
     <!-- ── ACCORDION 2: INSTALLER NETWORK ROW ── -->
-    <div class="tv-accordion-row">
+    <div class="overflow-hidden rounded-[14px] border border-line bg-white [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] hover:border-[#cbd5e1]">
       <button
         type="button"
-        class="tv-accordion-header"
+        class="flex w-full cursor-pointer items-center justify-between border-0 bg-white px-4 py-[14px] text-left [transition:background_0.2s_ease] hover:bg-[#f8fafc]"
         onclick="toggleOverviewSection('fitting')"
         aria-expanded="false"
       >
-        <div class="tv-accordion-title-wrap">
-          <h3 class="tv-accordion-title">3. Installer Network</h3>
-          <p id="tv-fitting-summary-text" class="tv-accordion-summary">Choose outlet, mobile van or shipping</p>
+        <div class="min-w-0 flex-1">
+          <h3 class="m-0 text-[14px] font-extrabold tracking-[-0.01em] text-ink">3. Installer Network</h3>
+          <p id="tv-fitting-summary-text" class="mx-0 mb-0 mt-[2px] text-[11px] text-muted">Choose outlet, mobile van or shipping</p>
         </div>
-        <div class="tv-accordion-meta">
-          <svg id="tv-fitting-chevron" class="tv-chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <div class="flex items-center gap-[10px]">
+          <svg id="tv-fitting-chevron" class="shrink-0 text-[#94a3b8] [transition:transform_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.is-open]:rotate-180 [&.is-open]:text-[#6D28D9]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </div>
       </button>
 
       <!-- Fitting Section Content -->
-      <div id="tv-fitting-section-body" class="tv-accordion-body">
+      <div id="tv-fitting-section-body" class="hidden {{ acc_body }}">
         
         <!-- City Pills Filter -->
-        <div class="tv-city-pills-bar">
-          <div id="tv-city-pills" class="tv-city-pills-scroll">
-            <button type="button" class="tv-city-pill is-active" onclick="filterDrawerCity('All', this)">All</button>
-            <button type="button" class="tv-city-pill" onclick="filterDrawerCity('Dubai', this)">Dubai</button>
-            <button type="button" class="tv-city-pill" onclick="filterDrawerCity('Abu Dhabi', this)">Abu Dhabi</button>
-            <button type="button" class="tv-city-pill" onclick="filterDrawerCity('Sharjah', this)">Sharjah</button>
-            <button type="button" class="tv-city-pill" onclick="filterDrawerCity('Ajman', this)">Ajman</button>
-            <button type="button" class="tv-city-pill" onclick="filterDrawerCity('Ras Al Khaimah', this)">Ras Al Khaimah</button>
+        <div class="mb-[10px]">
+          <div id="tv-city-pills" class="flex gap-[6px] overflow-x-auto pb-1">
+            <button type="button" class="{{ city_pill }} is-active" onclick="filterDrawerCity('All', this)">All</button>
+            <button type="button" class="{{ city_pill }}" onclick="filterDrawerCity('Dubai', this)">Dubai</button>
+            <button type="button" class="{{ city_pill }}" onclick="filterDrawerCity('Abu Dhabi', this)">Abu Dhabi</button>
+            <button type="button" class="{{ city_pill }}" onclick="filterDrawerCity('Sharjah', this)">Sharjah</button>
+            <button type="button" class="{{ city_pill }}" onclick="filterDrawerCity('Ajman', this)">Ajman</button>
+            <button type="button" class="{{ city_pill }}" onclick="filterDrawerCity('Ras Al Khaimah', this)">Ras Al Khaimah</button>
           </div>
         </div>
 
         <!-- Search Bar with "Use my location" button -->
-        <div class="tv-search-location-wrap">
-          <div class="tv-search-field-box">
-            <svg class="tv-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <div class="mb-3 flex gap-2">
+          <div class="relative flex-1">
+            <svg class="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-[#94a3b8]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input
               type="text"
               id="tv-installer-search"
               oninput="handleDrawerInstallerSearch(this.value)"
               placeholder="Search by area or branch name..."
-              class="tv-search-input"
+              class="box-border h-9 w-full rounded-lg border border-[#cbd5e1] bg-white pl-8 pr-[10px] text-[12px] {{ ov_focus }}"
             />
           </div>
           <button
             type="button"
             id="tv-btn-my-location"
             onclick="handleDrawerUseMyLocation()"
-            class="tv-btn-locate"
+            class="inline-flex h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#cbd5e1] bg-white px-3 text-[11px] font-bold text-[#475569] [transition:all_0.2s_ease] hover:border-[#DDD6FE] hover:bg-[#FAF5FF] hover:text-[#6D28D9]"
           >
             <svg id="tv-locate-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
             <span id="tv-locate-label">Use my location</span>
@@ -381,19 +400,19 @@
         </div>
 
         <!-- 3 Delivery Option Modes -->
-        <div class="tv-delivery-mode-grid">
+        <div class="mb-[14px] grid grid-cols-[repeat(3,1fr)] gap-2">
           <!-- Mode 1: Install at Outlet -->
           <button
             type="button"
             id="tv-mode-btn-outlet"
             onclick="setDrawerDeliveryMode('install_outlet')"
-            class="tv-mode-card is-active"
+            class="{{ mode_card }} is-active"
           >
-            <div class="tv-mode-icon-circle is-active">
+            <div class="{{ mode_icon }} is-active">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             </div>
-            <h4 class="tv-mode-title">Install at Outlet</h4>
-            <p class="tv-mode-desc">Visit partner outlet for  installation</p>
+            <h4 class="mx-0 mb-[2px] mt-0 text-[11px] font-extrabold text-ink">Install at Outlet</h4>
+            <p class="m-0 text-[9px] leading-[1.25] text-muted">Visit partner outlet for  installation</p>
           </button>
 
           <!-- Mode 2: Mobile Van Service -->
@@ -401,13 +420,13 @@
             type="button"
             id="tv-mode-btn-van"
             onclick="setDrawerDeliveryMode('mobile_van')"
-            class="tv-mode-card"
+            class="{{ mode_card }}"
           >
-            <div class="tv-mode-icon-circle">
+            <div class="{{ mode_icon }}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
             </div>
-            <h4 class="tv-mode-title">Mobile Van</h4>
-            <p class="tv-mode-desc">Van fitted at your home or office</p>
+            <h4 class="mx-0 mb-[2px] mt-0 text-[11px] font-extrabold text-ink">Mobile Van</h4>
+            <p class="m-0 text-[9px] leading-[1.25] text-muted">Van fitted at your home or office</p>
           </button>
 
           <!-- Mode 3:  Shipping -->
@@ -415,47 +434,47 @@
             type="button"
             id="tv-mode-btn-shipping"
             onclick="setDrawerDeliveryMode('_shipping')"
-            class="tv-mode-card"
+            class="{{ mode_card }}"
           >
-            <div class="tv-mode-icon-circle">
+            <div class="{{ mode_icon }}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
             </div>
-            <h4 class="tv-mode-title"> Shipping</h4>
-            <p class="tv-mode-desc">Delivery without fitment service</p>
+            <h4 class="mx-0 mb-[2px] mt-0 text-[11px] font-extrabold text-ink"> Shipping</h4>
+            <p class="m-0 text-[9px] leading-[1.25] text-muted">Delivery without fitment service</p>
           </button>
         </div>
 
         <!-- Mode 1 Content: Install at Outlet List -->
-        <div id="tv-mode-content-outlet" class="tv-mode-content-block">
-          <div id="tv-branches-list" class="tv-branches-list">
+        <div id="tv-mode-content-outlet">
+          <div id="tv-branches-list" class="flex flex-col gap-2">
             <!-- Dynamically populated branches with anchored date/time popovers -->
           </div>
         </div>
 
         <!-- Mode 2 Content: Mobile Van Service -->
-        <div id="tv-mode-content-van" class="tv-mode-content-block">
-          <div id="tv-mobile-vans-list" class="tv-branches-list">
+        <div id="tv-mode-content-van" class="hidden">
+          <div id="tv-mobile-vans-list" class="flex flex-col gap-2">
             <!-- Dynamically populated mobile vans -->
           </div>
         </div>
 
         <!-- Mode 3 Content:  Shipping -->
-        <div id="tv-mode-content-shipping" class="tv-mode-content-block">
-          <div class="tv--shipping-card">
-            <div class="tv--shipping-head">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tv-shipping-icon">
+        <div id="tv-mode-content-shipping" class="hidden">
+          <div class="rounded-xl border border-[#DDD6FE] bg-[#FAF5FF] p-4">
+            <div class="mb-[6px] flex items-center gap-2">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#6D28D9]">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
               </svg>
-              <h4 class="tv--shipping-title"> Standard Tyre Delivery</h4>
+              <h4 class="m-0 text-[13px] font-extrabold text-ink"> Standard Tyre Delivery</h4>
             </div>
-            <p class="tv--shipping-desc">
+            <p class="mx-0 mb-[14px] mt-0 text-[11px] leading-[1.45] text-muted">
               Your tyres will be delivered directly to your doorstep anywhere across the UAE within 24–48 hours. Please note that this option does not include professional tyre mounting, balancing, or valve replacement.
             </p>
             <button
               type="button"
               onclick="handleConfirmShipping()"
-              class="tv-btn-confirm-shipping"
+              class="{{ grad_btn }} flex w-full items-center justify-center gap-[6px] rounded-lg p-3 text-[11px] font-extrabold tracking-[0.08em] shadow-[0_4px_14px_rgba(91,33,182,0.3)]"
             >
               <span>CONFIRM &amp; PROCEED TO CHECKOUT</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -467,80 +486,80 @@
     </div>
 
     <!-- ── ACCORDION 3: CONTACT & VEHICLE ROW (CHECKOUT) ── -->
-    <div class="tv-accordion-row">
+    <div class="overflow-hidden rounded-[14px] border border-line bg-white [transition:border-color_0.2s_ease,box-shadow_0.2s_ease] hover:border-[#cbd5e1]">
       <button
         type="button"
-        class="tv-accordion-header"
+        class="flex w-full cursor-pointer items-center justify-between border-0 bg-white px-4 py-[14px] text-left [transition:background_0.2s_ease] hover:bg-[#f8fafc]"
         onclick="toggleOverviewSection('contact')"
         aria-expanded="false"
       >
-        <div class="tv-accordion-title-wrap">
-          <h3 class="tv-accordion-title">4. Contact &amp; Vehicle</h3>
-          <p id="tv-contact-summary-text" class="tv-accordion-summary">Customer details, vehicle &amp; payment</p>
+        <div class="min-w-0 flex-1">
+          <h3 class="m-0 text-[14px] font-extrabold tracking-[-0.01em] text-ink">4. Contact &amp; Vehicle</h3>
+          <p id="tv-contact-summary-text" class="mx-0 mb-0 mt-[2px] text-[11px] text-muted">Customer details, vehicle &amp; payment</p>
         </div>
-        <div class="tv-accordion-meta">
-          <svg id="tv-contact-chevron" class="tv-chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <div class="flex items-center gap-[10px]">
+          <svg id="tv-contact-chevron" class="shrink-0 text-[#94a3b8] [transition:transform_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.is-open]:rotate-180 [&.is-open]:text-[#6D28D9]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </div>
       </button>
 
       <!-- Contact Section Content -->
-      <div id="tv-contact-section-body" class="tv-accordion-body">
+      <div id="tv-contact-section-body" class="hidden {{ acc_body }}">
         
         <!-- Error Banner -->
-        <div id="tv-checkout-error-banner" class="tv-checkout-error">
+        <div id="tv-checkout-error-banner" class="mb-3 hidden items-center justify-between rounded-lg border border-[#fecaca] bg-[#fef2f2] px-3 py-[10px] text-[12px] font-semibold text-[#dc2626]">
           <span id="tv-checkout-error-msg">Please fill in all required fields.</span>
-          <button type="button" onclick="this.parentElement.style.display='none'" class="tv-btn-error-close">✕</button>
+          <button type="button" onclick="this.parentElement.style.display='none'" class="cursor-pointer border-0 bg-transparent text-[13px] text-[#dc2626]">✕</button>
         </div>
 
         <!-- 1. Customer & Delivery Form -->
-        <div class="tv-form-card">
-          <div class="tv-form-card-head">
+        <div class="{{ ov_card }}">
+          <div class="{{ ov_card_head }}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <h4>CONTACT &amp; DELIVERY ADDRESS</h4>
+            <h4 class="{{ ov_card_h4 }}">CONTACT &amp; DELIVERY ADDRESS</h4>
           </div>
 
-          <div class="tv-form-card-body">
-            <div class="tv-grid-2col">
+          <div class="p-[14px]">
+            <div class="grid grid-cols-[repeat(2,1fr)] gap-[10px]">
               <div>
-                <label class="tv-form-label">First Name <span class="tv-required-star">*</span></label>
-                <input type="text" id="tv-input-fname" placeholder="First Name" class="tv-form-input" required />
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">First Name <span class="text-[#ef4444]">*</span></label>
+                <input type="text" id="tv-input-fname" placeholder="First Name" class="box-border h-[34px] w-full rounded-[7px] border border-[#cbd5e1] bg-white px-[10px] text-[12px] {{ ov_focus }}" required />
               </div>
               <div>
-                <label class="tv-form-label">Last Name <span class="tv-required-star">*</span></label>
-                <input type="text" id="tv-input-lname" placeholder="Last Name" class="tv-form-input" required />
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">Last Name <span class="text-[#ef4444]">*</span></label>
+                <input type="text" id="tv-input-lname" placeholder="Last Name" class="box-border h-[34px] w-full rounded-[7px] border border-[#cbd5e1] bg-white px-[10px] text-[12px] {{ ov_focus }}" required />
               </div>
             </div>
 
-            <div class="tv-grid-2col tv-mt-3">
+            <div class="mt-[10px] grid grid-cols-[repeat(2,1fr)] gap-[10px]">
               <div>
-                <label class="tv-form-label">Mobile Number <span class="tv-required-star">*</span></label>
-                <div class="tv-phone-input-wrap">
-                  <span class="tv-phone-prefix">+971</span>
-                  <input type="tel" id="tv-input-phone" inputmode="numeric" maxlength="10" pattern="[0-9]{9,10}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)" placeholder="501234567" class="tv-phone-input" required />
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">Mobile Number <span class="text-[#ef4444]">*</span></label>
+                <div class="flex overflow-hidden rounded-[7px] border border-[#cbd5e1] focus-within:border-[#7C3AED] focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]">
+                  <span class="flex items-center border-r border-[#DDD6FE] bg-[#FAF5FF] px-2 text-[11px] font-extrabold text-[#5B21B6]">+971</span>
+                  <input type="tel" id="tv-input-phone" inputmode="numeric" maxlength="10" pattern="[0-9]{9,10}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)" placeholder="501234567" class="tv-phone-input h-[34px] flex-1 border-0 px-2 text-[12px] [outline:none]" required />
                 </div>
               </div>
               <div>
-                <label class="tv-form-label">Email Address <span class="tv-required-star">*</span></label>
-                <input type="email" id="tv-input-email" placeholder="name@example.com" class="tv-form-input" required />
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">Email Address <span class="text-[#ef4444]">*</span></label>
+                <input type="email" id="tv-input-email" placeholder="name@example.com" class="box-border h-[34px] w-full rounded-[7px] border border-[#cbd5e1] bg-white px-[10px] text-[12px] {{ ov_focus }}" required />
               </div>
             </div>
 
-            <div class="tv-mt-3">
-              <label class="tv-form-label">Street Address / Villa / Building <span class="tv-required-star">*</span></label>
-              <input type="text" id="tv-input-street" placeholder="e.g. Villa 14, Al Quoz 1" class="tv-form-input" required />
+            <div class="mt-[10px]">
+              <label class="mb-1 block text-[11px] font-bold text-[#475569]">Street Address / Villa / Building <span class="text-[#ef4444]">*</span></label>
+              <input type="text" id="tv-input-street" placeholder="e.g. Villa 14, Al Quoz 1" class="box-border h-[34px] w-full rounded-[7px] border border-[#cbd5e1] bg-white px-[10px] text-[12px] {{ ov_focus }}" required />
             </div>
 
-            <div class="tv-grid-2col tv-mt-3">
+            <div class="mt-[10px] grid grid-cols-[repeat(2,1fr)] gap-[10px]">
               <div>
-                <label class="tv-form-label">City / Area <span class="tv-required-star">*</span></label>
-                <input type="text" id="tv-input-city" placeholder="e.g. Dubai" class="tv-form-input" required />
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">City / Area <span class="text-[#ef4444]">*</span></label>
+                <input type="text" id="tv-input-city" placeholder="e.g. Dubai" class="box-border h-[34px] w-full rounded-[7px] border border-[#cbd5e1] bg-white px-[10px] text-[12px] {{ ov_focus }}" required />
               </div>
               <div>
-                <label class="tv-form-label">Emirate <span class="tv-required-star">*</span></label>
-                <div class="tv-select-wrap">
-                  <select id="tv-input-emirate" class="tv-form-select">
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">Emirate <span class="text-[#ef4444]">*</span></label>
+                <div class="relative">
+                  <select id="tv-input-emirate" class="box-border h-[34px] w-full cursor-pointer appearance-none rounded-[7px] border border-[#cbd5e1] bg-white pl-2 pr-6 text-[11px] {{ ov_focus }}">
                     <option value="Dubai" selected>Dubai</option>
                     <option value="Abu Dhabi">Abu Dhabi</option>
                     <option value="Sharjah">Sharjah</option>
@@ -549,7 +568,7 @@
                     <option value="Fujairah">Fujairah</option>
                     <option value="Umm Al Quwain">Umm Al Quwain</option>
                   </select>
-                  <svg class="tv-select-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                  <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#94a3b8]" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
               </div>
             </div>
@@ -557,110 +576,110 @@
         </div>
 
         <!-- 2. Vehicle Details Form -->
-        <div class="tv-form-card tv-mt-3">
-          <div class="tv-form-card-head">
+        <div class="{{ ov_card }} mt-[10px]">
+          <div class="{{ ov_card_head }}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-            <h4>VEHICLE DETAILS (FOR FITMENT ACCURACY)</h4>
+            <h4 class="{{ ov_card_h4 }}">VEHICLE DETAILS (FOR FITMENT ACCURACY)</h4>
           </div>
 
-          <div class="tv-form-card-body">
-            <div class="tv-grid-3col">
+          <div class="p-[14px]">
+            <div class="grid grid-cols-[repeat(3,1fr)] gap-2">
               <div>
-                <label class="tv-form-label">Vehicle Make</label>
-                <div class="tv-select-wrap">
-                  <select id="tv-vehicle-make" onchange="handleDrawerMakeChange(this.value)" class="tv-form-select">
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">Vehicle Make</label>
+                <div class="relative">
+                  <select id="tv-vehicle-make" onchange="handleDrawerMakeChange(this.value)" class="box-border h-[34px] w-full cursor-pointer appearance-none rounded-[7px] border border-[#cbd5e1] bg-white pl-2 pr-6 text-[11px] {{ ov_focus }}">
                     <option value="">Select Make</option>
                   </select>
-                  <svg class="tv-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                  <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#94a3b8]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
               </div>
 
               <div>
-                <label class="tv-form-label">Model</label>
-                <div class="tv-select-wrap">
-                  <select id="tv-vehicle-model" onchange="handleDrawerModelChange(this.value)" class="tv-form-select" disabled>
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">Model</label>
+                <div class="relative">
+                  <select id="tv-vehicle-model" onchange="handleDrawerModelChange(this.value)" class="box-border h-[34px] w-full cursor-pointer appearance-none rounded-[7px] border border-[#cbd5e1] bg-white pl-2 pr-6 text-[11px] {{ ov_focus }}" disabled>
                     <option value="">Select Model</option>
                   </select>
-                  <svg class="tv-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                  <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#94a3b8]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
               </div>
 
               <div>
-                <label class="tv-form-label">Year</label>
-                <div class="tv-select-wrap">
-                  <select id="tv-vehicle-year" class="tv-form-select">
+                <label class="mb-1 block text-[11px] font-bold text-[#475569]">Year</label>
+                <div class="relative">
+                  <select id="tv-vehicle-year" class="box-border h-[34px] w-full cursor-pointer appearance-none rounded-[7px] border border-[#cbd5e1] bg-white pl-2 pr-6 text-[11px] {{ ov_focus }}">
                     <option value="">Select Year</option>
                   </select>
-                  <svg class="tv-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                  <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#94a3b8]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
               </div>
             </div>
 
-            <div class="tv-mt-3">
-              <label class="tv-form-label">Plate Number (Optional)</label>
-              <input type="text" id="tv-vehicle-plate" placeholder="e.g. Dubai A 12345" class="tv-form-input" />
+            <div class="mt-[10px]">
+              <label class="mb-1 block text-[11px] font-bold text-[#475569]">Plate Number (Optional)</label>
+              <input type="text" id="tv-vehicle-plate" placeholder="e.g. Dubai A 12345" class="box-border h-[34px] w-full rounded-[7px] border border-[#cbd5e1] bg-white px-[10px] text-[12px] {{ ov_focus }}" />
             </div>
           </div>
         </div>
 
         <!-- 3. Selected Fitment & Shipping Summary Box -->
-        <div class="tv-shipping-summary-card tv-mt-3">
-          <div class="tv-shipping-summary-head">
-            <div class="tv-shipping-summary-title-wrap">
+        <div class="{{ ov_card }} mt-[10px]">
+          <div class="flex items-center justify-between border-b border-[#DDD6FE] bg-[#FAF5FF] px-[14px] py-[10px]">
+            <div class="flex items-center gap-[6px] text-[11px] font-extrabold tracking-[0.05em] text-[#4C1D95]">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon></svg>
               <span>SHIPPING &amp; FITMENT METHOD</span>
             </div>
-            <button type="button" onclick="setOverviewActiveSection('fitting')" class="tv-btn-change-shipping">
+            <button type="button" onclick="setOverviewActiveSection('fitting')" class="cursor-pointer border-0 bg-transparent p-0 text-[11px] font-extrabold text-[#7C3AED] hover:underline">
               Change
             </button>
           </div>
-          <div class="tv-shipping-summary-body">
-            <div class="tv-selected-installer-badge">
-              <span class="tv-badge-tag">SELECTED INSTALLER</span>
-              <div id="tv-shipping-summary-text" class="tv-badge-details">
-                <span><strong class="tv-badge-strong">Mode:</strong> Install at Outlet</span> • 
-                <span><strong class="tv-badge-strong">Installer:</strong> TyresVision Al Quoz Hub</span>
+          <div class="px-[14px] py-3">
+            <div class="flex flex-col gap-1">
+              <span class="inline-block self-start rounded bg-[#EDE9FE] px-2 py-[2px] text-[9px] font-extrabold tracking-[0.06em] text-[#5B21B6]">SELECTED INSTALLER</span>
+              <div id="tv-shipping-summary-text" class="text-[12px] leading-[1.4] text-[#475569]">
+                <span><strong class="text-ink">Mode:</strong> Install at Outlet</span> • 
+                <span><strong class="text-ink">Installer:</strong> Not selected</span>
               </div>
             </div>
           </div>
         </div>
 
         <!-- 4. Payment Methods -->
-        <div class="tv-payment-methods-card tv-mt-3">
-          <div class="tv-payment-head">
+        <div class="{{ ov_card }} mt-[10px]">
+          <div class="{{ ov_card_head }}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-            <h4>PAYMENT METHOD</h4>
+            <h4 class="{{ ov_card_h4 }}">PAYMENT METHOD</h4>
           </div>
 
-          <div class="tv-payment-body">
+          <div class="px-[14px] py-3">
             <!-- Payment Option 1: Payment Link -->
-            <label class="tv-payment-option is-active" id="tv-pm-wrap-link">
+            <label class="{{ pay_opt }} is-active" id="tv-pm-wrap-link">
               <input type="radio" name="tv_payment_method" value="payment_link" checked onchange="handlePaymentMethodChange(this.value)" class="sr-only" />
-              <div class="tv-radio-circle is-checked">
-                <div class="tv-radio-dot"></div>
+              <div class="{{ radio }} is-checked">
+                <div class="h-2 w-2 rounded-full bg-transparent [transition:background_0.2s_ease] group-[.is-checked]/rc:bg-[#7C3AED]"></div>
               </div>
-              <div class="tv-payment-info">
-                <div class="tv-payment-title-row">
-                  <span class="tv-payment-title">Pay via Payment Link</span>
-                  <span class="tv-secure-tag">Instant Link</span>
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[13px] font-extrabold text-ink">Pay via Payment Link</span>
+                  <span class="rounded bg-[#EDE9FE] px-[6px] py-px text-[9px] font-extrabold tracking-[0.04em] text-[#5B21B6]">Instant Link</span>
                 </div>
-                <p class="tv-payment-desc">
+                <p class="mx-0 mb-0 mt-[2px] text-[11px] leading-[1.35] text-muted">
                   Receive a secure payment link via SMS &amp; WhatsApp for Apple Pay, Visa, Mastercard.
                 </p>
               </div>
             </label>
 
             <!-- Payment Option 2: Cash / Card on Delivery -->
-            <label class="tv-payment-option tv-mt-2" id="tv-pm-wrap-cod">
+            <label class="{{ pay_opt }} mt-2" id="tv-pm-wrap-cod">
               <input type="radio" name="tv_payment_method" value="cashondelivery" onchange="handlePaymentMethodChange(this.value)" class="sr-only" />
-              <div class="tv-radio-circle">
-                <div class="tv-radio-dot"></div>
+              <div class="{{ radio }}">
+                <div class="h-2 w-2 rounded-full bg-transparent [transition:background_0.2s_ease] group-[.is-checked]/rc:bg-[#7C3AED]"></div>
               </div>
-              <div class="tv-payment-info">
-                <div class="tv-payment-title-row">
-                  <span class="tv-payment-title">Cash / Card on Completion</span>
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[13px] font-extrabold text-ink">Cash / Card on Completion</span>
                 </div>
-                <p class="tv-payment-desc">
+                <p class="mx-0 mb-0 mt-[2px] text-[11px] leading-[1.35] text-muted">
                   Pay upon tyre fitment at the centre or to the mobile technician with cash or card.
                 </p>
               </div>
@@ -673,11 +692,11 @@
           type="button"
           id="tv-btn-place-order"
           onclick="handleDrawerPlaceOrder()"
-          class="tv-btn-place-order tv-mt-4"
+          class="mt-[14px] flex w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[linear-gradient(135deg,#6D28D9_0%,#5B21B6_100%)] p-[14px] text-[13px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_16px_rgba(91,33,182,0.35)] [transition:all_0.2s_ease] disabled:cursor-not-allowed disabled:opacity-[.65] [&:hover:not(:disabled)]:-translate-y-px [&:hover:not(:disabled)]:bg-[linear-gradient(135deg,#5B21B6_0%,#4C1D95_100%)] [&:hover:not(:disabled)]:shadow-[0_6px_22px_rgba(91,33,182,0.45)]"
         >
           <span id="tv-place-order-text">PLACE ORDER • AED 0.00</span>
           <svg id="tv-place-order-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          <div id="tv-place-order-spinner" class="tv-spinner"></div>
+          <div id="tv-place-order-spinner" class="hidden h-4 w-4 animate-[spin_0.7s_linear_infinite] rounded-full border-2 border-white/30 border-t-white"></div>
         </button>
 
       </div>

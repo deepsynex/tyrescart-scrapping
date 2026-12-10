@@ -22,7 +22,9 @@ import db
 from scraperapp.tcsadmin import register_tcsadmin_routes
 from visionadmin import register_visionadmin_routes
 from siteapp import site_bp
-from quickpay import quickpay_bp, quickpay_card_bp
+from siteapp.account import account_bp
+from siteapp.checkout import checkout_bp
+from quickpay import quickpay_bp, quickpay_card_bp, quickpay_totalpay_bp
 from api import register_api_routes
 from api_versioning import inject_api_version_headers, register_version_endpoints
 
@@ -209,10 +211,18 @@ def add_performance_headers(response):
 register_tcsadmin_routes(app)
 register_visionadmin_routes(app)
 app.register_blueprint(site_bp)
+app.register_blueprint(account_bp)
+app.register_blueprint(checkout_bp)
 app.register_blueprint(quickpay_bp)
 app.register_blueprint(quickpay_card_bp)
+app.register_blueprint(quickpay_totalpay_bp)
 register_api_routes(app)
 register_version_endpoints(app)
+
+# Auto Product Sync (Klever Settings): a background thread that runs Product Sync when it is
+# due. It does nothing until turned on in the admin; PRODUCT_AUTO_SYNC_SCHEDULER=0 disables it.
+from services import product_auto_sync  # noqa: E402
+product_auto_sync.start_scheduler()
 
 
 # ============================================================================

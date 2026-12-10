@@ -1,3 +1,4 @@
+import re
 import json
 from db import get_connection
 
@@ -7,7 +8,7 @@ DEFAULT_COMPANY_INFO = {
     "phone_call_number": "+971505069575",
     "whatsapp_number": "971505069575",
     "whatsapp_display_number": "+971 50 506 9575",
-    "email": "support@tyresvision.com",
+    "email": "care@tyresvision.com",
     "address": "Dubai, United Arab Emirates",
     "working_hours": "Mon - Sat: 8:00 AM - 8:00 PM"
 }
@@ -28,6 +29,16 @@ DEFAULT_REVIEWER_SETTINGS = {
         "ar": "يشرف شارفيل كومار على العمليات في تايرز فيجن، لمساعدة العملاء في العثور على الإطارات المثالية التي تتطابق مع سياراتهم وميزانيتهم، مع ضمان تجربة شراء سلسة وخدمة تركيب معتمدة وموثوقة."
     }
 }
+
+# Margin added on top of Tyrescart's price during Product Sync (before VAT).
+DEFAULT_MARGIN_SETTINGS = {"margin_percent": 0.0}
+MARGIN_PERCENT_MIN = 0.0
+MARGIN_PERCENT_MAX = 500.0
+# Klever Settings > Checkout Config: where the storefront checkout runs.
+#   drawer = all four steps in the cart side panel; page = cart review in the drawer, then /checkout.
+CHECKOUT_TYPES = ("drawer", "page")
+DEFAULT_CHECKOUT_SETTINGS = {"checkout_type": "drawer", "google_maps_key": ""}
+
 
 class Setting:
     TABLE = "settings"
@@ -127,6 +138,57 @@ class Setting:
             "bio": bio_val if isinstance(bio_val, dict) else {"en": str(bio_val), "ar": str(bio_val)}
         }
 
+    @staticmethod
+    def parse_margin_percent(raw):
+        """A margin % as a float within the allowed range, or raise ValueError."""
+        try:
+            value = round(float(str(raw).strip().rstrip("%")), 2)
+        except (TypeError, ValueError):
+            raise ValueError("Margin must be a number.")
+        if value != value or not (MARGIN_PERCENT_MIN <= value <= MARGIN_PERCENT_MAX):
+            raise ValueError(f"Margin must be between {MARGIN_PERCENT_MIN:g}% and {MARGIN_PERCENT_MAX:g}%.")
+        return value
+
+    @classmethod
+    def get_margin_settings(cls) -> dict:
+        data = cls.get("margin_settings", DEFAULT_MARGIN_SETTINGS)
+        if not isinstance(data, dict):
+            data = DEFAULT_MARGIN_SETTINGS
+        try:
+            margin = cls.parse_margin_percent(data.get("margin_percent", 0))
+        except ValueError:
+            margin = DEFAULT_MARGIN_SETTINGS["margin_percent"]
+        return {"margin_percent": margin}
+
+    @classmethod
+    def set_margin_settings(cls, margin_percent) -> dict:
+        clean = {"margin_percent": cls.parse_margin_percent(margin_percent)}
+        cls.set("margin_settings", clean, group="margin")
+        return clean
+
+    @classmethod
+    def get_checkout_settings(cls) -> dict:
+        """checkout_type: drawer / page. google_maps_key: browser key for the Pickup Location map
+        (Maps JavaScript API + Places API (New)); empty = the field is a plain text box."""
+        data = cls.get("checkout_settings", DEFAULT_CHECKOUT_SETTINGS)
+        data = data if isinstance(data, dict) else {}
+        kind = data.get("checkout_type")
+        return {"checkout_type": kind if kind in CHECKOUT_TYPES else DEFAULT_CHECKOUT_SETTINGS["checkout_type"],
+                "google_maps_key": str(data.get("google_maps_key") or "").strip()}
+
+    @classmethod
+    def set_checkout_settings(cls, checkout_type, google_maps_key=None) -> dict:
+        if checkout_type not in CHECKOUT_TYPES:
+            raise ValueError("Choose Cart Drawer or Checkout Page.")
+        if google_maps_key is None:   # not sent: keep the saved key
+            google_maps_key = cls.get_checkout_settings()["google_maps_key"]
+        google_maps_key = str(google_maps_key).strip()
+        if google_maps_key and not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", google_maps_key):
+            raise ValueError("That doesn't look like a Google Maps API key (it usually starts with AIza).")
+        clean = {"checkout_type": checkout_type, "google_maps_key": google_maps_key}
+        cls.set("checkout_settings", clean, group="checkout")
+        return clean
+
     @classmethod
     def get_company_info(cls) -> dict:
         import re
@@ -181,7 +243,7 @@ class Setting:
             "phone_call_number": str(payload.get("phone_call_number") or existing.get("phone_call_number") or "+971505069575").strip(),
             "whatsapp_number": str(payload.get("whatsapp_number") or existing.get("whatsapp_number") or "971505069575").strip(),
             "whatsapp_display_number": str(payload.get("whatsapp_display_number") or existing.get("whatsapp_display_number") or "+971 50 506 9575").strip(),
-            "email": str(payload.get("email") or existing.get("email") or "support@tyresvision.com").strip(),
+            "email": str(payload.get("email") or existing.get("email") or "care@tyresvision.com").strip(),
             "address": str(payload.get("address") or existing.get("address") or "Dubai, United Arab Emirates").strip(),
             "working_hours": str(payload.get("working_hours") or existing.get("working_hours") or "Mon - Sat: 8:00 AM - 8:00 PM").strip()
         }

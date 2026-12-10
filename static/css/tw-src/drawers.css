@@ -1,0 +1,26 @@
+/* drawers pages: only CSS that Tailwind utilities cannot express (keyframes, rich text from the CMS or blog body, third-party widgets). Wrap rules in @layer components { } unless they must always be emitted. */
+
+/* Elements below get their whole className replaced by static/js/client.js, so utility classes
+   written in the template would be wiped on the first update. Their look lives here instead. */
+@layer components {
+  /* product_enquiry_drawer.html #tvPeAlert: JS sets className = 'hidden tv-pe-alert' / 'tv-pe-alert bg-rose-50 ...' */
+  .tv-pe-alert { border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 13.5px; font-weight: 600; }
+
+  /* overview_drawer.html progress stepper: setOverviewActiveSection() resets
+     className = 'tv-step-circle' / 'tv-step-lbl' and then adds .is-current / .is-checked */
+  .tv-step-circle {
+    display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 9999px;
+    background: #ffffff; border: 2px solid #cbd5e1; color: #64748b; font-size: 11px; font-weight: 800;
+    transition: all 0.25s ease;
+  }
+  .tv-step-circle.is-current { background: #6D28D9; border-color: #6D28D9; color: #ffffff; box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.22); }
+  .tv-step-circle.is-checked { background: #10B981; border-color: #10B981; color: #ffffff; }
+  .tv-step-lbl { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; transition: color 0.2s ease; }
+  .tv-step-lbl.is-current { color: #6D28D9; font-weight: 800; }
+
+  /* overview_drawer.html #tv-coupon-status-msg: applyDrawerCoupon() sets
+     className = 'tv-coupon-feedback text-emerald-600|text-red-600 font-bold text-xs mt-1'. Live, the legacy
+     `.tv-cart-drawer .tv-coupon-feedback` rule beat those utilities for size / margin / weight (only colour and the
+     text-xs line-height came through), so this needs more weight than a #tv utility. */
+  #tv .tv-cart-drawer .tv-coupon-feedback { font-size: 11px; margin: 6px 0 0; font-weight: 600; }
+}

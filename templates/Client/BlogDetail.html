@@ -9,6 +9,19 @@
 {% block canonical_url %}{{ canonical_url or post.canonical_url }}{% endblock %}
 
 {% block content %}
+{% set crumb_link = 'text-body no-underline [transition:color_.15s_ease] hover:text-brand-600' %}
+{% set crumb_sep = 'text-line rtl:inline-block rtl:-scale-x-100' %}
+{% set meta_item = 'inline-flex items-center gap-[7px]' %}
+{% set share_btn = 'inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[10px] border border-line bg-white text-body no-underline [transition:all_.2s_ease] hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(14,17,8,.08)] max-[480px]:h-[38px] max-[480px]:w-[38px]' %}
+{% set pn_item = 'group/pn flex items-center gap-3.5 text-inherit no-underline [transition:transform_.15s_ease] hover:-translate-y-0.5' %}
+{% set pn_next = 'justify-end border-l border-line pl-6 text-right max-[599px]:flex-row-reverse max-[599px]:justify-start max-[599px]:border-l-0 max-[599px]:border-t max-[599px]:pl-0 max-[599px]:pt-3 max-[599px]:text-left rtl:min-[600px]:border-l-0 rtl:min-[600px]:border-r rtl:min-[600px]:pl-0 rtl:min-[600px]:pr-6 rtl:max-[599px]:text-right' %}
+{% set pn_thumb = 'aspect-[16/10] h-16 w-24 shrink-0 overflow-hidden rounded-[10px] border border-line bg-soft max-[480px]:h-[52px] max-[480px]:w-[78px]' %}
+{% set pn_text = 'flex min-w-0 flex-col gap-[3px]' %}
+{% set pn_sub = 'text-[.78rem] font-bold text-brand-600' %}
+{% set pn_title = 'm-0 overflow-hidden text-[.88rem] font-bold leading-[1.35] text-ink [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [display:-webkit-box] group-hover/pn:text-brand-600' %}
+{% set sidebar_card = 'rounded-[14px] border border-line bg-white px-[22px] py-6 shadow-[0_2px_8px_rgba(14,17,8,.03)] max-[480px]:rounded-xl max-[480px]:px-4 max-[480px]:py-[18px]' %}
+{% set widget_title = 'mb-5 mt-0 border-l-[3.5px] border-brand-500 pl-3 text-[1.15rem] font-extrabold leading-[1.2] text-ink rtl:border-l-0 rtl:border-r-[3.5px] rtl:pl-0 rtl:pr-3' %}
+{% set related_row = 'group/rb flex items-center gap-3.5 text-inherit no-underline [transition:transform_.15s_ease] hover:-translate-y-0.5' %}
 <span id="top"></span>
 
 <!-- ================= ARTICLE + SIDEBAR ================= -->
