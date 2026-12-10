@@ -10,196 +10,136 @@
    in app/services/seo_builder.py and passed in by the brand_page() route. #}
 
 {% block content %}
-{%- set tier_btn_cls = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border bg-[#F8FAFC] text-[#64748B] border-line hover:bg-[#FAF5FF] hover:text-[#7C3AED] hover:border-[#DDD6FE] [&.active]:bg-[#7C3AED] [&.active]:text-white [&.active]:border-[#7C3AED] [&.active]:shadow-[0_2px_8px_rgba(124,58,237,0.25)]' -%}
-<main class="min-h-screen bg-slate-50 text-slate-900 pb-20">
+<main class="min-h-screen bg-white">
 
   {# ── 1. HERO SECTION (Brandhero.png Background & UAE Trust Stats) ── #}
-  <section class="relative text-white pt-12 pb-20 sm:pb-24 overflow-hidden">
-    {# Background Image Container #}
-    <div class="absolute inset-0 z-0">
-      <img 
-        src="{{ url_for('static', filename='assets/images/Brandhero.webp') }}" 
-        alt="TyresVision Brand Hero" 
-        class="w-full h-full object-cover object-right lg:object-center"
-        loading="eager"
-      />
-      {# Dark gradient overlay to ensure text readability on the left while keeping skyline and tyres visible on the right #}
-      <div class="absolute inset-0 bg-[linear-gradient(to_right,#2C0054_0%,#42017D_28%,rgba(66,1,125,0.92)_42%,rgba(66,1,125,0.25)_58%,transparent_72%)]"></div>
-      <div class="absolute inset-0 bg-[linear-gradient(to_top,#300259,transparent)]"></div>
-    </div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="page-banner relative text-white py-8 lg:py-12 overflow-hidden bg-cover bg-no-repeat bg-[position:center_left_62%] lg:bg-center"
+       style="background-image: url('/static/assets/images/brandpage-bg.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="container-theme relative">
       {# Breadcrumbs #}
-      <nav class="flex items-center gap-2 text-xs font-semibold text-purple-200/80 mb-6" aria-label="Breadcrumb">
+      <nav class="flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold text-white/80 mb-6" aria-label="Breadcrumb">
         <a href="/" class="hover:text-white transition-colors">Home</a>
-        <span class="text-purple-300/50">/</span>
+        <span class="text-white/50">/</span>
         <a href="/tyres" class="hover:text-white transition-colors">Tyres</a>
-        <span class="text-purple-300/50">/</span>
+        <span class="text-white/50">/</span>
         <span class="text-white">Brands</span>
       </nav>
-
-      <div class="max-w-3xl">
-        {# Kicker Badge #}
-        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white/10 text-purple-200 border border-white/15 backdrop-blur-md mb-4 shadow-sm">
-          <svg class="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          Authorised UAE Retailer • Official Brand Directory
-        </span>
-
-        {# Title #}
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-4 leading-tight">
-          Tyre brands.<br><span>80+ official global brands in the UAE.</span>
+      <div class="max-w-full xl:max-w-[55%] text-center lg:text-left">
+        <p class="mb-3 md:mb-4 text-[0.75rem] md:text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">Authorised UAE Retailer • Official Brand Directory</p>
+        <h1 class="mb-2 md:mb-5 !text-[1.75rem] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)]">
+          <span class="block capitalize">Tyre brands.</span><span class="block text-theme-secondary [-webkit-text-stroke:2px_#ffffffe8] [paint-order:stroke_fill] [text-shadow:none]">80+ official global brands in the UAE.</span>
         </h1>
-
-        {# Description #}
-        <p class="text-base sm:text-lg text-purple-100 font-normal leading-relaxed mb-8 max-w-2xl">
-          Find genuine, date-fresh tyres from the world’s leading manufacturers. Fitted at your doorstep by our mobile service vans or at trusted workshop centres across Dubai, Abu Dhabi, and Sharjah.
-        </p>
-        </div>
       </div>
+      <p class="!mb-0 mx-auto lg:mx-0 max-w-[48rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+        Find genuine, date-fresh tyres from the world’s leading manufacturers. Fitted at your doorstep by our mobile service vans or at trusted workshop centres across Dubai, Abu Dhabi, and Sharjah.
+      </p>
     </div>
-  </section>
+  </div>
 
   {# ── 2. SEARCH & FILTER TOOLBAR (Elevated Card Overlapping Hero) ── #}
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7 mb-8 transition-all">
-      
-      {# Search Row & Live Counter #}
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-        {# Search Input #}
-        <div class="relative flex-1 max-w-xl">
-          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </div>
-          <input 
-            type="text" 
-            id="tvBrandSearchInput" 
-            placeholder="Search tyre brands (e.g. Michelin, Pirelli, Dunlop)..." 
-            class="w-full pl-10 pr-10 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#7C3AED] focus:bg-white focus:border-transparent transition-all placeholder:text-slate-400 font-medium text-slate-900"
+  <div class="brand-search-toolbar-wrapper bg-white py-5 md:py-10">
+  <div class="container-theme">
+
+    <div class="brand-search-toolbar pb-6">
+      {# Search Row #}
+      <div class="flex justify-center mb-3">
+        {# Search Input (same pill design as the header search) #}
+        <div role="search" class="flex items-center w-full max-w-xl h-11 rounded-full bg-white ps-5 pe-1.5 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-[#ccc] focus-within:ring-1 focus-within:ring-theme-primary transition">
+          <label for="tvBrandSearchInput" class="sr-only">Search tyre brands</label>
+          <input
+            type="search"
+            id="tvBrandSearchInput"
+            placeholder="Search tyre brands (e.g. Michelin, Pirelli, Dunlop)..."
+            class="flex-1 min-w-0 bg-transparent border-0 p-0 text-[0.8125rem] text-slate-800 placeholder:text-slate-800 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
             autocomplete="off"
           >
-          <button 
-            type="button" 
-            id="tvBrandClearBtn" 
-            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 hidden"
+          <button
+            type="button"
+            id="tvBrandClearBtn"
+            class="hidden items-center justify-center w-9 h-9 rounded-full text-slate-500 hover:bg-brand-50 hover:text-theme-primary transition-colors"
             aria-label="Clear Search"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="18" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
           </button>
-        </div>
-
-        {# Counter Badge #}
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 text-[#7C3AED] font-extrabold text-xs border border-purple-200/80">
-            <span class="w-2 h-2 rounded-full bg-[#7C3AED] animate-pulse"></span>
-            <span id="tvBrandMatchCount">{{ brands|length }}</span> of {{ brands|length }} Brands
+          <span class="flex items-center justify-center w-9 h-9 rounded-full text-slate-700" aria-hidden="true">
+            <svg class="w-[1.125rem] h-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </span>
-          <span class="text-xs text-slate-300 hidden sm:inline">•</span>
-          <span class="text-xs font-semibold text-slate-500 hidden sm:inline">100% Genuine UAE Specs</span>
         </div>
       </div>
 
       {# Tier Filter Tabs #}
-      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">Tier:</span>
-        <button type="button" class="tv-brand-tier-btn active {{ tier_btn_cls }}" data-tier="all">
+      <div class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-2 pt-0 overflow-x-auto sm:overflow-visible scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button type="button" class="tv-brand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="true" data-tier="all">
           All Brands ({{ brands|length }})
         </button>
-        <button type="button" class="tv-brand-tier-btn {{ tier_btn_cls }}" data-tier="premium">
+        <button type="button" class="tv-brand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="false" data-tier="premium">
           Premium
         </button>
-        <button type="button" class="tv-brand-tier-btn {{ tier_btn_cls }}" data-tier="mid-range">
+        <button type="button" class="tv-brand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="false" data-tier="mid-range">
           Mid-Range
         </button>
-        <button type="button" class="tv-brand-tier-btn {{ tier_btn_cls }}" data-tier="budget">
+        <button type="button" class="tv-brand-tier-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="false" data-tier="budget">
           Budget &amp; Economy
         </button>
       </div>
     </div>
 
     {# ── 3. BRANDS GRID CONTAINER ── #}
-    <div>
     <div 
-      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-[14px] min-[560px]:gap-[18px]" 
+      class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3.5 sm:gap-4.5" 
       id="tvBrandGridContainer"
     >
       {% for b in brands %}
-      <div 
-        class="tv-brand-card group bg-white rounded-xl border border-slate-200/90 p-2.5 sm:p-3 shadow-xs hover:shadow-lg hover:border-[#7C3AED] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between text-left relative overflow-hidden"
+      <a
+        href="/tyres/brands/{{ b.slug }}"
+        title="Browse all {{ b.name }} tyres"
+        class="tv-brand-card group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary"
         data-name="{{ b.name|lower }}"
         data-tier="{{ b.tier }}"
         data-letter="{{ b.name[:1]|upper }}"
         data-featured="{{ '1' if b.is_featured or b.tier == 'premium' else '0' }}"
       >
-        <span class="sr-only">{{ b.name }}</span>
-
-        {# Top Badges #}
-        <div class="flex items-center justify-between gap-1 mb-1">
-          {% if b.tier == 'premium' %}
-          <span class="inline-flex items-center text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-purple-50 text-[#7C3AED] border border-purple-200/80 leading-none">
-            Premium
-          </span>
-          {% elif b.tier == 'mid-range' %}
-          <span class="inline-flex items-center text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80 leading-none">
-            Mid-Range
-          </span>
-          {% else %}
-          <span class="inline-flex items-center text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 leading-none">
-            Budget
-          </span>
-          {% endif %}
-
-          {% if b.tyre_count and b.tyre_count > 0 %}
-          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-slate-100 group-hover:bg-purple-100 group-hover:text-[#7C3AED] px-1.5 py-0.5 rounded-md transition-colors whitespace-nowrap leading-none">
-            {{ b.tyre_count }} Tyres
-          </span>
-          {% else %}
-          <span class="text-[9px] sm:text-[10px] font-semibold text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded-md leading-none">In Stock</span>
-          {% endif %}
-        </div>
-
-        {# Logo Area -- links to the brand's own page #}
-        <a href="/tyres/brands/{{ b.slug }}" class="h-10 sm:h-12 flex items-center justify-center my-0.5 px-1.5" title="View {{ b.name }} brand page">
+        {# Logo #}
+        <div class="flex h-16 sm:h-20 items-center justify-center px-4">
           {% if b.logo %}
           <img
             src="{{ b.logo }}"
             alt="{{ b.name }} Tyres"
             loading="lazy"
-            class="max-h-8 sm:max-h-9 max-w-full object-contain filter group-hover:scale-105 transition-transform duration-200"
+            class="max-h-10 sm:max-h-12 max-w-full object-contain"
             onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
-          <div class="hidden w-9 h-9 rounded-lg bg-purple-50 border border-purple-200 text-[#4B237B] font-black text-base items-center justify-center shadow-xs">
+          <div class="tv-brand-monogram hidden h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-lg font-extrabold text-theme-secondary ring-1 ring-purple-200">
             {{ b.name[:1]|upper }}
           </div>
           {% else %}
-          <div class="w-9 h-9 rounded-lg bg-purple-50 border border-purple-200 text-[#4B237B] font-black text-base flex items-center justify-center shadow-xs">
+          <div class="tv-brand-monogram flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-lg font-extrabold text-theme-secondary ring-1 ring-purple-200">
             {{ b.name[:1]|upper }}
           </div>
           {% endif %}
-        </a>
-
-        {# Direct Link to Brand Catalog #}
-        <div class="mt-1.5 pt-1.5 border-t border-slate-100 text-center">
-          <a 
-            href="/tyres/brands/{{ b.slug }}" 
-            class="w-full py-1.5 px-2.5 rounded-lg bg-slate-50 hover:bg-[#7C3AED] text-slate-700 hover:text-white font-bold text-[11px] sm:text-xs inline-flex items-center justify-center gap-1 transition-all group-hover:bg-[#7C3AED] group-hover:text-white"
-            title="Browse all {{ b.name }} tyres"
-          >
-            <span>View Tyres</span>
-            <svg class="w-3 h-3 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </a>
         </div>
 
-      </div>
+        {# Name, tyre count and tier #}
+        <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-3 py-1.5">
+          <div class="min-w-0">
+            <p class="!m-0 truncate text-[0.8125rem] font-bold leading-tight text-black transition-colors group-hover:text-theme-secondary">{{ b.name }}</p>
+            <p class="!m-0 mt-0.5 text-[0.6875rem] font-medium leading-tight text-slate-500">
+              {% if b.tyre_count and b.tyre_count > 0 %}{{ b.tyre_count }} Tyres{% else %}In Stock{% endif %}
+            </p>
+          </div>
+          {% if b.tier == 'premium' %}
+          <span class="shrink-0 rounded-md border border-purple-200 bg-purple-50 px-1.5 py-1 text-[0.5625rem] font-extrabold uppercase leading-none tracking-wider text-theme-secondary">Premium</span>
+          {% elif b.tier == 'mid-range' %}
+          <span class="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-1 text-[0.5625rem] font-extrabold uppercase leading-none tracking-wider text-blue-700">Mid-Range</span>
+          {% else %}
+          <span class="shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[0.5625rem] font-extrabold uppercase leading-none tracking-wider text-slate-600">Budget</span>
+          {% endif %}
+        </div>
+      </a>
       {% endfor %}
     </div>
 
@@ -221,7 +161,7 @@
       <button 
         type="button" 
         id="tvBrandResetFilterBtn"
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-sm transition-colors shadow-sm"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-theme-primary hover:bg-theme-secondary text-white font-bold text-sm transition-colors shadow-sm"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
           <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -230,7 +170,8 @@
       </button>
     </div>
 
-  </section>
+  </div>
+  </div>
 
 </main>
 
@@ -255,8 +196,10 @@
 
     if (query.length > 0) {
       clearBtn.classList.remove('hidden');
+      clearBtn.classList.add('flex');
     } else {
       clearBtn.classList.add('hidden');
+      clearBtn.classList.remove('flex');
     }
 
     cards.forEach(function(card) {
@@ -294,6 +237,13 @@
     }
   }
 
+  // Keep the active tier button centred in the horizontally scrolling row (mobile)
+  function centerTierBtn(btn) {
+    if (btn && btn.scrollIntoView) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
+
   if (searchInput) searchInput.addEventListener('input', applyFilters);
 
   if (clearBtn) {
@@ -306,8 +256,9 @@
 
   tierBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
-      tierBtns.forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
+      tierBtns.forEach(function(b) { b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
+      centerTierBtn(btn);
       currentTier = btn.getAttribute('data-tier') || 'all';
       applyFilters();
     });
@@ -329,8 +280,8 @@
       currentLetter = 'all';
 
       tierBtns.forEach(function(b) { 
-        if (b.getAttribute('data-tier') === 'all') b.classList.add('active');
-        else b.classList.remove('active');
+        b.setAttribute('aria-pressed', b.getAttribute('data-tier') === 'all' ? 'true' : 'false');
+        if (b.getAttribute('data-tier') === 'all') centerTierBtn(b);
       });
 
       letterBtns.forEach(function(b) { 

@@ -45,8 +45,7 @@
 #tv-page-content-root .about-breadcrumb .breadcrumb-eyebrow,
 #tv-page-content-root .breadcrumb-eyebrow,
 .tv-page-hero .breadcrumb-eyebrow,
-.page-mobile-tyre-fitting .mtf-hero-badge,
-.page-about-us .mtf-hero-badge {
+.page-mobile-tyre-fitting .mtf-hero-badge {
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
@@ -71,9 +70,7 @@
   font-size: clamp(1.85rem, 3.2vw, 2.35rem);
   letter-spacing: -0.025em;
 }
-.price-section.tv-section-block.tvi-9b896910 .lead {
-  color: #D8C7F0  !important;
-} 
+ 
 #tv-page-content-root .tv-section-head .lead {
   color: #64748b;
   font-size: 1.02rem;
@@ -83,10 +80,7 @@
 #tv-page-content-root .tv-feature-card,
 #tv-page-content-root .tv-advice-card,
 #tv-page-content-root .tv-ev-feature-card,
-#tv-page-content-root .tv-ev-advice-card,
-#tv-page-content-root .tv-4x4-knowledge-card,
-#tv-page-content-root .tv-4x4-price-card,
-#tv-page-content-root .tv-terrain-card {
+#tv-page-content-root .tv-ev-advice-card {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
@@ -94,10 +88,7 @@
 #tv-page-content-root .tv-feature-card:hover,
 #tv-page-content-root .tv-advice-card:hover,
 #tv-page-content-root .tv-ev-feature-card:hover,
-#tv-page-content-root .tv-ev-advice-card:hover,
-#tv-page-content-root .tv-4x4-knowledge-card:hover,
-#tv-page-content-root .tv-4x4-price-card:hover,
-#tv-page-content-root .tv-terrain-card:hover {
+#tv-page-content-root .tv-ev-advice-card:hover {
   transform: translateY(-4px) !important;
   border-color: #CB93FD !important;
   box-shadow: 0 16px 36px -6px rgba(42, 9, 71, 0.14) !important;
@@ -109,7 +100,6 @@
 
 #tv-page-content-root .icon-well,
 #tv-page-content-root .tv-ev-icon-circle,
-#tv-page-content-root .tv-4x4-k-icon,
 #tv-page-content-root .tv-ev-guarantee-icon,
 #tv-page-content-root .pg-icon {
   background: #d8b4fe5c !important;
@@ -497,9 +487,6 @@
 #tv-page-content-root .tv-advice-card,
 #tv-page-content-root .tv-ev-feature-card,
 #tv-page-content-root .tv-ev-advice-card,
-#tv-page-content-root .tv-4x4-knowledge-card,
-#tv-page-content-root .tv-4x4-price-card,
-#tv-page-content-root .tv-terrain-card,
 #tv-page-content-root .tv-fitment-card {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
@@ -509,9 +496,6 @@
 #tv-page-content-root .tv-advice-card:hover,
 #tv-page-content-root .tv-ev-feature-card:hover,
 #tv-page-content-root .tv-ev-advice-card:hover,
-#tv-page-content-root .tv-4x4-knowledge-card:hover,
-#tv-page-content-root .tv-4x4-price-card:hover,
-#tv-page-content-root .tv-terrain-card:hover,
 #tv-page-content-root .tv-fitment-card:hover {
   transform: translateY(-4px) !important;
   border-color: #CB93FD !important;
@@ -2085,31 +2069,11 @@
   flex-direction: column;
 }
 
-#tv-page-content-root .tvi-0d69e4b1.tvi-0d69e4b1,
-.page-mobile-tyre-fitting .tvi-0d69e4b1.tvi-0d69e4b1.tvi-0d69e4b1.tvi-0d69e4b1.tvi-0d69e4b1 {
-  margin-top: 8px;
-}
-
-#tv-page-content-root .tvi-0e915857.tvi-0e915857,
-.page-mobile-tyre-fitting .tvi-0e915857.tvi-0e915857.tvi-0e915857.tvi-0e915857.tvi-0e915857 {
-  color: #9725FF;
-  font-weight: 700;
-  text-decoration: underline;
-}
-
 #tv-page-content-root .tvi-0edc575b.tvi-0edc575b,
 .page-mobile-tyre-fitting .tvi-0edc575b.tvi-0edc575b.tvi-0edc575b.tvi-0edc575b.tvi-0edc575b {
   margin-top: 10px;
   width: 100%;
   justify-content: center;
-}
-
-#tv-page-content-root .tvi-11aa7914.tvi-11aa7914,
-.page-mobile-tyre-fitting .tvi-11aa7914.tvi-11aa7914.tvi-11aa7914.tvi-11aa7914.tvi-11aa7914 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #0F172A;
-  margin: 8px 0 12px 0;
 }
 
 #tv-page-content-root .tvi-11ac5a8c.tvi-11ac5a8c,
@@ -2138,16 +2102,6 @@
 #tv-page-content-root .tvi-134e3785.tvi-134e3785,
 .page-mobile-tyre-fitting .tvi-134e3785.tvi-134e3785.tvi-134e3785.tvi-134e3785.tvi-134e3785 {
   padding-top: 20px;
-}
-
-#tv-page-content-root .tvi-13b89d20.tvi-13b89d20,
-.page-mobile-tyre-fitting .tvi-13b89d20.tvi-13b89d20.tvi-13b89d20.tvi-13b89d20.tvi-13b89d20 {
-  background: #0000000d;
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  padding: 20px 24px;
-  text-align: center;
-  margin-top: 20px;
 }
 
 #tv-page-content-root .tvi-14471a40.tvi-14471a40,
@@ -2179,14 +2133,6 @@
   font-size: 0.9rem;
 }
 
-#tv-page-content-root .tvi-1abbede3.tvi-1abbede3,
-.page-mobile-tyre-fitting .tvi-1abbede3.tvi-1abbede3.tvi-1abbede3.tvi-1abbede3.tvi-1abbede3 {
-  background: #ffffff;
-  border: 1px solid #E2E8F0;
-  border-radius: 18px;
-  padding: 32px;
-}
-
 #tv-page-content-root .tvi-1b2991b5.tvi-1b2991b5,
 .page-mobile-tyre-fitting .tvi-1b2991b5.tvi-1b2991b5.tvi-1b2991b5.tvi-1b2991b5.tvi-1b2991b5 {
   width: 100%;
@@ -2210,14 +2156,6 @@
   font-size: 0.95rem;
   line-height: 1.6;
   color: #571E8A;
-}
-
-#tv-page-content-root .tvi-1e00821c.tvi-1e00821c,
-.page-mobile-tyre-fitting .tvi-1e00821c.tvi-1e00821c.tvi-1e00821c.tvi-1e00821c.tvi-1e00821c {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #0F172A;
-  margin: 6px 0 10px 0;
 }
 
 #tv-page-content-root .tvi-1eb3dbed.tvi-1eb3dbed,
@@ -2250,14 +2188,6 @@
   justify-content: center;
   padding: 10px 16px;
   font-size: 0.9rem;
-}
-
-#tv-page-content-root .tvi-22fbaabb.tvi-22fbaabb,
-.page-mobile-tyre-fitting .tvi-22fbaabb.tvi-22fbaabb.tvi-22fbaabb.tvi-22fbaabb.tvi-22fbaabb {
-  font-size: 1.02rem;
-  line-height: 1.7;
-  color: #334155;
-  margin: 0 0 16px 0;
 }
 
 #tv-page-content-root .tvi-231e9371.tvi-231e9371,
@@ -2301,14 +2231,6 @@
   text-align: justify;
 }
 
-#tv-page-content-root .tvi-29057c62.tvi-29057c62,
-.page-mobile-tyre-fitting .tvi-29057c62.tvi-29057c62.tvi-29057c62.tvi-29057c62.tvi-29057c62 {
-  font-size: 0.98rem;
-  line-height: 1.7;
-  color: #475569;
-  margin: 0 0 16px 0;
-}
-
 #tv-page-content-root .tvi-2a094b6e.tvi-2a094b6e,
 .page-mobile-tyre-fitting .tvi-2a094b6e.tvi-2a094b6e.tvi-2a094b6e.tvi-2a094b6e.tvi-2a094b6e {
   border: 1px solid #E2E8F0;
@@ -2329,11 +2251,6 @@
   padding: 24px;
 }
 
-#tv-page-content-root .tvi-2d92f77e.tvi-2d92f77e,
-.page-mobile-tyre-fitting .tvi-2d92f77e.tvi-2d92f77e.tvi-2d92f77e.tvi-2d92f77e.tvi-2d92f77e {
-  margin: 0 auto;
-}
-
 #tv-page-content-root .tvi-2ddd8ed8.tvi-2ddd8ed8,
 .page-mobile-tyre-fitting .tvi-2ddd8ed8.tvi-2ddd8ed8.tvi-2ddd8ed8.tvi-2ddd8ed8.tvi-2ddd8ed8 {
   font-weight: 800;
@@ -2350,11 +2267,6 @@
   color: #475569;
 }
 
-#tv-page-content-root .tvi-30489cbd.tvi-30489cbd,
-.page-mobile-tyre-fitting .tvi-30489cbd.tvi-30489cbd.tvi-30489cbd.tvi-30489cbd.tvi-30489cbd {
-  text-align: right;
-}
-
 #tv-page-content-root .tvi-31ccbe90.tvi-31ccbe90,
 .page-mobile-tyre-fitting .tvi-31ccbe90.tvi-31ccbe90.tvi-31ccbe90.tvi-31ccbe90.tvi-31ccbe90 {
   background: #EFF6FF;
@@ -2368,30 +2280,10 @@
   box-sizing: border-box;
 }
 
-#tv-page-content-root .tvi-31eed055.tvi-31eed055,
-.page-mobile-tyre-fitting .tvi-31eed055.tvi-31eed055.tvi-31eed055.tvi-31eed055.tvi-31eed055 {
-  width: 100%;
-  justify-content: center;
-  padding: 10px 14px;
-  font-size: clamp(0.82rem, 2.5vw, 0.9rem);
-  white-space: normal;
-  text-align: center;
-  line-height: 1.35;
-}
-
 #tv-page-content-root .tvi-32bec741.tvi-32bec741,
 .page-mobile-tyre-fitting .tvi-32bec741.tvi-32bec741.tvi-32bec741.tvi-32bec741.tvi-32bec741 {
   color: #9725FF;
   text-decoration: underline;
-}
-
-#tv-page-content-root .tvi-35922d61.tvi-35922d61,
-.page-mobile-tyre-fitting .tvi-35922d61.tvi-35922d61.tvi-35922d61.tvi-35922d61.tvi-35922d61 {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-top: 24px;
 }
 
 #tv-page-content-root .tvi-36395925.tvi-36395925,
@@ -2443,22 +2335,6 @@
   padding: 28px;
   display: flex;
   flex-direction: column;
-}
-
-#tv-page-content-root .tvi-417ce658.tvi-417ce658,
-.page-mobile-tyre-fitting .tvi-417ce658.tvi-417ce658.tvi-417ce658.tvi-417ce658.tvi-417ce658 {
-  font-size: 1.02rem;
-  line-height: 1.65;
-  color: #475569;
-  margin: 0 0 24px 0;
-}
-
-#tv-page-content-root .tvi-4556ef7e.tvi-4556ef7e,
-.page-mobile-tyre-fitting .tvi-4556ef7e.tvi-4556ef7e.tvi-4556ef7e.tvi-4556ef7e.tvi-4556ef7e {
-  font-size: clamp(1.85rem, 3.2vw, 2.4rem);
-  font-weight: 800;
-  color: #0F172A;
-  margin: 8px 0 12px 0;
 }
 
 #tv-page-content-root .tvi-4672c2c7.tvi-4672c2c7,
@@ -2516,15 +2392,6 @@
   margin: 0;
 }
 
-#tv-page-content-root .tvi-4f51d5e9.tvi-4f51d5e9,
-.page-mobile-tyre-fitting .tvi-4f51d5e9.tvi-4f51d5e9.tvi-4f51d5e9.tvi-4f51d5e9.tvi-4f51d5e9 {
-  color: #9725FF;
-  font-weight: 800;
-  font-size: 0.82rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 #tv-page-content-root .tvi-4faee453.tvi-4faee453,
 .page-mobile-tyre-fitting .tvi-4faee453.tvi-4faee453.tvi-4faee453.tvi-4faee453.tvi-4faee453 {
   font-weight: 800;
@@ -2556,14 +2423,6 @@
 #tv-page-content-root .tvi-52addb98.tvi-52addb98,
 .page-mobile-tyre-fitting .tvi-52addb98.tvi-52addb98.tvi-52addb98.tvi-52addb98.tvi-52addb98 {
   font-size: 1.65rem;
-}
-
-#tv-page-content-root .tvi-54a9deb2.tvi-54a9deb2,
-.page-mobile-tyre-fitting .tvi-54a9deb2.tvi-54a9deb2.tvi-54a9deb2.tvi-54a9deb2.tvi-54a9deb2 {
-  width: 100%;
-  justify-content: center;
-  padding: 10px 14px;
-  font-size: 0.88rem;
 }
 
 #tv-page-content-root .tvi-56518ae9.tvi-56518ae9,
@@ -2623,11 +2482,6 @@
   overflow: hidden;
 }
 
-#tv-page-content-root .tvi-62149a6c.tvi-62149a6c,
-.page-mobile-tyre-fitting .tvi-62149a6c.tvi-62149a6c.tvi-62149a6c.tvi-62149a6c.tvi-62149a6c {
-  margin-bottom: 20px;
-}
-
 #tv-page-content-root .tvi-62f0a656.tvi-62f0a656,
 .page-mobile-tyre-fitting .tvi-62f0a656.tvi-62f0a656.tvi-62f0a656.tvi-62f0a656.tvi-62f0a656 {
   font-size: 0.9rem;
@@ -2636,25 +2490,9 @@
   margin-bottom: 12px;
 }
 
-#tv-page-content-root .tvi-62f30ab4.tvi-62f30ab4,
-.page-mobile-tyre-fitting .tvi-62f30ab4.tvi-62f30ab4.tvi-62f30ab4.tvi-62f30ab4.tvi-62f30ab4 {
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  padding: 24px;
-}
-
 #tv-page-content-root .tvi-634b7cdf.tvi-634b7cdf,
 .page-mobile-tyre-fitting .tvi-634b7cdf.tvi-634b7cdf.tvi-634b7cdf.tvi-634b7cdf.tvi-634b7cdf {
   margin-top: 36px;
-}
-
-#tv-page-content-root .tvi-6457791c.tvi-6457791c,
-.page-mobile-tyre-fitting .tvi-6457791c.tvi-6457791c.tvi-6457791c.tvi-6457791c.tvi-6457791c {
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: #6902C7;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 #tv-page-content-root .tvi-65c24916.tvi-65c24916,
@@ -2697,22 +2535,6 @@
   margin-bottom: 8px;
 }
 
-#tv-page-content-root .tvi-66d56d9f.tvi-66d56d9f,
-.page-mobile-tyre-fitting .tvi-66d56d9f.tvi-66d56d9f.tvi-66d56d9f.tvi-66d56d9f.tvi-66d56d9f {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #0F172A;
-  margin: 0 0 10px 0;
-}
-
-#tv-page-content-root .tvi-67474d5a.tvi-67474d5a,
-.page-mobile-tyre-fitting .tvi-67474d5a.tvi-67474d5a.tvi-67474d5a.tvi-67474d5a.tvi-67474d5a {
-  font-size: 0.88rem;
-  color: #475569;
-  line-height: 1.55;
-  margin: 0 0 14px 0;
-}
-
 #tv-page-content-root .tvi-679f08af.tvi-679f08af,
 .page-mobile-tyre-fitting .tvi-679f08af.tvi-679f08af.tvi-679f08af.tvi-679f08af.tvi-679f08af {
   background: #FFFFFF;
@@ -2736,14 +2558,6 @@
   font-weight: 700;
   color: #0F172A;
   white-space: nowrap;
-}
-
-#tv-page-content-root .tvi-6ebb2839.tvi-6ebb2839,
-.page-mobile-tyre-fitting .tvi-6ebb2839.tvi-6ebb2839.tvi-6ebb2839.tvi-6ebb2839.tvi-6ebb2839 {
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: #0F172A;
-  margin: 0 0 12px 0;
 }
 
 #tv-page-content-root .tvi-70f3bd24.tvi-70f3bd24,
@@ -2816,19 +2630,6 @@
   margin: 0;
 }
 
-#tv-page-content-root .tvi-7fb0a24f.tvi-7fb0a24f,
-.page-mobile-tyre-fitting .tvi-7fb0a24f.tvi-7fb0a24f.tvi-7fb0a24f.tvi-7fb0a24f.tvi-7fb0a24f {
-  font-weight: 700;
-  color: #0F172A;
-}
-
-#tv-page-content-root .tvi-817e5e75.tvi-817e5e75,
-.page-mobile-tyre-fitting .tvi-817e5e75.tvi-817e5e75.tvi-817e5e75.tvi-817e5e75.tvi-817e5e75 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 #tv-page-content-root .tvi-8229ef71.tvi-8229ef71,
 .page-mobile-tyre-fitting .tvi-8229ef71.tvi-8229ef71.tvi-8229ef71.tvi-8229ef71.tvi-8229ef71 {
   font-size: 1.25rem;
@@ -2841,21 +2642,6 @@
 .page-mobile-tyre-fitting .tvi-83526924.tvi-83526924.tvi-83526924.tvi-83526924.tvi-83526924 {
   font-size: 1.45rem;
   color: #2A0B47;
-}
-
-#tv-page-content-root .tvi-8430a021.tvi-8430a021,
-.page-mobile-tyre-fitting .tvi-8430a021.tvi-8430a021.tvi-8430a021.tvi-8430a021.tvi-8430a021 {
-  font-size: 0.8rem;
-  color: #64748B;
-}
-
-#tv-page-content-root .tvi-874e0873.tvi-874e0873,
-.page-mobile-tyre-fitting .tvi-874e0873.tvi-874e0873.tvi-874e0873.tvi-874e0873.tvi-874e0873 {
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: #9725FF;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 #tv-page-content-root .tvi-8833a8c9.tvi-8833a8c9,
@@ -2878,42 +2664,10 @@
   font-size: 0.9rem;
 }
 
-#tv-page-content-root .tvi-8abe9e08.tvi-8abe9e08,
-.page-mobile-tyre-fitting .tvi-8abe9e08.tvi-8abe9e08.tvi-8abe9e08.tvi-8abe9e08.tvi-8abe9e08 {
-  max-height: 250px;
-}
-
-#tv-page-content-root .tvi-8ad5610d.tvi-8ad5610d,
-.page-mobile-tyre-fitting .tvi-8ad5610d.tvi-8ad5610d.tvi-8ad5610d.tvi-8ad5610d.tvi-8ad5610d {
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: #475569;
-  margin: 0;
-}
-
 #tv-page-content-root .tvi-8bb80592.tvi-8bb80592,
 .page-mobile-tyre-fitting .tvi-8bb80592.tvi-8bb80592.tvi-8bb80592.tvi-8bb80592.tvi-8bb80592 {
   max-width: 920px;
   margin: 0 auto;
-}
-
-#tv-page-content-root .tvi-8bc32f9e.tvi-8bc32f9e,
-.page-mobile-tyre-fitting .tvi-8bc32f9e.tvi-8bc32f9e.tvi-8bc32f9e.tvi-8bc32f9e.tvi-8bc32f9e {
-  color: #475569;
-}
-
-#tv-page-content-root .tvi-8cdf4925.tvi-8cdf4925,
-.page-mobile-tyre-fitting .tvi-8cdf4925.tvi-8cdf4925.tvi-8cdf4925.tvi-8cdf4925.tvi-8cdf4925 {
-  font-weight: 800;
-  color: #0F172A;
-  font-size: 0.95rem;
-}
-
-#tv-page-content-root .tvi-8daa556b.tvi-8daa556b,
-.page-mobile-tyre-fitting .tvi-8daa556b.tvi-8daa556b.tvi-8daa556b.tvi-8daa556b.tvi-8daa556b {
-  color: #9725FF;
-  font-weight: 800;
-  font-size: 0.8rem;
 }
 
 #tv-page-content-root .tvi-8e74504a.tvi-8e74504a,
@@ -2980,14 +2734,6 @@
   color: #5603A1;
 }
 
-#tv-page-content-root .tvi-91b2871c.tvi-91b2871c,
-.page-mobile-tyre-fitting .tvi-91b2871c.tvi-91b2871c.tvi-91b2871c.tvi-91b2871c.tvi-91b2871c {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: #334155;
-}
-
 #tv-page-content-root .tvi-9232fbbf.tvi-9232fbbf,
 .page-mobile-tyre-fitting .tvi-9232fbbf.tvi-9232fbbf.tvi-9232fbbf.tvi-9232fbbf.tvi-9232fbbf {
   width: 40px;
@@ -3030,13 +2776,6 @@
   background: #ffffff;
 }
 
-#tv-page-content-root .tvi-98736b40.tvi-98736b40,
-.page-mobile-tyre-fitting .tvi-98736b40.tvi-98736b40.tvi-98736b40.tvi-98736b40.tvi-98736b40 {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #64748B;
-}
-
 #tv-page-content-root .tvi-987eb2a7.tvi-987eb2a7,
 .page-mobile-tyre-fitting .tvi-987eb2a7.tvi-987eb2a7.tvi-987eb2a7.tvi-987eb2a7.tvi-987eb2a7 {
   overflow-x: auto;
@@ -3058,18 +2797,6 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-#tv-page-content-root .tvi-9b896910.tvi-9b896910,
-.page-mobile-tyre-fitting .tvi-9b896910.tvi-9b896910.tvi-9b896910.tvi-9b896910.tvi-9b896910 {
-  background: #0000000d;
-}
-
-.price-section.tv-section-block.tvi-9b896910{
-  color: #9725FF;
-  background: #260B3F !important;
-}
-.price-section.tv-section-block.tvi-9b896910 h2 {
-  color: #D8C7F0 !important;
-}
 #tv-page-content-root .tvi-9cad8efc.tvi-9cad8efc,
 .page-mobile-tyre-fitting .tvi-9cad8efc.tvi-9cad8efc.tvi-9cad8efc.tvi-9cad8efc.tvi-9cad8efc {
   width: 48px;
@@ -3080,12 +2807,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-#tv-page-content-root .tvi-9e33160a.tvi-9e33160a,
-.page-mobile-tyre-fitting .tvi-9e33160a.tvi-9e33160a.tvi-9e33160a.tvi-9e33160a.tvi-9e33160a {
-  margin-top: 24px;
-  margin-bottom: 28px;
 }
 
 #tv-page-content-root .tvi-9e7a595b.tvi-9e7a595b,
@@ -3164,14 +2885,6 @@
   font-weight: 800;
   font-size: 0.9rem;
   margin-bottom: 14px;
-}
-
-#tv-page-content-root .tvi-ad9d9c6a.tvi-ad9d9c6a,
-.page-mobile-tyre-fitting .tvi-ad9d9c6a.tvi-ad9d9c6a.tvi-ad9d9c6a.tvi-ad9d9c6a.tvi-ad9d9c6a {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #0F172A;
-  margin-bottom: 10px;
 }
 
 #tv-page-content-root .tvi-af8e5502.tvi-af8e5502,
@@ -3301,11 +3014,6 @@
   flex: 1;
 }
 
-#tv-page-content-root .tvi-c06a247c.tvi-c06a247c,
-.page-mobile-tyre-fitting .tvi-c06a247c.tvi-c06a247c.tvi-c06a247c.tvi-c06a247c.tvi-c06a247c {
-  max-width: 760px;
-}
-
 #tv-page-content-root .tvi-c127b9da.tvi-c127b9da,
 .page-mobile-tyre-fitting .tvi-c127b9da.tvi-c127b9da.tvi-c127b9da.tvi-c127b9da.tvi-c127b9da {
   max-width: 860px;
@@ -3327,49 +3035,6 @@
 .page-mobile-tyre-fitting .tvi-c1eda3c0.tvi-c1eda3c0.tvi-c1eda3c0.tvi-c1eda3c0.tvi-c1eda3c0 {
   color: #9725FF;
   font-weight: 700;
-}
-
-#tv-page-content-root .tvi-c2ee8fc0.tvi-c2ee8fc0,
-.page-mobile-tyre-fitting .tvi-c2ee8fc0.tvi-c2ee8fc0.tvi-c2ee8fc0.tvi-c2ee8fc0.tvi-c2ee8fc0 {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #EFF6FF;
-  color: #9725FF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-}
-
-#tv-page-content-root .tvi-c5d92a53.tvi-c5d92a53,
-.page-mobile-tyre-fitting .tvi-c5d92a53.tvi-c5d92a53.tvi-c5d92a53.tvi-c5d92a53.tvi-c5d92a53 {
-  font-size: 1.02rem;
-  line-height: 1.7;
-  color: #334155;
-  margin: 0;
-}
-
-#tv-page-content-root .tvi-c6731a5e.tvi-c6731a5e,
-.page-mobile-tyre-fitting .tvi-c6731a5e.tvi-c6731a5e.tvi-c6731a5e.tvi-c6731a5e.tvi-c6731a5e {
-  font-size: 0.86rem;
-  color: #475569;
-  margin: 0 0 10px 0;
-  font-weight: 600;
-}
-
-#tv-page-content-root .tvi-ca14ab71.tvi-ca14ab71,
-.page-mobile-tyre-fitting .tvi-ca14ab71.tvi-ca14ab71.tvi-ca14ab71.tvi-ca14ab71.tvi-ca14ab71 {
-  margin-bottom: 28px;
-}
-
-#tv-page-content-root .tvi-ca1ab306.tvi-ca1ab306,
-.page-mobile-tyre-fitting .tvi-ca1ab306.tvi-ca1ab306.tvi-ca1ab306.tvi-ca1ab306.tvi-ca1ab306 {
-  max-width: 840px;
-  margin: 0 auto 36px auto;
-  font-size: 1.06rem;
-  line-height: 1.75;
-  color: #475569;
 }
 
 #tv-page-content-root .tvi-cad495e3.tvi-cad495e3,
@@ -3440,16 +3105,6 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 10px;
-}
-
-#tv-page-content-root .tvi-d99af5a8.tvi-d99af5a8,
-.page-mobile-tyre-fitting .tvi-d99af5a8.tvi-d99af5a8.tvi-d99af5a8.tvi-d99af5a8.tvi-d99af5a8 {
-  background: #ffffff;
-}
-
-#tv-page-content-root .tvi-d9eea44e.tvi-d9eea44e,
-.page-mobile-tyre-fitting .tvi-d9eea44e.tvi-d9eea44e.tvi-d9eea44e.tvi-d9eea44e.tvi-d9eea44e {
-  margin-top: 28px;
 }
 
 #tv-page-content-root .tvi-dbaa1d27.tvi-dbaa1d27,
@@ -3581,12 +3236,6 @@
   display: block;
 }
 
-#tv-page-content-root .tvi-ecae3591.tvi-ecae3591,
-.page-mobile-tyre-fitting .tvi-ecae3591.tvi-ecae3591.tvi-ecae3591.tvi-ecae3591.tvi-ecae3591 {
-  color: #9725FF;
-  font-weight: 600;
-}
-
 #tv-page-content-root .tvi-ecec67fc.tvi-ecec67fc,
 .page-mobile-tyre-fitting .tvi-ecec67fc.tvi-ecec67fc.tvi-ecec67fc.tvi-ecec67fc.tvi-ecec67fc {
   font-size: 0.92rem;
@@ -3618,12 +3267,6 @@
 .page-mobile-tyre-fitting .tvi-f0fb64be.tvi-f0fb64be.tvi-f0fb64be.tvi-f0fb64be.tvi-f0fb64be {
   background: #0000000d;
   padding: clamp(54px, 7vw, 84px) 0;
-}
-
-#tv-page-content-root .tvi-f6c0cc5e.tvi-f6c0cc5e,
-.page-mobile-tyre-fitting .tvi-f6c0cc5e.tvi-f6c0cc5e.tvi-f6c0cc5e.tvi-f6c0cc5e.tvi-f6c0cc5e {
-  border-color: #9725FF;
-  box-shadow: 0 8px 24px -4px rgba(151, 37, 255, 0.12);
 }
 
 #tv-page-content-root .tvi-f783b052.tvi-f783b052,
@@ -3693,15 +3336,6 @@
   margin-top: auto;
   min-height: 78px;
   box-sizing: border-box;
-}
-
-#tv-page-content-root .tvi-fef3bd7f.tvi-fef3bd7f,
-.page-mobile-tyre-fitting .tvi-fef3bd7f.tvi-fef3bd7f.tvi-fef3bd7f.tvi-fef3bd7f.tvi-fef3bd7f {
-  border-top: 1px solid #E2E8F0;
-  padding-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 #tv-page-content-root .tvi-ff563c81.tvi-ff563c81,
@@ -7981,438 +7615,6 @@
 }
 
 /* ==========================================================================
-   ABOUT US PAGE — TYRESVISION BRAND DESIGN SYSTEM
-   ========================================================================== */
-.about-us-page {
-  --brand-purple: #4B237B;
-  --bright-purple: #7C3AED;
-  --soft-lavender: #C4B5FD;
-  --lavender-bg: #F5F3FA;
-  --dark-navy: #0B1220;
-  --body-grey: #475569;
-  --border-subtle: #E7E2F3;
-  --wa-green: #25D366;
-  --star-gold: #F59E0B;
-}
-
-.about-us-page .about-wrap {
-  width: 100%;
-  max-width: 1240px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: clamp(1rem, 3vw, 1.5rem);
-  padding-right: clamp(1rem, 3vw, 1.5rem);
-}
-
-.about-us-page .about-hero {
-  position: relative;
-  background-color: #300259;
-  background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%);
-  padding: clamp(3.5rem, 6vw, 6rem) 0;
-}
-
-.about-us-page .about-hero::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 55%;
-  height: 100%;
-  background: radial-gradient(circle at 75% 45%, rgba(124, 58, 237, 0.16) 0%, rgba(75, 35, 123, 0.08) 45%, transparent 75%);
-  pointer-events: none;
-}
-
-/* 1. Hero Grid */
-.about-us-page .about-hero-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-  align-items: center;
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-hero-grid {
-    grid-template-columns: 1.25fr 0.95fr;
-    gap: 3.5rem;
-  }
-}
-
-/* 2. Who We Are Grid */
-.about-us-page .about-who-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-  align-items: center;
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-who-grid {
-    grid-template-columns: 1.35fr 1fr;
-    gap: 3.5rem;
-  }
-}
-
-/* 3. Stats Grid */
-.about-us-page .about-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2rem 1.5rem;
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-stats-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-  }
-  .about-us-page .about-stat-item:not(:last-child) {
-    border-right: 1px solid rgba(255, 255, 255, 0.15);
-  }
-}
-
-/* 4. Pillars / Mission Grid */
-.about-us-page .about-pillars-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-@media (min-width: 768px) {
-  .about-us-page .about-pillars-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.75rem;
-  }
-}
-
-/* 5. Benefits Grid */
-.about-us-page .about-benefits-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-@media (min-width: 640px) {
-  .about-us-page .about-benefits-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-benefits-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.75rem;
-  }
-}
-
-/* 6. Offer Grid */
-.about-us-page .about-offer-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.75rem;
-}
-@media (min-width: 768px) {
-  .about-us-page .about-offer-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2.25rem;
-  }
-}
-
-/* 7. Steps Grid */
-.about-us-page .about-steps-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-}
-@media (min-width: 640px) {
-  .about-us-page .about-steps-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-steps-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-  }
-}
-
-/* 8. Coverage Grid */
-.about-us-page .about-coverage-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-  align-items: center;
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-coverage-grid {
-    grid-template-columns: 1.05fr 1.35fr;
-    gap: 3rem;
-  }
-}
-
-.about-us-page .about-emirates-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.875rem;
-}
-@media (min-width: 640px) {
-  .about-us-page .about-emirates-tiles {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-  }
-}
-
-/* 9. Brands Grid */
-.about-us-page .about-brands-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.875rem;
-}
-@media (min-width: 640px) {
-  .about-us-page .about-brands-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-@media (min-width: 768px) {
-  .about-us-page .about-brands-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-brands-grid {
-    grid-template-columns: repeat(6, 1fr);
-    gap: 1.125rem;
-  }
-}
-
-/* 10. Reviews Grid */
-.about-us-page .about-reviews-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-@media (min-width: 768px) {
-  .about-us-page .about-reviews-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.75rem;
-  }
-}
-
-/* 11. FAQ Grid */
-.about-us-page .about-faq-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-faq-grid {
-    grid-template-columns: 1fr 1.8fr;
-    gap: 3.5rem;
-  }
-}
-
-/* 12. CTA Grid */
-.about-us-page .about-cta-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  align-items: center;
-}
-@media (min-width: 1024px) {
-  .about-us-page .about-cta-grid {
-    grid-template-columns: 1.4fr 1fr;
-    gap: 2.5rem;
-  }
-}
-
-/* Brand Logo Tile & Antigravity Motion */
-.about-us-page .brand-logo-tile {
-  background: #ffffff;
-  border: 1px solid #E7E2F3;
-  border-radius: 16px;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.about-us-page .brand-logo-tile:hover {
-  border-color: #7C3AED;
-  box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.12);
-  transform: translateY(-2px);
-}
-
-.about-us-page .brand-logo-tile img {
-  filter: grayscale(100%);
-  opacity: 0.65;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.about-us-page .brand-logo-tile:hover img {
-  filter: grayscale(0%);
-  opacity: 1;
-  transform: scale(1.05);
-}
-
-.about-us-page .antigravity-card {
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
-}
-
-.about-us-page .antigravity-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px -15px rgba(75, 35, 123, 0.14);
-}
-
-/* Sections Backgrounds & Layout */
-.about-us-page .about-stats-section {
-  background: linear-gradient(135deg, #2B1055 0%, #4B237B 50%, #361563 100%) !important;
-  color: #ffffff !important;
-  position: relative;
-  overflow: hidden;
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-.about-us-page .about-section-lavender {
-  background-color: #F5F3FA !important;
-}
-
-.about-us-page .about-section-white {
-  background-color: #FFFFFF !important;
-}
-
-/* Card Styling */
-.about-us-page .about-card-white {
-  background-color: #FFFFFF !important;
-  border: 1px solid #E7E2F3 !important;
-  border-radius: 1.5rem;
-  box-shadow: 0 4px 20px -2px rgba(75, 35, 123, 0.06);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-}
-.about-us-page .about-card-white:hover {
-  border-color: #7C3AED !important;
-  box-shadow: 0 16px 36px -6px rgba(75, 35, 123, 0.14) !important;
-  transform: translateY(-4px);
-}
-
-.about-us-page .about-card-lavender {
-  background-color: #F8F6FC !important;
-  border: 1px solid #E7E2F3 !important;
-  border-radius: 1.25rem;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-}
-.about-us-page .about-card-lavender:hover {
-  border-color: #7C3AED !important;
-  box-shadow: 0 12px 28px -4px rgba(75, 35, 123, 0.1) !important;
-  transform: translateY(-3px);
-}
-
-/* Buttons */
-.about-us-page .about-btn-wa {
-  background-color: #25D366 !important;
-  color: #ffffff !important;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  border-radius: 9999px;
-  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.3);
-  transition: all 0.3s ease;
-  text-decoration: none;
-}
-.about-us-page .about-btn-wa:hover {
-  background-color: #20bd5a !important;
-  box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4);
-  transform: translateY(-2px);
-}
-
-.about-us-page .about-btn-primary {
-  background-color: #4B237B !important;
-  color: #ffffff !important;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  border-radius: 9999px;
-  box-shadow: 0 6px 20px rgba(75, 35, 123, 0.25);
-  transition: all 0.3s ease;
-  text-decoration: none;
-}
-.about-us-page .about-btn-primary:hover {
-  background-color: #6D28D9 !important;
-  box-shadow: 0 10px 25px rgba(109, 40, 217, 0.35);
-  transform: translateY(-2px);
-}
-
-.about-us-page .about-btn-call {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
-  color: #ffffff !important;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  border-radius: 9999px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
-  text-decoration: none;
-}
-.about-us-page .about-btn-call:hover {
-  background-color: #ffffff !important;
-  color: #4B237B !important;
-  border-color: #ffffff !important;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px -4px rgba(255, 255, 255, 0.35), 0 6px 18px rgba(0, 0, 0, 0.2) !important;
-}
-
-/* Section 4 Standout Card 2 */
-.about-us-page .about-card-purple-gradient {
-  background: linear-gradient(135deg, #4B237B 0%, #6D28D9 100%) !important;
-  color: #ffffff !important;
-  border-radius: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 16px 36px -6px rgba(75, 35, 123, 0.35) !important;
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-}
-.about-us-page .about-card-purple-gradient:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 22px 48px -6px rgba(75, 35, 123, 0.45) !important;
-}
-
-/* Section 12 CTA Banner */
-.about-us-page .about-cta-banner {
-  background: linear-gradient(135deg, #1C0A35 0%, #36125E 50%, #4B237B 100%) !important;
-  color: #ffffff !important;
-  border-radius: 2rem;
-  padding: clamp(2.5rem, 5vw, 4.25rem) clamp(1.5rem, 4vw, 3.5rem);
-  box-shadow: 0 25px 60px -15px rgba(28, 10, 53, 0.45) !important;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Color Helpers */
-.about-us-page .text-brand-purple {
-  color: #4B237B !important;
-}
-.about-us-page .text-soft-lavender {
-  color: #C4B5FD !important;
-}
-.about-us-page .text-bright-purple {
-  color: #7C3AED !important;
-}
-.about-us-page .bg-brand-purple {
-  background-color: #4B237B !important;
-}
-.about-us-page .badge-brand-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  border-radius: 9999px;
-  background: rgba(124, 58, 237, 0.12);
-  color: #4B237B;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
-}
-
-/* ==========================================================================
    Emirate Location Pages (Dubai, Abu Dhabi, Sharjah, Ajman, RAK, Fujairah, UAQ)
    Distinct high-contrast breadcrumb text and styled pill eyebrow
    ========================================================================== */
@@ -8442,387 +7644,6 @@
   text-transform: uppercase !important;
   box-shadow: none !important;
   text-shadow: none !important;
-}
-
-/* ==========================================================================
-   About Us Page Hero - Purple Highway Van and Tire Showcase Banner
-   ========================================================================== */
-.page-about-us .mtf-hero {
-  position: relative !important;
-  background-color: #300259 !important;
-  background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), var(--tv-hero-custom-bg, url('/static/assets/about/about-hero-highway-van.webp')) !important;
-  background-position: 85% center !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  color: #ffffff !important;
-  padding-top: 24px !important;
-  padding-bottom: 74px !important;
-  overflow: hidden !important;
-  min-height: 560px !important;
-}
-
-@media (max-width: 991px) {
-  .page-about-us .mtf-hero {
-    background-image: linear-gradient(to bottom, #2C0054 0%, rgba(66, 1, 125, 0.92) 50%, rgba(66, 1, 125, 0.85) 100%), var(--tv-hero-custom-bg, url('/static/assets/about/about-hero-highway-van.webp')) !important;
-    background-position: center right !important;
-    min-height: auto !important;
-  }
-}
-
-.page-about-us .mtf-carry-visual-card {
-  background: linear-gradient(145deg, #1E0836 0%, #3B0764 50%, #581C87 100%) !important;
-  border-radius: 20px !important;
-  padding: 36px 32px !important;
-  color: #ffffff !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  box-shadow: 0 10px 30px rgba(49, 10, 80, 0.25) !important;
-  border: 1px solid rgba(216, 180, 254, 0.25) !important;
-}
-
-.page-about-us .mtf-carry-visual-badge {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  background: rgba(255, 255, 255, 0.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  padding: 4px 12px !important;
-  border-radius: 9999px !important;
-  font-size: 0.72rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  margin-bottom: 20px !important;
-  align-self: flex-start !important;
-  color: #ffffff !important;
-}
-
-.page-about-us .mtf-carry-visual-title {
-  font-size: 1.5rem !important;
-  font-weight: 800 !important;
-  color: #ffffff !important;
-  margin-bottom: 12px !important;
-  line-height: 1.3 !important;
-}
-
-.page-about-us .mtf-carry-visual-desc {
-  color: rgba(255, 255, 255, 0.85) !important;
-  font-size: 0.95rem !important;
-  line-height: 1.6 !important;
-  margin-bottom: 28px !important;
-}
-
-.page-about-us .mtf-carry-visual-stats {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 16px !important;
-}
-
-.page-about-us .mtf-carry-stat-box {
-  background: rgba(255, 255, 255, 0.1) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  border-radius: 12px !important;
-  padding: 16px !important;
-  text-align: center !important;
-}
-
-.page-about-us .mtf-carry-stat-number {
-  display: block !important;
-  font-size: 1.8rem !important;
-  font-weight: 800 !important;
-  color: #F3E8FF !important;
-  line-height: 1.2 !important;
-}
-
-.page-about-us .mtf-carry-stat-label {
-  display: block !important;
-  font-size: 0.78rem !important;
-  font-weight: 600 !important;
-  color: rgba(255, 255, 255, 0.8) !important;
-  margin-top: 4px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-}
-
-/* ==========================================================================
-   About Us Page — Structured Sections & FAQ Component
-   ========================================================================== */
-
-/* Section headers & backgrounds */
-.page-about-us .about-section-head {
-  text-align: center;
-  margin-bottom: 48px;
-}
-
-.page-about-us .about-sub-max {
-  margin: 0 auto;
-  max-width: 680px;
-}
-
-.page-about-us .about-section-bg {
-  background: #F8FAFC;
-}
-
-/* Emirates Coverage Grid */
-.page-about-us .about-emirates-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-}
-
-.page-about-us .about-emirate-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px;
-  background: #ffffff;
-  border: 1px solid #E2E8F0;
-  border-radius: 16px;
-  text-decoration: none;
-  color: #0F172A;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-}
-
-.page-about-us .about-emirate-card:hover {
-  border-color: #7C3AED;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.12);
-}
-
-.page-about-us .about-emirate-name {
-  display: block;
-  font-size: 1.1rem;
-  color: #1E293B;
-  font-weight: 700;
-}
-
-.page-about-us .about-emirate-desc {
-  font-size: 0.85rem;
-  color: #64748B;
-  margin-top: 2px;
-  display: block;
-}
-
-.page-about-us .about-emirate-arrow {
-  color: #7C3AED;
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.page-about-us .about-emirate-card:hover .about-emirate-arrow {
-  transform: translateX(3px);
-}
-
-/* FAQ & Help Box Layout (Matching Screenshot) */
-.page-about-us .about-faq-section {
-  background: #F8FAFC;
-  padding: 80px 0;
-}
-
-.page-about-us .about-faq-badge-pill {
-  display: inline-block;
-  background: #F3E8FF;
-  color: #7C3AED;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 6px 16px;
-  border-radius: 9999px;
-  margin-bottom: 14px;
-  border: 1px solid #E9D5FF;
-}
-
-.page-about-us .about-faq-grid {
-  display: grid;
-  grid-template-columns: 1fr 390px;
-  gap: 36px;
-  align-items: start;
-  max-width: 1180px;
-  margin: 0 auto;
-}
-
-/* FAQ Accordion List (Left Column) */
-.page-about-us .about-faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.page-about-us .about-faq-item {
-  background: #ffffff;
-  border: 1px solid #E2E8F0;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-  transition: all 0.25s ease;
-}
-
-.page-about-us .about-faq-item:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-.page-about-us .about-faq-item.active {
-  border-color: #7C3AED;
-  box-shadow: 0 8px 24px -4px rgba(124, 58, 237, 0.12);
-  background: #FDFAFF;
-}
-
-.page-about-us .about-faq-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 20px 24px;
-  background: transparent;
-  border: none;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #0F172A;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.page-about-us .about-faq-item.active .about-faq-btn {
-  color: #7C3AED;
-}
-
-.page-about-us .about-faq-chevron {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #F3E8FF;
-  color: #7C3AED;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
-}
-
-.page-about-us .about-faq-item.active .about-faq-chevron {
-  transform: rotate(180deg);
-  background: #7C3AED;
-  color: #ffffff;
-}
-
-.page-about-us .about-faq-content {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.35s cubic-bezier(0, 1, 0, 1);
-}
-
-.page-about-us .about-faq-body {
-  padding: 0 24px 22px 24px;
-  font-size: 0.96rem;
-  line-height: 1.68;
-  color: #475569;
-}
-
-/* Still Have Questions Help Card (Right Column) */
-.page-about-us .about-faq-help-box {
-  position: sticky;
-  top: 96px;
-  background: linear-gradient(135deg, #1C0832 0%, #2A0B4A 50%, #3B1066 100%);
-  border-radius: 20px;
-  padding: 38px 28px;
-  color: #ffffff;
-  box-shadow: 0 16px 36px -6px rgba(28, 8, 50, 0.35);
-  text-align: center;
-}
-
-.page-about-us .about-faq-help-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: #CB93FD;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 16px auto;
-}
-
-.page-about-us .about-faq-help-title {
-  color: #ffffff;
-  font-size: 1.35rem;
-  font-weight: 800;
-  margin-bottom: 8px;
-  letter-spacing: -0.01em;
-}
-
-.page-about-us .about-faq-help-desc {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.92rem;
-  line-height: 1.55;
-  margin-bottom: 24px;
-}
-
-.page-about-us .about-faq-wa-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 13px 20px;
-  border-radius: 12px;
-  background: #22C55E;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.95rem;
-  text-decoration: none;
-  margin-bottom: 12px;
-  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.page-about-us .about-faq-wa-btn:hover {
-  background: #16A34A;
-  transform: translateY(-2px);
-  color: #ffffff;
-}
-
-.page-about-us .about-faq-call-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.92rem;
-  text-decoration: none;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.page-about-us .about-faq-call-btn:hover {
-  background: #ffffff !important;
-  color: #4B237B !important;
-  border-color: #ffffff !important;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -4px rgba(255, 255, 255, 0.35) !important;
-}
-
-@media (max-width: 960px) {
-  .page-about-us .about-faq-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .page-about-us .about-faq-help-box {
-    position: static;
-    margin-top: 16px;
-  }
 }
 
 /* Card head: Icon / badge / number placed horizontally beside heading */
@@ -8858,9 +7679,7 @@
 #tv-page-content-root .tv-page-hero,
 #tv-page-content-root .tv-4x4-hero,
 #tv-page-content-root section[class*="hero"],
-.page-mobile-tyre-fitting .mtf-hero,
-.page-about-us .mtf-hero,
-.about-us-page .about-hero {
+.page-mobile-tyre-fitting .mtf-hero {
   background-color: #300259 !important;
 }
 

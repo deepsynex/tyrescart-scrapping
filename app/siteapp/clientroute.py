@@ -68,10 +68,10 @@ def _checkout_type():
 
 @site_bp.app_context_processor
 def _tw_client_asset_version():
-    """Cache-busting version for static/css/tw-client.css (templates/Client/layout.html): the file's
+    """Cache-busting version for static/css/tailwind.css (templates/Client/layout.html): the file's
     modification time, so browsers fetch the stylesheet again after every Tailwind rebuild."""
     try:
-        path = os.path.join(current_app.static_folder, 'css', 'tw-client.css')
+        path = os.path.join(current_app.static_folder, 'css', 'tailwind.css')
         return {'tw_client_v': int(os.path.getmtime(path))}
     except OSError:
         return {'tw_client_v': ''}
@@ -520,6 +520,7 @@ def _render_blog_detail(slug, locale):
         'content': _strip_inline_styles(blog.get_content(locale)),
         'short_description': blog.get_short_desc(locale),
         'category': cat_name,
+        'has_category': bool(blog.get_category_name(locale)),
         'cover_image_url': cover_image,
         'published_at': published_str,
         'reviewed_at': reviewed_str,
@@ -6546,3 +6547,13 @@ def page_detail(slug):
         conn.close()
 
     abort(404)
+
+
+@site_bp.route('/samplepage')
+def sample_page():
+    return render_template('Client/sample-page.html')
+
+
+@site_bp.route('/sample-shop-page')
+def sample_shop_page():
+    return render_template('Client/sample-shop-page.html')

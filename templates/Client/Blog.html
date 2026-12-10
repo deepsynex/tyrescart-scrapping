@@ -11,119 +11,124 @@
 {% block canonical_url %}{{ canonical_url or 'https://www.tyresvision.com/blog' }}{% endblock %}
 
 {% block content %}
-<div x-data="blogListing({ locale: '{{ locale or 'en' }}', category: '{{ selected_category or '' }}' })" x-init="init()">
+<div id="blog-listing-root" data-items-fmt="{{ _('Items {start} to {end} of {total} total') }}" x-data="blogListing({ locale: '{{ locale or 'en' }}', category: '{{ selected_category or '' }}' })" x-init="init()">
   <span id="top"></span>
 
-  <!-- ================= 1. BRAND HERO BANNER ================= -->
-  <section class="relative overflow-hidden bg-[#300259] bg-[linear-gradient(to_right,#2C0054_0%,#42017D_28%,rgba(66,1,125,0.92)_42%,rgba(66,1,125,0.25)_58%,transparent_72%),url('/static/assets/images/hero-gradient.webp?v=2')] bg-cover bg-center bg-no-repeat pb-[clamp(42px,5vw,64px)] pt-[clamp(48px,6vw,76px)] text-center text-white max-[480px]:pb-8 max-[480px]:pt-10">
-    <div class="wrap relative z-[2]">
-      <div>
-        <span class="eyebrow mb-2.5 text-[.82rem] font-extrabold">
-          {{ _('TyresVision Knowledge Base') }}
-        </span>
-
-        <h1 class="mx-auto mb-3.5 mt-0 !flex max-w-[28ch] !flex-col text-[clamp(2rem,4.2vw,3rem)] font-extrabold leading-[1.16] tracking-[-.025em] !text-white ![-webkit-text-fill-color:#fff] max-[480px]:mb-3 max-[480px]:text-[1.7rem] max-[480px]:leading-[1.2] [&_*]:!flex [&_*]:!flex-col [&_*]:!text-white [&_*]:![-webkit-text-fill-color:#fff]">
-          Our blog.<br><span class="not-italic">{{ _('Tyre Advice & Car Maintenance in UAE') }}</span>
+  <!-- ================= 1. PAGE BANNER ================= -->
+  <div class="page-banner relative text-white py-8 lg:py-12 overflow-hidden bg-cover bg-no-repeat bg-[position:center_left_62%] lg:bg-center"
+       style="background-image: url('/static/assets/images/blog-banner.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="container-theme relative">
+      <nav class="flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold text-white/80 mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-white transition-colors">{{ _('Home') }}</a>
+        <span class="text-white/50">/</span>
+        <span class="text-white">{{ _('Blog') }}</span>
+      </nav>
+      <div class="max-w-full xl:max-w-[55%] text-center lg:text-left">
+        <p class="mb-3 md:mb-4 text-[0.75rem] md:text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">{{ _('TyresVision Knowledge Base') }}</p>
+        <h1 class="mb-2 md:mb-5 !text-[1.75rem] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)]">
+          <span class="block capitalize">Our blog.</span><span class="block text-theme-secondary [-webkit-text-stroke:4px_#fff] [paint-order:stroke_fill] [text-shadow:none]">{{ _('Tyre Advice & Car Maintenance in UAE') }}</span>
         </h1>
-
-        <p class="mx-auto mb-7 mt-0 max-w-[620px] text-[1.05rem] leading-[1.6] text-white/[.86] max-[480px]:mb-[22px] max-[480px]:text-[.94rem]">
-          {{ _('Straight, practical answers on tyre selection, UAE specifications, summer heat care, and mobile fitting across Dubai, Abu Dhabi & Sharjah.') }}
-        </p>
       </div>
+      <p class="!mb-0 mx-auto lg:mx-0 max-w-[48rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+        {{ _('Straight, practical answers on tyre selection, UAE specifications, summer heat care, and mobile fitting across Dubai, Abu Dhabi & Sharjah.') }}
+      </p>
+    </div>
+  </div>
 
-      <!-- Glassmorphic Category Filter Pills (Alpine-controlled) -->
-      {% set filter_btn = "cursor-pointer rounded-[100px] border border-white/20 bg-white/[.12] px-[18px] py-2 font-[inherit] text-[.86rem] font-bold text-white no-underline backdrop-blur-[8px] [transition:all_.2s_ease] hover:-translate-y-px hover:border-white/40 hover:bg-white/[.22] max-[480px]:px-3.5 max-[480px]:py-[7px] max-[480px]:text-[.8rem] [&.active]:border-brand-400 [&.active]:bg-brand-400 [&.active]:font-extrabold [&.active]:text-brand-950 [&.active]:shadow-[0_4px_14px_rgba(165,75,246,0.35)]" %}
-      <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2.5 max-[480px]:gap-2" role="tablist" aria-label="Blog categories">
-        <button type="button" class="{{ filter_btn }}" :class="{ 'active': !currentCategory }" @click="setCategory('')">
+  <!-- ================= 1b. CATEGORY FILTER TABS (Alpine-controlled) ================= -->
+  <div class="bg-white py-5 md:py-10">
+    <div class="container-theme">
+      <div class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-2 overflow-x-auto sm:overflow-visible scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Blog categories">
+        <button type="button" class="tv-blog-cat-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" :aria-pressed="!currentCategory" @click="setCategory('')">
           {{ _('All Articles') }}
         </button>
         {% for cat in categories %}
-          <button type="button" class="{{ filter_btn }}" :class="{ 'active': currentCategory.toLowerCase() === '{{ cat }}'.toLowerCase() }" @click="setCategory('{{ cat }}')">
+          <button type="button" class="tv-blog-cat-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" :aria-pressed="currentCategory.toLowerCase() === '{{ cat }}'.toLowerCase()" @click="setCategory('{{ cat }}')">
             {{ cat }}
           </button>
         {% endfor %}
       </div>
-    </div>
-  </section>
 
-  <!-- ================= 2. BREADCRUMB & 4-COL BLOG GRID ================= -->
-  <section class="pb-[72px] pt-4">
-    <div class="wrap">
+        <div class="bg-white pt-4">
 
-      <!-- Breadcrumb -->
-      <nav class="mb-2.5 mt-[22px] flex flex-wrap items-center gap-2 text-[.84rem] font-semibold text-body" aria-label="Breadcrumb">
-        <a class="text-body no-underline [transition:color_.15s_ease] hover:text-brand-600" href="/">{{ _('Home') }}</a>
-        <span class="text-line rtl:inline-block rtl:-scale-x-100">/</span>
-        <span class="font-bold text-ink">{{ _('Blog') }}</span>
-      </nav>
-
-      <!-- Loading State Indicator -->
-      <div x-show="loading" class="center px-0 py-[60px]">
-        <span class="eyebrow">{{ _('Loading Articles') }}</span>
-        <p class="lead">{{ _('Fetching latest tyre guides from the API...') }}</p>
+      <!-- Loading State -->
+      <div x-show="loading && blogs.length === 0" class="rounded-xl border border-slate-200 bg-slate-50/70 p-6 text-center md:p-8">
+        <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary">{{ _('Loading Articles') }}</p>
+        <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] text-slate-600">{{ _('Fetching latest tyre guides from the API...') }}</p>
       </div>
 
-      <!-- Error State Container -->
-      <div x-show="error" class="center px-0 py-[60px]" x-cloak>
-        <span class="eyebrow">{{ _('Notice') }}</span>
-        <h3>{{ _('Unable to load blog articles') }}</h3>
-        <p class="lead mb-4">{{ _('Please check your connection or try again.') }}</p>
-        <button type="button" class="btn btn-wa" @click="loadBlogs(currentPage, currentCategory)">
+      <!-- Error State -->
+      <div x-show="error" x-cloak class="rounded-xl border border-slate-200 bg-slate-50/70 p-6 text-center md:p-8">
+        <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary">{{ _('Notice') }}</p>
+        <h3 class="!m-0 mt-1 text-[1.0625rem] font-bold text-brand-deep">{{ _('Unable to load blog articles') }}</h3>
+        <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] text-slate-600">{{ _('Please check your connection or try again.') }}</p>
+        <button type="button" class="mt-4 inline-flex h-9 items-center justify-center rounded-xl bg-theme-primary px-5 text-[0.8125rem] font-bold text-white shadow-lg shadow-theme-primary/30 transition-colors hover:bg-theme-secondary sm:h-12 sm:text-[0.9375rem]" @click="loadBlogs(currentPage, currentCategory)">
           {{ _('Retry') }}
         </button>
       </div>
 
       <!-- Empty State -->
-      <div x-show="!loading && !error && blogs.length === 0" class="center px-0 py-12" x-cloak>
-        <span class="eyebrow">{{ _('Notice') }}</span>
-        <p class="lead">{{ _('No articles found in this category.') }}</p>
+      <div x-show="!loading && !error && blogs.length === 0" x-cloak class="rounded-xl border border-slate-200 bg-slate-50/70 p-6 text-center md:p-8">
+        <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary">{{ _('Notice') }}</p>
+        <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] text-slate-600">{{ _('No articles found in this category.') }}</p>
       </div>
 
-      <!-- Dynamic 4-Column Card Grid (Alpine-powered) -->
-      <div x-show="!loading && !error && blogs.length > 0" class="mt-6 grid grid-cols-[repeat(4,1fr)] gap-[22px] max-[1139px]:grid-cols-[repeat(3,1fr)] max-[1139px]:gap-5 max-[859px]:grid-cols-[repeat(2,1fr)] max-[519px]:grid-cols-[1fr] max-[519px]:gap-[18px]" x-cloak>
-        <template x-for="blog in blogs" :key="blog.id || blog.slug">
-          <a class="group/pc flex h-full flex-col overflow-hidden rounded-[14px] border border-line bg-white text-inherit no-underline shadow-[0_2px_8px_rgba(14,17,8,.04),0_1px_2px_rgba(14,17,8,.02)] [transition:transform_.24s_cubic-bezier(0.16,1,0.3,1),box-shadow_.24s_ease,border-color_.2s_ease] hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(14,17,8,.08),0_4px_12px_rgba(14,17,8,.04)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ink" :href="blog.url || ('/blog/' + encodeURIComponent(blog.slug))" :aria-label="blog.title">
-            <div class="relative aspect-[16/9] overflow-hidden border-b border-line bg-soft">
-              <!-- Date Badge -->
-              <span class="absolute left-3 top-3 z-[2] rounded-[100px] bg-white/95 px-3 py-1 text-[.78rem] font-bold tracking-[-.01em] text-[#191F12] shadow-[0_2px_8px_rgba(0,0,0,.14)] backdrop-blur-[6px] rtl:left-auto rtl:right-3" x-text="blog.published_at || '24 Aug 2026'"></span>
-
-              <!-- Optional Feature Badge Pill -->
-              {% set badge_pill = 'absolute right-3 top-3 z-[2] rounded-[100px] px-2.5 py-1 text-[.72rem] font-extrabold uppercase tracking-[.04em] text-white shadow-[0_2px_8px_rgba(249,115,22,.35)] rtl:left-3 rtl:right-auto' %}
-              <template x-if="blog.badge || (blog.slug && blog.slug.includes('air'))">
-                <span class="{{ badge_pill }} bg-[linear-gradient(135deg,#F97316_0%,#EA580C_100%)]" x-text="blog.badge || 'AIR'"></span>
-              </template>
-              <template x-if="!blog.badge && !(blog.slug && blog.slug.includes('air')) && blog.category && (blog.category.toLowerCase().includes('buying') || blog.category.includes('شراء'))">
-                <span class="{{ badge_pill }} bg-[linear-gradient(135deg,#4B237B_0%,#3a1960_100%)]" x-text="blog.badge_label || 'GUIDE'"></span>
-              </template>
-
-              <!-- Cover Image -->
-              <img class="block h-full w-full object-fill object-center [transition:transform_.35s_cubic-bezier(0.16,1,0.3,1)] group-hover/pc:scale-105" :src="blog.cover_image_url || blog.image || '/static/assets/images/online-tyres-shop-dubai.webp'" :alt="blog.title" loading="lazy">
+      <!-- Card Grid (Alpine-powered) -->
+      <ul x-ref="grid" x-show="!error && blogs.length > 0" x-cloak :class="loading ? 'pointer-events-none opacity-40' : 'opacity-100'" class="m-0 grid grid-cols-1 gap-3 !p-0 list-none transition-opacity duration-300 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        <template x-for="(blog, index) in blogs" :key="renderKey + '-' + (blog.id || blog.slug)">
+          <li class="flex transition duration-500 ease-out" x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 40 + index * 70)"
+              :class="shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'">
+            <div class="relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg">
+              <div class="relative w-full overflow-hidden bg-[#eef3fb]">
+                <img :src="blog.cover_image_url || blog.image || '/static/assets/images/online-tyres-shop-dubai.webp'" :alt="blog.title" loading="lazy" class="block h-auto w-full">
+                <span class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-brand-deep/60 to-transparent" aria-hidden="true"></span>
+                <template x-if="blog.badge || (blog.slug && blog.slug.includes('air'))">
+                  <span class="absolute left-3 top-3 z-10 rounded-full bg-blue-600 px-2.5 py-1 text-[0.625rem] font-bold uppercase leading-none tracking-wider text-white shadow-sm" x-text="blog.badge || 'AIR'"></span>
+                </template>
+                <template x-if="!blog.badge && !(blog.slug && blog.slug.includes('air')) && blog.category && (blog.category.toLowerCase().includes('buying') || blog.category.includes('شراء'))">
+                  <span class="absolute left-3 top-3 z-10 rounded-full bg-emerald-600 px-2.5 py-1 text-[0.625rem] font-bold uppercase leading-none tracking-wider text-white shadow-sm" x-text="blog.badge_label || 'GUIDE'"></span>
+                </template>
+                <span class="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+                  <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  <span x-text="blog.published_at || '24 Aug 2026'"></span>
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col p-4">
+                <h3 class="!m-0 text-[1.0625rem] font-bold leading-tight"><a class="text-brand-deep transition-colors hover:text-theme-secondary" :href="blog.url || ('/blog/' + encodeURIComponent(blog.slug))"><span class="line-clamp-3 md:line-clamp-2" x-text="blog.title"></span></a></h3>
+                <span class="mt-2 block h-0.5 w-[70px] rounded-full bg-theme-secondary" aria-hidden="true"></span>
+                <p class="!mb-0 mt-2 line-clamp-3 flex-1 text-[0.875rem] md:text-[0.938rem] leading-snug text-slate-600" x-text="blog.short_description || blog.excerpt || ''"></p>
+                <div class="mt-4 border-t border-slate-300 pt-3">
+                <a class="group/read inline-flex items-center gap-1.5 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary transition-colors hover:text-theme-secondary" :href="blog.url || ('/blog/' + encodeURIComponent(blog.slug))">
+                  {{ _('Read article') }}
+                  <svg class="h-4 w-4 transition-transform group-hover/read:translate-x-1 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                </div>
+              </div>
             </div>
-
-            <div class="flex flex-1 flex-col px-[18px] py-5">
-              <h3 class="m-0 overflow-hidden text-[1.02rem] font-extrabold uppercase leading-[1.35] tracking-[-.015em] text-ink [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [display:-webkit-box] [transition:color_.15s_ease] group-hover/pc:text-brand-600" x-text="blog.title"></h3>
-              <div class="mb-3 mt-2.5 h-[2.5px] w-8 shrink-0 rounded-[2px] bg-brand-500" aria-hidden="true"></div>
-              <p class="m-0 flex-1 overflow-hidden text-[.88rem] leading-[1.55] text-body [-webkit-box-orient:vertical] [-webkit-line-clamp:3] [display:-webkit-box]" x-text="blog.short_description || blog.excerpt || ''"></p>
-            </div>
-          </a>
+          </li>
         </template>
-      </div>
+      </ul>
 
-      <!-- Pagination Bar (Alpine-powered) -->
-      {% set page_link = 'inline-flex h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-[100px] border-[1.5px] border-line bg-white px-3 font-bold text-ink no-underline [transition:all_.15s_ease] hover:-translate-y-px hover:border-ink [&.active]:border-brand-500 [&.active]:bg-brand-500 [&.active]:font-extrabold' %}
-      <div x-show="pagination && pagination.num_pages > 1" class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6" x-cloak>
-        <div class="text-[.88rem] font-semibold text-body" x-text="paginationInfoText"></div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" class="{{ page_link }} text-[1.1rem]" x-show="pagination && pagination.has_prev" @click="goToPage(pagination.prev_num)" aria-label="Previous">&lsaquo;</button>
+      <!-- Pagination (Alpine-powered) -->
+      <div x-show="pagination && pagination.num_pages > 1" x-cloak class="mt-5 flex flex-col items-center justify-between gap-3 md:mt-6 md:flex-row">
+        <p class="!m-0 text-[0.875rem] md:text-[0.938rem] text-slate-500" x-text="paginationInfoText"></p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" class="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-theme-primary sm:h-9 sm:text-[0.8125rem] aria-pressed:border-theme-primary aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:shadow-md" x-show="pagination && pagination.has_prev" @click="goToPage(pagination.prev_num)" aria-label="Previous">&lsaquo;</button>
           <template x-for="pNum in (pagination ? pagination.num_pages : 0)" :key="pNum">
-            <button type="button" class="{{ page_link }} text-[.86rem]" :class="{ 'active': pNum === currentPage }" @click="goToPage(pNum)" x-text="pNum"></button>
+            <button type="button" class="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-theme-primary sm:h-9 sm:text-[0.8125rem] aria-pressed:border-theme-primary aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:shadow-md" :aria-pressed="pNum === currentPage" @click="goToPage(pNum)" x-text="pNum"></button>
           </template>
-          <button type="button" class="{{ page_link }} text-[1.1rem]" x-show="pagination && pagination.has_next" @click="goToPage(pagination.next_num)" aria-label="Next">&rsaquo;</button>
+          <button type="button" class="inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-theme-primary sm:h-9 sm:text-[0.8125rem] aria-pressed:border-theme-primary aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:shadow-md" x-show="pagination && pagination.has_next" @click="goToPage(pagination.next_num)" aria-label="Next">&rsaquo;</button>
         </div>
       </div>
 
+  </div>
+
     </div>
-  </section>
+  </div>
+
+  <!-- ================= 2. BLOG GRID ================= -->
+
 </div>
 
 <!-- ================= ALPINE.JS BLOG LISTING COMPONENT SCRIPT ================= -->
@@ -136,12 +141,13 @@ document.addEventListener('alpine:init', () => {
     loading: true,
     error: false,
     blogs: [],
+    renderKey: 0,
     pagination: null,
 
     get paginationInfoText() {
       if (!this.pagination) return '';
       const p = this.pagination;
-      const fmt = {{ _('Items {start} to {end} of {total} total') | tojson }};
+      const fmt = document.getElementById('blog-listing-root').dataset.itemsFmt || 'Items {start} to {end} of {total} total';
       return fmt.replace('{start}', p.start).replace('{end}', p.end).replace('{total}', p.total);
     },
 
@@ -191,6 +197,10 @@ document.addEventListener('alpine:init', () => {
     async loadBlogs(page = 1, category = this.currentCategory, updateHistory = true) {
       this.loading = true;
       this.error = false;
+      // Remember the current grid height so we can animate to the new one.
+      const grid = this.$refs.grid;
+      const startH = grid ? grid.offsetHeight : 0;
+      if (startH) grid.style.height = startH + 'px';
 
       try {
         const url = new URL('/api/blogs', window.location.origin);
@@ -208,6 +218,7 @@ document.addEventListener('alpine:init', () => {
         const data = await res.json();
 
         if (data.success && Array.isArray(data.blogs)) {
+          this.renderKey++;
           this.blogs = data.blogs;
           this.pagination = data.pagination || null;
         } else {
@@ -219,7 +230,29 @@ document.addEventListener('alpine:init', () => {
         this.error = true;
       } finally {
         this.loading = false;
+        await this.$nextTick();
+        this.animateGridHeight(startH);
       }
+    },
+
+    // Smoothly animate the grid from its old height to the height of the new cards
+    // (no blank gap, no sudden page jump on mobile).
+    animateGridHeight(startH) {
+      const g = this.$refs.grid;
+      if (!g) return;
+      if (!startH) { g.style.height = ''; return; }
+      g.style.transition = 'none';
+      g.style.height = 'auto';
+      const endH = g.offsetHeight;
+      g.style.height = startH + 'px';
+      void g.offsetHeight;
+      g.style.transition = 'height 400ms ease';
+      g.style.height = endH + 'px';
+      clearTimeout(this._heightTimer);
+      this._heightTimer = setTimeout(() => {
+        g.style.height = '';
+        g.style.transition = '';
+      }, 450);
     }
   }));
 });

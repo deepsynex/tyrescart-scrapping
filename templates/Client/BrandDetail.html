@@ -7,165 +7,136 @@
 {% block canonical_url %}{{ canonical_url }}{% endblock %}
 
 {% block content %}
-<main class="min-h-screen bg-slate-50 text-slate-900 pb-20">
+<main class="min-h-screen bg-white">
 
-  {# ── 1. HERO: Brand logo, name, description, stats ── #}
-  <section class="relative bg-[#1c0b30] text-white pt-12 pb-16 sm:pb-20 overflow-hidden">
-    <div class="absolute -right-24 -top-24 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -left-24 bottom-0 w-80 h-80 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
-
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <nav class="flex items-center gap-2 text-xs font-semibold text-purple-200/80 mb-8 flex-wrap" aria-label="Breadcrumb">
+  {# ── 1. PAGE BANNER: brand logo, name, description ── #}
+  <div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+       style="background-image: url('/static/assets/images/brandpage-bg.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-white/80 lg:justify-start" aria-label="Breadcrumb">
         {% for crumb in breadcrumbs %}
         {% if not loop.last %}
-        <a href="{{ crumb.url }}" class="hover:text-white transition-colors">{{ crumb.label }}</a>
-        <span class="text-purple-300/50">/</span>
+        <a href="{{ crumb.url }}" class="transition-colors hover:text-white">{{ crumb.label }}</a>
+        <span class="text-white/50">/</span>
         {% else %}
         <span class="text-white">{{ crumb.label }}</span>
         {% endif %}
         {% endfor %}
       </nav>
 
-      <div class="flex flex-col sm:flex-row sm:items-center gap-6 mb-8">
-        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white flex items-center justify-center p-4 shadow-lg shrink-0">
-          {% if brand.logo %}
-          <img src="{{ brand.logo }}" alt="{{ brand.name }}" class="max-w-full max-h-full object-contain">
-          {% else %}
-          <span class="text-3xl font-black text-[#4B237B]">{{ brand.name[:2]|upper }}</span>
-          {% endif %}
-        </div>
-        <div>
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white/10 text-purple-200 border border-white/15 mb-2">
-            Authorised UAE Retailer
-          </span>
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
-            {{ brand.name }} tyres.<br><span>Genuine stock & fitted across the UAE.</span>
+      <div class="flex flex-col items-center gap-4 text-center lg:flex-row lg:items-start lg:gap-6 lg:text-left">
+        <div class="min-w-0 max-w-full xl:max-w-[60%]">
+          <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[0.8125rem]">Authorised UAE Retailer</p>
+          <h1 class="mb-2 !text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+            <span class="block capitalize">{{ brand.name }} tyres.</span><span class="block text-theme-secondary [-webkit-text-stroke:2px_#ffffffe8] [paint-order:stroke_fill] [text-shadow:none]">Genuine stock &amp; fitted across the UAE.</span>
           </h1>
+          <p class="!mb-0 max-w-[48rem] text-[0.8125rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[1.0625rem]">{{ brand.description }}</p>
         </div>
       </div>
-
-      <p class="text-base sm:text-lg text-purple-100 font-normal leading-relaxed mb-8 max-w-3xl">
-        {{ brand.description }}
-      </p>
     </div>
-  </section>
+  </div>
 
   {# ── 2. PRODUCT GRID ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 mb-16">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <div>
-        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          {{ brand.name }} Tyres In Stock
-        </h2>
-        <p class="text-sm text-slate-500 mt-1">
-          Genuine tyres with  doorstep or workshop fitting across the UAE.
-        </p>
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 flex min-w-0 flex-col justify-between gap-2 lg:flex-row lg:items-end md:mb-5">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="flex h-14 w-28 shrink-0 items-center justify-center rounded-lg bg-white p-2 shadow-sm ring-1 ring-slate-200 md:h-16 md:w-36">
+            {% if brand.logo %}
+            <img src="{{ brand.logo }}" alt="{{ brand.name }}" class="max-h-full max-w-full object-contain">
+            {% else %}
+            <span class="text-lg font-black text-theme-primary">{{ brand.name[:2]|upper }}</span>
+            {% endif %}
+          </span>
+          <div class="min-w-0">
+          <h2 class="!m-0 font-bold leading-tight tracking-[-0.01em] text-brand-deep !text-[1rem] md:!text-[1.8rem] lg:!text-[1.875rem]">{{ brand.name }} Tyres In Stock</h2>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Genuine tyres with doorstep or workshop fitting across the UAE.</p>
+          </div>
+        </div>
+        {% if tyre_count > products|length %}
+        <a href="/tyres?brand={{ brand.name|urlencode }}" class="group inline-flex items-center gap-1.5 whitespace-nowrap text-[0.875rem] font-semibold text-theme-primary transition-colors hover:text-theme-secondary md:text-[0.938rem]">View All {{ tyre_count }} {{ brand.name }} Tyres <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+        {% endif %}
       </div>
-      {% if tyre_count > products|length %}
-      <a href="/tyres?brand={{ brand.name|urlencode }}" class="text-xs font-bold text-[#7C3AED] hover:underline whitespace-nowrap">
-        View All {{ tyre_count }} {{ brand.name }} Tyres &rarr;
-      </a>
+
+      {% if products %}
+      <ul class="m-0 grid grid-cols-2 gap-2 !p-0 list-none md:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6 min-[1500px]:grid-cols-8">
+        {% for p in products %}
+        {% set pattern_label = p.pattern_name or p.display_name %}
+        <li class="flex">
+          <div class="flex w-full flex-col items-center rounded-lg border border-slate-200 bg-white p-2 text-center shadow-sm transition-shadow hover:shadow-md">
+            {% set b_logo = p.brand_logo or brand.logo %}
+            {% if b_logo %}
+            <span class="flex w-full items-center justify-center">
+              <img src="{{ b_logo }}" alt="{{ brand.name }}" class="max-w-[6.5rem] md:max-w-[7.5rem] max-h-4 sm:max-h-5 inline-block" loading="lazy" onerror="this.parentElement.style.display='none';">
+            </span>
+            {% endif %}
+            <span class="mt-1 flex h-20 w-full items-center justify-center">
+              <img src="{{ p.image_path or '/static/assets/images/no-image-available.svg' }}" alt="{{ pattern_label }}" loading="lazy" class="mx-auto h-full w-auto object-contain" onerror="this.src='/static/assets/images/no-image-available.svg'; this.onerror=null;">
+            </span>
+            <h3 class="!mb-0 mt-1.5 line-clamp-1 w-full text-[0.8125rem] font-medium text-black md:text-[0.875rem]">{{ pattern_label }}</h3>
+            <p class="!m-0 mt-0.5 text-[0.75rem] text-slate-500 md:text-[0.8125rem]"><strong class="text-[0.875rem] font-bold text-black md:text-[0.938rem]">{{ p.variant_count }}</strong> Variant{{ 's' if p.variant_count != 1 else '' }} <strong class="ms-1 text-[0.875rem] font-bold text-black md:text-[0.938rem]">{{ p.size_count }}</strong> Size{{ 's' if p.size_count != 1 else '' }}</p>
+            <a href="/tyres?brand={{ brand.name|urlencode }}&pattern={{ pattern_label|urlencode }}" class="group mt-1 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-theme-primary text-[0.8125rem] font-semibold text-white transition-colors hover:bg-theme-secondary">More Details <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center md:p-12">
+        <h3 class="!m-0 text-[1.0625rem] font-bold text-brand-deep">No {{ brand.name }} tyres in stock right now</h3>
+        <p class="!m-0 mx-auto mt-1 max-w-md text-[0.875rem] text-slate-600 md:text-[0.938rem]">Check back soon, or contact us on WhatsApp and we'll source the size you need.</p>
+      </div>
       {% endif %}
     </div>
-
-    {% if products %}
-    <div class="grid grid-cols-6 gap-4 max-[1280px]:grid-cols-4 max-[900px]:grid-cols-3 max-[900px]:gap-3 max-[640px]:grid-cols-2 max-[640px]:gap-2.5">
-      {% for p in products %}
-      {% set pattern_label = p.pattern_name or p.display_name %}
-      <a href="/tyres?brand={{ brand.name|urlencode }}&pattern={{ pattern_label|urlencode }}" class="flex flex-col bg-white border border-[#ECE9F4] rounded-2xl pt-3.5 px-3.5 pb-4 text-center transition-[box-shadow,border-color,transform] duration-200 ease-[ease] hover:border-[#D9CCF5] hover:shadow-[0_10px_28px_rgba(76,29,149,0.1)] hover:-translate-y-0.5" title="{{ pattern_label }}">
-
-        {% set b_logo = p.brand_logo or brand.logo %}
-        {% if b_logo %}
-        <div class="flex items-center justify-center h-6 mt-0 mx-auto mb-1.5 max-w-full">
-          <img src="{{ b_logo }}" alt="{{ brand.name }}" class="block w-auto h-auto max-h-[22px] max-w-[90px] object-contain" loading="lazy" onerror="this.style.display='none'; this.parentElement.style.display='none';">
-        </div>
-        {% endif %}
-
-        <div class="flex items-center justify-center h-[108px] mt-0.5 mx-0 mb-2.5">
-          <img class="max-w-full max-h-full object-contain" src="{{ p.image_path or '/static/assets/images/no-image-available.svg' }}"
-               alt="{{ pattern_label }}"
-               loading="lazy"
-               onerror="this.src='/static/assets/images/no-image-available.svg'; this.onerror=null;">
-        </div>
-
-        <h3 class="text-[14px] font-extrabold text-[#171023] leading-[1.3] mt-0 mx-0 mb-1.5 min-h-[2.6em] line-clamp-2 hover:text-[#6D28D9]">{{ pattern_label }}</h3>
-
-        <p class="text-[12px] font-semibold text-[#6B7280] mt-0 mx-0 mb-3.5">
-          <strong class="text-[#171023] font-bold">{{ p.variant_count }}</strong> Variant{{ 's' if p.variant_count != 1 else '' }} &bull;
-          <strong class="text-[#171023] font-bold">{{ p.size_count }}</strong> Size{{ 's' if p.size_count != 1 else '' }}
-        </p>
-
-        <span class="group/more mt-auto inline-flex items-center justify-center gap-1.5 bg-[#15111F] text-white text-[12.5px] font-bold py-2.5 px-4 rounded-full no-underline transition-[background,transform] duration-200 ease-[ease] hover:bg-[#6D28D9] hover:-translate-y-px">
-          More Details
-          <svg class="shrink-0 transition-transform duration-200 ease-[ease] group-hover/more:translate-x-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </span>
-      </a>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="bg-white rounded-3xl border border-dashed border-slate-200 p-12 text-center">
-      <h3 class="text-lg font-black text-slate-900 mb-2">No {{ brand.name }} tyres in stock right now</h3>
-      <p class="text-sm text-slate-500 max-w-md mx-auto">Check back soon, or contact us on WhatsApp and we'll source the size you need.</p>
-    </div>
-    {% endif %}
-  </section>
+  </div>
 
   {# ── 3. WHY BUY THIS BRAND FROM TYRESVISION ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-    <div class="text-center max-w-2xl mx-auto mb-10">
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-        Why Buy {{ brand.name }} from TyresVision
-      </h2>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-[14px] min-[560px]:gap-[18px]">
-      {% for f in features %}
-      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-lg hover:border-purple-200 transition-all">
-        <div class="flex items-center gap-3 mb-3">
-          <div class="w-11 h-11 rounded-xl bg-purple-50 text-[#7C3AED] flex items-center justify-center flex-shrink-0">
-            {% if f.icon == 'shield' %}
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15l-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
-            {% elif f.icon == 'truck' %}
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 8h-3V4H3a2 2 0 00-2 2v11h2a3 3 0 006 0h6a3 3 0 006 0h2v-5l-3-4zM6 18.5A1.5 1.5 0 116 15.5a1.5 1.5 0 010 3zm12 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM17 12V9.5h2.5L21.46 12H17z"/></svg>
-            {% else %}
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
-            {% endif %}
-          </div>
-          <h3 class="text-base font-black text-slate-900">{{ f.title }}</h3>
-        </div>
-        <p class="text-sm text-slate-600 leading-relaxed">{{ f.text }}</p>
+  <div class="bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <div class="mb-4 min-w-0 md:mb-5">
+        <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Why Buy {{ brand.name }} from TyresVision</h2>
       </div>
-      {% endfor %}
+      <ul class="m-0 grid grid-cols-1 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat !p-0 list-none md:grid-cols-3" style="background-image:url('/static/assets/images/everything-bg.jpg')">
+        {% for f in features %}
+        <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 last:border-b-0 md:border-b-0 {% if not loop.first %}md:before:absolute md:before:start-0 md:before:top-1/4 md:before:h-1/2 md:before:w-px md:before:bg-slate-300{% endif %}">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              {% if f.icon == 'shield' %}<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>{% elif f.icon == 'truck' %}<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>{% else %}<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>{% endif %}
+            </svg>
+          </span>
+          <h3 class="!m-0 mt-3 text-[1rem] font-semibold leading-tight text-brand-deep">{{ f.title }}</h3>
+          <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">{{ f.text }}</p>
+        </li>
+        {% endfor %}
+      </ul>
     </div>
-  </section>
+  </div>
 
   {# ── 4. CTA BANNER ── #}
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="rounded-3xl p-8 sm:p-10 text-center relative overflow-hidden bg-[linear-gradient(135deg,#2b1247_0%,#4B237B_50%,#9f7dde_100%)]">
-      <div class="relative z-10 max-w-3xl mx-auto">
-        <h2 class="text-2xl sm:text-3xl font-black text-white mb-3">
-          Not Sure Which {{ brand.name }} Tyre Fits Your Car?
-        </h2>
-        <p class="text-sm text-purple-100 mb-6 leading-relaxed">
-          Send us your tyre size or vehicle details on WhatsApp and we'll confirm the right {{ brand.name }} fit and price in minutes.
-        </p>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20know%20more%20about%20{{ brand.name|urlencode }}%20tyres"
-             target="_blank" rel="noopener noreferrer"
-             class="px-6 py-3.5 rounded-xl font-black text-sm bg-white text-slate-900 hover:bg-purple-50 transition shadow-lg inline-flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-            <span>Chat on WhatsApp</span>
-          </a>
-          <a href="{{ compyinfo.phone_url }}" class="px-6 py-3.5 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/20 border border-white/20 text-white transition inline-flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-            <span>Call {{ compyinfo.phone_number }}</span>
-          </a>
+  <div class="bg-white py-5 md:py-10">
+    <div class="container-theme">
+      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp')">
+        <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]" aria-hidden="true"></div>
+        <div class="relative z-[1] flex items-center gap-3 p-5 text-white md:gap-4 md:p-7 lg:max-w-[60%] lg:py-6 lg:ps-9 lg:pe-12">
+          <div class="min-w-0">
+            <h2 class="!m-0 !text-[1.325rem] font-bold leading-tight text-white md:!text-[1.25rem]">Not Sure Which {{ brand.name }} Tyre Fits Your Car?</h2>
+            <p class="!m-0 pt-1.5 text-[0.875rem] leading-snug text-white/85 md:text-[0.938rem]">Send us your tyre size or vehicle details on WhatsApp and we'll confirm the right {{ brand.name }} fit and price in minutes.</p>
+            <div class="mt-3 flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-3">
+              <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20know%20more%20about%20{{ brand.name|urlencode }}%20tyres" target="_blank" rel="noopener noreferrer" class="group inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-theme-secondary px-3 text-[0.8125rem] font-bold text-white shadow-lg shadow-black/20 transition-colors hover:bg-black sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+                <span>Chat on WhatsApp</span>
+                <svg class="hidden h-4 w-4 transition-transform sm:block group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="{{ compyinfo.phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span>Call {{ compyinfo.phone_number }}</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
 
 </main>
 {% endblock %}

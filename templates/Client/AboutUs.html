@@ -1,589 +1,416 @@
 {% extends 'Client/layout.html' %}
-
 {% block title %}About Us | TyresVision UAE{% endblock %}
-
 {% block meta_description %}Learn about TyresVision UAE: genuine tyre brands, upfront pricing, certified technicians, and professional mobile doorstep fitting across Dubai, Abu Dhabi and all Emirates.{% endblock %}
-
 {% block canonical_url %}https://www.tyresvision.com/about-us{% endblock %}
-
 {# og:*/twitter:* now come from page_og_tags/page_twitter_tags, built centrally
    in app/services/seo_builder.py and passed in by the about_us() route. #}
-
-{% block extra_head %}
-<!-- Stylesheet for the dynamic CMS pages (this page's CSS lives under .page-mobile-tyre-fitting / .page-about-us) -->
-<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}?v={{ range(10000, 99999) | random }}">
-
-<!-- Structured data (BreadcrumbList + AboutPage + FAQPage) is now built
-     centrally in app/services/seo_builder.py and printed once by
-     templates/Client/layout.html via page_schema_json, so it isn't
-     duplicated here. -->
-
-<!-- Google Fonts: Script Font for Callouts + Plus Jakarta Sans -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- GSAP & ScrollTrigger for scroll-based motion -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-{% endblock %}
-
 {% block content %}
-{#- Shared class strings (were the .page-mobile-tyre-fitting / .page-about-us rules in static/css/page.css).
-    .page-about-us and about-faq-item / about-faq-btn / about-faq-content stay: they are the FAQ script's hooks. -#}
-{% set wrap = 'mx-auto w-full max-w-[1220px] px-6' %}
-{% set section = 'relative py-[68px]' %}
-{% set section_head = 'mb-12 text-center' %}
-{% set badge_pill = 'mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#D8B4FE] bg-[#F3E8FF] px-3.5 py-[5px] text-[.76rem] font-extrabold uppercase tracking-[.08em] text-brand-500' %}
-{% set h2 = 'mb-3 text-[clamp(1.85rem,3.2vw,2.35rem)] font-extrabold leading-[1.22] tracking-[-.025em] text-[#240B3A]' %}
-{% set sub_text = 'text-[1.02rem] leading-[1.65] text-muted' %}
-{% set sub_max = sub_text ~ ' mx-auto my-0 max-w-[680px]' %}
-{% set card_shadow = 'shadow-[0_4px_20px_-2px_rgba(42,9,71,0.06)]' %}
-{% set card_hover = 'hover:border-[#CB93FD] hover:shadow-[0_16px_36px_-6px_rgba(42,9,71,0.12)]' %}
-{% set hero_btn = 'inline-flex items-center gap-2.5 rounded-full px-[26px] py-[13px] text-[.96rem] font-bold no-underline will-change-transform [transition:all_.3s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 max-[640px]:justify-center' %}
-{% set trust_pill = 'flex min-w-0 flex-[1_1_0px] items-center gap-1.5 text-[.72rem] font-semibold leading-[1.22] tracking-[-.01em] text-white max-[640px]:flex-none max-[640px]:text-[.78rem]' %}
-{% set trust_icon = 'flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-white/40 bg-white/[.14] text-white max-[640px]:h-[30px] max-[640px]:w-[30px] [&_svg]:h-[58%] [&_svg]:w-[58%]' %}
-{% set step_card = 'group/sc relative flex flex-col items-center rounded-[18px] border border-line bg-white px-[22px] pb-7 pt-[34px] text-center ' ~ card_shadow ~ ' [transition:all_.35s_cubic-bezier(0.16,1,0.3,1)] [will-change:transform,box-shadow] hover:-translate-y-1.5 ' ~ card_hover %}
-{% set step_chip = 'absolute left-1/2 top-[-15px] flex h-[30px] w-[30px] -translate-x-1/2 items-center justify-center rounded-full border-2 border-white bg-[#6902C7] text-[.78rem] font-extrabold text-white shadow-[0_4px_10px_rgba(105,2,199,0.35)]' %}
-{% set step_icon = 'mb-[18px] flex h-[58px] w-[58px] items-center justify-center rounded-full [transition:transform_.3s_ease] group-hover/sc:scale-110' %}
-{% set step_title = 'mb-2.5 text-[1.06rem] font-extrabold leading-[1.3] text-[#240B3A]' %}
-{% set step_desc = 'm-0 text-[.88rem] leading-[1.6] text-muted' %}
-{% set carry_item = 'group/ci flex items-start gap-3.5 rounded-2xl border border-line bg-white px-[18px] py-5 ' ~ card_shadow ~ ' [transition:all_.3s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ' ~ card_hover %}
-{% set carry_icon = 'flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[#F3E8FF] text-[#6902C7] [transition:all_.25s_ease] group-hover/ci:bg-[#6902C7] group-hover/ci:text-white' %}
-{% set carry_title = 'mb-1 text-[.96rem] font-extrabold leading-[1.3] text-[#240B3A]' %}
-{% set carry_desc = 'm-0 text-[.82rem] leading-[1.5] text-muted' %}
-{% set stat_box = 'rounded-xl border border-white/20 bg-white/10 p-4 text-center backdrop-blur-[8px]' %}
-{% set stat_number = 'block text-[1.8rem] font-extrabold leading-[1.2] text-[#F3E8FF]' %}
-{% set stat_label = 'mt-1 block text-[.78rem] font-semibold uppercase tracking-[.05em] text-white/80' %}
-{% set emirate_card = 'group/em flex items-center justify-between rounded-2xl border border-line bg-white px-6 py-5 text-ink no-underline shadow-[0_2px_6px_rgba(0,0,0,0.04)] [transition:all_.2s_ease] hover:-translate-y-0.5 hover:border-[#7C3AED] hover:shadow-[0_6px_16px_rgba(124,58,237,0.12)]' %}
-{% set emirate_name = 'block text-[1.1rem] font-bold text-ink-2' %}
-{% set emirate_desc = 'mt-0.5 block text-[.85rem] text-muted' %}
-{% set emirate_arrow = 'shrink-0 text-[#7C3AED] [transition:transform_.2s_ease] group-hover/em:translate-x-[3px]' %}
-{% set faq_item = 'about-faq-item group/fq overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)] [transition:all_.25s_ease] hover:border-[#CBD5E1] hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] [&.active]:border-[#7C3AED] [&.active]:bg-[#FDFAFF] [&.active]:shadow-[0_8px_24px_-4px_rgba(124,58,237,0.12)]' %}
-{% set faq_btn = 'about-faq-btn flex w-full cursor-pointer items-center justify-between gap-[18px] border-0 bg-transparent px-6 py-5 text-left text-[1.05rem] font-bold text-ink [transition:color_.2s_ease] group-[.active]/fq:text-[#7C3AED]' %}
-{% set faq_chevron = 'flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[#F3E8FF] text-[#7C3AED] [transition:transform_.25s_ease,background_.25s_ease,color_.25s_ease] group-[.active]/fq:rotate-180 group-[.active]/fq:bg-[#7C3AED] group-[.active]/fq:text-white' %}
-{% set faq_content = 'about-faq-content overflow-hidden [transition:max-height_.35s_cubic-bezier(0,1,0,1)]' %}
-{% set faq_body = 'px-6 pb-[22px] pt-0 text-[.96rem] leading-[1.68] text-[#475569]' %}
-<div class="page-about-us" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
-<div class="overflow-x-hidden bg-white text-[#475569] [font-family:'Plus_Jakarta_Sans',system-ui,-apple-system,sans-serif]">
-
-  <!-- ========================================================================
-       1. HERO SECTION (Mirroring Mobile Tyre Fitting with Highway Van Banner)
-       ======================================================================== -->
-  <section class="relative min-h-[560px] overflow-hidden bg-[#300259] bg-[linear-gradient(to_right,#2C0054_0%,#42017D_28%,rgba(66,1,125,0.92)_42%,rgba(66,1,125,0.25)_58%,transparent_72%),var(--tv-hero-custom-bg,url('/static/assets/about/about-hero-highway-van.webp'))] bg-cover bg-[position:85%_center] bg-no-repeat pb-[74px] pt-6 text-white after:pointer-events-none after:absolute after:bottom-[-60px] after:left-[-60px] after:z-[2] after:h-[240px] after:w-[240px] after:rounded-full after:bg-[radial-gradient(circle,rgba(105,2,199,0.35)_0%,transparent_70%)] after:content-[''] max-[991px]:min-h-[auto] max-[991px]:bg-[linear-gradient(to_bottom,#2C0054_0%,rgba(66,1,125,0.92)_50%,rgba(66,1,125,0.85)_100%),var(--tv-hero-custom-bg,url('/static/assets/about/about-hero-highway-van.webp'))] max-[991px]:bg-right" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}'); background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('{{ page.banner_image }}') !important;"{% endif %}>
-    <div class="mx-auto w-full max-w-[1360px] px-6">
-      <!-- Breadcrumb -->
-      <nav class="relative z-[5] mb-6 flex items-center gap-2 text-[.85rem] text-white/[.78] [&_a]:text-white/[.88] [&_a]:no-underline [&_a]:[transition:color_.2s_ease] [&_a:hover]:text-white [&_a:hover]:underline" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span>&rsaquo;</span>
-        <span>About Us</span>
+<main class="min-h-screen bg-white mt-[0.3px]">
+  {# ── 1. HERO ── #}
+  <div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+       style="background-image: url('/static/assets/images/about-page-banner.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex items-center justify-center gap-2 text-xs font-semibold text-white/80 lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-white">Home</a>
+        <span class="text-white/50">/</span>
+        <span class="text-white">About Us</span>
       </nav>
-
-      <div class="relative z-[5] grid grid-cols-[minmax(480px,620px)_1fr] items-center gap-10 max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-8">
-        <!-- Left Column: Copy & Actions -->
-        <div>
-          <div class="mb-[18px] inline-flex items-center gap-2 rounded-full border border-white/[.28] bg-[#42017D] px-3.5 py-1.5 text-[.76rem] font-extrabold uppercase tracking-[.08em] text-white shadow-none backdrop-blur-[10px] [text-shadow:none]">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>ABOUT TYRESVISION UAE</span>
-          </div>
-
-          <h1 class="mb-[18px] !flex !flex-col text-[clamp(2.3rem,3.8vw,3.4rem)] font-extrabold leading-[1.14] tracking-[-.025em] !text-white ![-webkit-text-fill-color:#fff] max-[640px]:text-[2rem] [&_*]:!flex [&_*]:!flex-col [&_*]:!text-white [&_*]:![-webkit-text-fill-color:#fff]">
-            About us.<br><span>Your trusted partner for tyres across UAE.</span>
-          </h1>
-
-          <p class="mb-8 max-w-[530px] text-[1.02rem] leading-[1.68] text-white/[.92]">
-            We make buying and fitting tyres effortless across Dubai, Abu Dhabi and all Emirates. With 60+ genuine tyre brands, upfront transparent pricing, certified technicians, and doorstep mobile fitting, TyresVision keeps you moving safely with complete confidence.
-          </p>
-
-          <div class="mb-9 flex flex-wrap items-center gap-4 max-[640px]:flex-col max-[640px]:items-stretch">
-            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20learn%20more%20about%20your%20tyres%20and%20services." target="_blank" rel="noopener" class="{{ hero_btn }} bg-[#00D664] text-white shadow-[0_10px_24px_-3px_rgba(0,214,100,0.45)] hover:bg-[#05BE5A] hover:shadow-[0_14px_28px_-3px_rgba(0,214,100,0.6)]">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-              <span>WhatsApp for a Tyre Quote</span>
-              <svg class="shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
-            </a>
-            <a href="{{ compyinfo.phone_url }}" class="{{ hero_btn }} bg-white text-[#290B45] shadow-[0_8px_24px_-4px_rgba(0,0,0,0.18)] hover:text-brand-500 hover:shadow-[0_14px_28px_-4px_rgba(255,255,255,0.35),0_6px_18px_rgba(0,0,0,0.25)]">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              <span>{{ compyinfo.phone_number }}</span>
-              <svg class="shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
-            </a>
-          </div>
-
-          <!-- Trust Badges (4 items) -->
-          <div class="flex w-full flex-nowrap items-start gap-2.5 max-[640px]:grid max-[640px]:grid-cols-[1fr_1fr] max-[640px]:[align-items:start] max-[640px]:gap-x-3.5 max-[640px]:gap-y-4">
-            <div class="{{ trust_pill }}">
-              <span class="{{ trust_icon }}">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </span>
-              <span>60+ Genuine Tyre Brands</span>
-            </div>
-            <div class="{{ trust_pill }}">
-              <span class="{{ trust_icon }}">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              </span>
-              <span>Free Fitting at Partner Centres</span>
-            </div>
-            <div class="{{ trust_pill }}">
-              <span class="{{ trust_icon }}">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              </span>
-              <span>Doorstep Mobile Van Fitting</span>
-            </div>
-            <div class="{{ trust_pill }}">
-              <span class="{{ trust_icon }}">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              </span>
-              <span>100% Upfront Pricing — No Hidden Fees</span>
-            </div>
-          </div>
-        </div>
+      <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
+        <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[0.8125rem]">About TyresVision UAE</p>
+        <h1 class="mb-2 !text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+          <span class="block capitalize">About us.</span><span class="block text-theme-secondary [-webkit-text-stroke:2px_#ffffffe8] [paint-order:stroke_fill] [text-shadow:none]">Your trusted partner for tyres across UAE.</span>
+        </h1>
+        <p class="!mb-0 mx-auto max-w-[48rem] text-[0.875rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[1.0625rem] lg:mx-0">We make buying and fitting tyres effortless across Dubai, Abu Dhabi and all Emirates. With 60+ genuine tyre brands, upfront transparent pricing, certified technicians, and doorstep mobile fitting, TyresVision keeps you moving safely with complete confidence.</p>
+        <ul class="m-0 mt-5 grid list-none grid-cols-2 gap-2 !p-0 sm:flex sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            60+ Genuine Tyre Brands
+          </li>
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+            Free Fitting at Partner Centres
+          </li>
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+            Doorstep Mobile Van Fitting
+          </li>
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg></span>
+            100% Upfront Pricing — No Hidden Fees
+          </li>
+        </ul>
       </div>
     </div>
-  </section>
-
-  <!-- ========================================================================
-       2. OUR PILLARS & HOW WE WORK (SIMPLE STEPS)
-       ======================================================================== -->
-  <section class="{{ section }}">
-    <div class="{{ wrap }}">
-      <div class="{{ section_head }}">
-        <span class="{{ badge_pill }}">OUR COMMITMENT</span>
-        <h2 class="{{ h2 }}">How TyresVision Works For You</h2>
-        <p class="{{ sub_max }}">
-          From browsing top tyre brands to professional installation at your driveway or local workshop, we deliver a smooth, reliable experience.
-        </p>
+  </div>
+  {# ── 3. HOW WE WORK ── #}
+  <div class="container-theme pt-5 md:pt-10">
+      <div class="mb-4 min-w-0 md:mb-5">
+        <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">How TyresVision Works For You</h2>
+        <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">From browsing top tyre brands to professional installation at your driveway or local workshop, we deliver a smooth, reliable experience.</p>
       </div>
-
-      <div class="relative mt-9">
-        <div class="absolute left-[12%] right-[12%] top-[62px] z-[1] h-0.5 border-t-2 border-dashed border-[#DDBAFD] max-[1024px]:hidden"></div>
-        <div class="relative z-[2] grid grid-cols-[repeat(4,1fr)] gap-6 max-[1024px]:grid-cols-[repeat(2,1fr)] max-[1024px]:gap-5 max-[640px]:grid-cols-[1fr]">
-          <!-- Step 1 -->
-          <div class="{{ step_card }}">
-            <div class="{{ step_chip }}">01</div>
-            <div class="{{ step_icon }} bg-[#DCFCE7] text-[#10B981]">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            </div>
-            <h3 class="{{ step_title }}">Verified Authorised Sourcing</h3>
-            <p class="{{ step_desc }}">All tyres are sourced through authorised UAE channels with recent DOT production dates and full manufacturer warranty.</p>
+      <div class="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-2">
+        <ol class="m-0 grid grid-cols-1 list-none gap-3 !p-0 pt-2 sm:grid-cols-2 md:gap-4">
+          <li class="group relative flex flex-col items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-4 text-center shadow-sm transition-shadow hover:shadow-md md:px-4">
+            <span class="absolute end-2 -top-2 inline-flex items-center rounded-md bg-red-600 px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-white">Step 01</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h3 class="!m-0 mt-1 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Verified Authorised Sourcing</h3>
+            <p class="!m-0 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">All tyres are sourced through authorised UAE channels with recent DOT production dates and full manufacturer warranty.</p>
+          </li>
+          <li class="group relative flex flex-col items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-4 text-center shadow-sm transition-shadow hover:shadow-md md:px-4">
+            <span class="absolute end-2 -top-2 inline-flex items-center rounded-md bg-red-600 px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-white">Step 02</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+            <h3 class="!m-0 mt-1 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Honest All-Inclusive Pricing</h3>
+            <p class="!m-0 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Delivery, mounting, computerised balancing, and old tyre disposal are 100% included in the fitted tyre price.</p>
+          </li>
+          <li class="group relative flex flex-col items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-4 text-center shadow-sm transition-shadow hover:shadow-md md:px-4">
+            <span class="absolute end-2 -top-2 inline-flex items-center rounded-md bg-red-600 px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-white">Step 03</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+            <h3 class="!m-0 mt-1 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Fast WhatsApp Assistance</h3>
+            <p class="!m-0 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Get tailored options across budget, mid-range, and premium tiers within minutes from experienced tyre consultants.</p>
+          </li>
+          <li class="group relative flex flex-col items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-4 text-center shadow-sm transition-shadow hover:shadow-md md:px-4">
+            <span class="absolute end-2 -top-2 inline-flex items-center rounded-md bg-red-600 px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-white">Step 04</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+            <h3 class="!m-0 mt-1 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Doorstep or Centre Fitting</h3>
+            <p class="!m-0 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Choose between 100+ partner workshops across the UAE or have our state-of-the-art mobile van come directly to you.</p>
+          </li>
+        </ol>
+        <div class="relative min-h-auto md:min-h-[14rem] overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+          <img src="/static/assets/images/about-right.webp" alt="TyresVision technician fitting a tyre at the customer's doorstep in the UAE" class="relative md:absolute inset-0 h-full w-full object-cover" loading="lazy">
+        </div>
+      </div>
+  </div>
+  {# ── 4. WHAT SETS US APART ── #}
+  <div class="container-theme pt-5 md:pt-10">
+      <div class="mb-4 min-w-0 md:mb-5">
+        <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">What Sets TyresVision Apart</h2>
+        <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">We combine the breadth of an extensive online catalog with the personalised touch of master tyre specialists, giving you unmatched quality and convenience.</p>
+      </div>
+      <ul class="m-0 grid list-none grid-cols-1 gap-3 !p-0 pt-4 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+        <li class="group flex items-start gap-3 rounded-lg border border-slate-200 border-s-4 border-s-theme-primary bg-white p-3 shadow-sm transition-shadow hover:shadow-md md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></span>
+          <div class="min-w-0">
+            <h3 class="!m-0 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Fresh DOT Production Dates</h3>
+            <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">We strictly verify date codes so you never receive old inventory.</p>
           </div>
-
-          <!-- Step 2 -->
-          <div class="{{ step_card }}">
-            <div class="{{ step_chip }}">02</div>
-            <div class="{{ step_icon }} bg-[#F3E8FF] text-[#6902C7]">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-            </div>
-            <h3 class="{{ step_title }}">Honest All-Inclusive Pricing</h3>
-            <p class="{{ step_desc }}">Delivery, mounting, computerised balancing, and old tyre disposal are 100% included in the fitted tyre price.</p>
+        </li>
+        <li class="group flex items-start gap-3 rounded-lg border border-slate-200 border-s-4 border-s-theme-primary bg-white p-3 shadow-sm transition-shadow hover:shadow-md md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div class="min-w-0">
+            <h3 class="!m-0 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Certified Master Technicians</h3>
+            <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Precision mounting, dynamic wheel balancing and correct torque specifications.</p>
           </div>
-
-          <!-- Step 3 -->
-          <div class="{{ step_card }}">
-            <div class="{{ step_chip }}">03</div>
-            <div class="{{ step_icon }} bg-[#F3E8FF] text-[#6902C7]">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-            </div>
-            <h3 class="{{ step_title }}">Fast WhatsApp Assistance</h3>
-            <p class="{{ step_desc }}">Get tailored options across budget, mid-range, and premium tiers within minutes from experienced tyre consultants.</p>
+        </li>
+        <li class="group flex items-start gap-3 rounded-lg border border-slate-200 border-s-4 border-s-theme-primary bg-white p-3 shadow-sm transition-shadow hover:shadow-md md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <div class="min-w-0">
+            <h3 class="!m-0 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">EV &amp; Runflat Specialization</h3>
+            <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Dedicated lifting pucks and specialized tyre equipment for electric vehicles and run-flat beads.</p>
           </div>
-
-          <!-- Step 4 -->
-          <div class="{{ step_card }}">
-            <div class="{{ step_chip }}">04</div>
-            <div class="{{ step_icon }} bg-[#F3E8FF] text-[#6902C7]">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
-            </div>
-            <h3 class="{{ step_title }}">Doorstep or Centre Fitting</h3>
-            <p class="{{ step_desc }}">Choose between 100+ partner workshops across the UAE or have our state-of-the-art mobile van come directly to you.</p>
+        </li>
+        <li class="group flex items-start gap-3 rounded-lg border border-slate-200 border-s-4 border-s-theme-primary bg-white p-3 shadow-sm transition-shadow hover:shadow-md md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          <div class="min-w-0">
+            <h3 class="!m-0 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Official Brand Warranty</h3>
+            <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Full manufacturer warranty protection backed by official UAE brand distributors.</p>
+          </div>
+        </li>
+        <li class="group flex items-start gap-3 rounded-lg border border-slate-200 border-s-4 border-s-theme-primary bg-white p-3 shadow-sm transition-shadow hover:shadow-md md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+          <div class="min-w-0">
+            <h3 class="!m-0 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">State-of-the-Art Mobile Vans</h3>
+            <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Onboard power generators, computerised balancers, and pneumatic bead breakers.</p>
+          </div>
+        </li>
+        <li class="group flex items-start gap-3 rounded-lg border border-slate-200 border-s-4 border-s-theme-primary bg-white p-3 shadow-sm transition-shadow hover:shadow-md md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></span>
+          <div class="min-w-0">
+            <h3 class="!m-0 text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Responsible Recycling</h3>
+            <p class="!m-0 mt-1 text-[0.875rem] leading-snug text-slate-600 md:text-[0.938rem]">Compliant disposal and eco-friendly recycling of old tyres at zero additional charge.</p>
+          </div>
+        </li>
+      </ul>
+      <div class="mt-3 grid grid-cols-1 items-center gap-4 rounded-xl bg-[radial-gradient(rgba(159,19,251,0.35)_1px,transparent_1.5px),linear-gradient(to_right,#0b1a3a,#14305e)] bg-[length:18px_18px,auto] p-4 text-white shadow-sm md:mt-4 md:p-6 lg:grid-cols-2 lg:gap-8">
+        <div class="flex min-w-0 flex-col items-start gap-2">
+          <span class="!m-0 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-[#d9a8ff]">DSP Trade Hub FZ-LLC</span>
+          <h3 class="!m-0 mt-1.5 !text-[1.375rem] font-bold leading-[1.15] text-white md:!text-[1.625rem] lg:!text-[1.75rem] xl:!text-[2.4rem]">60+ Genuine Brands, Fully Backed</h3>
+          <p class="!m-0 text-[0.875rem] leading-relaxed text-white/85 md:text-[0.938rem]">Whether you need Michelin Pilot Sport for your highway commute, Bridgestone Dueler for your SUV, or budget-friendly options for daily city driving, TyresVision provides official UAE stock with verified quality.</p>
+        </div>
+        <div class="grid grid-cols-2 items-stretch gap-2 sm:grid-cols-4 sm:gap-0 lg:flex lg:justify-end">
+          <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-white/10 px-2 py-3 text-center ring-1 ring-white/15 sm:rounded-none sm:bg-transparent sm:px-5 sm:py-1 sm:ring-0 sm:border-s sm:border-white/20 sm:first:border-s-0 lg:px-6">
+            <span class="text-[1.375rem] font-bold leading-tight text-white md:text-[1.75rem]">60+</span>
+            <span class="mt-0.5 text-[0.75rem] font-medium leading-tight text-purple-200 md:text-[0.8125rem]">Global Brands</span>
+          </div>
+          <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-white/10 px-2 py-3 text-center ring-1 ring-white/15 sm:rounded-none sm:bg-transparent sm:px-5 sm:py-1 sm:ring-0 sm:border-s sm:border-white/20 sm:first:border-s-0 lg:px-6">
+            <span class="text-[1.375rem] font-bold leading-tight text-white md:text-[1.75rem]">7,000+</span>
+            <span class="mt-0.5 text-[0.75rem] font-medium leading-tight text-purple-200 md:text-[0.8125rem]">Tyres in Stock</span>
+          </div>
+          <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-white/10 px-2 py-3 text-center ring-1 ring-white/15 sm:rounded-none sm:bg-transparent sm:px-5 sm:py-1 sm:ring-0 sm:border-s sm:border-white/20 sm:first:border-s-0 lg:px-6">
+            <span class="text-[1.375rem] font-bold leading-tight text-white md:text-[1.75rem]">100+</span>
+            <span class="mt-0.5 text-[0.75rem] font-medium leading-tight text-purple-200 md:text-[0.8125rem]">Fitting Centres</span>
+          </div>
+          <div class="flex min-w-0 flex-col items-center justify-center rounded-lg bg-white/10 px-2 py-3 text-center ring-1 ring-white/15 sm:rounded-none sm:bg-transparent sm:px-5 sm:py-1 sm:ring-0 sm:border-s sm:border-white/20 sm:first:border-s-0 lg:px-6">
+            <span class="text-[1.375rem] font-bold leading-tight text-white md:text-[1.75rem]">7</span>
+            <span class="mt-0.5 text-[0.75rem] font-medium leading-tight text-purple-200 md:text-[0.8125rem]">Emirates Covered</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       3. WHAT SETS US APART (CORE PILLARS GRID)
-       ======================================================================== -->
-  <section class="{{ section }} bg-[#F8FAFC]">
-    <div class="{{ wrap }}">
-      <div>
-        <span class="{{ badge_pill }}">WHY CHOOSE US</span>
-        <h2 class="{{ h2 }}">What Sets TyresVision Apart</h2>
-        <p class="{{ sub_text }} max-w-[720px]">
-          We combine the breadth of an extensive online catalog with the personalised touch of master tyre specialists, giving you unmatched quality and convenience.
-        </p>
+  </div>
+  {# ── 5. COVERAGE ── #}
+  <div class="container-theme pt-5 md:pt-10">
+      <div class="mb-4 min-w-0 md:mb-5">
+        <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Fitted Across All 7 Emirates</h2>
+        <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Find your nearest partner fitting centre or request a doorstep mobile van anywhere in the UAE.</p>
       </div>
-
-      <div class="mt-8 grid grid-cols-[1.15fr_0.85fr] items-center gap-9 max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-8">
-        <!-- 6 Equipment Cards (2 cols x 3 rows) -->
-        <div class="grid grid-cols-[repeat(2,1fr)] gap-4 max-[640px]:grid-cols-[1fr]">
-          <!-- 1 -->
-          <div class="{{ carry_item }}">
-            <div class="{{ carry_icon }}">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.5"></circle><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
-            </div>
-            <div>
-              <h3 class="{{ carry_title }}">Fresh DOT Production Dates</h3>
-              <p class="{{ carry_desc }}">We strictly verify date codes so you never receive old inventory.</p>
-            </div>
-          </div>
-
-          <!-- 2 -->
-          <div class="{{ carry_item }}">
-            <div class="{{ carry_icon }}">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6M9 9l6 6"/></svg>
-            </div>
-            <div>
-              <h3 class="{{ carry_title }}">Certified Master Technicians</h3>
-              <p class="{{ carry_desc }}">Precision mounting, dynamic wheel balancing and correct torque specifications.</p>
-            </div>
-          </div>
-
-          <!-- 3 -->
-          <div class="{{ carry_item }}">
-            <div class="{{ carry_icon }}">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            </div>
-            <div>
-              <h3 class="{{ carry_title }}">EV & Runflat Specialization</h3>
-              <p class="{{ carry_desc }}">Dedicated lifting pucks and specialized tyre equipment for electric vehicles and run-flat beads.</p>
-            </div>
-          </div>
-
-          <!-- 4 -->
-          <div class="{{ carry_item }}">
-            <div class="{{ carry_icon }}">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <div>
-              <h3 class="{{ carry_title }}">Official Brand Warranty</h3>
-              <p class="{{ carry_desc }}">Full manufacturer warranty protection backed by official UAE brand distributors.</p>
-            </div>
-          </div>
-
-          <!-- 5 -->
-          <div class="{{ carry_item }}">
-            <div class="{{ carry_icon }}">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-            </div>
-            <div>
-              <h3 class="{{ carry_title }}">State-of-the-Art Mobile Vans</h3>
-              <p class="{{ carry_desc }}">Onboard power generators, computerised balancers, and pneumatic bead breakers.</p>
-            </div>
-          </div>
-
-          <!-- 6 -->
-          <div class="{{ carry_item }}">
-            <div class="{{ carry_icon }}">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            </div>
-            <div>
-              <h3 class="{{ carry_title }}">Responsible Recycling</h3>
-              <p class="{{ carry_desc }}">Compliant disposal and eco-friendly recycling of old tyres at zero additional charge.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: Showcase Visual Card -->
-        <div class="flex flex-col justify-between rounded-[20px] border border-[rgba(216,180,254,0.25)] bg-[linear-gradient(145deg,#1E0836_0%,#3B0764_50%,#581C87_100%)] px-8 py-9 text-white shadow-[0_10px_30px_rgba(49,10,80,0.25)]">
-          <div class="mb-5 inline-flex items-center gap-1.5 self-start rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[.72rem] font-extrabold uppercase tracking-[.08em] text-white">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>DSP TRADE HUB FZ-LLC</span>
-          </div>
-
-          <h3 class="mb-3 text-[1.5rem] font-extrabold leading-[1.3] text-white">60+ Genuine Brands, Fully Backed</h3>
-          <p class="mb-7 text-[.95rem] leading-[1.6] text-white/[.85]">
-            Whether you need Michelin Pilot Sport for your highway commute, Bridgestone Dueler for your SUV, or budget-friendly options for daily city driving, TyresVision provides official UAE stock with verified quality.
-          </p>
-
-          <div class="grid grid-cols-[1fr_1fr] gap-4">
-            <div class="{{ stat_box }}">
-              <span class="{{ stat_number }}">60+</span>
-              <span class="{{ stat_label }}">Global Brands</span>
-            </div>
-            <div class="{{ stat_box }}">
-              <span class="{{ stat_number }}">7,000+</span>
-              <span class="{{ stat_label }}">Tyres in Stock</span>
-            </div>
-            <div class="{{ stat_box }}">
-              <span class="{{ stat_number }}">100+</span>
-              <span class="{{ stat_label }}">Fitting Centres</span>
-            </div>
-            <div class="{{ stat_box }}">
-              <span class="{{ stat_number }}">7</span>
-              <span class="{{ stat_label }}">Emirates Covered</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       4. COVERAGE ACROSS ALL 7 EMIRATES
-       ======================================================================== -->
-  <section class="{{ section }}">
-    <div class="{{ wrap }}">
-      <div class="{{ section_head }}">
-        <span class="{{ badge_pill }}">NATIONWIDE REACH</span>
-        <h2 class="{{ h2 }}">Fitted Across All 7 Emirates</h2>
-        <p class="{{ sub_max }}">
-          Find your nearest partner fitting centre or request a doorstep mobile van anywhere in the UAE.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
-        <a href="/tyre-shop-dubai" class="{{ emirate_card }}">
-          <div>
-            <strong class="{{ emirate_name }}">Tyre Shop Dubai</strong>
-            <span class="{{ emirate_desc }}">Fitting Hubs & Doorstep Mobile Vans</span>
-          </div>
-          <svg class="{{ emirate_arrow }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/tyre-shop-dubai" class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-theme-secondary hover:shadow-md sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.5625rem)] md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-[1.375rem] w-[1.375rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3"/><path d="M10.2 22 11 9l1-3.5L13 9l.8 13z" fill="currentColor" fill-opacity=".28"/><path d="M10.6 12.5h2.8M10.3 16.5h3.4"/><path d="M4.5 22v-6.5L8 14v8z" fill="currentColor" fill-opacity=".28"/><path d="M19.5 22v-8L16 12.5V22z" fill="currentColor" fill-opacity=".28"/><path d="M2 22h20"/></svg></span>
+          <span class="min-w-0 flex-1">
+            <strong class="block text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Tyre Shop Dubai</strong>
+            <span class="mt-0.5 block text-[0.8125rem] leading-snug text-slate-500">Fitting Hubs &amp; Doorstep Mobile Vans</span>
+          </span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-brand-deep ring-1 ring-slate-200 transition-colors group-hover:bg-theme-primary group-hover:text-white group-hover:ring-theme-primary"><svg class="h-3.5 w-3.5 transition-transform rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
-
-        <a href="/tyre-shop-abu-dhabi" class="{{ emirate_card }}">
-          <div>
-            <strong class="{{ emirate_name }}">Tyre Shop Abu Dhabi</strong>
-            <span class="{{ emirate_desc }}">Capital Fitting Network & Doorstep Vans</span>
-          </div>
-          <svg class="{{ emirate_arrow }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <a href="/tyre-shop-abu-dhabi" class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-theme-secondary hover:shadow-md sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.5625rem)] md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-[1.375rem] w-[1.375rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5V5"/><path d="M7.5 13a4.5 4.5 0 0 1 9 0z" fill="currentColor" fill-opacity=".28"/><path d="M7 13v8h10v-8"/><path d="M10.5 21v-3a1.5 1.5 0 0 1 3 0v3"/><path d="M3 21V11l1.25-2.5L5.5 11v10M18.5 21V11l1.25-2.5L21 11v10"/><path d="M2 21h20"/></svg></span>
+          <span class="min-w-0 flex-1">
+            <strong class="block text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Tyre Shop Abu Dhabi</strong>
+            <span class="mt-0.5 block text-[0.8125rem] leading-snug text-slate-500">Capital Fitting Network &amp; Doorstep Vans</span>
+          </span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-brand-deep ring-1 ring-slate-200 transition-colors group-hover:bg-theme-primary group-hover:text-white group-hover:ring-theme-primary"><svg class="h-3.5 w-3.5 transition-transform rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
-
-        <a href="/tyre-shop-sharjah" class="{{ emirate_card }}">
-          <div>
-            <strong class="{{ emirate_name }}">Tyre Shop Sharjah</strong>
-            <span class="{{ emirate_desc }}">Central Hubs & Same-Day Fitting</span>
-          </div>
-          <svg class="{{ emirate_arrow }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <a href="/tyre-shop-sharjah" class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-theme-secondary hover:shadow-md sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.5625rem)] md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-[1.375rem] w-[1.375rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V9.5h14V21z" fill="currentColor" fill-opacity=".28"/><path d="M5 9.5V6h2.5v3.5M10.75 9.5V6h2.5v3.5M16.5 9.5V6H19v3.5"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M12 12.5v.01"/><path d="M2.5 21h19"/></svg></span>
+          <span class="min-w-0 flex-1">
+            <strong class="block text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Tyre Shop Sharjah</strong>
+            <span class="mt-0.5 block text-[0.8125rem] leading-snug text-slate-500">Central Hubs &amp; Same-Day Fitting</span>
+          </span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-brand-deep ring-1 ring-slate-200 transition-colors group-hover:bg-theme-primary group-hover:text-white group-hover:ring-theme-primary"><svg class="h-3.5 w-3.5 transition-transform rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
-
-        <a href="/tyre-shop-ajman" class="{{ emirate_card }}">
-          <div>
-            <strong class="{{ emirate_name }}">Tyre Shop Ajman</strong>
-            <span class="{{ emirate_desc }}">Fast Local Delivery & Verified Dates</span>
-          </div>
-          <svg class="{{ emirate_arrow }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <a href="/tyre-shop-ajman" class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-theme-secondary hover:shadow-md sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.5625rem)] md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-[1.375rem] w-[1.375rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18l-2.5 4.5h-13z" fill="currentColor" fill-opacity=".28"/><path d="M12 2.5V16"/><path d="M12 4c4 2.5 6 6 6.5 12H12z"/><path d="M12 7.5C9.5 9.5 8 12 8 16h4"/></svg></span>
+          <span class="min-w-0 flex-1">
+            <strong class="block text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Tyre Shop Ajman</strong>
+            <span class="mt-0.5 block text-[0.8125rem] leading-snug text-slate-500">Fast Local Delivery &amp; Verified Dates</span>
+          </span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-brand-deep ring-1 ring-slate-200 transition-colors group-hover:bg-theme-primary group-hover:text-white group-hover:ring-theme-primary"><svg class="h-3.5 w-3.5 transition-transform rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
-
-        <a href="/tyre-shop-ras-al-khaimah" class="{{ emirate_card }}">
-          <div>
-            <strong class="{{ emirate_name }}">Tyre Shop RAK</strong>
-            <span class="{{ emirate_desc }}">Mountain & Highway Durability</span>
-          </div>
-          <svg class="{{ emirate_arrow }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <a href="/tyre-shop-ras-al-khaimah" class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-theme-secondary hover:shadow-md sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.5625rem)] md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-[1.375rem] w-[1.375rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21 8.5 9l3.5 6 2.5-3.5L22 21z" fill="currentColor" fill-opacity=".28"/><path d="m6.7 12.3 1.8 1.7 1.2-1.7"/><circle cx="18" cy="5.5" r="2"/></svg></span>
+          <span class="min-w-0 flex-1">
+            <strong class="block text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Tyre Shop RAK</strong>
+            <span class="mt-0.5 block text-[0.8125rem] leading-snug text-slate-500">Mountain &amp; Highway Durability</span>
+          </span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-brand-deep ring-1 ring-slate-200 transition-colors group-hover:bg-theme-primary group-hover:text-white group-hover:ring-theme-primary"><svg class="h-3.5 w-3.5 transition-transform rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
-
-        <a href="/tyre-shop-fujairah" class="{{ emirate_card }}">
-          <div>
-            <strong class="{{ emirate_name }}">Tyre Shop Fujairah</strong>
-            <span class="{{ emirate_desc }}">East Coast & Mountain Pass Service</span>
-          </div>
-          <svg class="{{ emirate_arrow }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <a href="/tyre-shop-fujairah" class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-theme-secondary hover:shadow-md sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.5625rem)] md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-[1.375rem] w-[1.375rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="currentColor" fill-opacity=".28"/><path d="M12 2v.5M4.5 4.5l.4.4M19.5 4.5l-.4.4"/><path d="M2 15c2 0 2.5-1.5 5-1.5s3 1.5 5 1.5 2.5-1.5 5-1.5 3 1.5 5 1.5"/><path d="M2 20c2 0 2.5-1.5 5-1.5s3 1.5 5 1.5 2.5-1.5 5-1.5 3 1.5 5 1.5"/></svg></span>
+          <span class="min-w-0 flex-1">
+            <strong class="block text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Tyre Shop Fujairah</strong>
+            <span class="mt-0.5 block text-[0.8125rem] leading-snug text-slate-500">East Coast &amp; Mountain Pass Service</span>
+          </span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-brand-deep ring-1 ring-slate-200 transition-colors group-hover:bg-theme-primary group-hover:text-white group-hover:ring-theme-primary"><svg class="h-3.5 w-3.5 transition-transform rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
-
-        <a href="/tyre-shop-umm-al-quwain" class="{{ emirate_card }}">
-          <div>
-            <strong class="{{ emirate_name }}">Tyre Shop UAQ</strong>
-            <span class="{{ emirate_desc }}">Coastal & Highway Fitments</span>
-          </div>
-          <svg class="{{ emirate_arrow }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <a href="/tyre-shop-umm-al-quwain" class="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-theme-secondary hover:shadow-md sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.5rem)] xl:w-[calc(25%-0.5625rem)] md:p-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-theme-primary to-theme-secondary text-white shadow-md shadow-theme-primary/25 ring-1 ring-white/20"><svg class="h-[1.375rem] w-[1.375rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c.4-4.5.2-8.5-.8-12.5"/><path d="M11.2 9.5C8.5 7.6 5.5 8 3.5 10.5"/><path d="M11.2 9.5C14 7.4 17.3 7.8 19.5 10.5"/><path d="M11.2 9.5C10.2 6.8 11 4.4 14 3.5"/><path d="M11.2 9.5C11.4 6.6 9.6 4.4 6.5 4.2"/><circle cx="12.6" cy="11" r="1.1" fill="currentColor" fill-opacity=".28"/><path d="M5 22h14"/></svg></span>
+          <span class="min-w-0 flex-1">
+            <strong class="block text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors group-hover:text-theme-secondary md:text-[1rem]">Tyre Shop Umm Al Quwain</strong>
+            <span class="mt-0.5 block text-[0.8125rem] leading-snug text-slate-500">Coastal &amp; Highway Fitments</span>
+          </span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-brand-deep ring-1 ring-slate-200 transition-colors group-hover:bg-theme-primary group-hover:text-white group-hover:ring-theme-primary"><svg class="h-3.5 w-3.5 transition-transform rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </a>
       </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       5. FREQUENTLY ASKED QUESTIONS (2-COLUMN SIGNATURE LAYOUT MATCHING IMAGE)
-       ======================================================================== -->
-  <section class="relative bg-[#F8FAFC] py-20">
-    <div class="{{ wrap }}">
-      <div class="{{ section_head }}">
-        <span class="mb-3.5 inline-block rounded-full border border-[#E9D5FF] bg-[#F3E8FF] px-4 py-1.5 text-[.75rem] font-extrabold uppercase tracking-[.08em] text-[#7C3AED]">• COMMON QUESTIONS •</span>
-        <h2 class="{{ h2 }}">Frequently Asked Questions</h2>
-        <p class="{{ sub_max }}">
-          Answers to key questions from drivers across Dubai, Abu Dhabi and the Emirates.
-        </p>
+  </div>
+  {# ── 6. FAQ ── #}
+  <div class="container-theme pt-5 md:pt-10">
+      <div class="mb-4 min-w-0 md:mb-5">
+        <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Frequently Asked Questions</h2>
+        <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Answers to key questions from drivers across Dubai, Abu Dhabi and the Emirates.</p>
       </div>
-
-      <div class="mx-auto my-0 grid max-w-[1180px] grid-cols-[1fr_390px] gap-9 [align-items:start] max-[960px]:grid-cols-[1fr] max-[960px]:gap-8">
-        <!-- Left: Accordion List -->
-        <div class="flex flex-col gap-3.5" id="about-faq-accordion">
-          <!-- Item 1 -->
-          <div class="{{ faq_item }} active">
-            <button type="button" class="{{ faq_btn }}" aria-expanded="true">
-              <span>Who is TyresVision?</span>
-              <span class="{{ faq_chevron }}">
-                <svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
-            </button>
-            <div class="{{ faq_content }} max-h-[230px]">
-              <div class="{{ faq_body }}">
-                TyresVision is an online tyre shop serving drivers across the UAE. We supply genuine tyres from 60+ brands and arrange fitting at a partner centre near you or at your location with our mobile vans. TyresVision is operated by DSP Trade Hub FZ-LLC.
+      <div x-data="{ open: 0 }" class="grid grid-cols-1 items-start gap-3 md:gap-4 lg:grid-cols-2">
+        <div class="contents min-w-0 lg:flex lg:flex-col lg:gap-4">
+          <div style="order:0" class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+               :class="open === 0 ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+            <h3 class="!m-0">
+              <button type="button" @click="open = (open === 0) ? null : 0"
+                      :aria-expanded="open === 0"
+                      class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">01</span>
+                <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">Who is TyresVision?</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                      :class="open === 0 ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === 0 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open === 0" x-collapse>
+              <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.938rem]">
+                <p class="!m-0">TyresVision is an online tyre shop serving drivers across the UAE. We supply genuine tyres from 60+ brands and arrange fitting at a partner centre near you or at your location with our mobile vans. TyresVision is operated by DSP Trade Hub FZ-LLC.</p>
               </div>
             </div>
           </div>
-
-          <!-- Item 2 -->
-          <div class="{{ faq_item }}">
-            <button type="button" class="{{ faq_btn }}" aria-expanded="false">
-              <span>Are all tyres supplied by TyresVision genuine and brand new?</span>
-              <span class="{{ faq_chevron }}">
-                <svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
-            </button>
-            <div class="{{ faq_content }} max-h-0">
-              <div class="{{ faq_body }}">
-                Yes. All tyres are sourced through authorised UAE channels and come with manufacturer-backed warranty on eligible tyres. We supply fresh date codes, never old stock, and you can always verify the DOT date code before fitting.
+          <div style="order:2" class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+               :class="open === 2 ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+            <h3 class="!m-0">
+              <button type="button" @click="open = (open === 2) ? null : 2"
+                      :aria-expanded="open === 2"
+                      class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">03</span>
+                <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">What is included in your tyre price?</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                      :class="open === 2 ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === 2 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open === 2" x-collapse x-cloak>
+              <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.938rem]">
+                <p class="!m-0">Our fitted price at a partner centre includes delivery, mounting, computerised dynamic wheel balancing, new valves and environmentally responsible disposal of your old tyres. There are no hidden fees.</p>
               </div>
             </div>
           </div>
-
-          <!-- Item 3 -->
-          <div class="{{ faq_item }}">
-            <button type="button" class="{{ faq_btn }}" aria-expanded="false">
-              <span>What is included in your tyre price?</span>
-              <span class="{{ faq_chevron }}">
-                <svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
-            </button>
-            <div class="{{ faq_content }} max-h-0">
-              <div class="{{ faq_body }}">
-                Our fitted price at a partner centre includes delivery, mounting, computerised dynamic wheel balancing, new valves and environmentally responsible disposal of your old tyres. There are no hidden fees.
+          <div style="order:4" class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+               :class="open === 4 ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+            <h3 class="!m-0">
+              <button type="button" @click="open = (open === 4) ? null : 4"
+                      :aria-expanded="open === 4"
+                      class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">05</span>
+                <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">Which areas across the UAE do you cover?</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                      :class="open === 4 ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === 4 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open === 4" x-collapse x-cloak>
+              <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.938rem]">
+                <p class="!m-0">We deliver and fit tyres across all seven Emirates: Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah and Umm Al Quwain.</p>
               </div>
             </div>
           </div>
-
-          <!-- Item 4 -->
-          <div class="{{ faq_item }}">
-            <button type="button" class="{{ faq_btn }}" aria-expanded="false">
-              <span>Can you fit tyres at my home, office or building car park?</span>
-              <span class="{{ faq_chevron }}">
-                <svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
-            </button>
-            <div class="{{ faq_content }} max-h-0">
-              <div class="{{ faq_body }}">
-                Yes. Our mobile vans fit tyres in villa driveways, office car parks, apartment basements (subject to height clearance) and mall parking across Dubai, Abu Dhabi, Sharjah and Ajman.
-              </div>
-            </div>
-          </div>
-
-          <!-- Item 5 -->
-          <div class="{{ faq_item }}">
-            <button type="button" class="{{ faq_btn }}" aria-expanded="false">
-              <span>Which areas across the UAE do you cover?</span>
-              <span class="{{ faq_chevron }}">
-                <svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
-            </button>
-            <div class="{{ faq_content }} max-h-0">
-              <div class="{{ faq_body }}">
-                We deliver and fit tyres across all seven Emirates: Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah and Umm Al Quwain.
-              </div>
-            </div>
-          </div>
-
-          <!-- Item 6 -->
-          <div class="{{ faq_item }}">
-            <button type="button" class="{{ faq_btn }}" aria-expanded="false">
-              <span>Do you supply and fit tyres for electric vehicles (EVs) and luxury SUVs?</span>
-              <span class="{{ faq_chevron }}">
-                <svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
-            </button>
-            <div class="{{ faq_content }} max-h-0">
-              <div class="{{ faq_body }}">
-                Yes. We offer specialized high-load, low-rolling-resistance EV tyres for Tesla, BYD, Porsche, and other electric vehicles. Our technicians carry EV jacking pucks to ensure safe battery protection.
-              </div>
-            </div>
-          </div>
-
-          <!-- Item 7 -->
-          <div class="{{ faq_item }}">
-            <button type="button" class="{{ faq_btn }}" aria-expanded="false">
-              <span>How do I get a tyre price or book a fitting?</span>
-              <span class="{{ faq_chevron }}">
-                <svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="14"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </span>
-            </button>
-            <div class="{{ faq_content }} max-h-0">
-              <div class="{{ faq_body }}">
-                Send your tyre size (for example 245/45 R19) or vehicle make and model on WhatsApp to {{ compyinfo.phone_number }}. Our tyre advisors reply with budget, mid-range and premium options within minutes.
+          <div style="order:6" class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+               :class="open === 6 ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+            <h3 class="!m-0">
+              <button type="button" @click="open = (open === 6) ? null : 6"
+                      :aria-expanded="open === 6"
+                      class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">07</span>
+                <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">How do I get a tyre price or book a fitting?</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                      :class="open === 6 ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === 6 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open === 6" x-collapse x-cloak>
+              <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.938rem]">
+                <p class="!m-0">Send your tyre size (for example 245/45 R19) or vehicle make and model on WhatsApp to {{ compyinfo.phone_number }}. Our tyre advisors reply with budget, mid-range and premium options within minutes.</p>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Right: Help Box Matching Uploaded Image -->
-        <div>
-          <div class="sticky top-24 rounded-[20px] bg-[linear-gradient(135deg,#1C0832_0%,#2A0B4A_50%,#3B1066_100%)] px-7 py-[38px] text-center text-white shadow-[0_16px_36px_-6px_rgba(28,8,50,0.35)] max-[960px]:static max-[960px]:mt-4">
-            <div class="mx-auto mb-4 mt-0 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-white/[.12] text-[#CB93FD]">
-              <svg fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="26">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-              </svg>
+        <div class="contents min-w-0 lg:flex lg:flex-col lg:gap-4">
+          <div style="order:1" class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+               :class="open === 1 ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+            <h3 class="!m-0">
+              <button type="button" @click="open = (open === 1) ? null : 1"
+                      :aria-expanded="open === 1"
+                      class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">02</span>
+                <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">Are all tyres supplied by TyresVision genuine and brand new?</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                      :class="open === 1 ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === 1 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open === 1" x-collapse x-cloak>
+              <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.938rem]">
+                <p class="!m-0">Yes. All tyres are sourced through authorised UAE channels and come with manufacturer-backed warranty on eligible tyres. We supply fresh date codes, never old stock, and you can always verify the DOT date code before fitting.</p>
+              </div>
             </div>
-
-            <h3 class="mb-2 text-[1.35rem] font-extrabold tracking-[-.01em] text-white">Ready to Find the Perfect Tyres?</h3>
-
-            <p class="mb-6 text-[.92rem] leading-[1.55] text-white/[.85]">WhatsApp your tyre size or vehicle model today and receive genuine options, honest prices, and fast fitting at your preferred location</p>
-
-            <a class="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#22C55E] px-5 py-[13px] text-[.95rem] font-bold text-white no-underline shadow-[0_4px_14px_rgba(34,197,94,0.35)] [transition:transform_.2s_ease,background_.2s_ease] hover:-translate-y-0.5 hover:bg-[#16A34A]" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi+TyresVision%2C+I%27d+like+a+tyre+quote." rel="noopener" target="_blank">
-              <svg fill="currentColor" height="18" viewBox="0 0 24 24" width="18" aria-hidden="true">
-                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/>
-              </svg>
-              <span>WhatsApp us</span>
-            </a>
-
-            <a class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/[.22] bg-white/[.12] px-5 py-3 text-[.92rem] font-semibold text-white no-underline [transition:transform_.2s_ease,background_.2s_ease] hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-brand-500 hover:shadow-[0_10px_24px_-4px_rgba(255,255,255,0.35)]" href="{{ compyinfo.phone_url }}">
-              <svg fill="none" height="16" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" width="16">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-              </svg>
-              <span>{{ compyinfo.phone_number }}</span>
-            </a>
-
-            <a class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/[.22] bg-white/[.12] px-5 py-3 text-[.92rem] font-semibold text-white no-underline [transition:transform_.2s_ease,background_.2s_ease] hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-brand-500 hover:shadow-[0_10px_24px_-4px_rgba(255,255,255,0.35)]" href="mailto:{{ compyinfo.email }}">
-              <svg fill="none" height="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="16" aria-hidden="true">
-                <rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-              </svg>
-              <span>{{ compyinfo.email }}</span>
-            </a>
+          </div>
+          <div style="order:3" class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+               :class="open === 3 ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+            <h3 class="!m-0">
+              <button type="button" @click="open = (open === 3) ? null : 3"
+                      :aria-expanded="open === 3"
+                      class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">04</span>
+                <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">Can you fit tyres at my home, office or building car park?</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                      :class="open === 3 ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === 3 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open === 3" x-collapse x-cloak>
+              <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.938rem]">
+                <p class="!m-0">Yes. Our mobile vans fit tyres in villa driveways, office car parks, apartment basements (subject to height clearance) and mall parking across Dubai, Abu Dhabi, Sharjah and Ajman.</p>
+              </div>
+            </div>
+          </div>
+          <div style="order:5" class="overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:shadow-md"
+               :class="open === 5 ? 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' : 'border-slate-200'">
+            <h3 class="!m-0">
+              <button type="button" @click="open = (open === 5) ? null : 5"
+                      :aria-expanded="open === 5"
+                      class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary">
+                <span class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex" aria-hidden="true">06</span>
+                <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">Do you supply and fit tyres for electric vehicles (EVs) and luxury SUVs?</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1"
+                      :class="open === 5 ? 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' : 'text-brand-deep md:bg-slate-50 md:ring-slate-200'" aria-hidden="true">
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4" :class="open === 5 ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+            </h3>
+            <div x-show="open === 5" x-collapse x-cloak>
+              <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] md:text-[0.938rem]">
+                <p class="!m-0">Yes. We offer specialized high-load, low-rolling-resistance EV tyres for Tesla, BYD, Porsche, and other electric vehicles. Our technicians carry EV jacking pucks to ensure safe battery protection.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-</div>
-</div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  'use strict';
-  const faqItems = document.querySelectorAll('.page-about-us .about-faq-item');
-  faqItems.forEach(function (item) {
-    const btn = item.querySelector('.about-faq-btn');
-    const content = item.querySelector('.about-faq-content');
-    if (!btn || !content) return;
-
-    btn.addEventListener('click', function () {
-      const isOpen = item.classList.contains('active');
-
-      faqItems.forEach(function (other) {
-        other.classList.remove('active');
-        const otherBtn = other.querySelector('.about-faq-btn');
-        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
-        const otherContent = other.querySelector('.about-faq-content');
-        if (otherContent) otherContent.style.maxHeight = '0';
-      });
-
-      if (!isOpen) {
-        item.classList.add('active');
-        btn.setAttribute('aria-expanded', 'true');
-        content.style.maxHeight = (content.scrollHeight + 30) + 'px';
-      }
-    });
-  });
-});
-</script>
+  </div>
+  {# ── 7. READY TO FIND ── #}
+  <div class="container-theme py-5 md:py-10">
+      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp')">
+        <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]" aria-hidden="true"></div>
+        <div class="relative z-[1] flex items-center gap-3 p-5 text-white md:gap-4 md:p-7 lg:w-[54%] lg:shrink-0 lg:py-6 lg:ps-9 lg:pe-4">
+          <svg class="hidden h-10 w-10 shrink-0 self-start text-theme-secondary md:block md:h-12 md:w-12 lg:mt-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <div class="min-w-0">
+            <h2 class="!m-0 !text-[1.325rem] font-bold leading-tight text-white md:!text-[1.25rem]">Ready to Find the Perfect Tyres?</h2>
+            <p class="!m-0 pt-1.5 text-[0.875rem] leading-snug text-white/85 md:text-[0.938rem]">WhatsApp your tyre size or vehicle model today and receive genuine options, honest prices, and fast fitting at your preferred location.</p>
+            <div class="mt-3 flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-3 lg:flex-nowrap lg:gap-2 xl:gap-3">
+              <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi+TyresVision%2C+I%27d+like+a+tyre+quote." target="_blank" rel="noopener noreferrer" class="group inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-theme-secondary px-3 text-[0.8125rem] font-bold text-white shadow-lg shadow-black/20 transition-colors hover:bg-black sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg><span>WhatsApp us</span></a>
+              <a href="{{ compyinfo.phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]"><svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>{{ compyinfo.phone_number }}</span></a>
+            </div>
+          </div>
+        </div>
+        <ul class="relative m-0 grid flex-1 list-none grid-cols-3 items-center gap-2 bg-[linear-gradient(90deg,rgba(0,0,0,0)_0%,rgb(0_0_0/35%)_100%)] px-3 py-5 sm:px-6 lg:flex lg:justify-end lg:gap-8 lg:px-9 lg:py-0">
+          <li class="flex flex-col items-center gap-2 text-center">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/50 backdrop-blur-sm lg:h-[52px] lg:w-[52px]">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+            </span>
+            <span class="text-[0.8125rem] font-semibold leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_2px_10px_rgba(0,0,0,0.8)]">Send Your<br>Tyre Size</span>
+          </li>
+          <li class="flex flex-col items-center gap-2 text-center">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/50 backdrop-blur-sm lg:h-[52px] lg:w-[52px]">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+            </span>
+            <span class="text-[0.8125rem] font-semibold leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_2px_10px_rgba(0,0,0,0.8)]">Get Prices<br>In Minutes</span>
+          </li>
+          <li class="flex flex-col items-center gap-2 text-center">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/50 backdrop-blur-sm lg:h-[52px] lg:w-[52px]">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <span class="text-[0.8125rem] font-semibold leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_2px_10px_rgba(0,0,0,0.8)]">Or Call,<br>We Sort It</span>
+          </li>
+        </ul>
+      </div>
+  </div>
+</main>
 {% endblock %}
