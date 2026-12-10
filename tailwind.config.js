@@ -4,6 +4,8 @@ module.exports = {
     "./templates/**/*.html",
     "./static/**/*.js",
     "./app/**/*.py",
+    // Classes used in CMS HTML stored in the DB (pages, sections, blogs): app/export_cms_classes.py
+    "./static/css/tw-src/cms-classes.txt",
   ],
   theme: {
     extend: {
