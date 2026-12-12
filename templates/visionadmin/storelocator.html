@@ -27,6 +27,15 @@
         <span>Refresh</span>
       </button>
 
+      <button
+        type="button"
+        @click="openSync()"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl border border-[#4B237B]/30 bg-[#4B237B]/5 hover:bg-[#4B237B]/10 text-[#4B237B] font-bold text-xs tracking-wide transition cursor-pointer shadow-2xs active:scale-95"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span>Sync from Tyrescart</span>
+      </button>
+
       <!-- IMPORTANT: Direct full-page link (NO MODAL) -->
       <a 
         href="/visionadmin/storelocator/new" 
@@ -152,6 +161,16 @@
         <option value="0">Inactive Only</option>
       </select>
 
+      <select
+        x-model="sourceFilter"
+        @change="loadData(1)"
+        class="py-2.5 px-3.5 text-xs font-bold border border-slate-200 rounded-2xl bg-white focus:outline-none focus:border-[#4B237B] text-slate-700 cursor-pointer"
+      >
+        <option value="all">All Sources</option>
+        <option value="tyrescart" x-text="'Synced from Tyrescart (' + (metrics.synced || 0) + ')'"></option>
+        <option value="own">Added here</option>
+      </select>
+
       <button 
         type="button" 
         @click="resetFilters()" 
@@ -229,6 +248,16 @@
                       <template x-if="item.coming_soon">
                         <span class="px-2 py-0.5 text-[9px] font-black uppercase rounded-full bg-purple-50 text-purple-700 border border-purple-200">Coming Soon</span>
                       </template>
+                      <template x-if="item.tyrescart_id">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-black uppercase rounded-full bg-sky-50 text-sky-700 border border-sky-200"
+                              :title="'Synced from Tyrescart Store Locator #' + item.tyrescart_id">
+                          <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/></svg>
+                          Tyrescart
+                        </span>
+                      </template>
+                      <template x-if="item.tyrescart_id && !item.allow_checkout">
+                        <span class="px-2 py-0.5 text-[9px] font-black uppercase rounded-full bg-slate-100 text-slate-500 border border-slate-200">Not in checkout</span>
+                      </template>
                     </div>
 
                     <div class="text-[11px] text-slate-500 font-arabic mt-0.5" dir="rtl" x-show="item.name_ar" x-text="item.name_ar"></div>
@@ -241,6 +270,13 @@
                         <span>• <span class="font-mono text-slate-400" x-text="item.url_key"></span></span>
                       </template>
                     </div>
+                    <template x-if="item.tyrescart_id">
+                      <div class="mt-1 text-[10px] font-semibold text-sky-700">
+                        Tyrescart #<span x-text="item.tyrescart_id"></span>
+                        <span x-show="item.service_type" x-text="' · ' + item.service_type"></span>
+                        · synced <span x-text="syncedAgo(item.tyrescart_synced_ago_s)"></span>
+                      </div>
+                    </template>
                   </div>
                 </div>
               </td>
@@ -376,8 +412,134 @@
     </div>
   </div>
 
+  <!-- Installer Sync review (services/installer_sync.py): fetch, compare, import only what is ticked -->
+  <div x-show="sync.open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" @keydown.escape.window="sync.open = false">
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-5xl max-h-[90vh] flex flex-col" @click.outside="if (!sync.importing) sync.open = false">
+      <div class="p-6 border-b border-[#E8EDE4] flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-black text-[#0E1108]">Sync fitting centres from Tyrescart</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Tyrescart's Store Locator for the Tyres Vision store. Nothing is saved until you click Import.
+            <template x-if="sync.data && sync.data.last_sync"><span> Last import: <span class="font-semibold" x-text="sync.data.last_sync.at"></span>.</span></template>
+          </p>
+        </div>
+        <button type="button" class="text-2xl leading-none text-slate-400 hover:text-slate-700" @click="sync.open = false" :disabled="sync.importing">&times;</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 space-y-5 text-xs">
+        <template x-if="sync.loading">
+          <div class="py-12 text-center text-slate-500 font-semibold">Fetching fitting centres from Tyrescart…</div>
+        </template>
+        <template x-if="!sync.loading && sync.error">
+          <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-semibold" x-text="sync.error"></div>
+        </template>
+
+        <template x-if="!sync.loading && sync.data">
+          <div class="space-y-5">
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-bold text-slate-700">Fetched <span x-text="sync.data.fetched"></span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 font-bold text-emerald-700">New <span x-text="sync.data.new.length"></span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-amber-50 font-bold text-amber-700">Needs update <span x-text="sync.data.update.length"></span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-red-50 font-bold text-red-700">Not on Tyrescart <span x-text="sync.data.missing.length"></span></span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-50 font-bold text-slate-500">Same <span x-text="sync.data.same"></span></span>
+            </div>
+
+            <template x-if="!sync.data.new.length && !sync.data.update.length && !sync.data.missing.length">
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">Everything is already in step with Tyrescart.</div>
+            </template>
+
+            <template x-if="sync.data.new.length">
+              <div>
+                <h3 class="font-black text-[#0E1108] mb-2">New <span class="font-medium text-slate-400">(created in our Store Locator)</span></h3>
+                <table class="w-full border border-slate-200 rounded-xl overflow-hidden">
+                  <thead class="bg-slate-50 text-slate-500"><tr>
+                    <th class="p-2 w-8"><input type="checkbox" :checked="allTicked('new')" @change="tickAll('new', $event.target.checked)"></th>
+                    <th class="p-2 text-left">Name</th><th class="p-2 text-left">Type</th><th class="p-2 text-left">Service type</th><th class="p-2 text-left">City</th><th class="p-2 text-left">Enabled</th>
+                  </tr></thead>
+                  <tbody>
+                    <template x-for="r in sync.data.new" :key="'n' + r.tyrescart_id">
+                      <tr class="border-t border-slate-100">
+                        <td class="p-2"><input type="checkbox" :value="r.tyrescart_id" x-model.number="sync.pick"></td>
+                        <td class="p-2 font-semibold text-slate-800" x-text="r.name"></td>
+                        <td class="p-2" x-text="r.type"></td>
+                        <td class="p-2" x-text="r.service_type"></td>
+                        <td class="p-2" x-text="r.city"></td>
+                        <td class="p-2" x-text="r.active ? 'Yes' : 'No'"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+
+            <template x-if="sync.data.update.length">
+              <div>
+                <h3 class="font-black text-[#0E1108] mb-2">Needs update</h3>
+                <table class="w-full border border-slate-200 rounded-xl overflow-hidden">
+                  <thead class="bg-slate-50 text-slate-500"><tr>
+                    <th class="p-2 w-8"><input type="checkbox" :checked="allTicked('update')" @change="tickAll('update', $event.target.checked)"></th>
+                    <th class="p-2 text-left w-1/4">Name</th><th class="p-2 text-left">Changes (ours → Tyrescart)</th>
+                  </tr></thead>
+                  <tbody>
+                    <template x-for="r in sync.data.update" :key="'u' + r.tyrescart_id">
+                      <tr class="border-t border-slate-100 align-top">
+                        <td class="p-2"><input type="checkbox" :value="r.tyrescart_id" x-model.number="sync.pick"></td>
+                        <td class="p-2 font-semibold text-slate-800"><span x-text="r.name"></span><div class="font-normal text-slate-400" x-text="r.type + (r.city ? ' · ' + r.city : '')"></div></td>
+                        <td class="p-2 space-y-1">
+                          <template x-for="c in r.changes" :key="c.field">
+                            <div><span class="font-bold text-slate-600" x-text="c.label + ':'"></span>
+                              <span class="text-red-600 line-through break-all" x-text="short(c.from) || '(empty)'"></span> →
+                              <span class="text-emerald-700 break-all" x-text="short(c.to) || '(empty)'"></span></div>
+                          </template>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+
+            <template x-if="sync.data.missing.length">
+              <div>
+                <h3 class="font-black text-[#0E1108] mb-2">Not on Tyrescart any more <span class="font-medium text-slate-400">(disabled here, not deleted)</span></h3>
+                <table class="w-full border border-slate-200 rounded-xl overflow-hidden">
+                  <thead class="bg-slate-50 text-slate-500"><tr>
+                    <th class="p-2 w-8"><input type="checkbox" :checked="allTicked('missing')" @change="tickAll('missing', $event.target.checked)"></th>
+                    <th class="p-2 text-left">Name</th><th class="p-2 text-left">Type</th><th class="p-2 text-left">City</th>
+                  </tr></thead>
+                  <tbody>
+                    <template x-for="r in sync.data.missing" :key="'m' + r.id">
+                      <tr class="border-t border-slate-100">
+                        <td class="p-2"><input type="checkbox" :value="r.id" x-model.number="sync.disable"></td>
+                        <td class="p-2 font-semibold text-slate-800" x-text="r.name"></td>
+                        <td class="p-2" x-text="r.type"></td>
+                        <td class="p-2" x-text="r.city"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+
+      <div class="p-5 border-t border-[#E8EDE4] flex items-center justify-between gap-3">
+        <button type="button" @click="fetchSync()" :disabled="sync.loading || sync.importing"
+          class="px-4 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs disabled:opacity-40">Fetch again</button>
+        <div class="flex items-center gap-2">
+          <button type="button" @click="sync.open = false" :disabled="sync.importing"
+            class="px-4 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs disabled:opacity-40">Close</button>
+          <button type="button" @click="importSync()" :disabled="sync.importing || !(sync.pick.length || sync.disable.length)"
+            class="px-5 py-2.5 rounded-2xl bg-[#4B237B] hover:bg-[#2b1247] text-white font-bold text-xs disabled:opacity-40">
+            <span x-text="sync.importing ? 'Importing…' : 'Import ' + (sync.pick.length + sync.disable.length) + ' selected'"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <!-- Store Locator List Controller Script -->
-<script src="/static/visionadmin/storelocator.js"></script>
+<script src="/static/visionadmin/storelocator.js?v=20261212b"></script>
 {% endblock %}

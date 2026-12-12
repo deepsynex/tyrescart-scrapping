@@ -3,6 +3,7 @@
 //   Margin Config (templates/visionadmin/margin_settings.html)   -> runs when #margin_percent is on the page
 //   Auto Product Sync (templates/visionadmin/auto_sync_settings.html) -> autoSyncPage(), an Alpine component
 //   Checkout Config (templates/visionadmin/checkout_settings.html) -> runs when #checkout-settings-form is on the page
+//   Shipping Config (templates/visionadmin/shipping_settings.html) -> runs when #shipping-settings-form is on the page
 
 // ===================== Shared helpers =====================
 
@@ -340,6 +341,87 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ===================== Auto Product Sync =====================
+
+// ===================== Shipping Config =====================
+// Each fitting choice (outlet / van / shipping) -> Magento shipping code + title (services/shipping_methods.py).
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('shipping-settings-form');
+  if (!form) return;  // not the Shipping Config page
+  const btnSave = document.getElementById('btn-save-shipping');
+  const btnReset = document.getElementById('btn-reset-shipping');
+  const errorEl = document.getElementById('shipping-error');
+  const FIELDS = ['option', 'shipping_method', 'shipping_description'];
+  let defaults = {};
+  const rows = () => form.querySelectorAll('tr[data-fitting]');
+  const showError = (msg) => { errorEl.textContent = msg || ''; errorEl.classList.toggle('hidden', !msg); };
+
+  function fill(methods) {
+    rows().forEach((tr) => {
+      const row = (methods || {})[tr.dataset.fitting] || {};
+      FIELDS.forEach((f) => { tr.querySelector(`[name="${f}"]`).value = row[f] || ''; });
+    });
+  }
+
+  function read() {
+    const methods = {};
+    rows().forEach((tr) => {
+      methods[tr.dataset.fitting] = {};
+      FIELDS.forEach((f) => { methods[tr.dataset.fitting][f] = tr.querySelector(`[name="${f}"]`).value.trim(); });
+    });
+    return methods;
+  }
+
+  async function loadSettings() {
+    try {
+      const res = await fetch('/visionadmin/api/settings/shipping');
+      if (res.status === 401 || res.status === 403) {
+        window.location.href = `/visionadmin/login?next=${encodeURIComponent(window.location.pathname)}`;
+        return;
+      }
+      if (!res.ok) throw new Error('Failed to load shipping settings');
+      const data = await res.json();
+      defaults = data.defaults || {};
+      fill(data.methods);
+    } catch (err) {
+      console.error('Error loading shipping settings:', err);
+      kleverToast('Could not load shipping settings.', true);
+    }
+  }
+
+  async function saveSettings() {
+    showError('');
+    btnSave.disabled = true;
+    const origHtml = btnSave.innerHTML;
+    btnSave.innerHTML = 'Saving...';
+    try {
+      const res = await fetch('/visionadmin/api/settings/shipping', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': kleverCsrfToken() },
+        body: JSON.stringify({ methods: read() })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        fill(data.methods);
+        kleverToast(data.message || 'Shipping config saved.');
+      } else {
+        throw new Error(data.error || 'Failed to save shipping settings.');
+      }
+    } catch (err) {
+      console.error('Save error:', err);
+      showError(err.message);
+      kleverToast(err.message || 'Error saving shipping settings.', true);
+    } finally {
+      btnSave.disabled = false;
+      btnSave.innerHTML = origHtml;
+    }
+  }
+
+  form.addEventListener('input', () => showError(''));
+  form.addEventListener('submit', (e) => { e.preventDefault(); saveSettings(); });
+  btnSave.addEventListener('click', saveSettings);
+  btnReset.addEventListener('click', () => { fill(defaults); showError(''); kleverToast('Defaults filled in. Save to apply them.'); });
+  loadSettings();
+});
 
 function autoSyncPage() {
   const API = '/visionadmin/api/products/sync/auto';

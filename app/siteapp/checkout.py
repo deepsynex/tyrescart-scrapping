@@ -30,7 +30,7 @@ import time
 from flask import Blueprint, abort, current_app, jsonify, redirect, render_template, request, session
 
 from models import customer as customers
-from services import online_payments, orders, stripe_pay, tamara
+from services import online_payments, orders, stripe_pay, tamara, tyrescart_orders
 
 logger = logging.getLogger(__name__)
 checkout_bp = Blueprint('checkout', __name__)
@@ -110,13 +110,16 @@ def place_order():
 
 
 def _send_confirmation(order, base):
-    """The order email, in the background so a slow or failing mail server never holds up the customer."""
+    """The order email, in the background so a slow or failing mail server never holds up the customer.
+    Called for a Cash on Delivery order once placed and an online one once paid: the moment the order is also
+    sent to Tyrescart (services/tyrescart_orders.py, on when TYRESCART_ORDER_SYNC=1 in .env)."""
     app = current_app._get_current_object()
 
     def mail():
         with app.app_context():
             orders.send_confirmation(order, base)
     threading.Thread(target=mail, daemon=True).start()
+    tyrescart_orders.push_in_background(order['id'])
 
 
 def _sync_payment(order, cancelled=False):

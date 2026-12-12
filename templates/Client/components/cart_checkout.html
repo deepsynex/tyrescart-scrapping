@@ -32,9 +32,9 @@
   {% set phone_prefix = 'flex shrink-0 items-center gap-[6px] border-r border-[#DFE3EC] bg-[#FAFAFD] px-3 text-[12px] font-bold text-ink' %}
   {# Checkout page: payment methods as small cards in a 3-column grid (2 columns on phones and in the narrow
      three-column range, 1280-1479px): radio and logo on top, the name below. Notes and errors span the full width. #}
-  {% set pay_list = 'grid grid-cols-2 gap-2 px-5 pb-5 pt-4 sm:grid-cols-3 xl:grid-cols-2 min-[1480px]:grid-cols-3' if part else 'flex flex-col gap-2 px-5 pb-5 pt-4' %}
+  {% set pay_list = 'grid grid-cols-2 gap-2 px-5 pb-4 pt-3 sm:grid-cols-3 xl:grid-cols-2 min-[1480px]:grid-cols-3' if part else 'flex flex-col gap-2 px-5 pb-5 pt-4' %}
   {% set pay_item = 'flex min-h-[48px] cursor-pointer items-center gap-3 rounded-[12px] border-[1.5px] px-3 py-2 [transition:all_0.15s_ease] [&_img]:max-w-[64px] [&_img]:h-[20px]' %}
-  {% if part %}{% set pay_item = pay_item ~ ' flex-wrap gap-y-2 py-[10px] [&>:nth-child(n+3)]:ml-auto' %}{% endif %}
+  {% if part %}{% set pay_item = pay_item ~ ' flex-wrap gap-y-1.5 !py-2 [&>:nth-child(n+3)]:ml-auto' %}{% endif %}
   {% set pay_full = 'col-span-full' if part else '' %}
 {% endif %}
 {% set step_btn = 'flex h-8 w-8 cursor-pointer items-center justify-center border-0 bg-transparent text-[17px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500 disabled:cursor-not-allowed disabled:text-[#CBD5E1] disabled:hover:bg-transparent' %}
@@ -170,9 +170,9 @@
       {% set co_gap = 'gap-4' %}
       {% if page %}
         {% set co_card = 'min-w-0 overflow-hidden rounded-[16px] border border-[#E6E0F2] bg-white shadow-[0_12px_26px_-22px_rgba(75,35,123,0.55)]' %}
-        {% set co_head = 'm-0 bg-[linear-gradient(120deg,#7C3AED_0%,#5B21B6_55%,#4B237B_100%)] px-5 py-[11px] text-[15px] font-extrabold tracking-[-0.005em] text-white' %}
-        {% set co_body = 'flex flex-col gap-[14px] px-5 pb-5 pt-4' %}
-        {% set co_gap = 'gap-5' %}
+        {% set co_head = 'm-0 bg-[linear-gradient(120deg,#7C3AED_0%,#5B21B6_55%,#4B237B_100%)] px-5 py-[9px] text-[15px] font-extrabold tracking-[-0.005em] text-white' %}
+        {% set co_body = 'flex flex-col gap-3 px-5 pb-4 pt-3' %}
+        {% set co_gap = 'gap-3' %}
       {% endif %}
       {% set co_chev = '<svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' %}
       {# Field macro and account helpers, shared by the Contact sections and the cards the checkout page
@@ -333,7 +333,7 @@
       {% set fit_req = '<span class="ml-0.5 text-[#DC2626]" aria-hidden="true">*</span>' %}
       {% set fit_select = field_input ~ ' cursor-pointer appearance-none pr-9 truncate' %}
       {% set fit_chev = '<svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' %}
-      {% if part == 'fitting' %}<div x-show="$store.cart.items.length" class="mb-5">{{ account_card }}</div>{% endif %}
+      {% if part == 'fitting' %}<div x-show="$store.cart.items.length" class="mb-3">{{ account_card }}</div>{% endif %}
       <section x-show="$store.cart.items.length && {{ 'true' if part else '$store.cart.step === 2' }}" x-data="tvInstallers" class="overflow-hidden py-0 rounded-[14px] border-[1.5px] border-line bg-white">
         <div class="border-b border-[#F1F5F9] px-4 py-[14px]">
           <h3 class="m-0 text-[14.5px] font-extrabold text-ink">Select Installer</h3>
@@ -457,7 +457,7 @@
           </p>
         </div>
       </section>
-      {% if part == 'fitting' %}<div x-show="$store.cart.items.length" class="mt-5">{{ vehicle_card }}</div>{% endif %}
+      {% if part == 'fitting' %}<div x-show="$store.cart.items.length" class="mt-3">{{ vehicle_card }}</div>{% endif %}
       {% endif %}
 
       {% if not part or part == 'contact' %}
@@ -467,7 +467,7 @@
          step fits the screen without scrolling. In the drawer the column wrappers are not rendered. #}
       {% set co_layout = 'flex flex-col ' ~ co_gap %}
       {% if page and not part %}{% set co_layout = 'grid grid-cols-1 items-start gap-5 min-[1480px]:grid-cols-2 min-[1480px]:gap-x-6' %}{% endif %}
-      {% set co_col = 'flex min-w-0 flex-col gap-5' %}
+      {% set co_col = 'flex min-w-0 flex-col gap-3' %}
       <section x-show="$store.cart.items.length && {{ 'true' if part else '$store.cart.step === 3' }}" class="{{ co_layout }} py-0">
 
         {% if page %}<div class="{{ co_col }}">{% endif %}
@@ -503,7 +503,6 @@
                          class="{{ field_input }} !pl-10" aria-required="true" :class="$store.cart.fieldError('phone') ? 'border-[#DC2626]' : '{{ field_border }}'"
                          :aria-invalid="!!$store.cart.fieldError('phone')">
                 </div>
-                <p x-show="!$store.cart.fieldError('phone')" class="mb-0 mt-1 text-[11.5px] text-muted">For delivery questions.</p>
                 <p x-show="$store.cart.fieldError('phone')" class="{{ field_err }}">Enter a UAE mobile number, e.g. 05XXXXXXXX.</p>
               </div>
             </div>
@@ -578,9 +577,10 @@
               <input type="checkbox" x-model="$store.cart.contact.company" class="h-[18px] w-[18px] cursor-pointer accent-[#4B237B]">
               Company Details <span class="font-medium text-muted">(Optional)</span>
             </label>
-            <div x-show="$store.cart.contact.company" class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
+            <div x-show="$store.cart.contact.company" class="grid grid-cols-1 gap-3">
               {{ co_input('tvCoCompany', 'Company Name', 'companyName', autocomplete='organization', icon='building') }}
-              {{ co_input('tvCoTrn', 'TRN', 'trn', placeholder='15 digits', required=False) }}
+              {# TRN hidden for now: to bring it back, put this line back and make the grid above grid-cols-2 max-[420px]:grid-cols-1
+              {{ co_input('tvCoTrn', 'TRN', 'trn', placeholder='15 digits', required=False) }} #}
             </div>
           </div>
         </div>
@@ -626,7 +626,7 @@
             <p x-show="$store.cart.paymentMethod && $store.cart.paymentMethod.instructions" x-text="$store.cart.paymentMethod && $store.cart.paymentMethod.instructions"
                class="{{ pay_full }} mx-2 mb-1 mt-1 rounded-[10px] bg-soft px-3 py-2 text-[12px] text-body"></p>
             {# Tabby (Description type: PromoCard widget / text) and Tamara (cart widget) under the chosen method.
-               The checkout page shows them in its Order Summary instead (checkout.html). #}
+               The checkout page shows them in their own card below the payment note instead. #}
             {% if not part %}
             <template x-if="$store.cart.paymentMethod && ['tabby', 'tamara'].includes($store.cart.paymentMethod.id)">
               <div class="{{ pay_full }} mx-2 mb-1 mt-1">
@@ -642,12 +642,22 @@
         </div>
 
         {% if page %}
-        <p class="m-0 -mt-2 flex items-center justify-center gap-2 rounded-[12px] bg-soft px-3 py-[9px] text-[12px] font-semibold text-body">
-          {{ ci.ico('shield', 'h-4 w-4 shrink-0 text-brand-500') }}Your payment information is secure and encrypted{{ ci.ico('lock', 'h-[13px] w-[13px] shrink-0 text-brand-500') }}
-        </p>
         {% if part %}
-        {# Order Comment: on the drawer's Review step; the checkout page has no Review step. #}
-        <div class="{{ co_card }}">
+        {# Tabby / Tamara: the provider's own widget (Tabby PromoCard / Tamara summary) for the chosen method, or its
+           note when no widget is set. #}
+        <template x-if="$store.cart.paymentMethod && ['tabby', 'tamara'].includes($store.cart.paymentMethod.id)">
+          <div class="{{ co_card }}" data-pay-widget>
+            <div class="px-3">
+              <div x-show="($store.cart.paymentMethod.id === 'tabby' && $store.cart.paymentMethod.description === 'promocard') || ($store.cart.paymentMethod.id === 'tamara' && $store.cart.paymentMethod.widget)"
+                   x-effect="$store.cart.payWidget($el, $store.cart.paymentMethod)" class="min-h-[20px]"></div>
+              <p x-show="$store.cart.paymentMethod.note && !($store.cart.paymentMethod.id === 'tabby' && $store.cart.paymentMethod.description === 'promocard') && !($store.cart.paymentMethod.id === 'tamara' && $store.cart.paymentMethod.widget)"
+                 x-text="$store.cart.paymentMethod.note" class="m-0 rounded-[10px] bg-soft px-3 py-2 text-[12px] font-semibold text-body"></p>
+            </div>
+          </div>
+        </template>
+        {# Order Comment: on the drawer's Review step. On the checkout page it is here below lg; from lg it sits
+           under the Order Summary instead (checkout.html). #}
+        <div class="{{ co_card }} lg:hidden">
           <h3 class="{{ co_head }}">Order Comment <span class="font-medium opacity-80">(optional)</span></h3>
           <div class="{{ co_body }}">
             <label class="sr-only" for="tvCoNotes">Order Comment</label>

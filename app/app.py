@@ -223,6 +223,10 @@ register_version_endpoints(app)
 # due. It does nothing until turned on in the admin; PRODUCT_AUTO_SYNC_SCHEDULER=0 disables it.
 from services import product_auto_sync  # noqa: E402
 product_auto_sync.start_scheduler()
+# Auto Installer Sync (Klever Settings): fitting centres from Tyrescart on a timer, with a heartbeat the admin page
+# shows ("Cron running" / "not running"). INSTALLER_AUTO_SYNC_SCHEDULER=0 disables it.
+from services import installer_auto_sync  # noqa: E402
+installer_auto_sync.start_scheduler()
 
 
 # ============================================================================

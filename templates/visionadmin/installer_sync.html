@@ -1,0 +1,244 @@
+{% extends "visionadmin/base.html" %}
+{% block title %}Auto Installer Sync - VisionAdmin CMS{% endblock %}
+{% block main_width %}max-w-none{% endblock %}
+
+{% set card = 'bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.04),0_0_0_1px_rgba(241,245,249,0.9)]' %}
+{% set row = 'grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start py-6 border-b border-slate-100 last:border-b-0' %}
+{% set btn_ghost = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:border-[#4B237B] hover:text-[#4B237B] text-xs sm:text-sm font-extrabold transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed' %}
+{% set check_box = 'w-4 h-4 rounded border-slate-300 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer disabled:cursor-not-allowed' %}
+
+{% block content %}
+<div class="space-y-6 w-full min-w-0 max-w-full" x-data="installerSyncPage()" x-init="init()" x-cloak>
+
+  <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+    <span>Klever Settings</span><span class="text-slate-300">&gt;</span>
+    <span class="text-[#0E1108] font-extrabold">Auto Installer Sync</span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-3xl p-6 sm:p-8 border border-[#E8EDE4] shadow-[0_4px_20px_-2px_rgba(14,17,8,0.03)]">
+    <div class="space-y-2">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0E1108] tracking-tight">Auto Installer Sync</h1>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium max-w-xl">Keeps the Store Locator in step with Tyrescart's fitting centres (outlets and mobile vans) on a timer: adds new centres, updates changed ones and disables the ones Tyrescart no longer lists.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <a href="/visionadmin/storelocator" class="{{ btn_ghost }}">Store Locator</a>
+      <button type="button" class="{{ btn_ghost }}" @click="runNow()" :disabled="!canEdit || running || starting || !data.configured">
+        <svg class="w-4 h-4" :class="running && 'animate-spin'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span x-text="running ? 'Running…' : 'Run now'"></span>
+      </button>
+      <button type="button" @click="save()" :disabled="!canEdit || saving"
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#4B237B] hover:bg-[#2b1247] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#4B237B]/20 transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        <span x-text="saving ? 'Saving…' : 'Save Configuration'"></span>
+      </button>
+    </div>
+  </div>
+
+  <p x-show="loadError" x-text="loadError" class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm font-bold text-rose-800"></p>
+  <p x-show="loaded && !data.configured" class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs font-bold text-amber-900">
+    The Tyrescart API key is not set: add <code class="px-1 bg-white rounded">INSTALLER_SYNC_API_KEY=…</code> (the X-Klever-Api-Key from Kleverup) to the server's .env. Until then no sync can run.
+  </p>
+  <p x-show="loaded && !canEdit" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs font-bold text-slate-600">Only Admin and Super Admin users can change these settings or run a sync.</p>
+
+  <!-- Status -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4" x-show="loaded">
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-2">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Cron</p>
+      <p class="flex items-center gap-2 text-lg font-black" :class="cronColor().text">
+        <span class="relative flex w-2.5 h-2.5">
+          <span x-show="['on', 'running'].includes(data.cron.state)" class="absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping" :class="cronColor().dot"></span>
+          <span class="relative inline-flex w-2.5 h-2.5 rounded-full" :class="cronColor().dot"></span>
+        </span>
+        <span x-text="data.cron.label"></span>
+      </p>
+      <p class="text-xs font-semibold text-slate-500" x-text="data.cron.text"></p>
+      <p class="text-xs font-semibold text-slate-400" x-text="scheduleText()"></p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-2">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Synced in Store Locator</p>
+      <p class="text-lg font-black text-[#0E1108]"><span x-text="data.synced_count.total"></span> fitting centres</p>
+      <p class="text-xs font-semibold text-slate-500"><span x-text="data.synced_count.active"></span> enabled, <span x-text="data.synced_count.total - data.synced_count.active"></span> disabled</p>
+      <a href="/visionadmin/storelocator" class="text-xs font-extrabold text-[#4B237B] hover:underline">View in Store Locator →</a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-2">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400" x-text="running ? 'Running now' : 'Last run'"></p>
+      <template x-if="!last"><p class="text-sm font-bold text-slate-500">No sync has run yet.</p></template>
+      <template x-if="last">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold" :class="statusClass(last.status)" x-text="statusLabel(last.status)"></span>
+            <span class="text-xs font-bold text-slate-600" x-text="last.method + ' · ' + last.ago"></span>
+          </div>
+          <p class="text-xs font-bold text-slate-800" x-text="last.message"></p>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="{{ card }}" x-show="loaded">
+    <form class="divide-y divide-slate-100" @submit.prevent="save()" novalidate>
+      <div class="{{ row }} !pt-0">
+        <div class="sm:col-span-4"><span class="block text-sm font-bold text-slate-800">Automatic sync</span></div>
+        <div class="sm:col-span-8 space-y-3">
+          <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+            <button type="button" role="switch" :aria-checked="form.enabled.toString()" @click="canEdit && (form.enabled = !form.enabled)" :disabled="!canEdit"
+                    class="relative w-11 h-6 rounded-full transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed" :class="form.enabled ? 'bg-[#4B237B]' : 'bg-slate-300'">
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200" :class="form.enabled && 'translate-x-5'"></span>
+            </button>
+            <span class="text-sm font-bold text-slate-700" x-text="form.enabled ? 'On' : 'Off'"></span>
+          </label>
+          <label class="flex items-center gap-3 cursor-pointer">
+            <input type="radio" value="daily" x-model="form.schedule" :disabled="!canEdit" class="w-4 h-4 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer">
+            <span class="text-sm font-semibold text-slate-700">Every day at (UAE time)</span>
+          </label>
+          <div x-show="form.schedule === 'daily'" class="pl-7 flex flex-wrap items-center gap-2">
+            <template x-for="(t, i) in form.daily_times" :key="i">
+              <span class="inline-flex items-center gap-1">
+                <input type="time" x-model="form.daily_times[i]" :disabled="!canEdit" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                <button type="button" x-show="form.daily_times.length > 1" @click="form.daily_times.splice(i, 1)" :disabled="!canEdit"
+                        class="w-7 h-7 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer">&times;</button>
+              </span>
+            </template>
+            <button type="button" @click="form.daily_times.push('18:00')" :disabled="!canEdit || form.daily_times.length >= 12"
+                    class="px-3 py-2 rounded-xl border border-dashed border-slate-300 text-xs font-bold text-slate-600 hover:border-[#4B237B] hover:text-[#4B237B] cursor-pointer">+ Add time</button>
+          </div>
+          <label class="flex items-center gap-3 cursor-pointer">
+            <input type="radio" value="interval" x-model="form.schedule" :disabled="!canEdit" class="w-4 h-4 text-[#4B237B] focus:ring-[#4B237B] cursor-pointer">
+            <span class="text-sm font-semibold text-slate-700">Every</span>
+            <input type="number" min="5" max="1440" x-model.number="form.interval_minutes" :disabled="!canEdit || form.schedule !== 'interval'"
+                   class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold disabled:bg-slate-50">
+            <span class="text-sm font-semibold text-slate-700">minutes</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="{{ row }}">
+        <div class="sm:col-span-4"><span class="block text-sm font-bold text-slate-800">What a run does</span></div>
+        <div class="sm:col-span-8 space-y-3">
+          <label class="flex items-center gap-3"><input type="checkbox" x-model="form.add_new" :disabled="!canEdit" class="{{ check_box }}"><span class="text-sm font-semibold text-slate-700">Add new fitting centres</span></label>
+          <label class="flex items-center gap-3"><input type="checkbox" x-model="form.update_changed" :disabled="!canEdit" class="{{ check_box }}"><span class="text-sm font-semibold text-slate-700">Update changed ones (name, address, hours, fee, enabled…)</span></label>
+          <label class="flex items-center gap-3"><input type="checkbox" x-model="form.disable_missing" :disabled="!canEdit" class="{{ check_box }}"><span class="text-sm font-semibold text-slate-700">Disable centres Tyrescart no longer lists (never deleted)</span></label>
+          <p class="text-xs font-semibold text-slate-400">Our own Store Locator content (description, extra images, map, services, meta, store views) is never overwritten. Centres added by hand here are left alone.</p>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Run history -->
+  <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden" x-show="loaded">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-base font-black text-[#0E1108]">Run history</h2>
+      <span class="text-xs font-semibold text-slate-400">Last 30 runs · refreshes on its own</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead class="bg-slate-50 text-slate-500 font-extrabold uppercase tracking-wider text-[10px]">
+          <tr>
+            <th class="p-3 text-left">#</th><th class="p-3 text-left">Started (UAE)</th><th class="p-3 text-left">Method</th><th class="p-3 text-left">Status</th>
+            <th class="p-3 text-right">Fetched</th><th class="p-3 text-right">Created</th><th class="p-3 text-right">Updated</th><th class="p-3 text-right">Disabled</th>
+            <th class="p-3 text-left">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-if="!data.runs.length"><tr><td colspan="9" class="p-6 text-center font-bold text-slate-400">No runs yet.</td></tr></template>
+          <template x-for="r in data.runs" :key="r.id">
+            <tr class="border-t border-slate-100 align-top">
+              <td class="p-3 font-bold text-slate-400" x-text="r.id"></td>
+              <td class="p-3 font-semibold text-slate-700 whitespace-nowrap"><span x-text="r.started_at"></span><div class="text-slate-400" x-text="r.ago + ' · ' + r.duration_s + 's'"></div></td>
+              <td class="p-3 font-semibold text-slate-700 whitespace-nowrap" x-text="r.method"></td>
+              <td class="p-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap" :class="statusClass(r.status)" x-text="statusLabel(r.status)"></span></td>
+              <td class="p-3 text-right font-bold" x-text="r.fetched"></td>
+              <td class="p-3 text-right font-bold text-emerald-700" x-text="r.created"></td>
+              <td class="p-3 text-right font-bold text-blue-700" x-text="r.updated"></td>
+              <td class="p-3 text-right font-bold text-rose-700" x-text="r.disabled"></td>
+              <td class="p-3 text-slate-700">
+                <p class="font-semibold" x-text="r.message"></p>
+                <template x-if="r.items.length || r.errors.length">
+                  <details class="mt-1">
+                    <summary class="cursor-pointer font-bold text-[#4B237B]" x-text="'Details (' + (r.items.length + r.errors.length) + ')'"></summary>
+                    <ul class="mt-1 space-y-0.5 list-disc pl-5">
+                      <template x-for="(it, i) in r.items" :key="i">
+                        <li><b x-text="it.action"></b>: <span x-text="it.name"></span><span class="text-slate-400" x-show="it.fields && it.fields.length" x-text="' (' + (it.fields || []).join(', ') + ')'"></span></li>
+                      </template>
+                      <template x-for="(e, i) in r.errors" :key="'e' + i"><li class="text-amber-800" x-text="e"></li></template>
+                    </ul>
+                  </details>
+                </template>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function installerSyncPage() {
+  const csrf = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  const toast = (m, t) => (window.AdminShared && window.AdminShared.showToast) ? window.AdminShared.showToast(m, t) : (window.showToast ? window.showToast(m, t) : alert(m));
+  return {
+    loaded: false, loadError: '', saving: false, starting: false, canEdit: false, timer: null,
+    data: { cron: { state: 'stopped', label: '', text: '' }, runs: [], synced_count: { total: 0, active: 0 }, configured: false, settings: {} },
+    form: { enabled: false, schedule: 'daily', interval_minutes: 60, daily_times: ['06:00'], add_new: true, update_changed: true, disable_missing: true },
+
+    get running() { return !!this.data.running; },
+    get last() { return this.data.runs[0] || null; },
+
+    async init() { await this.load(true); },
+
+    async load(first) {
+      try {
+        const res = await fetch('/visionadmin/api/storelocator/sync/auto');
+        const d = await res.json();
+        if (!d.success) throw new Error(d.error || 'Could not load the sync status.');
+        this.data = d; this.canEdit = !!d.can_edit; this.loadError = '';
+        if (first) this.form = JSON.parse(JSON.stringify(d.settings));
+        this.loaded = true;
+      } catch (e) { this.loadError = e.message; }
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.load(false), this.running || this.starting ? 3000 : 15000);
+    },
+
+    async post(url, body) {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf() }, body: JSON.stringify(body || {}) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.success) throw new Error(d.error || 'Request failed.');
+      return d;
+    },
+
+    async save() {
+      this.saving = true;
+      try { const d = await this.post('/visionadmin/api/storelocator/sync/auto/settings', this.form); this.form = d.settings; toast(d.message, 'success'); await this.load(false); }
+      catch (e) { toast(e.message, 'error'); }
+      finally { this.saving = false; }
+    },
+
+    async runNow() {
+      this.starting = true;
+      try { const d = await this.post('/visionadmin/api/storelocator/sync/auto/run'); toast(d.message, 'success'); setTimeout(() => this.load(false), 800); }
+      catch (e) { toast(e.message, 'error'); }
+      finally { setTimeout(() => { this.starting = false; }, 2000); }
+    },
+
+    scheduleText() {
+      const s = this.data.settings || {};
+      if (!s.enabled) return 'Automatic sync: off';
+      return s.schedule === 'interval' ? `Automatic sync: every ${s.interval_minutes} minutes` : `Automatic sync: every day at ${(s.daily_times || []).join(', ')} (UAE)`;
+    },
+    cronColor() {
+      return { on: { text: 'text-emerald-700', dot: 'bg-emerald-500' }, running: { text: 'text-blue-700', dot: 'bg-blue-500' },
+               off: { text: 'text-slate-600', dot: 'bg-slate-400' }, stopped: { text: 'text-rose-700', dot: 'bg-rose-500' } }[this.data.cron.state] || { text: 'text-slate-600', dot: 'bg-slate-400' };
+    },
+    statusLabel(s) { return { running: 'Running', success: 'Success', partial: 'Done with notes', failed: 'Failed', interrupted: 'Interrupted' }[s] || s; },
+    statusClass(s) {
+      return { running: 'bg-blue-50 text-blue-700', success: 'bg-emerald-50 text-emerald-700', partial: 'bg-amber-50 text-amber-800',
+               failed: 'bg-rose-50 text-rose-700', interrupted: 'bg-slate-100 text-slate-600' }[s] || 'bg-slate-100 text-slate-600';
+    },
+  };
+}
+</script>
+{% endblock %}

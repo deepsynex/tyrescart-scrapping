@@ -1,0 +1,83 @@
+{% extends "visionadmin/base.html" %}
+{% block title %}Shipping Config - VisionAdmin CMS{% endblock %}
+
+{#- Klever Settings > Shipping Config: each fitting choice -> the Magento shipping code (sales_order.shipping_method)
+    and title (sales_order.shipping_description), as on Tyrescart. Saved by /visionadmin/api/settings/shipping
+    (services/shipping_methods.py); every new order stores its row and sends that code to Tyrescart. -#}
+{% set cell = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-xs' %}
+
+{% block content %}
+<div class="space-y-6 max-w-5xl">
+
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+    <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+    <span>Klever Settings</span>
+    <span class="text-slate-300">&gt;</span>
+    <span class="text-[#0E1108] font-extrabold">Shipping Config</span>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-3xl p-6 sm:p-8 border border-[#E8EDE4] shadow-[0_4px_20px_-2px_rgba(14,17,8,0.03)] relative overflow-hidden">
+    <div class="absolute -right-8 -top-8 w-64 h-64 bg-[#f7f4fd]/50 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="space-y-2 relative z-10">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0E1108] tracking-tight">Shipping Config</h1>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium">The Magento shipping code and title of each fitting choice, the same as on Tyrescart.</p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0 relative z-10">
+      <button type="button" id="btn-reset-shipping" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-extrabold transition cursor-pointer">Use Defaults</button>
+      <button type="button" id="btn-save-shipping" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#4B237B] hover:bg-[#2b1247] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#4B237B]/20 hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Save Configuration</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Card -->
+  <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.04),0_0_0_1px_rgba(241,245,249,0.9)] space-y-6">
+    <form id="shipping-settings-form" class="space-y-6" novalidate>
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full min-w-[860px] text-left text-sm">
+          <thead class="bg-slate-50 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-3 w-10">#</th>
+              <th class="px-4 py-3">Customer's choice</th>
+              <th class="px-4 py-3 w-[150px]">Option</th>
+              <th class="px-4 py-3 w-[270px]">Shipping code <span class="font-mono normal-case tracking-normal text-slate-400">(shipping_method)</span></th>
+              <th class="px-4 py-3">Shipping title <span class="font-mono normal-case tracking-normal text-slate-400">(shipping_description)</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for fitting, label in [('outlet', 'Install at Outlet'), ('van', 'Mobile Van Service'), ('shipping', 'Delivery - Without Fitment')] %}
+            <tr data-fitting="{{ fitting }}">
+              <td class="px-4 py-3 font-bold text-slate-400">{{ loop.index }}</td>
+              <td class="px-4 py-3">
+                <span class="block font-bold text-slate-900">{{ label }}</span>
+                <span class="font-mono text-[11px] text-slate-400">{{ fitting }}</span>
+              </td>
+              <td class="px-4 py-3"><input type="text" name="option" maxlength="60" class="{{ cell }}" aria-label="{{ label }}: option"></td>
+              <td class="px-4 py-3"><input type="text" name="shipping_method" maxlength="100" spellcheck="false" class="{{ cell }} font-mono !text-[13px]" aria-label="{{ label }}: shipping code"></td>
+              <td class="px-4 py-3"><input type="text" name="shipping_description" maxlength="255" class="{{ cell }}" aria-label="{{ label }}: shipping title"></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p id="shipping-error" class="hidden text-[11px] text-rose-600 font-bold"></p>
+
+      <div class="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 text-xs text-amber-900 font-medium leading-relaxed space-y-1">
+        <p class="font-extrabold">How this is applied</p>
+        <p>Every order placed after you save stores its row (Sales &gt; Orders shows it) and is sent to Tyrescart with that shipping code.
+          The shipping code is Magento's <span class="font-mono">carrier_method</span>, e.g. <span class="font-mono">storepickup_storepickup</span>.
+          If Tyrescart does not offer that code for the order, the order is still sent with one it does offer and the order history says so;
+          the customer's real choice, outlet or van, date and slot are always sent in the Tyrescart order's customer notes.</p>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/visionadmin/klever_settings.js?v=20261211a"></script>
+{% endblock %}

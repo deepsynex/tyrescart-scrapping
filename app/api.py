@@ -2128,6 +2128,25 @@ def register_visionadmin_api_routes(app):
         return jsonify({'success': True, 'settings': saved,
                         'message': 'Checkout settings saved. The website uses them straight away.'})
 
+    # 5.0.3 SHIPPING CONFIG (Klever Settings) - each fitting choice's Magento shipping code / title (services/shipping_methods.py)
+    @app.route('/visionadmin/api/settings/shipping', methods=['GET'])
+    def visionadmin_get_shipping_settings():
+        from services import shipping_methods
+        return jsonify({'success': True, 'methods': shipping_methods.get_all(),
+                        'defaults': shipping_methods.DEFAULT_SHIPPING_METHODS, 'labels': shipping_methods.FITTING_LABELS})
+
+    @app.route('/visionadmin/api/settings/shipping', methods=['POST', 'PUT'])
+    @require_csrf
+    def visionadmin_save_shipping_settings():
+        from services import shipping_methods
+        data = request.get_json(silent=True) or {}
+        try:
+            saved = shipping_methods.save(data.get('methods'))
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        return jsonify({'success': True, 'methods': saved,
+                        'message': 'Shipping config saved. It applies to orders placed from now on.'})
+
     # 5.1 COMPANY & CONTACT INFO CONFIGURATION API (Dynamic WhatsApp & Call Number)
     @app.route('/visionadmin/api/company-info', methods=['GET'])
     @app.route('/visionadmin/api/v1/company-info', methods=['GET'])
@@ -3571,13 +3590,16 @@ def register_visionadmin_api_routes(app):
         except (ValueError, TypeError):
             per_page = 20
 
+        from services import installer_sync
+        installer_sync.ensure_columns()   # tyrescart_id & co. (Installer Sync)
         data = StoreLocator.search_and_paginate(
             query=query,
             status=status,
             city=city,
             is_deleted=is_deleted,
             page=page,
-            per_page=per_page
+            per_page=per_page,
+            source=request.args.get('source')
         )
         data['metrics'] = StoreLocator.get_metrics()
         data['cities'] = StoreLocator.get_unique_cities()
@@ -3678,6 +3700,93 @@ def register_visionadmin_api_routes(app):
         user_id = session.get('admin_user_id') or session.get('user_id')
         log_activity('restore', 'storelocator', locator_id, {'deleted': True}, {'deleted': False}, actor_user_id=user_id)
         return jsonify({'success': True, 'message': f"Store locator '{existing['name']}' restored successfully."})
+
+    # Installer Sync: fitting centres from Tyrescart's Store Locator (services/installer_sync.py, installer.md)
+    @app.route('/visionadmin/api/storelocator/sync/preview', methods=['GET'])
+    def visionadmin_api_storelocator_sync_preview():
+        """Fetch Tyrescart's fitting centres and compare: new / needs update / to disable / same. Writes nothing."""
+        from services import installer_sync
+        try:
+            return jsonify({'success': True, **installer_sync.compare()})
+        except installer_sync.SyncError as e:
+            return jsonify({'success': False, 'error': str(e)}), 502
+        except Exception as e:
+            app.logger.exception(f"Installer sync preview failed: {e}")
+            return jsonify({'success': False, 'error': 'Installer sync failed. See the server log.'}), 500
+
+    @app.route('/visionadmin/api/storelocator/sync/import', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_storelocator_sync_import():
+        """Body: {"tyrescart_ids": [...], "disable_ids": [...]}: the Tyrescart ids to create / update and our ids
+        to disable. The data itself is fetched from Tyrescart again here."""
+        from services import installer_sync
+        body = request.get_json(silent=True) or {}
+        ids, disable = body.get('tyrescart_ids') or [], body.get('disable_ids') or []
+        if not isinstance(ids, list) or not isinstance(disable, list) or not (ids or disable):
+            return jsonify({'success': False, 'error': 'Tick at least one fitting centre.'}), 400
+        try:
+            ids, disable = [int(i) for i in ids], [int(i) for i in disable]
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'error': 'Invalid ids.'}), 400
+        from services import installer_auto_sync
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        try:
+            result = installer_auto_sync.run_import(ids, disable, user_id=user_id)   # recorded in the run history
+            if result is None:
+                return jsonify({'success': False, 'error': 'A sync is running right now. Try again in a minute.'}), 409
+        except installer_sync.SyncError as e:
+            return jsonify({'success': False, 'error': str(e)}), 502
+        except Exception as e:
+            app.logger.exception(f"Installer sync import failed: {e}")
+            return jsonify({'success': False, 'error': 'Installer sync failed. See the server log.'}), 500
+        log_activity('sync', 'storelocator', 0, None, {'source': 'tyrescart', **{k: v for k, v in result.items() if k != 'items'}},
+                     actor_user_id=user_id)
+        return jsonify({'success': True, **result,
+                        'message': f"Installer sync: {result['created']} created, {result['updated']} updated, "
+                                   f"{result['disabled']} disabled."})
+
+    # Klever Settings > Auto Installer Sync: the cron's state, schedule, Run now and run history
+    @app.route('/visionadmin/api/storelocator/sync/auto', methods=['GET'])
+    def visionadmin_api_installer_auto_sync_status():
+        from services import installer_auto_sync
+        try:
+            data = installer_auto_sync.status()
+        except Exception as e:
+            app.logger.exception(f"Auto installer sync status failed: {e}")
+            return jsonify({'success': False, 'error': f'Could not load the sync status: {e}'}), 500
+        return jsonify({'success': True, **data, 'can_edit': session.get('role') in ('SuperAdmin', 'Admin')})
+
+    @app.route('/visionadmin/api/storelocator/sync/auto/settings', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_installer_auto_sync_settings():
+        from services import installer_auto_sync
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can change Auto Installer Sync.'}), 403
+        try:
+            saved = installer_auto_sync.save_settings(request.get_json(silent=True) or {})
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        log_activity(entity_type='setting', entity_id=0, action='update', new_values={'installer_auto_sync': saved}, user_id=user_id)
+        if not saved['enabled']:
+            when = ' Automatic runs are off.'
+        elif saved['schedule'] == 'daily':
+            when = f" It runs every day at {', '.join(saved['daily_times'])} (UAE time)."
+        else:
+            when = f" It runs every {saved['interval_minutes']} minutes."
+        return jsonify({'success': True, 'settings': saved, 'message': 'Auto Installer Sync saved.' + when})
+
+    @app.route('/visionadmin/api/storelocator/sync/auto/run', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_installer_auto_sync_run():
+        from services import installer_auto_sync, installer_sync
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can run Installer Sync.'}), 403
+        if not installer_sync.configured():
+            return jsonify({'success': False, 'error': 'INSTALLER_SYNC_API_KEY is not set in .env (the X-Klever-Api-Key from Kleverup).'}), 400
+        if not installer_auto_sync.start_background_run(user_id=session.get('admin_user_id') or session.get('user_id')):
+            return jsonify({'success': False, 'error': 'A sync is already running. Wait for it to finish.'}), 409
+        return jsonify({'success': True, 'message': 'Installer sync started.'})
 
     @app.route('/visionadmin/api/storelocator/upload-image', methods=['POST'])
     def visionadmin_api_upload_storelocator_image():
