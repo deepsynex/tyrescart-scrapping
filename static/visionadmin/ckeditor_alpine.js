@@ -10,6 +10,10 @@
  * Fix: before CKEditor parses any HTML (setData, paste, switching back from Source), rewrite
  * @event to Alpine's long form x-on:event, which the parser reads and Alpine treats the same.
  * Also drop bis_skin_checked="1", which the Bitdefender browser extension adds to copied HTML.
+ *
+ * CKEditor also deletes empty inline elements by default, so an empty <span> used as a coloured
+ * dot or an icon (<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>) vanished on
+ * every save. Empty <span> and <i> are kept.
  * Call window.tvHookCkeditorAlpine() before CKEDITOR.replace(...).
  */
 (function () {
@@ -27,6 +31,10 @@
     if (!window.CKEDITOR) return false;
     if (window.CKEDITOR.__tvAlpineHooked) return true;
     window.CKEDITOR.__tvAlpineHooked = true;
+    if (window.CKEDITOR.dtd && window.CKEDITOR.dtd.$removeEmpty) {
+      window.CKEDITOR.dtd.$removeEmpty.span = 0;  // keep empty <span> (dots, icons)
+      window.CKEDITOR.dtd.$removeEmpty.i = 0;     // keep empty <i> (icon fonts)
+    }
     window.CKEDITOR.on('instanceCreated', function (evt) {
       var editor = evt.editor;
       // Priority 1: dataValue is still the raw HTML string, before the parser sees it.
