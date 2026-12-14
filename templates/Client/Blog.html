@@ -15,22 +15,22 @@
   <span id="top"></span>
 
   <!-- ================= 1. PAGE BANNER ================= -->
-  <div class="page-banner relative text-white py-8 lg:py-12 overflow-hidden bg-cover bg-no-repeat bg-[position:center_left_62%] lg:bg-center"
+  <div class="blog-page-banner relative py-8 lg:py-12 overflow-hidden bg-cover bg-no-repeat bg-[position:center_left_62%] lg:bg-center"
        style="background-image: url('/static/assets/images/blog-banner.webp');">
-    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
     <div class="container-theme relative">
-      <nav class="flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold text-white/80 mb-6" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-white transition-colors">{{ _('Home') }}</a>
-        <span class="text-white/50">/</span>
-        <span class="text-white">{{ _('Blog') }}</span>
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-theme-secondary">{{ _('Home') }}</a>
+        <span class="text-theme-primary/40">/</span>
+        <span class="text-theme-secondary">{{ _('Blog') }}</span>
       </nav>
       <div class="max-w-full xl:max-w-[55%] text-center lg:text-left">
-        <p class="mb-3 md:mb-4 text-[0.75rem] md:text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">{{ _('TyresVision Knowledge Base') }}</p>
-        <h1 class="mb-2 md:mb-5 !text-[1.75rem] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)]">
-          <span class="block capitalize">Our blog.</span><span class="block text-theme-secondary [-webkit-text-stroke:4px_#fff] [paint-order:stroke_fill] [text-shadow:none]">{{ _('Tyre Advice & Car Maintenance in UAE') }}</span>
+        <p class="mb-3 md:mb-4 text-[0.75rem] md:text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-theme-primary">{{ _('TyresVision Knowledge Base') }}</p>
+        <h1 class="mb-2 md:mb-5 !text-[1.75rem] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary">
+          <span class="block capitalize">Our blog.</span><span class="block text-theme-primary">{{ _('Tyre Advice & Car Maintenance in UAE') }}</span>
         </h1>
       </div>
-      <p class="!mb-0 mx-auto lg:mx-0 max-w-[48rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+      <p class="!mb-0 mx-auto lg:mx-0 max-w-[48rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-black">
         {{ _('Straight, practical answers on tyre selection, UAE specifications, summer heat care, and mobile fitting across Dubai, Abu Dhabi & Sharjah.') }}
       </p>
     </div>

@@ -12,28 +12,28 @@
 
 {% block content %}
 {% macro vp_banner(kicker, line1, line2, desc, logo_caption, hide_logo=false) %}
-  <div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+  <div class="vahicle-page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 bg-[position:center_left_62%] lg:bg-center lg:py-12"
        style="background-image: url('/static/assets/images/brandpage-bg.webp');">
-    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
     <div class="container-theme relative">
-      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-white/80 lg:justify-start" aria-label="Breadcrumb">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
         {% for b in breadcrumbs %}
         {% if not loop.last %}
-        <a href="{{ b.url }}" class="transition-colors hover:text-white">{{ b.label }}</a>
-        <span class="text-white/50">/</span>
+        <a href="{{ b.url }}" class="transition-colors hover:text-theme-secondary">{{ b.label }}</a>
+        <span class="text-theme-primary/40">/</span>
         {% else %}
-        <span class="text-white">{{ b.label }}</span>
+        <span class="text-theme-secondary">{{ b.label }}</span>
         {% endif %}
         {% endfor %}
       </nav>
 
       <div class="flex flex-col items-center gap-6 text-center lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:text-left">
         <div class="min-w-0 max-w-full lg:flex-1 xl:max-w-[60%]">
-          <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[0.8125rem]">{{ kicker }}</p>
-          <h1 class="mb-2 !text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
-            <span class="block capitalize">{{ line1 }}</span><span class="block text-theme-secondary [-webkit-text-stroke:2px_#ffffffe8] [paint-order:stroke_fill] [text-shadow:none]">{{ line2 }}</span>
+          <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary md:text-[0.8125rem]">{{ kicker }}</p>
+          <h1 class="mb-2 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+            <span class="block capitalize">{{ line1 }}</span><span class="block text-theme-primary">{{ line2 }}</span>
           </h1>
-          <p class="!mb-0 max-w-[48rem] text-[0.8125rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[1.0625rem]">{{ desc }}</p>
+          <p class="!mb-0 max-w-[48rem] text-[0.8125rem] font-medium leading-relaxed text-black md:text-[1.0625rem]">{{ desc }}</p>
           {% set btns = (caller()|trim) if caller is defined else '' %}
           {% if btns %}
           <div class="mt-5 flex flex-wrap items-center justify-center gap-3 lg:justify-start">{{ btns }}</div>
@@ -48,7 +48,7 @@
             <span class="text-xl font-black uppercase text-theme-primary">{{ make.name }}</span>
             {% endif %}
           </div>
-          <span class="text-[0.875rem] font-bold uppercase tracking-wide text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">{{ logo_caption }}</span>
+          <span class="text-[0.875rem] font-bold uppercase tracking-wide text-theme-primary">{{ logo_caption }}</span>
         </div>
         {% endif %}
       </div>
@@ -101,7 +101,7 @@
 
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-6 xl2:grid-cols-8 border-t pt-4" id="tvModelsGrid">
         {% for m in models %}
-        <a href="/tyres/cars/{{ make.slug }}/{{ m.slug }}" class="tv-model-card group break-words rounded-lg border border-slate-200 bg-white p-3 text-center text-[0.875rem] font-bold leading-snug text-brand-deep shadow-sm transition-shadow hover:text-theme-secondary hover:shadow-md md:text-[0.938rem]" data-model-name="{{ m.name|lower }} {{ m.slug }}">{{ m.name }}</a>
+        <a href="/tyres/cars/{{ make.slug }}/{{ m.slug }}" class="tv-model-card group break-words rounded-lg border border-slate-200 bg-white py-3 px-1 text-center text-[0.875rem] font-bold leading-snug text-brand-deep shadow-sm transition-shadow hover:text-theme-secondary hover:shadow-md md:text-[0.938rem]" data-model-name="{{ m.name|lower }} {{ m.slug }}">{{ m.name }}</a>
         {% endfor %}
       </div>
 
@@ -432,7 +432,7 @@
     } %}
       <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-0.5 pb-3 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="tv-vp-featured-carousel">
       {% for p in model_stats.sample_products %}
-      <div class="tv-product-card max-w-none shrink-0 grow-0 basis-[82vw] snap-start min-w-0 sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]" data-vp-card
+      <div class="tv-product-card relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white p-0 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] cursor-default [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] max-w-none shrink-0 grow-0 basis-[82vw] snap-start min-w-0 sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]" data-vp-card
            data-slug="{{ p.slug }}"
            data-brand="{{ p.brand_slug or (p.brand_name|lower) }}"
            data-brand-name="{{ p.brand_name }}"
@@ -450,75 +450,76 @@
            data-offer="{{ p.offer_banner or '' }}"
            data-category="{{ p.tyres_category or 'Premium' }}">
 
-        <div class="tv-card-header-bar">
+        {#- Card styles: same Tailwind values as the listing card (ProductListing.html c_* classes).
+            tv-card-* class names stay only as hooks: openQuickView() in client.js reads them. -#}
+        {%- set vp_wa_svg = '<svg class="h-[18px] w-[18px] shrink-0 fill-white" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>' -%}
+        <div class="flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]">
           {% set card_b_slug = p.brand_slug or (p.brand_name|lower|replace(' ', '-')) %}
-          <a href="/tyres/brands/{{ card_b_slug }}" class="tv-card-brand-wrap" title="View {{ p.brand_name }} brand page" onclick="event.stopPropagation();">
+          <a href="/tyres/brands/{{ card_b_slug }}" class="inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85] hover:scale-[1.03]" title="View {{ p.brand_name }} brand page" onclick="event.stopPropagation();">
             {% if p.brand_logo %}
-            <img src="{{ p.brand_logo }}" alt="{{ p.brand_name }}" class="tv-card-brand-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-            <span class="tv-card-brand-fallback" style="display:none;">{{ p.brand_name }}</span>
+            <img src="{{ p.brand_logo }}" alt="{{ p.brand_name }}" class="tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');">
+            <span class="tv-card-brand-fallback hidden text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]">{{ p.brand_name }}</span>
             {% else %}
-            <span class="tv-card-brand-fallback">{{ p.brand_name or 'Premium' }}</span>
+            <span class="tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]">{{ p.brand_name or 'Premium' }}</span>
             {% endif %}
           </a>
           {% if p.tyres_category %}
-          <div class="tv-card-badge-wrap">
-            <span class="tv-card-badge tv-badge-category">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
+          <div class="inline-flex items-center">
+            <span class="inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
               <span>{{ p.tyres_category }}</span>
             </span>
           </div>
           {% endif %}
         </div>
 
-        <div class="tv-card-img-area">
-          <button class="tv-btn-quickview" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view">
+        <div class="relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent">
+          <button class="tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
           </button>
 
-          <div class="tv-card-img-link">
-            <div class="tv-card-tyre-box tv-img-loading">
+          <div class="w-full h-full flex items-center justify-center no-underline bg-transparent">
+            <div class="tv-img-loading w-full h-full flex items-center justify-center bg-transparent">
               <img src="{{ p.image_path or '/static/assets/images/no-image-available.svg' }}"
                    alt="{{ p.display_name or p.name }}"
-                   class="tv-product-img"
+                   class="tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]"
                    loading="lazy"
                    onload="this.parentElement.classList.remove('tv-img-loading')"
                    onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
             </div>
           </div>
 
-          <span class="tv-card-warranty-badge">
+          <span class="tv-card-warranty-badge absolute right-[-16px] bottom-0 z-[2] inline-flex items-center gap-[5px] pt-[5px] pr-2 pb-[6px] pl-[9px] rounded-l-[20px] rounded-r-none bg-[linear-gradient(135deg,#5B21B6_0%,#4b237b_100%)] text-white text-[11px] font-bold tracking-[0.03em] leading-none whitespace-nowrap shadow-[0_4px_12px_-3px_rgba(91,33,182,0.45)] pointer-events-none uppercase max-[640px]:right-[-14px]">
             <span>{{ p.warranty or '1 Year Warranty' }}</span>
           </span>
         </div>
 
-        <div class="product-bottom-detail">
-          <div class="tv-card-info-block">
+        <div class="min-w-0 pt-4 px-[10px] pb-[10px] max-[640px]:pt-[14px] max-[640px]:pb-3">
+          <div class="flex flex-col min-w-0 mb-1">
             {% set origin_name = p.country_of_origin or 'USA' %}
             {% set origin_code = COUNTRY_FLAG_CODES.get(origin_name) %}
-            <span class="tv-card-origin-row" title="Origin: {{ origin_name }}">
+            <span class="tv-card-origin-row inline-flex items-center gap-1 text-[11.5px] font-semibold text-slate-500 uppercase tracking-[0.02em] mb-0" title="Origin: {{ origin_name }}">
               {% if origin_code %}
-              <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="tv-card-origin-flag" loading="lazy" onerror="this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').style.display='inline';this.style.display='none';">
-              <span class="tv-card-origin-fallback-text" style="display:none;">{{ origin_name }}</span>
+              <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="w-[26px] h-[19px] object-cover rounded-[3px] border border-line shrink-0" loading="lazy" onerror="this.onerror=null;this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').classList.remove('hidden');this.classList.add('hidden');">
+              <span class="tv-card-origin-fallback-text hidden">{{ origin_name }}</span>
               {% else %}
               <span>{{ origin_name }}</span>
               {% endif %}
             </span>
 
-            <a href="/tyres/{{ p.slug }}" class="tv-card-pattern-link" title="{{ p.display_name or p.name }}">
-              <h3 class="tv-card-pattern">
+            <a href="/tyres/{{ p.slug }}" class="group/pl block min-w-0 text-inherit no-underline" title="{{ p.display_name or p.name }}">
+              <h3 class="tv-card-pattern text-[17px] font-bold text-ink leading-[1.28] m-0 mb-[6px] line-clamp-2 cursor-pointer [transition:color_0.15s_ease] hover:text-brand-500 group-hover/pl:text-brand-500">
                 {{ p.display_name or p.name }}
               </h3>
             </a>
 
-            <div class="tv-card-size-row">
-              <span class="tv-card-spec-text">{{ p.full_size_spec }}</span>
-              <span class="tv-card-year-meta" title="Manufacturing Year">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="flex items-center justify-between mb-[6px]">
+              <span class="tv-card-spec-text text-[14.5px] font-semibold text-[#4a5c73] tracking-[-0.01em] leading-[1.2]">{{ p.full_size_spec }}</span>
+              <span class="tv-card-year-meta inline-flex items-center gap-1 text-[13px] font-semibold text-[#4a5c73]" title="Manufacturing Year">
+                <svg class="text-[#4a5c73] shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="16" y1="2" x2="16" y2="6"></line>
                   <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -528,31 +529,23 @@
               </span>
             </div>
 
-            <div class="tv-card-meta-row">
+            <div class="flex min-h-px flex-nowrap items-center justify-center gap-[10px] mb-1 text-[13px] text-[#4a5c73]">
               {% if p.is_ev or p.ev_text == 'EV' %}
-              <span class="tv-meta-item tv-meta-ev" title="Technology: Electric Vehicle Compatible (EV)">
-                <span><img src="{{ url_for('static', filename='assets/images/ev/ev-icon.webp') }}" alt="EV Tyre" class="tv-card-ev-icon"></span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap" title="Technology: Electric Vehicle Compatible (EV)">
+                <img src="{{ url_for('static', filename='assets/images/ev/ev-icon.webp') }}" alt="EV Tyre" class="h-[18px] w-auto block object-contain">
               </span>
               {% endif %}
               {% if p.is_runflat or p.runflat_text == 'Runflat' %}
-              <span class="tv-meta-item tv-meta-runflat" title="Technology">
-                <span><img src="{{ url_for('static', filename='assets/images/run-flat.svg') }}" alt="Runflat"></span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap" title="Technology">
+                <img class="m-auto" src="{{ url_for('static', filename='assets/images/run-flat.svg') }}" alt="Runflat">
               </span>
               {% endif %}
             </div>
           </div>
 
-          <div class="tv-card-bottom-info">
-            <div class="tv-stock-status">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="8 12 11 15 16 9"></polyline>
-              </svg>
-              <span>In Stock</span>
-            </div>
-
-            <div class="tv-fitted-status">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="flex items-center justify-between">
+            <div class="inline-flex items-center gap-1 text-[#4a5c73] font-semibold text-[12px]">
+              <svg class="shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
                 <line x1="7" y1="7" x2="7.01" y2="7"></line>
               </svg>
@@ -560,53 +553,53 @@
             </div>
           </div>
 
-          <div class="tv-card-price-action-row">
-            <div class="tv-card-pricing-left">
-              <div class="tv-card-main-price-line">
-                <span class="currency-dirham tv-ref-curr">&#xe900;</span>
-                <strong class="tv-card-price-num">{{ "%.0f"|format(p.price) if (p.price % 1 == 0) else "%.2f"|format(p.price) }}</strong>
-                <span class="tv-card-per-tyre">/tyre</span>
+          <div class="flex items-center justify-between gap-2 pt-[7px]">
+            <div class="flex flex-col min-w-0 flex-1">
+              <div class="flex items-baseline gap-1 leading-none">
+                <span class="[font-family:UAEDirham,sans-serif] relative text-[22px] font-black text-ink top-px">&#xe900;</span>
+                <strong class="tv-card-price-num text-[24px] font-bold text-[#051f38] tracking-[-0.01em] leading-none max-[1500px]:text-[22px]">{{ "%.0f"|format(p.price) if (p.price % 1 == 0) else "%.2f"|format(p.price) }}</strong>
+                <span class="text-[15px] font-medium text-[#4a5c73] ml-[2px]">/tyre</span>
               </div>
-              <div class="tv-card-set4-line">
-                Set of 4 &bull; <span class="currency-dirham">&#xe900;</span> {{ "%.0f"|format(p.price * 4) if ((p.price * 4) % 1 == 0) else "%.2f"|format(p.price * 4) }}
+              <div class="text-[15px] font-medium text-[#051f38] mt-[3px] [word-spacing:2px] whitespace-nowrap overflow-hidden text-ellipsis max-[1500px]:text-[14px]">
+                Set of 4 &bull; <span class="[font-family:UAEDirham,sans-serif] relative top-px">&#xe900;</span> {{ "%.0f"|format(p.price * 4) if ((p.price * 4) % 1 == 0) else "%.2f"|format(p.price * 4) }}
               </div>
             </div>
 
-            <button type="button"
-                    class="tv-btn-card-contact"
-                    data-product-name="{{ (p.display_name or p.name or '')|escape }}"
-                    data-tyre-size="{{ (p.full_size_spec or p.tire_size_label or '')|escape }}"
-                    data-brand="{{ p.brand_name or '' }}"
-                    data-price="{{ p.price or '' }}"
-                    onclick="event.stopPropagation(); openProductEnquiryDrawer(this);"
-                    aria-label="Contact about {{ (p.display_name or p.name or '')|escape }}">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-              </svg>
-              <span class="tv-btn-contact-text">Contact</span>
-            </button>
+            <div class="inline-flex items-center gap-[7px] shrink-0">
+              <button type="button"
+                      class="inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg border-none bg-theme-primary text-white shadow-[0_2px_6px_rgba(75,35,123,0.25)] cursor-pointer no-underline [transition:all_0.2s_ease] shrink-0 hover:bg-[#6D28D9] hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(109,40,217,0.35)] active:translate-y-0"
+                      data-product-name="{{ (p.display_name or p.name or '')|escape }}"
+                      data-tyre-size="{{ (p.full_size_spec or p.tire_size_label or '')|escape }}"
+                      data-brand="{{ p.brand_name or '' }}"
+                      data-price="{{ p.price or '' }}"
+                      onclick="event.stopPropagation(); openProductEnquiryDrawer(this);"
+                      aria-label="Contact about {{ (p.display_name or p.name or '')|escape }}">
+                <svg class="block h-[18px] w-[18px] shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </button>
 
-            <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
-            <button type="button"
-                    class="inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg border-none bg-ink text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-[#1c0b30]"
-                    @click.stop="$store.cart.addFromCard($el)"
-                    title="Add to cart"
-                    aria-label="Add {{ (p.display_name or p.name or '')|escape }} to cart">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-            </button>
+              <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
+              <button type="button"
+                      class="inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg border-none bg-theme-secondary text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-theme-primary"
+                      @click.stop="$store.cart.addFromCard($el)"
+                      title="Add to cart"
+                      aria-label="Add {{ (p.display_name or p.name or '')|escape }} to cart">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+              </button>
 
-            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (p.display_name or p.name or '') ~ ' (Size: ' ~ (p.full_size_spec or p.tire_size_label or '') ~ ', Price: AED ' ~ (p.price or '') ~ ')' ) | urlencode }}"
-               target="_blank"
-               rel="noopener"
-               class="tv-btn-card-wa"
-               data-product-name="{{ (p.display_name or p.name or '')|escape }}"
-               data-tyre-size="{{ (p.full_size_spec or p.tire_size_label or '')|escape }}"
-               data-brand="{{ p.brand_name or '' }}"
-               onclick="event.stopPropagation()"
-               aria-label="Inquire on WhatsApp">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-              <span>WhatsApp</span>
-            </a>
+              <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (p.display_name or p.name or '') ~ ' (Size: ' ~ (p.full_size_spec or p.tire_size_label or '') ~ ', Price: AED ' ~ (p.price or '') ~ ')' ) | urlencode }}"
+                 target="_blank"
+                 rel="noopener"
+                 class="tv-btn-card-wa inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg bg-[#25D366] text-white border-none cursor-pointer [transition:all_0.25s_ease-in-out] shrink-0 no-underline shadow-[0_2px_6px_rgba(37,211,102,0.28)] hover:bg-[#1eb956] hover:-translate-y-px hover:shadow-[0_4px_12px_rgba(37,211,102,0.4)]"
+                 data-product-name="{{ (p.display_name or p.name or '')|escape }}"
+                 data-tyre-size="{{ (p.full_size_spec or p.tire_size_label or '')|escape }}"
+                 data-brand="{{ p.brand_name or '' }}"
+                 onclick="event.stopPropagation()"
+                 aria-label="Inquire on WhatsApp">
+                {{ vp_wa_svg|safe }}
+              </a>
+            </div>
           </div>
         </div>
       </div>

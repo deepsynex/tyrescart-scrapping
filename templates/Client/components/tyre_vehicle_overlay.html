@@ -1,58 +1,76 @@
-<!-- Vehicle Compatibility Modal / Overlay (TyresVision Design) -->
-{#- JS hooks (static/js/client.js): #item-size gets .is-open and the translate-x-full / -translate-x-full /
-    translate-y-full trio toggled; #item-size-overlay, #item-size-loader and #item-size-summary toggle .hidden;
-    .tyre-popup-content and .product-name are queried. Closed = translateX(100%) whatever translate classes are set. -#}
+{#- Vehicle fitment drawer ("which cars fit this tyre"), opened by openTyreVehicleModal() in static/js/client.js.
+    Shell matches the cart drawer (components/cart_drawer.html + cart_checkout.html): purple header bar,
+    brand scrollbar, footer with a black and a secondary-colour button. The product card and the vehicle
+    cards (built in renderWheelApiVehicleItems) follow the quick view drawer.
+    JS hooks: #item-size gets .is-open (and translate-x-full / -translate-x-full / translate-y-full while closed);
+    #item-size-overlay, #item-size-loader and #item-size-summary toggle .hidden; .tyre-popup-content,
+    .product-name, #item-size-search, .tv-vehicle-make-card and .tv-vehicle-model-chip are queried. -#}
+{%- set vs_scroll = '[overscroll-behavior:contain] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-button]:h-0 [&::-webkit-scrollbar-track]:my-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-theme-secondary [&::-webkit-scrollbar-thumb:hover]:bg-theme-primary [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin] [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-color:#9f13fb_#f1f5f9]' -%}
 <div>
-  <!-- Right-side Slide-in Drawer Panel (Matching Cart Drawer) -->
-  <div id="item-size" class="translate-x-full fixed inset-y-0 left-auto right-0 z-[99999] flex h-[100dvh] max-h-screen w-full max-w-[680px] flex-col overflow-hidden rounded-l-[24px] border-l-[5px] border-l-[#8D25EB] bg-white shadow-none invisible pointer-events-none ![transform:translateX(100%)] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease,box-shadow_0.35s_ease] max-[640px]:rounded-none [&.is-open]:visible [&.is-open]:pointer-events-auto [&.is-open]:![transform:translateX(0)] [&.is-open]:shadow-[-14px_0_50px_rgba(0,0,0,0.28)]" role="dialog" aria-modal="true" aria-labelledby="item-size-title">
-    <div class="w-full flex flex-col overflow-hidden h-full py-4 lg:py-6 px-4 sm:px-6">
+  <!-- Panel (closed = off-screen right, whatever translate classes the JS leaves on it) -->
+  <div id="item-size" class="translate-x-full pointer-events-none invisible fixed inset-y-0 left-auto right-0 z-[99999] flex h-[100dvh] w-[640px] max-w-[95vw] flex-col overflow-hidden bg-white shadow-none !overscroll-contain ![transform:translateX(100%)] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease,visibility_0.35s_ease] [&.is-open]:pointer-events-auto [&.is-open]:visible [&.is-open]:![transform:translateX(0)] [&.is-open]:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" role="dialog" aria-modal="true" aria-labelledby="item-size-title">
 
-      <!-- Top Title & Close Button -->
-      <div class="relative mb-3 flex w-full shrink-0 items-center justify-between pb-0">
-        <div class="flex-1 pr-3">
-          <div class="flex items-center gap-2 mb-1.5">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF5FF] text-[#7C3AED] border border-[#DDD6FE]">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-              Vehicle Fitment Guide
-            </span>
-          </div>
-          <h3 id="item-size-title" class="m-0 flex-1 pr-4 text-[1.35rem] font-extrabold leading-[1.3] text-ink md:text-[1.6rem]">
-            <span class="product-name block [direction:ltr]">Compatible Vehicles</span>
-          </h3>
+    <!-- 1. Header: purple bar like "MY CART" -->
+    <div class="shrink-0 border-b-[1.5px] border-[#F1F5F9] bg-white">
+      <div class="flex items-center justify-between gap-3 bg-theme-primary px-6 py-3 max-[480px]:px-4 max-[480px]:py-2">
+        <div class="flex min-w-0 items-center gap-[10px]">
+          <h3 id="item-size-title" class="!m-0 !text-[1rem] font-semibold uppercase leading-[1.2] tracking-[0.01em] text-white max-[480px]:!text-[0.875rem]">Vehicle Fitment</h3>
+          <span class="inline-flex shrink-0 rounded-full bg-white/15 px-[10px] py-[2px] text-[12px] font-bold text-white max-[480px]:px-2 max-[480px]:py-px max-[480px]:text-[10.5px]">OEM fitment</span>
         </div>
-        <button type="button" onclick="ItemSizeClose()" aria-label="Close" class="flex h-[34px] min-h-[34px] w-[34px] min-w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EDE9FE] bg-[#FAF5FF] p-0 text-[#7C3AED] shadow-[0_1px_3px_rgba(124,58,237,0.08)] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] hover:border-brand-500 hover:bg-brand-500 hover:text-white hover:[transform:rotate(90deg)_scale(1.05)]">
-          <svg class="h-[17px] w-[17px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
+        <button type="button" onclick="ItemSizeClose()" aria-label="Close" class="group flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/15 p-0 text-white [transition:background-color_0.25s_ease] hover:bg-white/25">
+          <svg class="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-90 motion-reduce:transition-none motion-reduce:group-hover:rotate-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
+    </div>
 
-      <!-- Search Input with Purple Accent -->
-      <div class="relative mb-3 w-full shrink-0">
-        <svg class="pointer-events-none absolute left-[14px] top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#7c3aed]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-        </svg>
-        <input type="text" id="item-size-search" class="box-border w-full rounded-xl border-[1.5px] border-[#e9d5ff] bg-[#fdfbfe] py-[11px] pl-[42px] pr-4 text-[13.5px] font-medium text-[#1e1b4b] [outline:none] [transition:all_0.2s_ease] placeholder:font-normal placeholder:text-[#94a3b8] focus:border-[#7c3aed] focus:bg-white focus:shadow-[0_0_0_4px_rgba(124,58,237,0.12)]" placeholder="Search by Make or Model (e.g. Mercedes, Honda, C-Class)..." oninput="filterTyrePopupContent(this.value)">
+    <!-- 2. Fixed top: tyre card, search, summary -->
+    <div class="flex shrink-0 flex-col gap-3 px-6 pt-4 max-[480px]:px-4 max-[480px]:pt-3">
+      <!-- Tyre being checked (quick view style card; name filled by openTyreVehicleModal) -->
+      <div class="flex items-center gap-3 rounded-xl border border-line bg-brand-50 p-4 max-[480px]:p-3">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-theme-secondary text-white ring-4 ring-theme-secondary/15 max-[480px]:h-9 max-[480px]:w-9">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-3.4A2 2 0 0 0 13.7 6H10.3a2 2 0 0 0-1.6.6L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
+        </span>
+        <div class="min-w-0">
+          <span class="block text-[0.75rem] font-medium leading-tight text-slate-600">Vehicles that fit this tyre</span>
+          <strong class="product-name mt-0.5 block text-[0.9375rem] font-bold leading-snug text-theme-primary [direction:ltr] max-[480px]:text-[0.875rem]">Compatible Vehicles</strong>
+        </div>
       </div>
 
-      <!-- Live Summary Bar -->
-      <div id="item-size-summary" class="hidden mb-[14px] shrink-0 rounded-xl border border-[#ddd6fe] bg-[linear-gradient(135deg,#faf5ff_0%,#f5f3ff_100%)] px-[14px] py-[10px]"></div>
-
-      <!-- Loading State Indicator -->
-      <div id="item-size-loader" class="hidden w-full flex-col items-center justify-center py-[60px] text-center [&:not(.hidden)]:flex">
-        <div class="mb-3 h-[44px] max-h-[44px] min-h-[44px] w-[44px] min-w-[44px] max-w-[44px] animate-[spin_0.7s_linear_infinite] rounded-full border-4 border-[#f3e8ff] border-t-[#7c3aed]"></div>
-        <p class="text-sm font-extrabold text-[#4B237B] m-0">Finding compatible vehicles...</p>
-        <span class="text-xs text-slate-400 mt-1">Cross-referencing TyreVision fitment database</span>
+      <!-- Search (cart field style) -->
+      <div class="relative w-full">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="item-size-search" class="box-border h-10 w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-9 pr-3 text-[13px] text-ink placeholder:text-[#9AA3B5] [outline:none] focus:border-brand-500" placeholder="Search by make or model (e.g. Mercedes, Honda, C-Class)" oninput="filterTyrePopupContent(this.value)" autocomplete="off">
       </div>
 
-      <!-- Compatibility Results List -->
-      <div class="tyre-popup-content flex flex-1 flex-col gap-3 overflow-y-auto !overscroll-contain pb-6 pr-[6px] [&::-webkit-scrollbar-thumb:hover]:bg-[#a855f7] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#ddd6fe] [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#fdfbfe] [&::-webkit-scrollbar]:w-[6px]">
-        <!-- Loaded dynamically via AJAX -->
+      <!-- Live summary (filled by renderWheelApiVehicleItems) -->
+      <div id="item-size-summary" class="hidden rounded-xl border border-line bg-brand-50 px-4 py-3 max-[480px]:px-3 max-[480px]:py-2.5"></div>
+    </div>
+
+    <!-- 3. Scrolling results -->
+    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto {{ vs_scroll }} px-6 pb-6 pt-3 max-[480px]:px-4">
+      <!-- Loader -->
+      <div id="item-size-loader" class="hidden w-full flex-col items-center justify-center gap-3 py-16 text-center [&:not(.hidden)]:flex" role="status" aria-live="polite">
+        <svg class="h-10 w-10 animate-spin text-theme-secondary" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.18"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <p class="!m-0 text-[13px] font-semibold text-slate-500">Finding compatible vehicles…</p>
       </div>
 
+      <!-- Vehicle cards (built in renderWheelApiVehicleItems) -->
+      <div class="tyre-popup-content flex flex-col gap-3"></div>
+    </div>
+
+    <!-- 4. Footer: same buttons as the cart footer (black one hidden on phones) -->
+    <div class="flex shrink-0 gap-2 border-t bg-white px-6 pb-6 pt-4 max-[480px]:px-4 max-[480px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[480px]:pt-2.5">
+      <button type="button" onclick="ItemSizeClose()" class="flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-[10px] border-0 bg-black px-4 text-[14px] font-bold uppercase tracking-[0.4px] text-white transition-colors hover:bg-theme-primary max-[480px]:hidden">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        Close
+      </button>
+      <a href="/tyres/cars" class="flex h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[10px] bg-theme-secondary px-5 text-[14px] font-bold uppercase tracking-[0.4px] text-white no-underline shadow-md shadow-black/20 transition-colors hover:bg-theme-primary max-[480px]:h-10 max-[480px]:px-3 max-[480px]:text-[12px]">
+        <span class="truncate">Find tyres by vehicle</span>
+        <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
     </div>
   </div>
 
-  <!-- Dimmed Backdrop Overlay -->
-  <div id="item-size-overlay" onclick="ItemSizeClose()" class="hidden fixed inset-0 z-[99998] bg-[rgba(15,23,42,0.55)] backdrop-blur-[4px] !touch-none !overscroll-none [transition:opacity_0.28s_ease]"></div>
+  <!-- Backdrop (same as the cart drawer) -->
+  <div id="item-size-overlay" onclick="ItemSizeClose()" class="hidden fixed inset-0 z-[99998] bg-[rgba(15,23,42,0.55)] backdrop-blur-[2px] !touch-none !overscroll-none"></div>
 </div>

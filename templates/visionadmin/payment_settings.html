@@ -75,7 +75,7 @@
                   </div>
                   <div class="min-w-0">
                     <template x-if="f.type === 'select'">
-                      <select :id="fid(grp, f)" x-model="form[grp.id][f.key]" class="no-custom-dropdown no-va-select {{ ctl }} cursor-pointer">
+                      <select :id="fid(grp, f)" x-model="form[grp.id][f.key]" class="no-custom-dropdown no-va-select {{ ctl|replace('focus:shadow-[0_0_0_1px_#007bdb]', '') }} cursor-pointer">
                         <template x-for="o in f.options" :key="o[0]"><option :value="o[0]" x-text="o[1]" :selected="form[grp.id][f.key] === o[0]"></option></template>
                       </select>
                     </template>

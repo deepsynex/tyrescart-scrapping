@@ -7,36 +7,36 @@
 {% block content %}
 <main class="min-h-screen bg-white mt-[0.3px]">
   {# ── 1. HERO ── #}
-  <div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+  <div class="about-page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 bg-[position:center_left_62%] lg:bg-center lg:py-12"
        style="background-image: url('/static/assets/images/about-page-banner.webp');">
-    <div class="pointer-events-none absolute inset-0 bg-[#170147]/70 lg:bg-transparent lg:opacity-70 lg:bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
     <div class="container-theme relative">
-      <nav class="mb-6 flex items-center justify-center gap-2 text-xs font-semibold text-white/80 lg:justify-start" aria-label="Breadcrumb">
-        <a href="/" class="transition-colors hover:text-white">Home</a>
-        <span class="text-white/50">/</span>
-        <span class="text-white">About Us</span>
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
+        <span class="text-theme-primary/40">/</span>
+        <span class="text-theme-secondary">About Us</span>
       </nav>
       <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
-        <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-purple-200 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[0.8125rem]">About TyresVision UAE</p>
-        <h1 class="mb-2 !text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.45)] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
-          <span class="block capitalize">About us.</span><span class="block text-theme-secondary [-webkit-text-stroke:2px_#ffffffe8] [paint-order:stroke_fill] [text-shadow:none]">Your trusted partner for tyres across UAE.</span>
+        <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary md:text-[0.8125rem]">About TyresVision UAE</p>
+        <h1 class="mb-2 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+          <span class="block capitalize">About us.</span><span class="block text-theme-primary">Your trusted partner for tyres across UAE.</span>
         </h1>
-        <p class="!mb-0 mx-auto max-w-[48rem] text-[0.875rem] font-medium leading-relaxed text-white/90 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)] md:text-[1.0625rem] lg:mx-0">We make buying and fitting tyres effortless across Dubai, Abu Dhabi and all Emirates. With 60+ genuine tyre brands, upfront transparent pricing, certified technicians, and doorstep mobile fitting, TyresVision keeps you moving safely with complete confidence.</p>
+        <p class="!mb-0 mx-auto max-w-[48rem] text-[0.875rem] font-medium leading-relaxed text-black md:text-[1.0625rem] lg:mx-0">We make buying and fitting tyres effortless across Dubai, Abu Dhabi and all Emirates. With 60+ genuine tyre brands, upfront transparent pricing, certified technicians, and doorstep mobile fitting, TyresVision keeps you moving safely with complete confidence.</p>
         <ul class="m-0 mt-5 grid list-none grid-cols-2 gap-2 !p-0 sm:flex sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
-          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/80 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-theme-primary sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-brand-200 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-theme-secondary"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
             60+ Genuine Tyre Brands
           </li>
-          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/80 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-theme-primary sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-brand-200 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-theme-secondary"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
             Free Fitting at Partner Centres
           </li>
-          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/80 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-theme-primary sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-brand-200 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-theme-secondary"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
             Doorstep Mobile Van Fitting
           </li>
-          <li class="flex items-center gap-1.5 rounded-xl bg-white/10 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-white sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-white/25 backdrop-blur-sm md:text-[0.8125rem]">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-purple-200"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg></span>
+          <li class="flex items-center gap-1.5 rounded-xl bg-white/80 py-1.5 pe-2 ps-1.5 text-start text-[0.6875rem] font-semibold leading-tight text-theme-primary sm:inline-flex sm:gap-2 sm:rounded-full sm:py-1 sm:pe-3 sm:ps-2 sm:text-[0.75rem] ring-1 ring-brand-200 backdrop-blur-sm md:text-[0.8125rem]">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center text-theme-secondary"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg></span>
             100% Upfront Pricing — No Hidden Fees
           </li>
         </ul>
