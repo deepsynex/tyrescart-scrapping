@@ -49,7 +49,8 @@ class StoreLocator:
                         COUNT(CASE WHEN is_deleted = 0 THEN 1 END) AS total,
                         COUNT(CASE WHEN is_deleted = 0 AND status = 1 THEN 1 END) AS active,
                         COUNT(CASE WHEN is_deleted = 0 AND status = 0 THEN 1 END) AS inactive,
-                        COUNT(CASE WHEN is_deleted = 1 THEN 1 END) AS trash
+                        COUNT(CASE WHEN is_deleted = 1 THEN 1 END) AS trash,
+                        COUNT(CASE WHEN is_deleted = 0 AND tyrescart_id IS NOT NULL THEN 1 END) AS synced
                     FROM storelocator
                 """)
                 return cur.fetchone() or {'total': 0, 'active': 0, 'inactive': 0, 'trash': 0}
@@ -57,7 +58,8 @@ class StoreLocator:
             conn.close()
 
     @classmethod
-    def search_and_paginate(cls, query: str = None, status: str = None, city: str = None, is_deleted: int = 0, page: int = 1, per_page: int = 20) -> dict:
+    def search_and_paginate(cls, query: str = None, status: str = None, city: str = None, is_deleted: int = 0, page: int = 1, per_page: int = 20,
+                            source: str = None) -> dict:
         conn = get_connection()
         try:
             with conn.cursor() as cur:
@@ -77,6 +79,12 @@ class StoreLocator:
                     where.append("city = %s")
                     params.append(city.strip())
 
+                # source: 'tyrescart' = synced by Installer Sync, 'own' = added here
+                if source == 'tyrescart':
+                    where.append("tyrescart_id IS NOT NULL")
+                elif source == 'own':
+                    where.append("tyrescart_id IS NULL")
+
                 where_sql = " AND ".join(where)
 
                 # Total count
@@ -94,7 +102,9 @@ class StoreLocator:
                            external_link, phone, email, google_map, image, image_1, image_2, image_3, image_4, image_5,
                            intro, description, distance, nearest_station, url_key, store_details_image,
                            service_included, meta_title, meta_description, meta_title_ar, meta_description_ar,
-                           store_views, schedule_json, is_deleted, created_at, updated_at, deleted_at
+                           store_views, schedule_json, is_deleted, created_at, updated_at, deleted_at,
+                           tyrescart_id, fitting_type, service_type, allow_checkout,
+                           TIMESTAMPDIFF(SECOND, tyrescart_synced_at, NOW()) AS tyrescart_synced_ago_s
                     FROM storelocator
                     WHERE {where_sql}
                     ORDER BY {order_sql}

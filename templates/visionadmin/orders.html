@@ -132,9 +132,17 @@
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 Open pickup point in Google Maps</a>
               <p x-show="order.date" class="mt-1 font-semibold text-slate-800" x-text="order.date + ', ' + order.slot"></p>
+              <p x-show="order.shipping_method" class="mt-1 text-xs text-slate-500">Shipping: <span class="font-mono font-semibold text-slate-700" x-text="order.shipping_method"></span> &middot; <span x-text="order.shipping_description"></span></p>
               <p class="mt-3 font-bold text-slate-900" x-text="order.payment_label"></p>
               <p class="text-slate-600" x-text="'Payment status: ' + order.payment_status"></p>
               <p class="text-slate-600" x-show="order.payment_reference" x-text="order.gateway_name + ' reference: ' + order.payment_reference"></p>
+              <!-- sent to Tyrescart (services/tyrescart_orders.py) -->
+              <div x-show="order.tyrescart_status" class="mt-3 rounded-xl border p-3 text-xs"
+                   :class="order.tyrescart_status === 'sent' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : (order.tyrescart_status === 'failed' ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-slate-200 bg-slate-50 text-slate-700')">
+                <p class="font-extrabold" x-text="order.tyrescart_status === 'sent' ? 'Tyrescart order ' + order.tyrescart_order_number : (order.tyrescart_status === 'failed' ? 'Not sent to Tyrescart' : 'Sending to Tyrescart...')"></p>
+                <p x-show="order.tyrescart_error" class="mt-1" x-text="order.tyrescart_error"></p>
+                <p x-show="order.tyrescart_synced_at" class="mt-1 opacity-70" x-text="order.tyrescart_synced_at"></p>
+              </div>
             </section>
           </div>
 

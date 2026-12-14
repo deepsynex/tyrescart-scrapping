@@ -95,6 +95,43 @@ def weekly_hours(*texts):
     return week if any_line else None
 
 
+_WEEKDAY = {'monday': 0, 'tuesday': 1, 'wednesday': 2, 'thursday': 3, 'friday': 4, 'saturday': 5, 'sunday': 6}
+
+
+def schedule_hours(schedule):
+    """A centre synced from Tyrescart (services/installer_sync.py): schedule_json {"sunday": [{"start": "09:00",
+    "end": "18:00"}], ...} -> {weekday: [(open_min, close_min), ...]}; a day left out or with no slots is closed.
+    None when there is no schedule."""
+    if isinstance(schedule, str):
+        try:
+            import json
+            schedule = json.loads(schedule)
+        except ValueError:
+            return None
+    if not isinstance(schedule, dict) or not schedule:
+        return None
+    week = {d: [] for d in range(7)}
+    for name, slots in schedule.items():
+        day = _WEEKDAY.get(str(name).strip().lower())
+        if day is None:
+            continue
+        for slot in slots or []:
+            start, end = _minutes((slot or {}).get('start')), _minutes((slot or {}).get('end'))
+            if start is not None and end is not None:
+                week[day].append((start, 24 * 60 if end <= start else end))
+    # Tyrescart lists back-to-back slots (11:00-14:00, 14:00-17:00): one opening period, so a slot of ours
+    # that crosses 14:00 still fits
+    for day, spans in week.items():
+        merged = []
+        for start, end in sorted(spans):
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        week[day] = merged
+    return week
+
+
 def _int(value, default=0):
     m = re.search(r'\d+', str(value or ''))
     return int(m.group()) if m else default
@@ -107,7 +144,10 @@ def slots_for(row, day, now=None):
     skip_days = min(max(_int(row.get('skip_days')), 0), DAYS_AHEAD_MAX)
     if day < today + timedelta(days=skip_days) or day > today + timedelta(days=DAYS_AHEAD_MAX):
         return []
-    week = weekly_hours(row.get('opening_hours_one'), row.get('opening_hours_two'))
+    # synced from Tyrescart: its per-day slots; else the admin form's opening-hours lines
+    week = schedule_hours(row.get('schedule_json')) if row.get('tyrescart_id') else None
+    if week is None:
+        week = weekly_hours(row.get('opening_hours_one'), row.get('opening_hours_two'))
     intervals = [(0, 24 * 60)] if week is None else week[day.weekday()]
     slots = [s for s in TIME_SLOTS
              if any(o <= _slot_range(s)[0] and _slot_range(s)[1] <= c for o, c in intervals)]

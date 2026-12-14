@@ -9,14 +9,15 @@
    Tailwind only: the ag-* animations live in tailwind.config.js; every animation stops for users who
    ask for reduced motion (motion-reduce:). "Print Receipt" opens /checkout/receipt/<number> in a new tab.
    Also the "Payment successful" page of an online payment (/checkout/payment/success/<number>, paid_online);
-   its cancelled / failed pages are payment_result.html. #}
+   its cancelled / failed pages are payment_result.html.
+   From lg the sizes and spacing are tighter (lg: classes) so the whole thank-you fits one laptop screen. #}
 {% set glass = 'relative border border-white/75 bg-white/[0.62] backdrop-blur-[16px] backdrop-saturate-[1.4] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_30px_60px_-32px_rgba(75,35,123,0.45),0_12px_24px_-18px_rgba(18,11,46,0.18)]' %}
-{% set card = glass ~ ' rounded-[22px] p-[clamp(18px,2.5vw,28px)] animate-ag-rise transition-transform duration-[450ms] ease-smooth hover:[transform:perspective(1000px)_rotateX(2deg)_translateY(-4px)] motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:[transform:none]' %}
+{% set card = glass ~ ' rounded-[22px] p-[clamp(18px,2.5vw,28px)] lg:p-5 animate-ag-rise transition-transform duration-[450ms] ease-smooth hover:[transform:perspective(1000px)_rotateX(2deg)_translateY(-4px)] motion-reduce:animate-none motion-reduce:transition-none motion-reduce:hover:[transform:none]' %}
 {% set fade = 'animate-ag-fade motion-reduce:animate-none' %}
-{% set h2 = 'm-0 mb-4 flex items-center gap-2 text-[1.1rem] font-extrabold text-[#120B2E]' %}
+{% set h2 = 'm-0 mb-4 flex items-center gap-2 text-[1.1rem] font-extrabold text-[#120B2E] lg:mb-3' %}
 {% set icon = 'inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] bg-[linear-gradient(135deg,#F3ECFF,#E7DBFF)] text-[#6C2BD9] shadow-[inset_0_1px_0_#fff]' %}
 {% set focus = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#A78BFA]' %}
-{% set btn = 'relative inline-flex h-[48px] items-center gap-2 overflow-hidden rounded-full px-6 text-[14px] font-extrabold no-underline transition-transform duration-[250ms] ease-smooth hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ' ~ focus %}
+{% set btn = 'relative inline-flex h-[48px] lg:h-[44px] items-center gap-2 overflow-hidden rounded-full px-6 text-[14px] font-extrabold no-underline transition-transform duration-[250ms] ease-smooth hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ' ~ focus %}
 {% set btn_glass = btn ~ ' ' ~ glass ~ ' text-ink hover:text-brand-500' %}
 {% set btn_primary = btn ~ " bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] !px-7 text-white shadow-[0_14px_28px_-12px_rgba(75,35,123,0.7)] after:pointer-events-none after:absolute after:inset-y-0 after:-left-[60%] after:w-[40%] after:skew-x-[-20deg] after:bg-[linear-gradient(100deg,transparent,rgba(255,255,255,0.35),transparent)] after:transition-[left] after:duration-[600ms] after:content-[''] hover:after:left-[120%] motion-reduce:after:hidden" %}
 {% set spark = 'pointer-events-none absolute left-1/2 top-1/2 rounded-full opacity-0 animate-ag-spark motion-reduce:hidden' %}
@@ -24,13 +25,13 @@
 {% macro amount(v) %}<span class="inline-flex items-baseline gap-1 whitespace-nowrap">{{ aed|safe }}{{ '{:,.2f}'.format(v) }}</span>{% endmacro %}
 
 {% block content %}
-<section class="relative isolate overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,#FBF8FF_0%,#F1E9FF_45%,#E3D5FB_100%)] py-10 lg:py-16">
+<section class="relative isolate overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,#FBF8FF_0%,#F1E9FF_45%,#E3D5FB_100%)] py-10 lg:py-4">
   {% include "Client/components/ag_backdrop.html" %}
 
   <div class="wrap relative">
     <!-- hero -->
-    <div class="mx-auto mb-9 max-w-[660px] text-center">
-      <div class="relative mx-auto mb-[18px] h-[150px] w-[150px] animate-ag-bob [perspective:700px] motion-reduce:animate-none max-sm:h-[120px] max-sm:w-[120px]" aria-hidden="true">
+    <div class="mx-auto mb-9 max-w-[660px] text-center lg:mb-4 lg:max-w-[860px]">
+      <div class="relative mx-auto mb-[18px] h-[150px] w-[150px] animate-ag-bob [perspective:700px] motion-reduce:animate-none max-sm:h-[120px] max-sm:w-[120px] lg:mb-1 lg:h-[84px] lg:w-[84px] lg:[&>span:nth-child(4)]:inset-[21px] lg:[&>span:nth-child(4)_svg]:h-7 lg:[&>span:nth-child(4)_svg]:w-7" aria-hidden="true">
         <span class="absolute -bottom-[14px] left-[30px] right-[30px] h-4 rounded-[50%] bg-[radial-gradient(closest-side,rgba(18,11,46,0.28),transparent)] animate-ag-shadow motion-reduce:animate-none"></span>
         <span class="absolute inset-0 text-[#6C2BD9] [transform-style:preserve-3d] [transform:rotateX(68deg)]">
           <svg class="block h-full w-full animate-ag-spin opacity-[0.55] motion-reduce:animate-none" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="5 6"/></svg>
@@ -49,14 +50,14 @@
         <span class="{{ spark }} h-1.5 w-1.5 bg-[#6C2BD9] [--sx:-84px] [--sy:6px]"></span>
         <span class="{{ spark }} h-2 w-2 bg-[#C084FC] [--sx:86px] [--sy:4px]"></span>
       </div>
-      <h1 class="{{ fade }} m-0 text-[clamp(1.9rem,4.4vw,2.9rem)] font-black leading-[1.08] tracking-[-0.03em] text-[#120B2E] [animation-delay:200ms]">{{ 'Payment successful!' if paid_online else 'Thank you for your order!' }}</h1>
+      <h1 class="{{ fade }} m-0 text-[clamp(1.9rem,4.4vw,2.9rem)] lg:text-[2.4rem] font-black leading-[1.08] tracking-[-0.03em] text-[#120B2E] [animation-delay:200ms]">{{ 'Payment successful!' if paid_online else 'Thank you for your order!' }}</h1>
       {% if paid_online %}
-      <p class="{{ fade }} mb-0 mt-3 inline-flex items-center gap-2 rounded-full bg-[#DCFCE7] px-4 py-[6px] text-[13.5px] font-extrabold text-[#166534] [animation-delay:250ms]">
+      <p class="{{ fade }} mb-0 mt-3 lg:align-middle inline-flex items-center gap-2 rounded-full bg-[#DCFCE7] px-4 py-[6px] text-[13.5px] font-extrabold text-[#166534] [animation-delay:250ms]">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
         Paid {{ amount(order.total) }} with {{ order.payment_label }}
       </p>
       {% endif %}
-      <div class="{{ fade }} mt-4 [animation-delay:300ms]">
+      <div class="{{ fade }} mt-4 lg:ml-3 lg:mt-3 lg:inline-block lg:align-middle [animation-delay:300ms]">
         <span class="{{ glass }} inline-flex items-center gap-[10px] rounded-full py-[6px] pl-4 pr-[6px] text-[14.5px] text-body">
           <span>Order <strong class="text-brand-500">{{ order.number }}</strong></span>
           <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[#EFE7FD] px-3 text-[12.5px] font-extrabold text-[#4B237B] transition-colors [font-family:inherit] hover:bg-[#E2D3FC] {{ focus }}"
@@ -66,14 +67,14 @@
           </button>
         </span>
       </div>
-      <p class="{{ fade }} mb-0 mt-4 text-[14px] text-muted [animation-delay:400ms]">We've sent a confirmation to <strong class="text-body">{{ order.email }}</strong>. Our team will call you on {{ order.phone }} to confirm.</p>
+      <p class="{{ fade }} mb-0 mt-4 lg:mt-3 text-[14px] text-muted [animation-delay:400ms]">We've sent a confirmation to <strong class="text-body">{{ order.email }}</strong>. Our team will call you on {{ order.phone }} to confirm.</p>
     </div>
 
     <div class="mx-auto grid max-w-[1000px] items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <!-- order summary -->
       <div class="{{ card }} [animation-delay:350ms]">
         <h2 class="{{ h2 }}"><span class="{{ icon }}" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>Order Summary</h2>
-        <ul class="m-0 flex list-none flex-col gap-3 p-0">
+        <ul class="m-0 flex list-none flex-col gap-3 lg:gap-2 p-0">
           {% for i in order['items'] %}
           <li class="flex items-start justify-between gap-4 border-b border-[#ECE4F8] pb-3 text-[14px] last:border-b-0">
             <span class="min-w-0">
@@ -85,14 +86,14 @@
           </li>
           {% endfor %}
         </ul>
-        <dl class="mb-0 mt-4 grid grid-cols-[1fr_auto] gap-y-2 border-t border-dashed border-[#DCD0F0] pt-4 text-[14px] text-body [&_dd]:m-0 [&_dd]:text-right">
+        <dl class="mb-0 mt-4 grid grid-cols-[1fr_auto] gap-y-2 border-t border-dashed border-[#DCD0F0] pt-4 text-[14px] lg:mt-3 lg:gap-y-1.5 lg:pt-3 text-body [&_dd]:m-0 [&_dd]:text-right">
           {% if order.discount %}<dt class="font-semibold text-[#15803D]">Discount</dt><dd class="font-semibold text-[#15803D]">&minus;{{ amount(order.discount) }}</dd>{% endif %}
           <dt>Subtotal <span class="text-muted">(excl. tax)</span></dt><dd>{{ amount(order.subtotal_ex_tax) }}</dd>
           {% if order.shipping_fee %}<dt>Shipping fee <span class="text-muted">({{ order.shipping_fee_label }}, incl. VAT)</span></dt><dd>{{ amount(order.shipping_fee) }}</dd>{% endif %}
           {% if order.fee %}<dt>{{ order.fee_label or 'COD fee' }} <span class="text-muted">(excl. tax)</span></dt><dd>{{ amount(order.fee_ex_tax) }}</dd>{% endif %}
           <dt>VAT <span class="text-muted">(5%)</span></dt><dd>{{ amount(order.tax_ex_shipping) }}</dd>
         </dl>
-        <div class="mt-[10px] flex items-center justify-between gap-3 rounded-2xl border border-[rgba(108,43,217,0.14)] bg-[linear-gradient(135deg,rgba(108,43,217,0.10),rgba(75,35,123,0.04))] px-4 py-[14px]">
+        <div class="mt-[10px] flex items-center justify-between gap-3 rounded-2xl border border-[rgba(108,43,217,0.14)] bg-[linear-gradient(135deg,rgba(108,43,217,0.10),rgba(75,35,123,0.04))] px-4 py-[14px] lg:py-[10px]">
           <span class="text-[15px] font-extrabold text-ink">Grand Total</span>
           <span class="bg-[linear-gradient(135deg,#6C2BD9,#4B237B)] bg-clip-text text-[22px] font-black tracking-[-0.02em] text-transparent">{{ amount(order.total) }}</span>
         </div>
@@ -101,7 +102,7 @@
       <!-- fitting & payment -->
       <div class="{{ card }} [animation-delay:450ms]">
         <h2 class="{{ h2 }}"><span class="{{ icon }}" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></span>Fitting &amp; Payment</h2>
-        <dl class="m-0 grid gap-3 text-[14px] [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-ink [&_dt]:text-[12.5px] [&_dt]:text-muted">
+        <dl class="m-0 grid gap-3 text-[14px] lg:gap-2 [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-ink [&_dt]:text-[12.5px] [&_dt]:text-muted">
           <div><dt>{{ order.fitting_label }}</dt>
             <dd>{% if order.partner %}{{ order.partner.name }}<span class="block font-normal text-body">{{ order.partner.address }}</span>{% else %}{{ order.shipping.address }}, {{ order.shipping.city }}{% endif %}</dd></div>
           {% if order.fitting_type == 'van' %}<div><dt>Van comes to</dt><dd>{{ order.shipping.address }}, {{ order.shipping.city }}</dd></div>{% endif %}
@@ -111,7 +112,7 @@
       </div>
     </div>
 
-    <div class="{{ fade }} mx-auto mt-10 flex max-w-[1000px] flex-wrap items-center justify-center gap-3 [animation-delay:700ms]">
+    <div class="{{ fade }} mx-auto mt-10 lg:mt-4 flex max-w-[1000px] flex-wrap items-center justify-center gap-3 [animation-delay:700ms]">
       <a href="/checkout/receipt/{{ order.number }}" target="_blank" rel="noopener" class="{{ btn_glass }}">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         Print Receipt<span class="sr-only"> (opens in a new tab)</span>

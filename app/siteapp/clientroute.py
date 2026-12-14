@@ -5215,9 +5215,10 @@ def api_store_locator():
     user_lat = request.args.get('lat', type=float)
     user_lng = request.args.get('lng', type=float)
 
-    from services import fitting_schedule
+    from services import fitting_schedule, installer_sync
     branches, vans = [], []
     try:
+        installer_sync.ensure_columns()
         conn = get_connection()
         try:
             with conn.cursor() as cur:
@@ -5225,9 +5226,10 @@ def api_store_locator():
                 cur.execute("""
                     SELECT id, name, category, is_mobile_van, shipping_amount, city, region, address,
                            latitude, longitude, phone, email, opening_hours_one, opening_hours_two, store_views,
-                           skip_days, cutoff_time, skip_hours
+                           skip_days, cutoff_time, skip_hours, tyrescart_id, schedule_json
                     FROM storelocator
-                    WHERE status = 1 AND is_deleted = 0 AND coming_soon = 0
+                    WHERE status = 1 AND is_deleted = 0 AND coming_soon = 0 AND allow_checkout = 1
+                      AND (fitting_type IS NULL OR fitting_type IN ('outlet', 'mobile_van'))
                     ORDER BY installer_sort_order ASC, name ASC, id ASC
                 """)
                 rows = cur.fetchall() or []
