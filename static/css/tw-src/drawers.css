@@ -3,9 +3,6 @@
 /* Elements below get their whole className replaced by static/js/client.js, so utility classes
    written in the template would be wiped on the first update. Their look lives here instead. */
 @layer components {
-  /* product_enquiry_drawer.html #tvPeAlert: JS sets className = 'hidden tv-pe-alert' / 'tv-pe-alert bg-rose-50 ...' */
-  .tv-pe-alert { border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 13.5px; font-weight: 600; }
-
   /* overview_drawer.html progress stepper: setOverviewActiveSection() resets
      className = 'tv-step-circle' / 'tv-step-lbl' and then adds .is-current / .is-checked */
   .tv-step-circle {
@@ -24,3 +21,7 @@
      text-xs line-height came through), so this needs more weight than a #tv utility. */
   #tv .tv-cart-drawer .tv-coupon-feedback { font-size: 11px; margin: 6px 0 0; font-weight: 600; }
 }
+
+/* cart_checkout.html: gift icon in the item's promotion badge sits 1px high to line up with the uppercase label.
+   Unlayered so no utility or legacy svg rule can override it. */
+.offer-svg { position: relative; top: -1px; }

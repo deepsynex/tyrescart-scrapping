@@ -1,0 +1,30 @@
+{#- Account page banner (login, create account, my account). Same design as the About Us banner (AboutUs.html .about-page-banner).
+    Before including, set one of:
+      is_reg = true                      -> Create Account page / register mode
+      banner = {crumb, title, subtitle, lead[, subtitle_x]}  -> any other account page (subtitle_x: optional Alpine x-text for the subtitle)
+    Otherwise the login text is used. -#}
+{%- if banner is not defined or not banner -%}
+  {%- if is_reg -%}
+    {%- set banner = {'crumb': 'Create Account', 'title': 'Create account.', 'subtitle': 'Join TyresVision in a minute.',
+                      'lead': 'Create your free account to manage orders, track tyres and get the best deals.'} -%}
+  {%- else -%}
+    {%- set banner = {'crumb': 'Login', 'title': 'Welcome back!', 'subtitle': 'Sign in to your TyresVision account.',
+                      'lead': 'Manage orders, track tyres and get the best deals.'} -%}
+  {%- endif -%}
+{%- endif -%}
+<div class="account-page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 bg-[position:center_left_62%] lg:bg-center lg:py-12 bg-[url('/static/assets/images/about-page-banner.webp')]">
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
+  <div class="container-theme relative">
+    <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
+      <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
+      <span class="text-theme-primary/40">/</span>
+      <span class="text-theme-secondary">{{ banner.crumb }}</span>
+    </nav>
+    <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
+      <h1 class="mb-2 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+        <span class="block capitalize">{{ banner.title }}</span><span class="block text-theme-primary" {% if banner.subtitle_x %}x-text="{{ banner.subtitle_x }}"{% endif %}>{{ banner.subtitle }}</span>
+      </h1>
+      <p class="!mb-0 mx-auto max-w-[48rem] text-[0.875rem] font-medium leading-relaxed text-black md:text-[1.0625rem] lg:mx-0">{{ banner.lead }}</p>
+    </div>
+  </div>
+</div>

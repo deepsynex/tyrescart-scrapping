@@ -65,7 +65,6 @@ module.exports = {
       maxWidth: { site: '1280px' },
       transitionTimingFunction: { smooth: 'cubic-bezier(0.16, 1, 0.3, 1)' },
 keyframes: {
-        'modal-in': { from: { transform: 'translateX(-100px)', opacity: '0' }, to: { transform: 'translateX(0)', opacity: '1' } },
         // Order thank-you page (Client/order_success.html)
         'ag-drift': { from: { transform: 'translate3d(0,0,0) scale(1)' }, to: { transform: 'translate3d(40px,30px,0) scale(1.08)' } },
         'ag-floor': { to: { backgroundPosition: '0 56px, 0 0' } },
@@ -79,7 +78,6 @@ keyframes: {
         'ag-fade': { from: { opacity: '0', transform: 'translateY(16px)' } },
       },
       animation: {
-        'modal-in': 'modal-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         'ag-drift': 'ag-drift 16s ease-in-out infinite alternate',
         'ag-floor': 'ag-floor 6s linear infinite',
         'ag-bob': 'ag-bob 5s ease-in-out infinite',

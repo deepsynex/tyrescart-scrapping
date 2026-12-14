@@ -16,10 +16,6 @@
 <meta property="product:condition" content="new">
 <meta property="product:category" content="{{ product.type }}">
 
-<!-- Google Fonts for typography -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script>
   window.pdpProductPrice = {{ product.price }};
   window.pdpProductOffer = "{{ (product.offer_banner or '')|escape }}";
@@ -29,261 +25,195 @@
 
 {% block content %}
 {#- Shared class strings (Tailwind). Was the inline <style> block of this template. -#}
-{%- set container = 'max-w-[1240px] mx-auto px-6 max-[767px]:px-[14px]' -%}
+{%- set container = 'container-theme' -%}
 {%- set card_shadow = 'shadow-[0_4px_24px_-2px_rgba(15,23,42,0.03),0_1px_4px_rgba(15,23,42,0.02)]' -%}
 {%- set dirham = "!font-['UAEDirham',sans-serif] not-italic inline-block leading-none relative" -%}
-{%- set feat_item = 'flex items-center gap-[14px] [transition:transform_0.2s_ease] hover:translate-x-1 max-[768px]:gap-3 max-[768px]:text-left max-[480px]:gap-[10px]' -%}
-{%- set feat_icon = 'w-11 h-11 rounded-full flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(0,0,0,0.03)] max-[480px]:w-[38px] max-[480px]:h-[38px]' -%}
-{%- set feat_icon_plain = feat_icon ~ ' bg-slate-50 text-slate-600 border border-line' -%}
-{%- set feat_text = 'flex flex-col max-[768px]:text-left' -%}
-{%- set feat_title = 'text-[14px] font-extrabold text-ink leading-[1.25] max-[480px]:text-[13px]' -%}
-{%- set feat_sub = 'text-[12px] text-slate-500 mt-[2px] max-[480px]:text-[11px]' -%}
-{%- set action_btn = 'flex items-center justify-center gap-[6px] w-full h-[46px] px-2 py-0 box-border border-none rounded-xl text-[13.5px] font-extrabold !text-white no-underline whitespace-nowrap cursor-pointer [font-family:inherit] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-px min-[480px]:h-12 min-[480px]:text-[15px] min-[480px]:gap-2 min-[480px]:px-[14px]' -%}
-{%- set pay_pill = 'text-black text-[12px] font-black py-[3px] px-[9px] rounded-md inline-flex items-center tracking-[-0.02em] shadow-[0_1px_2px_rgba(0,0,0,0.06)]' -%}
-{%- set tab_btn = "tv-ref-tab-btn bg-transparent border-none text-[15px] font-bold text-slate-500 py-[14px] px-0 cursor-pointer relative [transition:color_0.15s] [font-family:inherit] whitespace-nowrap hover:text-brand-500 [&.active]:text-brand-500 [&.active]:after:content-[\'\'] [&.active]:after:absolute [&.active]:after:-bottom-[2px] [&.active]:after:left-0 [&.active]:after:right-0 [&.active]:after:h-[2.5px] [&.active]:after:bg-brand-500 [&.active]:after:rounded-[2px]" -%}
-{%- set acc_group = 'tv-ref-accordion-group mb-0 max-[768px]:bg-white max-[768px]:border max-[768px]:border-line max-[768px]:rounded-[14px] max-[768px]:overflow-hidden max-[768px]:shadow-[0_1px_3px_rgba(15,23,42,0.03)] max-[768px]:[transition:all_0.2s_ease] max-[768px]:[&.is-open]:border-[#c0a8ed] max-[768px]:[&.is-open]:shadow-[0_4px_14px_rgba(37,99,235,0.08)]' -%}
-{%- set acc_header = 'tv-ref-accordion-header group/acc hidden max-[768px]:!flex max-[768px]:items-center max-[768px]:justify-between max-[768px]:w-full max-[768px]:py-4 max-[768px]:px-[18px] max-[768px]:bg-white max-[768px]:border-none max-[768px]:cursor-pointer max-[768px]:[font-family:inherit] max-[768px]:text-left max-[768px]:[transition:background_0.2s_ease] max-[768px]:hover:bg-slate-50 max-[768px]:[&.active]:bg-[#ddd6fe] max-[768px]:[&.active]:[border-bottom:1px_solid_#e9d5ff]' -%}
-{%- set acc_title = 'max-[768px]:text-[15px] max-[768px]:font-bold max-[768px]:text-ink max-[768px]:tracking-[-0.2px] max-[768px]:group-[.active]/acc:text-brand-500' -%}
-{%- set acc_chevron = 'max-[768px]:text-slate-500 max-[768px]:[transition:transform_0.3s_cubic-bezier(0.16,1,0.3,1)] max-[768px]:shrink-0 max-[768px]:group-[.active]/acc:rotate-180 max-[768px]:group-[.active]/acc:text-brand-500' -%}
+{%- set feat_item = 'flex flex-col items-center gap-2 rounded-xl border border-line bg-white px-2 py-3 text-center sm:flex-row sm:gap-3 sm:px-3 sm:text-left md:px-4 xl2:justify-center xl2:rounded-none xl2:border-0 xl2:border-r xl2:bg-transparent xl2:py-4 xl2:last:border-r-0' -%}
+{%- set feat_icon = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white bg-theme-primary ring-1 ring-black/5' -%}
+{%- set feat_icon_plain = feat_icon -%}
+{%- set feat_text = 'flex min-w-0 flex-col items-center sm:items-start' -%}
+{%- set feat_title = 'text-[0.875rem] font-bold leading-tight text-theme-primary md:text-[1rem]' -%}
+{%- set feat_sub = 'mt-1 text-[0.75rem] leading-snug text-slate-500 md:text-[0.8125rem]' -%}
+{%- set action_btn = 'flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-0 px-3 text-[0.875rem] font-semibold !text-white no-underline transition hover:-translate-y-px md:h-12 md:text-[1rem]' -%}
+{%- set pay_pill = 'text-black text-[0.75rem] font-black py-[3px] px-[9px] rounded-md inline-flex items-center tracking-[-0.02em] shadow-[0_1px_2px_rgba(0,0,0,0.06)]' -%}
+{%- set tab_btn = "tv-ref-tab-btn inline-flex h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-t-lg rounded-b-none border border-slate-200 bg-white px-4 text-[0.875rem] font-semibold text-slate-600 transition-colors [font-family:inherit] hover:border-purple-200 hover:bg-purple-50 hover:text-theme-primary [&.active]:border-theme-primary [&.active]:bg-theme-primary [&.active]:text-white [&.active]:shadow-md [&.active]:hover:bg-theme-primary [&.active]:hover:text-white" -%}
+{%- set acc_group = 'tv-ref-accordion-group mb-0 max-[768px]:bg-white max-[768px]:border max-[768px]:border-line max-[768px]:rounded-[14px] max-[768px]:overflow-hidden max-[768px]:shadow-[0_1px_3px_rgba(15,23,42,0.03)] max-[768px]:[transition:all_0.2s_ease] max-[768px]:[&.is-open]:border-theme-primary max-[768px]:[&.is-open]:shadow-[0_4px_14px_rgba(37,99,235,0.08)]' -%}
+{%- set acc_header = 'tv-ref-accordion-header group/acc hidden max-[768px]:!flex max-[768px]:items-center max-[768px]:justify-between max-[768px]:w-full max-[768px]:py-2.5 max-[768px]:px-3.5 max-[768px]:bg-white max-[768px]:border-none max-[768px]:cursor-pointer max-[768px]:[font-family:inherit] max-[768px]:text-left max-[768px]:[transition:background_0.2s_ease] max-[768px]:hover:bg-slate-50 max-[768px]:[&.active]:bg-theme-primary max-[768px]:[&.active]:hover:bg-theme-primary' -%}
+{%- set acc_title = 'max-[768px]:text-[0.9375rem] max-[768px]:font-bold max-[768px]:text-theme-primary max-[768px]:tracking-[-0.2px] max-[768px]:group-[.active]/acc:text-white' -%}
+{%- set acc_chevron = 'max-[768px]:text-slate-500 max-[768px]:[transition:transform_0.3s_cubic-bezier(0.16,1,0.3,1)] max-[768px]:shrink-0 max-[768px]:group-[.active]/acc:rotate-180 max-[768px]:group-[.active]/acc:text-white' -%}
 {%- set pane = 'tv-ref-pane hidden [&.active]:block max-[768px]:py-5 max-[768px]:px-4' -%}
-{%- set th1 = 'bg-slate-50 py-[13px] px-[18px] border border-line text-left font-bold text-slate-600 w-[20%] text-[13px] tracking-[0.2px] max-[768px]:flex max-[768px]:items-center max-[768px]:box-border max-[768px]:py-[11px] max-[768px]:px-[14px] max-[768px]:border-0 max-[768px]:!w-[42%]' -%}
-{%- set td1 = 'py-[13px] px-[18px] border border-line text-ink font-semibold w-[30%] max-[768px]:flex max-[768px]:items-center max-[768px]:box-border max-[768px]:py-[11px] max-[768px]:px-[14px] max-[768px]:text-[13px] max-[768px]:border-0 max-[768px]:!w-[58%] max-[768px]:bg-white max-[768px]:[word-break:break-word]' -%}
-{%- set th = th1 ~ ' max-[768px]:border-b max-[768px]:border-b-slate-100' -%}
-{%- set td = td1 ~ ' max-[768px]:border-b max-[768px]:border-b-slate-100' -%}
+{%- set th1 = 'block w-[42%] !border-0 !px-0 !py-1.5 text-left text-[0.875rem] font-semibold leading-tight text-brand-deep md:table-cell md:w-[20%] md:!px-5 md:!py-2 md:text-[0.938rem] md:!border-l md:!border-slate-100' -%}
+{%- set td1 = 'block w-[58%] !border-0 !px-0 !py-1.5 text-[0.875rem] leading-tight text-black [word-break:break-word] md:table-cell md:w-[30%] md:!px-2 md:!py-2 md:text-[0.938rem]' -%}
+{%- set th = 'block w-[42%] !border-0 !px-0 !py-1.5 text-left text-[0.875rem] font-semibold leading-tight text-brand-deep md:table-cell md:w-[20%] md:!px-5 md:!py-2 md:text-[0.938rem]' -%}
+{%- set td = td1 -%}
 {%- set field = 'flex flex-col gap-[6px] mb-4' -%}
-{%- set field_label = 'text-[12.5px] font-bold text-body' -%}
-{%- set field_input = 'border border-slate-300 rounded-lg py-[11px] px-[14px] text-[13.5px] text-ink bg-white outline-none [font-family:inherit] [transition:border-color_0.15s,box-shadow_0.15s] focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(0,102,255,0.1)]' -%}
-{%- set why_item = 'flex items-center gap-3 text-[13px] font-semibold text-body' -%}
+{%- set field_label = 'text-[0.9062rem] font-bold text-body' -%}
+{%- set field_input = 'border border-slate-300 rounded-lg py-[11px] px-[14px] text-[0.9688rem] text-theme-primary bg-white outline-none [font-family:inherit] [transition:border-color_0.15s,box-shadow_0.15s] focus:border-theme-secondary focus:shadow-[0_0_0_3px_rgba(159,19,251,0.12)]' -%}
+{%- set why_item = 'flex items-center gap-3 text-[0.9375rem] font-semibold text-body' -%}
 {%- set why_icon = 'w-8 h-8 rounded-lg bg-white border border-line flex items-center justify-center shrink-0' -%}
 {%- set trio_item = 'flex flex-col items-center text-center gap-[6px]' -%}
-{%- set trio_icon = 'w-[34px] h-[34px] rounded-full bg-[#faf5ff] flex items-center justify-center border border-[#ccc]' -%}
-{%- set trio_text = 'text-[11px] font-semibold text-slate-600' -%}
+{%- set trio_icon = 'w-[34px] h-[34px] rounded-full bg-brand-50 flex items-center justify-center border border-[#ccc]' -%}
+{%- set trio_text = 'text-[0.6875rem] font-semibold text-slate-600' -%}
 
+{#- Premium line icons (Lucide-style, 1.75 stroke) -#}
+{%- set ICONS = {
+  'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  'headset': '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+  'shield': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  'lock': '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16.5" r="1"/>',
+  'wrench': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
+  'leaf': '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  'gauge': '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  'volume': '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+  'hmove': '<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>',
+  'vmove': '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
+  'rim': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v7"/><path d="M12 15v7"/><path d="M2 12h7"/><path d="M15 12h7"/>',
+  'tag': '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/>',
+  'layers': '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  'ruler': '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+  'calendar': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  'mail': '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'
+} -%}
+{%- macro ic(name, cls="h-5 w-5") -%}<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICONS[name]|safe }}</svg>{%- endmacro -%}
 {%- macro spec_box(label, value) -%}
-            <div class="bg-white border border-line rounded-xl py-[14px] px-[10px] flex flex-col items-center justify-center text-center [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] shadow-[0_1px_3px_rgba(15,23,42,0.02)] hover:-translate-y-[2px] hover:border-slate-300 hover:shadow-[0_6px_16px_-2px_rgba(15,23,42,0.06)]">
-              <div class="w-[26px] h-[26px] rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0 mb-[6px]">
-                {{ caller() }}
-              </div>
-              <div class="flex flex-col items-center text-center">
-                <span class="text-[11px] text-slate-500 font-bold tracking-[0.5px] uppercase">{{ label }}</span>
-                <strong class="text-[14px] font-extrabold text-ink leading-[1.25] mt-1">{{ value }}</strong>
+            <div class="flex items-center gap-2 rounded-xl border border-line bg-brand-50/50 px-2.5 py-2 text-left transition sm:gap-3 sm:px-3.5 sm:py-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary ring-1 ring-line sm:h-10 sm:w-10">{{ caller() }}</span>
+              <div class="flex min-w-0 flex-col items-start">
+                <span class="text-[0.75rem] font-medium leading-tight text-slate-600 sm:text-[0.8125rem]">{{ label }}</span>
+                <strong class="mt-0.5 max-w-full truncate text-[0.9375rem] font-bold sm:text-[1rem] leading-tight text-theme-primary md:text-[1.0625rem]">{{ value }}</strong>
               </div>
             </div>
 {%- endmacro -%}
 
-{%- macro pillar(title, sub) -%}
-        <div class="flex items-center gap-[14px]">
-          <div class="w-[46px] h-[46px] rounded-full bg-[#faf5ff] flex items-center justify-center shrink-0 border border-[#eee]">
+{%- macro pillar(title, sub, first=false) -%}
+        <li class="relative flex flex-col items-center justify-center gap-2 border-b border-slate-300 p-3 text-center odd:border-r [&:nth-last-child(-n+2)]:border-b-0 sm:flex-row sm:gap-3 sm:text-left md:p-4 lg:border-b-0 lg:odd:border-r-0{% if not first %} lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300{% endif %}">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
             {{ caller() }}
+          </span>
+          <div class="flex min-w-0 flex-col items-center gap-0.5 sm:items-start">
+            <h3 class="!m-0 text-[1rem] font-semibold leading-tight text-brand-deep">{{ title }}</h3>
+            <p class="!m-0 text-[0.875rem] leading-snug text-black md:text-[0.938rem]">{{ sub }}</p>
           </div>
-          <div class="flex flex-col">
-            <strong class="text-[13.5px] font-extrabold text-ink">{{ title }}</strong>
-            <span class="text-[12px] text-slate-500 mt-[2px]">{{ sub }}</span>
-          </div>
-        </div>
+        </li>
 {%- endmacro %}
-<div class="bg-white text-ink font-['Plus_Jakarta_Sans',system-ui,-apple-system,sans-serif] min-h-screen pb-[70px]">
+<div class="bg-white">
 
-  <!-- 1. BREADCRUMBS & TOP TITLE STRIP -->
-  <div class="bg-white pt-4 pb-3">
-    <div class="{{ container }}">
-      <nav class="flex items-center flex-wrap gap-2 text-[13px] text-slate-500 mb-3" aria-label="Breadcrumb">
-        <a href="/" class="text-slate-500 no-underline [transition:color_0.15s] hover:text-brand-500">Home</a>
-        <span class="text-slate-400 font-semibold text-[11px]">&rsaquo;</span>
-        <a href="/tyres/brand-{{ product.brand_name|lower }}" class="text-slate-500 no-underline [transition:color_0.15s] hover:text-brand-500">{{ product.brand_name }}</a>
-        <span class="text-slate-400 font-semibold text-[11px]">&rsaquo;</span>
-        <span class="text-ink font-semibold">{{ product.title }}</span>
+  <!-- 1. BANNER: BREADCRUMBS & TITLE -->
+  <div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+       style="background-image: url('/static/assets/images/list-page-banner.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
+        <span class="text-theme-primary/40">/</span>
+        <a href="/tyres/brand-{{ product.brand_name|lower }}" class="transition-colors hover:text-theme-secondary">{{ product.brand_name }}</a>
+        <span class="text-theme-primary/40">/</span>
+        <span class="text-theme-secondary">{{ product.title }}</span>
       </nav>
-
-      <!-- Big Title + Subtitle -->
-      <div class="mt-[2px]">
-        <h1 class="text-[28px] font-black text-ink tracking-[-0.025em] mt-0 mb-[6px] leading-[1.25]">{{ product.title }}</h1>
-        <p class="text-[14px] text-slate-500 m-0 font-medium">Better grip. More control. A smoother journey every time.</p>
+      <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
+        <h1 class="mb-2 md:mb-5 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-primary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem]">{{ product.title }}</h1>
+        <p class="mx-auto lg:mx-0 max-w-[48rem] text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-black">Better grip. More control. A smoother journey every time.</p>
       </div>
     </div>
   </div>
 
   <!-- 2. MAIN 2-COLUMN SECTION -->
-  <section class="pt-[6px] pb-8 max-[767px]:pb-[2px]">
-    <div class="{{ container }} grid grid-cols-[1.38fr_1fr] gap-8 [align-items:start] max-[1024px]:grid-cols-[1fr] max-[767px]:gap-[14px]">
+  <section class="product-detail-page py-5 md:py-10">
+    <div class="{{ container }} grid items-start gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] xl:gap-8">
 
-      <!-- LEFT COLUMN: Product Image Showcase Card + Key Specifications -->
-      <div class="flex flex-col gap-7 max-[767px]:gap-[14px]">
-
-        <!-- PRODUCT IMAGE SHOWCASE CARD -->
-        <div class="bg-white border border-slate-300 rounded-2xl p-[15px] relative {{ card_shadow }} [transition:box-shadow_0.3s_ease] hover:shadow-[0_12px_32px_-4px_rgba(15,23,42,0.05)] max-[767px]:p-[10px]">
-          <!-- Top Row: Brand Logo + In Stock Badge -->
-          <div class="flex items-center justify-between mb-5">
-            <div class="h-8 flex items-center">
-              {% if product.brand_logo %}
-              <img src="{{ product.brand_logo }}" alt="{{ product.brand_name }}" class="max-h-[28px] max-w-[140px] object-contain">
-              {% else %}
-              <span class="text-[20px] font-black text-brand-500 tracking-[0.5px]">{{ product.brand_name|upper }}.</span>
-              {% endif %}
-            </div>
-
-
+      <!-- LEFT COLUMN: Product image only -->
+      <div class="mx-auto w-full min-w-0 max-w-xl md:sticky md:top-[0.5rem] md:mx-0 md:max-w-none">
+        <div class="relative overflow-hidden rounded-xl border border-line bg-white shadow-card">
+          {% if product.offer_banner %}
+          <!-- Offer ribbon (same as product list cards) -->
+          <div class="relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden{% if 'ARRIVAL' in product.offer_banner.upper() %} tv-ribbon-green{% endif %}">
+            <span class="text-[1rem] sm:text-[1.25rem] xl:text-[1.4rem] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]">{{ product.offer_banner }}</span>
           </div>
-
-          <!-- Middle Row: Tyre Image (Left) + 4 Features List (Right) -->
-          <div class="grid grid-cols-[1.15fr_1fr] gap-7 items-center max-[767px]:grid-cols-[1fr] max-[767px]:text-center max-[767px]:gap-5">
-            <!-- Left: Tyre visual + Click to zoom -->
-            <div class="group/vis flex flex-col items-center justify-center [perspective:1000px] max-[768px]:mb-1">
-              <div class="w-full max-w-[313px] h-[290px] flex items-center justify-center relative max-[767px]:max-w-full" id="ref-zoom-container">
-                <img src="{{ product.image_path }}"
-                     alt="{{ product.title }}"
-                     class="max-w-full max-h-full object-contain [transition:transform_0.4s_cubic-bezier(0.16,1,0.3,1)] group-hover/vis:scale-[1.04]"
-                     id="pdp-main-image"
-                     onerror="this.src='/static/uploads/products/michelin_energy_xm2_wheel.webp'">
-                <button type="button" class="bg-white border border-line absolute top-3 right-3 left-auto rounded-full w-[38px] h-[38px] text-slate-600 cursor-pointer inline-flex items-center justify-center shadow-[0_3px_10px_rgba(0,0,0,0.08)] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] [font-family:inherit] z-[5] hover:border-[#8229DE] hover:text-[#8229DE] hover:scale-[1.08] hover:shadow-[0_4px_14px_rgba(130,41,222,0.2)]" onclick="openZoomModal()" title="Zoom tyre image" aria-label="Zoom tyre image">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    <line x1="11" y1="8" x2="11" y2="14"></line>
-                    <line x1="8" y1="11" x2="14" y2="11"></line>
-                  </svg>
-                </button>
-              </div>
-
-            </div>
-
-            <!-- Right: 4 Feature Props Stack (Fuel Efficient, Superior Grip, Quiet & Comfortable, Longer Tread Life) -->
-            <div class="flex flex-col gap-5 max-[768px]:grid max-[768px]:grid-cols-[repeat(1,1fr)] max-[768px]:gap-x-6 max-[768px]:gap-y-4 max-[768px]:w-full max-[768px]:max-w-[520px] max-[768px]:mt-2 max-[768px]:mx-auto max-[768px]:mb-0 max-[768px]:text-left max-[480px]:gap-x-3 max-[480px]:gap-y-[14px]">
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon }} bg-[#e6fcf5] text-[#12b886]">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-                </div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Fuel Efficient</strong>
-                  <span class="{{ feat_sub }}">Lower rolling resistance</span>
-                </div>
-              </div>
-
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon_plain }}">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m14 8-4 4 4 4"/><path d="m18 8-4 4 4 4"/></svg>
-                </div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Superior Grip</strong>
-                  <span class="{{ feat_sub }}">Confident braking</span>
-                </div>
-              </div>
-
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon_plain }}">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                </div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Quiet &amp; Comfortable</strong>
-                  <span class="{{ feat_sub }}">Smooth driving experience</span>
-                </div>
-              </div>
-
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon_plain }}">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                </div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Longer Tread Life</strong>
-                  <span class="{{ feat_sub }}">Built for durability</span>
-                </div>
-              </div>
-            </div>
+          {% endif %}
+          <div class="p-2 md:p-3">
+        <!-- Left: Tyre visual + Click to zoom -->
+        <div class="group/vis flex flex-col items-center justify-center rounded-xl bg-gradient-to-b from-brand-50 to-white [perspective:1000px]">
+          <div class="relative flex h-[18rem] w-full items-center justify-center p-4 sm:h-[22rem] md:h-[15rem] lg:h-[20rem] xl:h-[24rem]" id="ref-zoom-container">
+            <img src="{{ product.image_path }}"
+                 alt="{{ product.title }}"
+                 class="max-h-full max-w-full object-contain mix-blend-multiply [transition:transform_0.4s_cubic-bezier(0.16,1,0.3,1)] group-hover/vis:scale-[1.04]"
+                 id="pdp-main-image"
+                 onerror="this.src='/static/uploads/products/michelin_energy_xm2_wheel.webp'">
+            <button type="button" class="bg-white border border-line absolute top-3 right-3 left-auto rounded-full w-[38px] h-[38px] text-slate-600 cursor-pointer inline-flex items-center justify-center shadow-[0_3px_10px_rgba(0,0,0,0.08)] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] [font-family:inherit] z-[5] hover:border-[#9f13fb] hover:text-[#9f13fb] hover:scale-[1.08] hover:shadow-[0_4px_14px_rgba(130,41,222,0.2)]" onclick="openZoomModal()" title="Zoom tyre image" aria-label="Zoom tyre image">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </button>
           </div>
 
         </div>
-
-        <!-- KEY SPECIFICATIONS SECTION (8 CARDS) -->
-        <div class="bg-white border border-slate-300 rounded-2xl py-6 px-7 {{ card_shadow }} max-[767px]:p-[10px]">
-          <div class="flex items-center justify-between mb-5 max-[767px]:mb-[10px] max-[767px]:flex-col max-[767px]:gap-[6px]">
-            <h3 class="text-[18px] font-extrabold text-ink m-0 tracking-[-0.01em]">Key Specifications</h3>
-            <a href="#tab-specs" class="text-brand-500 text-[13px] font-bold no-underline inline-flex items-center gap-[5px] [transition:color_0.15s,transform_0.15s] hover:underline hover:translate-x-[2px]" onclick="switchRefTab('tab-specs')">
-              <span>View All Specifications</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </a>
-          </div>
-
-          {%- set spec_svg = 'w-[13px] h-[13px] stroke-white fill-none' %}
-          <div class="grid grid-cols-[repeat(4,1fr)] gap-[14px] max-[768px]:grid-cols-[repeat(3,1fr)] max-[767px]:grid-cols-[repeat(2,1fr)] max-[767px]:gap-2">
-            <!-- 1. WIDTH -->
-            {% call spec_box('WIDTH', product.width ~ (' mm' if 'mm' not in (product.width|string)|lower else '')) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2.5"><path d="M8 7h12M16 3l4 4-4 4M16 17H4M8 21l-4-4 4-4"/></svg>{% endcall %}
-
-            <!-- 2. PROFILE -->
-            {% call spec_box('PROFILE', product.profile) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2.5"><path d="M7 16V4M3 8l4-4 4 4M17 8v12M21 16l-4 4-4-4"/></svg>{% endcall %}
-
-            <!-- 3. RIM SIZE -->
-            {% call spec_box('RIM SIZE', product.rim_size) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>{% endcall %}
-
-            <!-- 4. LOAD/SPEED -->
-            {% call spec_box('LOAD/SPEED', product.load_speed) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2"><path d="M12 14l3-3"/><path d="M3.34 17a10 10 0 1 1 17.32 0"/></svg>{% endcall %}
-
-            <!-- 5. BRAND -->
-            {% call spec_box('BRAND', product.brand_name) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1" fill="#fff"/></svg>{% endcall %}
-
-            <!-- 6. PATTERN -->
-            {% call spec_box('PATTERN', product.pattern_name) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>{% endcall %}
-
-            <!-- 7. SIZE -->
-            {% call spec_box('SIZE', product.tire_size_label or (product.width ~ '/' ~ product.profile ~ ' ' ~ product.rim_size)) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>{% endcall %}
-
-            <!-- 8. YEAR -->
-            {% call spec_box('YEAR', product.year) %}<svg class="{{ spec_svg }}" viewBox="0 0 24 24" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>{% endcall %}
           </div>
         </div>
-
       </div>
 
-      <!-- RIGHT COLUMN: Buy Card (Exact Match to Reference Image) -->
-      <div class="sticky top-[90px] max-[1024px]:static">
-        <div class="bg-white border border-slate-300 rounded-2xl p-[26px] shadow-[0_6px_30px_-4px_rgba(15,23,42,0.05),0_2px_6px_-1px_rgba(15,23,42,0.02)] max-[767px]:p-3">
-          <!-- Top Brand Label in Blue -->
+      <!-- RIGHT COLUMN: all product content -->
+      <div class="min-w-0 overflow-hidden pdp-page-content">
 
-          <!-- Product Title -->
-
-
-
-          <!-- Badges Row: Promotional Message and Technology Badges -->
-          {% if product.offer_banner or product.is_runflat or product.run_flat == 'Yes' or product.runflat_text == 'Runflat' or product.is_ev or product.ev_text == 'EV' %}
-          <div class="flex items-center gap-2 flex-wrap mb-3">
-            {% if product.offer_banner %}
-            <span class="bg-[linear-gradient(135deg,#ef4444_0%,#f97316_100%)] text-white text-[10.5px] font-extrabold py-1 px-[10px] rounded tracking-[0.5px] inline-flex items-center gap-[5px] shadow-[0_2px_6px_rgba(239,68,68,0.25)] uppercase">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10.42 4.95 12.97 5.25 15.42C5.62 18.39 7.82 20.84 10.74 21.42C13.95 22.06 17.08 20.65 18.45 17.77C19.46 15.61 19.25 13.06 17.66 11.2Z"/></svg>
-              {{ product.offer_banner }}
-            </span>
-            {% endif %}
+          <!-- Brand logo + promotional / technology badges -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4">
+            <div class="flex min-w-0 flex-col gap-1.5">
+              <div class="flex h-9 items-center md:h-10">
+    
+                {% if product.brand_logo %}
+                <img src="{{ product.brand_logo }}" alt="{{ product.brand_name }}" class="max-h-9 max-w-[9rem] object-contain">
+                {% else %}
+                <span class="text-[1.25rem] font-extrabold tracking-wide text-theme-secondary">{{ product.brand_name|upper }}.</span>
+                {% endif %}
+              </div>
+              <h2 class="!m-0 !text-[1.25rem] font-extrabold leading-snug text-theme-primary sm:!text-[1.5rem] xl:!text-[1.8rem]">{{ product.display_name or product.title }}</h2>
+            </div>
+            {% if product.is_runflat or product.run_flat == 'Yes' or product.runflat_text == 'Runflat' or product.is_ev or product.ev_text == 'EV' %}
+            <div class="flex flex-wrap items-center gap-2">
             {% if product.is_ev or product.ev_text == 'EV' %}
-            <span class="bg-[#F1F5F9] text-[#0F172A] border border-slate-300 text-[11px] font-extrabold py-1 px-[10px] rounded inline-flex items-center gap-[6px]" title="Technology: Electric Vehicle Compatible (EV)">
+            <span class="bg-[#F1F5F9] text-[#0F172A] border border-slate-300 text-[0.6875rem] font-extrabold py-1.5 px-3 rounded-full inline-flex items-center gap-[6px]" title="Technology: Electric Vehicle Compatible (EV)">
               <img src="{{ url_for('static', filename='assets/images/ev/ev-icon.webp') }}" alt="EV Tyre" class="h-4 w-auto">
               <span>EV READY</span>
             </span>
             {% endif %}
             {% if product.is_runflat or product.run_flat == 'Yes' or product.runflat_text == 'Runflat' %}
-            <span class="bg-[#EEF2FF] text-[#3730A3] border border-[#C7D2FE] text-[11px] font-extrabold py-1 px-[10px] rounded inline-flex items-center gap-[6px]" title="Technology: Run Flat">
+            <span class="bg-[#EEF2FF] text-[#3730A3] border border-[#C7D2FE] text-[0.6875rem] font-extrabold py-1.5 px-3 rounded-full inline-flex items-center gap-[6px]" title="Technology: Run Flat">
               <img src="{{ url_for('static', filename='assets/images/run-flat.svg') }}" alt="Runflat" class="h-4 w-auto">
               <span>RUN FLAT</span>
             </span>
             {% endif %}
-          </div>
-          {% endif %}
-
-          <!-- Price Row (Price of 1 Tyre) -->
-          <div class="mb-[9px] max-[767px]:mb-[5px]">
-            <div class="flex items-baseline flex-wrap gap-2 max-[767px]:gap-[5px]">
-              <span class="{{ dirham }} text-[24px] font-black text-ink top-px max-[767px]:text-[22px]">&#xe900;</span>
-              <strong id="pdp-display-price" class="text-[30px] font-black text-ink tracking-[-0.03em] max-[767px]:text-[22px]">{{ product.price_formatted }}</strong>
-              <span class="text-[16px] text-[#4a5c73] font-semibold ml-1">/ tyre</span>
-
-              <!-- Set price inline, next to the per-tyre price -->
-              <span class="text-[14px] text-slate-600 font-semibold ml-2 pl-3 border-l border-line">
-                <span id="pdp-set-label">Set of 4:</span> <span class="{{ dirham }} text-[14px] font-bold top-px">&#xe900;</span> <strong id="pdp-set4-disp-price" class="text-ink font-extrabold">{{ product.price_set4_formatted or "%.2f"|format(product.price_set4 or (product.price * 4)) }}</strong>
-              </span>
             </div>
-             <div class="inline-flex items-center gap-[5px] text-[12.5px] font-bold text-[#4A0787] bg-[#f7f4fd] border border-[#d8b4fe] py-[3px] px-[10px] rounded-md cursor-pointer [transition:all_0.18s_ease] w-fit hover:bg-[#ede4fc] hover:border-[#c084fc] hover:-translate-y-px" onclick="openFittedPriceModal(event)" role="button" tabindex="0" title="View fitted price details">
-              <span>Fitted Price</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            </div>
+            {% endif %}
           </div>
-          <!-- Quantity + Add to Cart (Alpine store, static/js/cart.js) -->
+
+          <div class="flex flex-col gap-5 md:gap-6">
+
+            <!-- Price (left) | Quantity + actions (right) -->
+            <div class="grid gap-3 md:gap-4 xl2:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+              <!-- Price panel -->
+              <div class="flex flex-col gap-3 rounded-xl border border-line bg-brand-50 p-4 sm:flex-row sm:items-center sm:justify-between md:flex-col md:items-start md:justify-center md:p-5 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex min-w-0 flex-col items-start gap-1">
+                  <div class="inline-flex w-fit cursor-pointer items-center gap-1.5 text-[0.875rem] font-medium text-theme-primary transition hover:text-theme-secondary md:text-[0.9375rem]" onclick="openFittedPriceModal(event)" role="button" tabindex="0" title="View fitted price details">
+                    <span>Fitted Price</span>
+                    <svg class="relative top-[0.1875rem]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </div>
+                  <div class="flex flex-nowrap items-baseline gap-x-1.5">
+                    <span class="{{ dirham }} top-px text-[1.125rem] font-extrabold text-theme-primary md:text-[1.375rem]">&#xe900;</span>
+                    <strong id="pdp-display-price" class="text-[1.875rem] font-extrabold leading-none tracking-[-0.02em] text-theme-primary md:text-[2.25rem]">{{ product.price_formatted }}</strong>
+                    <span class="whitespace-nowrap text-[0.9375rem] font-medium text-slate-600 md:text-[1rem]">/ per tyre</span>
+                  </div>
+                </div>
+                <span class="hidden h-12 w-px shrink-0 bg-slate-300 sm:block md:hidden lg:block" aria-hidden="true"></span>
+                <!-- Set price -->
+                <div class="inline-flex w-full shrink-0 items-center gap-1.5 border-t border-slate-300 pt-3 text-[1rem] font-semibold text-theme-primary sm:w-fit sm:border-t-0 sm:pt-0 md:w-full md:border-t md:pt-3 md:text-[1.25rem] lg:w-fit lg:border-t-0 lg:pt-0">
+                  <span id="pdp-set-label">Set of 4:</span> <span class="{{ dirham }} top-px font-bold">&#xe900;</span> <strong id="pdp-set4-disp-price" class="font-extrabold">{{ product.price_set4_formatted or "%.2f"|format(product.price_set4 or (product.price * 4)) }}</strong>
+                </div>
+              </div>
+
+              <div class="flex min-w-0 flex-col justify-between gap-2.5">
+                <!-- Quantity + Add to Cart (Alpine store, static/js/cart.js) -->
           {%- set pdp_cart_item = {
             'sku': product.sku or '',
             'slug': product.slug or '',
@@ -295,64 +225,66 @@
             'price': (product.price or 0)|float,
             'offer': product.offer_banner or '',
           } %}
-          {%- set pdp_step = 'flex h-full w-11 cursor-pointer items-center justify-center border-0 bg-transparent text-[20px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500 disabled:cursor-not-allowed disabled:text-[#CBD5E1] disabled:hover:bg-transparent' %}
-          <div class="mb-[10px] flex w-full gap-[10px]" x-data="{ qty: 4, item: {{ pdp_cart_item|tojson|forceescape }} }">
-            <div class="flex h-[46px] shrink-0 items-center overflow-hidden rounded-xl border-[1.5px] border-line bg-white min-[480px]:h-12" role="group" aria-label="Quantity">
-              <button type="button" class="{{ pdp_step }}" @click="qty = Math.max(1, qty - 1)" :disabled="qty <= 1" aria-label="Decrease quantity">&minus;</button>
-              <span class="min-w-[34px] text-center text-[16px] font-extrabold text-ink" x-text="qty" aria-live="polite">4</span>
-              <button type="button" class="{{ pdp_step }}" @click="qty = Math.min(20, qty + 1)" :disabled="qty >= 20" aria-label="Increase quantity">&plus;</button>
-            </div>
-            <button type="button" id="pdp-add-to-cart-btn"
-                    class="{{ action_btn }} flex-1 bg-ink shadow-[0_4px_12px_rgba(15,23,42,0.22)] hover:bg-[#1c0b30] hover:shadow-[0_6px_16px_rgba(15,23,42,0.32)]"
-                    @click="$store.cart.add(item, qty)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-              <span>Add to cart</span>
-              <span class="opacity-60" aria-hidden="true">&bull;</span>
-              <span class="{{ dirham }} top-px">&#xe900;</span>
-              <span x-text="$store.cart.fmt($store.cart.linePrice(item, qty))">{{ product.price_set4_formatted or "{:,.2f}".format((product.price or 0)|float * 4) }}</span>
-            </button>
-          </div>
+          {%- set pdp_step = 'flex h-full w-11 cursor-pointer items-center justify-center border-0 bg-transparent text-[1.25rem] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-theme-secondary disabled:cursor-not-allowed disabled:text-[#CBD5E1] disabled:hover:bg-transparent' %}
+                <div class="flex w-full items-center gap-2.5" x-data="{ qty: 4, item: {{ pdp_cart_item|tojson|forceescape }} }">
+                  <div class="flex h-11 shrink-0 items-center overflow-hidden rounded-lg border border-line bg-white md:h-12" role="group" aria-label="Quantity">
+                    <button type="button" class="{{ pdp_step }}" @click="qty = Math.max(1, qty - 1)" :disabled="qty <= 1" aria-label="Decrease quantity">&minus;</button>
+                    <span class="min-w-[2.5rem] border-x border-line text-center text-[1rem] font-bold leading-[2.75rem] text-theme-primary md:leading-[3rem]" x-text="qty" aria-live="polite">4</span>
+                    <button type="button" class="{{ pdp_step }}" @click="qty = Math.min(20, qty + 1)" :disabled="qty >= 20" aria-label="Increase quantity">&plus;</button>
+                  </div>
+                  <button type="button" id="pdp-add-to-cart-btn"
+                          class="{{ action_btn|replace(' hover:-translate-y-px', '') }} flex-1 bg-theme-secondary hover:bg-theme-primary"
+                          @click="$store.cart.add(item, qty)">
+                    <svg class="hidden sm:block" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span>Add to Cart</span>
+                    <span class="opacity-60" aria-hidden="true">&ndash;</span>
+                    <span class="{{ dirham }} top-px">&#xe900;</span>
+                    <span x-text="$store.cart.fmt($store.cart.linePrice(item, qty))">{{ product.price_set4_formatted or "{:,.2f}".format((product.price or 0)|float * 4) }}</span>
+                  </button>
+                </div>
 
-          <!-- WhatsApp Enquiry and Contact Us Buttons -->
-          <div class="grid grid-cols-[1fr_1fr] gap-[10px] w-full mb-4">
+                <!-- WhatsApp Enquiry and Contact Us Buttons -->
+                <div class="grid w-full grid-cols-2 gap-2">
             <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (product.display_name or product.title or '') ~ ' (Size: ' ~ (product.tire_size_label or product.size or '') ~ ', Price: AED ' ~ (product.price or '') ~ ')') | urlencode }}"
                target="_blank"
                rel="noopener"
-               class="{{ action_btn }} bg-[#25D366] shadow-[0_4px_12px_rgba(37,211,102,0.28)] hover:bg-[#1eb956] hover:shadow-[0_6px_16px_rgba(37,211,102,0.38)]"
+               class="group inline-flex h-11 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#42db87] px-2 text-[0.8125rem] sm:gap-2 sm:px-3 sm:text-[0.875rem] font-bold !text-theme-primary no-underline transition-colors hover:bg-[#38c777] md:h-12 md:px-6 md:text-[0.9375rem]"
                data-product-name="{{ (product.display_name or product.title or '')|escape }}"
                data-enquiry-for="PDP Enquiry: {{ (product.display_name or product.title or '')|escape }}"
                data-form-type="pdp_whatsapp"
                data-tyre-size="{{ product.tire_size_label or product.size or '' }}"
                data-brand="{{ product.brand_name or '' }}"
                aria-label="Inquire on WhatsApp">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+              <svg class="h-[18px] w-[18px] shrink-0 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
               <span>WhatsApp Enquiry</span>
+              <svg class="hidden h-4 w-4 transition-transform group-hover:translate-x-0.5 xl:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
+                  <button type="button"
+                          class="inline-flex h-11 w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-theme-primary bg-theme-primary px-2 text-[0.8125rem] sm:gap-2 sm:px-3 sm:text-[0.875rem] font-bold text-white transition-colors hover:border-theme-secondary hover:bg-theme-secondary md:h-12 md:px-6 md:text-[0.9375rem]"
+                          onclick="openProductEnquiryDrawer(this)"
+                          data-product-name="{{ (product.display_name or product.title or '')|escape }}"
+                          data-tyre-size="{{ product.tire_size_label or product.size or '' }}"
+                          data-brand="{{ product.brand_name or '' }}"
+                          data-price="{{ product.price or '' }}"
+                          data-country="{{ product.country or '' }}"
+                          data-year="{{ product.year or '' }}"
+                          aria-label="Contact Us about {{ (product.display_name or product.title or '')|escape }}">
+              {{ ic("mail", "h-[18px] w-[18px] shrink-0 sm:h-5 sm:w-5") }}
+                    <span>Contact Us</span>
+                  </button>
+                </div>
+              </div>
+            </div>
 
-            <button type="button"
-                    class="{{ action_btn }} bg-brand-500 shadow-[0_4px_12px_rgba(75,35,123,0.28)] hover:bg-[#3B125E] hover:shadow-[0_6px_16px_rgba(75,35,123,0.38)]"
-                    onclick="openProductEnquiryDrawer(this)"
-                    data-product-name="{{ (product.display_name or product.title or '')|escape }}"
-                    data-tyre-size="{{ product.tire_size_label or product.size or '' }}"
-                    data-brand="{{ product.brand_name or '' }}"
-                    data-price="{{ product.price or '' }}"
-                    data-country="{{ product.country or '' }}"
-                    data-year="{{ product.year or '' }}"
-                    aria-label="Contact Us about {{ (product.display_name or product.title or '')|escape }}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-              <span>Contact Us</span>
-            </button>
-          </div>
-
-          <!-- Split in 4 Payment with Tabby & Tamara (Below Buy Now) -->
-          <div class="flex items-center gap-2 my-[14px] flex-wrap">
-            <span class="text-[13.5px] font-extrabold text-ink tracking-[-0.01em]">Split in 4 Payment with</span>
-            <span class="{{ pay_pill }} bg-[#3bfaaa]">tabby</span>
-            <span class="{{ pay_pill }} bg-[linear-gradient(90deg,#a5f3fc_0%,#fde68a_50%,#f472b6_100%)]">tamara</span>
-          </div>
+            <!-- Split in 4 Payment with Tabby & Tamara -->
+            <div class="flex items-center gap-3">
+              <span class="h-px flex-1 bg-line"></span>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <span class="text-[0.875rem] font-semibold text-theme-primary md:text-[0.9375rem]">Split in 4 Payment with</span>
+                <img src="{{ url_for('static', filename='assets/images/tabby-tamara-full.webp') }}" alt="Pay in 4 with tabby and tamara" class="h-5 w-auto" width="455" height="82" loading="lazy" decoding="async">
+              </div>
+              <span class="h-px flex-1 bg-line"></span>
+            </div>
           {% if tamara_widget %}
           {# Klever Settings > Payment Gateways > Tamara Widgets > Show widget on product pages #}
           <div class="my-[10px]">
@@ -362,42 +294,103 @@
           <script src="{{ tamara_widget.script }}" defer></script>
           {% endif %}
 
-          <!-- 3 Trust Icons Strip -->
-          <div class="grid grid-cols-[repeat(3,1fr)] gap-2 pt-[14px] border-t border-[#cccccc96]">
-            <div class="{{ trio_item }}">
-              <div class="{{ trio_icon }}">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <!-- Features -->
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl2:grid-cols-4 xl2:gap-0">
+              <div class="{{ feat_item }}">
+                <div class="{{ feat_icon }}">{{ ic("leaf", "h-5 w-5") }}</div>
+                <div class="{{ feat_text }}">
+                  <strong class="{{ feat_title }}">Fuel Efficient</strong>
+                  <span class="{{ feat_sub }}">Lower rolling resistance</span>
+                </div>
               </div>
-              <span class="{{ trio_text }}">Original Products</span>
+              <div class="{{ feat_item }}">
+                <div class="{{ feat_icon }}">{{ ic("gauge", "h-5 w-5") }}</div>
+                <div class="{{ feat_text }}">
+                  <strong class="{{ feat_title }}">Superior Grip</strong>
+                  <span class="{{ feat_sub }}">Confident braking</span>
+                </div>
+              </div>
+              <div class="{{ feat_item }}">
+                <div class="{{ feat_icon }}">{{ ic("volume", "h-5 w-5") }}</div>
+                <div class="{{ feat_text }}">
+                  <strong class="{{ feat_title }}">Quiet &amp; Comfortable</strong>
+                  <span class="{{ feat_sub }}">Smooth driving experience</span>
+                </div>
+              </div>
+              <div class="{{ feat_item }}">
+                <div class="{{ feat_icon }}">{{ ic("shield", "h-5 w-5") }}</div>
+                <div class="{{ feat_text }}">
+                  <strong class="{{ feat_title }}">Longer Tread Life</strong>
+                  <span class="{{ feat_sub }}">Built for durability</span>
+                </div>
+              </div>
             </div>
 
-            <div class="{{ trio_item }}">
-              <div class="{{ trio_icon }}">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <!-- KEY SPECIFICATIONS (8 cards) -->
+            <div>
+              <div class="mb-3 flex items-center justify-between gap-2 md:mb-4">
+                <h3 class="!m-0 !text-[1rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.1rem]">Key Specifications</h3>
+                <a href="#tab-specs" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary hover:text-theme-secondary md:text-[1rem]" onclick="switchRefTab('tab-specs')">
+                  <span>View All Specifications</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
               </div>
-              <span class="{{ trio_text }}">Secure Payment</span>
+              {%- set spec_svg = 'h-5 w-5' %}
+              <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+            <!-- 1. WIDTH -->
+            {% call spec_box('WIDTH', product.width ~ (' mm' if 'mm' not in (product.width|string)|lower else '')) %}{{ ic("hmove", spec_svg) }}{% endcall %}
+
+            <!-- 2. PROFILE -->
+            {% call spec_box('PROFILE', product.profile) %}{{ ic("vmove", spec_svg) }}{% endcall %}
+
+            <!-- 3. RIM SIZE -->
+            {% call spec_box('RIM SIZE', product.rim_size) %}{{ ic("rim", spec_svg) }}{% endcall %}
+
+            <!-- 4. LOAD/SPEED -->
+            {% call spec_box('LOAD/SPEED', product.load_speed) %}{{ ic("gauge", spec_svg) }}{% endcall %}
+
+            <!-- 5. BRAND -->
+            {% call spec_box('BRAND', product.brand_name) %}{{ ic("tag", spec_svg) }}{% endcall %}
+
+            <!-- 6. PATTERN -->
+            {% call spec_box('PATTERN', product.pattern_name) %}{{ ic("layers", spec_svg) }}{% endcall %}
+
+            <!-- 7. SIZE -->
+            {% call spec_box('SIZE', product.tire_size_label or (product.width ~ '/' ~ product.profile ~ ' ' ~ product.rim_size)) %}{{ ic("ruler", spec_svg) }}{% endcall %}
+
+            <!-- 8. YEAR -->
+            {% call spec_box('YEAR', product.year) %}{{ ic("calendar", spec_svg) }}{% endcall %}
+              </div>
             </div>
 
-            <div class="{{ trio_item }}">
-              <div class="{{ trio_icon }}">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <!-- Trust strip -->
+            <div class="grid grid-cols-3 divide-x divide-line rounded-xl bg-slate-50 border">
+              <div class="flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center text-[0.75rem] font-medium leading-tight text-theme-primary sm:flex-row sm:gap-2.5 sm:px-3 sm:py-3 sm:text-[0.875rem] md:text-[0.9375rem]">
+                <span class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary ring-1 ring-line">{{ ic("shield", "h-4 w-4 sm:h-5 sm:w-5") }}</span>
+                <span>Original Products</span>
               </div>
-              <span class="{{ trio_text }}">Expert Fitting</span>
+              <div class="flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center text-[0.75rem] font-medium leading-tight text-theme-primary sm:flex-row sm:gap-2.5 sm:px-3 sm:py-3 sm:text-[0.875rem] md:text-[0.9375rem]">
+                <span class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary ring-1 ring-line">{{ ic("lock", "h-4 w-4 sm:h-5 sm:w-5") }}</span>
+                <span>Secure Payment</span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center text-[0.75rem] font-medium leading-tight text-theme-primary sm:flex-row sm:gap-2.5 sm:px-3 sm:py-3 sm:text-[0.875rem] md:text-[0.9375rem]">
+                <span class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary ring-1 ring-line">{{ ic("wrench", "h-4 w-4 sm:h-5 sm:w-5") }}</span>
+                <span>Expert Fitting</span>
+              </div>
             </div>
+
           </div>
-
-        </div>
       </div>
 
     </div>
   </section>
 
   <!-- 3. TABS SECTION -->
-  <section class="tv-ref-tabs-section pt-4 pb-4 max-[768px]:pb-8 max-[767px]:pb-[5px]">
+  <section class="tv-ref-tabs-section pb-5 md:pb-10">
     <div class="{{ container }}">
 
       <!-- Nav Tabs Bar -->
-      <div class="flex items-center border-b-2 border-line gap-9 mb-6 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0 max-[768px]:!hidden" role="tablist">
+      <div class="flex items-center gap-2 mb-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0 max-[768px]:!hidden" role="tablist">
         <button type="button" class="{{ tab_btn }} active" data-tab="tab-details" onclick="switchRefTab('tab-details', this)">Product Details</button>
         <button type="button" class="{{ tab_btn }}" data-tab="tab-specs" onclick="switchRefTab('tab-specs', this)">Specifications</button>
         <button type="button" class="{{ tab_btn }}" data-tab="tab-fitment" onclick="switchRefTab('tab-fitment', this)">Fitment Guide</button>
@@ -407,7 +400,7 @@
       </div>
 
       <!-- Tab Panes / Accordion Wrapper -->
-      <div class="bg-white border border-slate-300 rounded-2xl py-8 px-9 {{ card_shadow }} max-[768px]:bg-transparent max-[768px]:border-none max-[768px]:rounded-none max-[768px]:p-0 max-[768px]:shadow-none max-[768px]:flex max-[768px]:flex-col max-[768px]:gap-3">
+      <div class="bg-white border border-line rounded-xl md:rounded-tl-none -mt-px py-8 px-9 {{ card_shadow }} max-[768px]:bg-transparent max-[768px]:border-none max-[768px]:rounded-none max-[768px]:p-0 max-[768px]:shadow-none max-[768px]:flex max-[768px]:flex-col max-[768px]:gap-3">
 
         <!-- SECTION 1: Product Details -->
         <div class="{{ acc_group }} is-open" data-tab-id="tab-details">
@@ -418,45 +411,39 @@
             </svg>
           </button>
           <div id="tab-details" class="{{ pane }} active">
-            <div class="grid grid-cols-[1.15fr_0.85fr] gap-12 max-[768px]:grid-cols-[1fr]">
+            <div class="grid grid-cols-[1.15fr_0.85fr] gap-6 md:gap-12 max-[768px]:grid-cols-[1fr]">
               <!-- Left: About This Tyre -->
               <div>
-                <h3 class="text-[18px] font-extrabold text-ink mt-0 mb-3 tracking-[-0.01em]">About This Tyre</h3>
-                <div class="text-[14px] leading-[1.7] text-slate-600 mt-0 mb-[22px] whitespace-pre-line">
-                  {% if product.description %}
-                    {{ product.description|safe }}
-                  {% else %}
-                    {{ product.title }}
-                  {% endif %}
-                </div>
+                <h3 class="!mt-0 !mb-3 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">About This Tyre</h3>
+                <div class="text-[1rem] leading-[1.7] text-slate-600 mt-0 mb-0 md:mb-[22px] whitespace-pre-line">{%- if product.description -%}{{ product.description|safe|trim }}{%- else -%}{{ product.title }}{%- endif -%}</div>
               </div>
 
               <!-- Right: Why Choose Brand? -->
-              <div class="bg-slate-50 border border-slate-100 rounded-xl py-[26px] px-7">
+              <div class="bg-transparent p-0 md:bg-slate-50 md:border md:border-slate-100 md:rounded-xl md:py-[26px] md:px-7">
                 <div class="h-7 flex items-center mb-[10px]">
                   {% if product.brand_logo %}
                   <img src="{{ product.brand_logo }}" alt="{{ product.brand_name }}" class="max-h-[26px] max-w-[120px] object-contain">
                   {% else %}
-                  <span class="text-[16px] font-black text-brand-500">{{ product.brand_name|upper }}.</span>
+                  <span class="text-[1.125rem] font-black text-theme-secondary">{{ product.brand_name|upper }}.</span>
                   {% endif %}
                 </div>
-                <h4 class="text-[16px] font-extrabold text-ink mt-0 mb-[18px]">Why Choose {{ product.brand_name }}?</h4>
+                <h4 class="text-[1.125rem] font-extrabold text-theme-primary mt-0 mb-[18px]">Why Choose {{ product.brand_name }}?</h4>
 
                 <div class="flex flex-col gap-[14px]">
                   <div class="{{ why_item }}">
-                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9f13fb" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
                     <span>Global Brand with Trusted Quality</span>
                   </div>
                   <div class="{{ why_item }}">
-                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9f13fb" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
                     <span>Excellent Value for Money</span>
                   </div>
                   <div class="{{ why_item }}">
-                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
+                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9f13fb" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
                     <span>Engineered for Real Driving Conditions</span>
                   </div>
                   <div class="{{ why_item }}">
-                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+                    <div class="{{ why_icon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9f13fb" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
                     <span>Wide Range of Sizes</span>
                   </div>
                 </div>
@@ -475,12 +462,21 @@
           </button>
           <div id="tab-specs" class="{{ pane }}">
             <div class="pt-1 pb-4">
-              <h3 class="text-[22px] font-extrabold text-ink mt-0 mb-[22px] tracking-[-0.015em]">Product Specifications</h3>
+              <h3 class="!mt-0 !mb-5 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">Product Specifications</h3>
 
-              <div class="overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0 rounded-xl border border-line bg-white shadow-[0_1px_3px_rgba(15,23,42,0.03)] max-[768px]:!overflow-x-hidden max-[768px]:border-none max-[768px]:rounded-none max-[768px]:shadow-none max-[768px]:bg-transparent max-[768px]:!w-full">
-                <table class="w-full border-collapse text-[14px] max-[768px]:block max-[768px]:!w-full max-[768px]:border max-[768px]:border-line max-[768px]:rounded-xl max-[768px]:overflow-hidden">
-                  <tbody class="max-[768px]:block max-[768px]:w-full">
-                    {%- set tr = 'max-[768px]:flex max-[768px]:flex-wrap max-[768px]:w-full max-[768px]:border-b max-[768px]:border-line max-[768px]:last:border-b-0' %}
+              <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <table class="m-0 block w-full border-collapse text-left md:table">
+                  <caption class="sr-only">Product Specifications</caption>
+                  <thead class="hidden md:table-header-group">
+                    <tr class="bg-theme-primary text-[0.80rem] font-bold uppercase tracking-wider text-white">
+                      <th scope="col" class="!border-0 px-5 py-2 text-left font-bold">Specification</th>
+                      <th scope="col" class="!border-0 px-2 py-2 text-left font-bold">Details</th>
+                      <th scope="col" class="!border-0 px-5 py-2 text-left font-bold">Specification</th>
+                      <th scope="col" class="!border-0 px-2 py-2 text-left font-bold">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody class="block divide-y divide-slate-100 md:table-row-group">
+                    {%- set tr = 'flex flex-wrap px-4 py-1 md:table-row md:p-0 hover:bg-slate-50' %}
                     <tr class="{{ tr }}"><th class="{{ th }}">Brand</th><td class="{{ td }}">{{ product.brand_name }}</td><th class="{{ th1 }}">Pattern</th><td class="{{ td1 }}">{{ product.pattern_name }}</td></tr>
                     <tr class="{{ tr }}"><th class="{{ th }}">Tyre Size</th><td class="{{ td }}">{{ product.tire_size_label }}</td><th class="{{ th1 }}">Load &amp; Speed Rating</th><td class="{{ td1 }}">{{ product.load_speed }}</td></tr>
                     <tr class="{{ tr }}"><th class="{{ th }}">Width</th><td class="{{ td }}">{{ product.width }}{% if 'mm' not in (product.width|string)|lower %} mm{% endif %}</td><th class="{{ th1 }}">Aspect Ratio / Profile</th><td class="{{ td1 }}">{{ product.profile }}</td></tr>
@@ -505,14 +501,14 @@
             </svg>
           </button>
           <div id="tab-reviews" class="{{ pane }}">
-            <div class="max-w-[680px] mx-auto bg-slate-50 border border-line rounded-[14px] p-8 shadow-[0_4px_16px_rgba(15,23,42,0.02)]">
-              <h4 class="text-[19px] font-black text-ink mt-0 mb-[6px] tracking-[-0.015em]">Write Your Review for {{ product.title }}</h4>
-              <p class="text-[13px] text-slate-500 mt-0 mb-6">Share your feedback to help other drivers make the right tyre choice.</p>
+            <div class="max-w-[680px] mx-auto bg-transparent p-0 md:bg-slate-50 md:border md:border-line md:rounded-[14px] md:p-8 md:shadow-[0_4px_16px_rgba(15,23,42,0.02)]">
+              <h4 class="text-[1.3125rem] font-black text-theme-primary mt-0 mb-[6px] tracking-[-0.015em]">Write Your Review for {{ product.title }}</h4>
+              <p class="text-[0.9375rem] text-slate-500 mt-0 mb-6">Share your feedback to help other drivers make the right tyre choice.</p>
 
               <form id="pdp-review-form" onsubmit="submitReview(event)">
                 <div>
                   <label>Overall Rating</label>
-                  <div class="flex gap-[6px] text-[26px] text-slate-300 cursor-pointer mt-2 mb-[18px]" id="interactive-star-row">
+                  <div class="flex gap-[6px] text-[1.75rem] text-slate-300 cursor-pointer mt-2 mb-[18px]" id="interactive-star-row">
                     {%- for i in range(1, 6) %}
                     <span class="star-item active hover:text-amber-500 [&.active]:text-amber-500" data-val="{{ i }}" onclick="setFormRating({{ i }})">★</span>
                     {%- endfor %}
@@ -542,11 +538,11 @@
                 </div>
 
                 <div class="flex items-center gap-3 mt-2">
-                  <button type="submit" class="bg-brand-500 text-white border-none rounded-lg py-3 px-[26px] text-[14px] font-extrabold cursor-pointer [font-family:inherit] [transition:background_0.15s,transform_0.15s] hover:bg-[#0052cc] hover:-translate-y-px">Submit Review</button>
+                  <button type="submit" class="bg-theme-secondary text-white border-none rounded-lg py-3 px-[26px] text-[1rem] font-extrabold cursor-pointer [font-family:inherit] [transition:background_0.15s,transform_0.15s] hover:bg-black hover:-translate-y-px">Submit Review</button>
                 </div>
               </form>
 
-              <div id="review-success-msg" class="hidden bg-[#ecfdf5] text-[#065f46] border border-[#a7f3d0] rounded-lg py-4 px-5 text-[14px] font-bold mt-4">
+              <div id="review-success-msg" class="hidden bg-[#ecfdf5] text-[#065f46] border border-[#a7f3d0] rounded-lg py-4 px-5 text-[1rem] font-bold mt-4">
                 ✔ Thank you for your review! Your review has been submitted successfully.
               </div>
             </div>
@@ -562,15 +558,15 @@
             </svg>
           </button>
           <div id="tab-fitment" class="{{ pane }}">
-            <h3>Vehicle Fitment &amp; Compatibility Guide</h3>
-            <p class="text-[13.5px] text-slate-600 mt-0 mb-4">This tyre size <strong>{{ product.tire_size_label }}</strong> is original equipment and compatible with the following popular vehicles:</p>
+            <h3 class="!mt-0 !mb-4 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">Vehicle Fitment &amp; Compatibility Guide</h3>
+            <p class="text-[0.9688rem] text-slate-600 mt-0 mb-4">This tyre size <strong>{{ product.tire_size_label }}</strong> is original equipment and compatible with the following popular vehicles:</p>
             <div class="grid grid-cols-[repeat(3,1fr)] gap-3 mb-[18px] max-[768px]:grid-cols-[1fr]">
               {%- for make, models in [('Toyota', 'Yaris, Corolla, Passo'), ('Nissan', 'Sunny, Micra, Note'), ('Hyundai', 'Accent, i10, i20'), ('Kia', 'Picanto, Rio, Pegas'), ('Honda', 'City, Civic, Jazz'), ('Suzuki', 'Swift, Dzire, Celerio')] %}
-              <div class="bg-slate-50 border border-slate-100 rounded-lg py-3 px-[14px] text-[13px] text-body"><strong class="text-ink font-extrabold">{{ make }}</strong> {{ models }}</div>
+              <div class="bg-slate-50 border border-slate-100 rounded-lg py-3 px-[14px] text-[0.9375rem] text-body"><strong class="text-theme-primary font-extrabold">{{ make }}</strong> {{ models }}</div>
               {%- endfor %}
             </div>
-            <div class="flex items-center gap-2 text-[12px] text-slate-500 bg-[#faf5ff] rounded-lg py-[10px] px-[14px]">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div class="flex items-center gap-2 text-[0.875rem] text-slate-500 bg-brand-50 rounded-lg py-[10px] px-[14px]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9f13fb" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               <span>Always verify your vehicle manufacturer's door jamb placard or current tyre sidewall marking before ordering.</span>
             </div>
           </div>
@@ -586,12 +582,12 @@
             </svg>
           </button>
           <div id="tab-faqs" class="{{ pane }}">
-            <h3>Frequently Asked Questions</h3>
+            <h3 class="!mt-0 !mb-4 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">Frequently Asked Questions</h3>
             <div class="flex flex-col gap-[10px]">
               {% for faq in product.faqs %}
               <details class="border border-line rounded-lg py-3 px-4 bg-white">
-                <summary class="text-[14px] font-bold text-ink cursor-pointer">{{ faq.question or faq.q }}</summary>
-                <div class="text-[13px] text-slate-600 leading-[1.6] mt-2">{{ faq.answer or faq.a }}</div>
+                <summary class="text-[1rem] font-bold text-theme-primary cursor-pointer">{{ faq.question or faq.q }}</summary>
+                <div class="text-[0.9375rem] text-slate-600 leading-[1.6] mt-2">{{ faq.answer or faq.a }}</div>
               </details>
               {% endfor %}
             </div>
@@ -604,55 +600,87 @@
   </section>
 
   <!-- 4. 4 PILLARS TRUST STRIP (Exact same as Reference Image) -->
-  <section class="pt-2 pb-7">
+  <section class="pb-5 md:pb-10">
     <div class="{{ container }}">
-      <div class="bg-white border border-slate-300 rounded-xl py-[22px] px-7 grid grid-cols-[repeat(4,1fr)] gap-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.03)] max-[1024px]:grid-cols-[repeat(2,1fr)] max-[768px]:grid-cols-[1fr] max-[767px]:p-[10px]">
+      <ul class="m-0 grid grid-cols-2 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat !p-0 list-none md:grid-cols-2 lg:grid-cols-4" style="background-image:url('/static/assets/images/everything-bg.jpg')">
         <!-- 1. Genuine Tyres -->
-        {% call pillar('Genuine Tyres', 'Fresh date codes & warranty') %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <polyline points="9 12 11 14 15 10"></polyline>
-            </svg>{% endcall %}
-
+        {% call pillar('Genuine Tyres', 'Fresh date codes & warranty', true) %}{{ ic("shield", "h-5 w-5") }}{% endcall %}
         <!-- 2. Professional Fitting -->
-        {% call pillar('Professional Fitting', 'Centres & mobile vans') %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 14 14"></polyline>
-            </svg>{% endcall %}
-
+        {% call pillar('Professional Fitting', 'Centres & mobile vans') %}{{ ic("clock", "h-5 w-5") }}{% endcall %}
         <!-- 3. Expert Support -->
-        {% call pillar('Expert Support', 'Talk to our tyre specialists') %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2">
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
-            </svg>{% endcall %}
-
+        {% call pillar('Expert Support', 'Talk to our tyre specialists') %}{{ ic("headset", "h-5 w-5") }}{% endcall %}
         <!-- 4. Secure Payments -->
-        {% call pillar('Secure Payments', '100% safe & secure') %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b237b" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <polyline points="9 12 11 14 15 10"></polyline>
-            </svg>{% endcall %}
-      </div>
+        {% call pillar('Secure Payments', '100% safe & secure') %}{{ ic("lock", "h-5 w-5") }}{% endcall %}
+      </ul>
     </div>
   </section>
 
-  <!-- 5. YOU MAY ALSO LIKE (CAROUSEL WITH PRODUCT LIST CARDS) -->
-
-
-  <section class="pt-4 pb-9">
-    <div class="{{ container }}">
-      <div class="flex items-center justify-between mb-5">
-        <h3 class="text-[22px] font-black text-ink m-0 tracking-[-0.015em]">You May Also Like</h3>
-        <div class="flex items-center gap-4 max-[768px]:w-full max-[768px]:justify-between">
-          <a href="/tyres?size={{ product.tire_size_label|urlencode }}" class="text-brand-500 text-[13.5px] font-bold no-underline inline-flex items-center gap-[5px] [transition:transform_0.15s,color_0.15s] hover:underline hover:translate-x-[2px] hover:text-[#0052cc]">
+  <!-- 5. YOU MAY ALSO LIKE (Tailwind slider: 1 / md 2 / lg 3 / xl 4 / 2xl 5 cards per row) -->
+{%- set r_card = "tv-product-card group/card relative flex h-full w-full min-w-0 cursor-default flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white p-0 transition-colors duration-200 hover:!border-theme-secondary [&.has-offer]:border-[#C4B0EE]" -%}
+{%- set r_ribbon = "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden" -%}
+{%- set r_ribbon_text = "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]" -%}
+{%- set r_head = "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]" -%}
+{%- set r_brand_wrap = "inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85]" -%}
+{%- set r_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block" -%}
+{%- set r_brand_fb = "tv-card-brand-fallback text-[13px] font-extrabold text-theme-primary uppercase tracking-[0.02em]" -%}
+{%- set r_badge_wrap = "inline-flex items-center" -%}
+{%- set r_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#EA580C] data-[category=budget]:border-[#C2410C] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#16A34A] data-[category=quality]:border-[#15803D] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white" -%}
+{%- set r_img_area = "relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent" -%}
+{%- set r_qv_btn = "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-theme-secondary hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]" -%}
+{%- set r_img_link = "w-full h-full flex items-center justify-center no-underline bg-transparent" -%}
+{%- set r_tyre_box = "w-full h-full flex items-center justify-center bg-transparent" -%}
+{%- set r_img = "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
+{%- set r_oem = "absolute right-[-7px] bottom-[53px] z-[8] px-2 h-[6.425rem] overflow-y-auto overflow-x-hidden content-end [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d8e9f3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-500" -%}
+{%- set r_oem_img = "max-h-[1.65rem] max-w-[1.55rem] mt-[0.45rem] min-[640px]:max-h-[1.75rem] min-[640px]:max-w-[1.738rem]" -%}
+{%- set r_tti = "tyre-type-icons absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col cursor-pointer" -%}
+{%- set r_warranty = "tv-card-warranty-badge absolute right-[-16px] bottom-0 z-[2] inline-flex items-center gap-[5px] pt-[5px] pr-2 pb-[6px] pl-[9px] rounded-l-[20px] rounded-r-none bg-[linear-gradient(135deg,#5B21B6_0%,#4b237b_100%)] text-white text-[11px] font-bold tracking-[0.03em] leading-none whitespace-nowrap shadow-[0_4px_12px_-3px_rgba(91,33,182,0.45)] pointer-events-none uppercase max-[640px]:right-[-14px]" -%}
+{%- set r_bottom = "min-w-0 pt-4 px-[10px] pb-[10px] max-[640px]:pt-[14px] max-[640px]:pb-3" -%}
+{%- set r_info = "flex flex-col min-w-0 mb-1" -%}
+{%- set r_pat_row = "flex items-center justify-between gap-2 mb-[6px] min-h-[24px]" -%}
+{%- set r_pat_link = "group/pl no-underline text-inherit block min-w-0 flex-1" -%}
+{%- set r_pat = "tv-card-pattern text-[17px] font-bold text-theme-primary leading-[1.28] m-0 mb-[6px] overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:text-theme-secondary group-hover/pl:text-theme-secondary" -%}
+{%- set r_origin_wrap = "inline-flex justify-end items-center gap-2 min-h-[20px] mb-0 shrink-0" -%}
+{%- set r_meta = "inline-flex items-center gap-1 whitespace-nowrap shrink-0 leading-none" -%}
+{%- set r_meta_img = "h-[18px] w-auto block object-contain" -%}
+{%- set r_origin = "tv-card-origin-row inline-flex items-center gap-1 text-[11.5px] font-semibold text-slate-500 uppercase tracking-[0.02em] mb-0" -%}
+{%- set r_flag = "w-[26px] h-[19px] object-cover rounded-[3px] border border-line shrink-0" -%}
+{%- set r_size_row = "flex items-center justify-between mb-[6px]" -%}
+{%- set r_spec = "tv-card-spec-text text-[14.5px] font-semibold text-[#4a5c73] tracking-[-0.01em] leading-[1.2]" -%}
+{%- set r_year = "tv-card-year-meta inline-flex items-center gap-1 text-[13px] font-semibold text-[#4a5c73]" -%}
+{%- set r_year_svg = "text-[#4a5c73] shrink-0" -%}
+{%- set r_binfo = "flex items-center justify-between" -%}
+{%- set r_fitted = "inline-flex items-center gap-1 text-[#4a5c73] font-semibold text-[12px]" -%}
+{%- set r_fitted_btn = "tv-fitted-info-btn inline-flex items-center cursor-pointer ml-[2px] text-slate-400 [transition:color_0.15s_ease]" -%}
+{%- set r_par = "flex items-center justify-between pt-[7px]" -%}
+{%- set r_pleft = "flex flex-col min-w-0 flex-1" -%}
+{%- set r_pline = "flex items-baseline gap-1 leading-none" -%}
+{%- set r_cur_ref = "[font-family:UAEDirham,sans-serif] relative text-[22px] font-black text-theme-primary top-px" -%}
+{%- set r_price = "tv-card-price-num text-[24px] font-bold text-[#051f38] tracking-[-0.01em] leading-none max-[1500px]:text-[22px]" -%}
+{%- set r_per = "text-[15px] font-medium text-[#4a5c73] ml-[2px]" -%}
+{%- set r_set4 = "text-[15px] font-medium text-[#051f38] mt-[3px] [word-spacing:2px] whitespace-nowrap overflow-hidden text-ellipsis max-[1500px]:text-[14px]" -%}
+{%- set r_cur_set = "[font-family:UAEDirham,sans-serif] relative top-px" -%}
+{%- set r_actions = "!inline-flex items-center gap-[7px] shrink-0" -%}
+{%- set r_wa = "tv-btn-card-wa inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center gap-[7px] rounded-lg bg-[#25D366] text-white border-none text-[13px] font-bold cursor-pointer [transition:all_0.25s_ease-in-out] whitespace-nowrap shrink-0 no-underline shadow-[0_2px_6px_rgba(37,211,102,0.28)] max-[1600px]:text-[12px] hover:bg-[#1eb956] hover:shadow-[0_4px_12px_rgba(37,211,102,0.4)]" -%}
+{%- set r_wa_svg = "w-[18px] h-[18px] fill-white shrink-0" -%}
+{%- set r_contact = "inline-flex w-9 h-9 min-w-[2.25rem] max-w-[2.25rem] p-0 items-center justify-center rounded-lg bg-theme-primary text-white shadow-[0_2px_6px_rgba(75,35,123,0.25)] border-none cursor-pointer no-underline [transition:all_0.2s_ease] shrink-0 gap-0 whitespace-nowrap hover:bg-theme-secondary hover:shadow-[0_4px_14px_rgba(109,40,217,0.35)]" -%}
+{%- set r_contact_svg = "m-0 w-4 h-4 block shrink-0 text-white stroke-white" -%}
+  <section class="pb-5 md:pb-10">
+    <div class="{{ container }}" x-data="{ next() { $refs.track.scrollBy({ left: $refs.track.clientWidth * 0.9, behavior: 'smooth' }) }, prev() { $refs.track.scrollBy({ left: -$refs.track.clientWidth * 0.9, behavior: 'smooth' }) } }">
+      <div class="mb-4 flex flex-col items-start justify-between gap-2 md:mb-5 md:flex-row md:items-end md:gap-4">
+        <div class="min-w-0">
+          <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">You May Also Like</h2>
+        </div>
+        <div class="flex w-full items-center justify-between gap-3 md:w-auto">
+          <a href="/tyres?size={{ product.tire_size_label|urlencode }}" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary md:text-[1rem]">
             <span>View All</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <svg class="relative top-0.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
-          {%- set nav_arrow = 'w-9 h-9 rounded-full border-[1.5px] border-slate-300 bg-white text-ink flex items-center justify-center cursor-pointer text-[18px] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:bg-brand-500 hover:border-brand-500 hover:text-white hover:scale-[1.06] hover:shadow-[0_4px_12px_rgba(0,102,255,0.2)] active:scale-[0.96]' %}
-          <div class="flex items-center gap-2">
-            <button type="button" class="{{ nav_arrow }}" onclick="scrollRelated(-1)" aria-label="Previous tyres">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <div class="flex items-center gap-2 md:order-first md:mr-3">
+            <button type="button" @click="prev()" class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:bg-slate-100" aria-label="Previous tyres">
+              <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
             </button>
-            <button type="button" class="{{ nav_arrow }}" onclick="scrollRelated(1)" aria-label="Next tyres">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <button type="button" @click="next()" class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:bg-slate-100" aria-label="Next tyres">
+              <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
             </button>
           </div>
         </div>
@@ -668,245 +696,261 @@
         'United Kingdom': 'gb', 'United States': 'us', 'USA': 'us', 'Usa': 'us',
         'Uk': 'gb', 'Uae': 'ae', 'Vietnam': 'vn'
       } %}
-      <!-- CAROUSEL TRACK (Scrollable, NOT automatic moving) -->
-      {#- var(--tv-rel-gap,32px) is never set: it only stops the CSS minifier rewriting /3 as a rounded 33.33333%, which made the cards 1/64px narrower than the original. -#}
-      {%- set rel_card = 'flex-[0_0_calc((100%-48px)/4)] w-[calc((100%-48px)/4)] max-w-[calc((100%-48px)/4)] min-w-0 bg-white border border-line rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.04)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 flex flex-col snap-start [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] max-[1024px]:flex-[0_0_calc((100%-var(--tv-rel-gap,32px))/3)] max-[1024px]:w-[calc((100%-var(--tv-rel-gap,32px))/3)] max-[1024px]:max-w-[calc((100%-var(--tv-rel-gap,32px))/3)] max-[768px]:flex-[0_0_calc((100%-16px)/2)] max-[768px]:w-[calc((100%-16px)/2)] max-[768px]:max-w-[calc((100%-16px)/2)] max-[640px]:!flex-[0_0_100%] max-[640px]:!w-full max-[640px]:!max-w-full max-[640px]:!min-w-full max-[640px]:[scroll-snap-stop:always] max-[640px]:box-border' %}
-      <div class="flex gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] pt-[6px] px-[2px] pb-5 [-webkit-overflow-scrolling:touch] [scroll-snap-type:x_mandatory] [&::-webkit-scrollbar]:hidden max-[640px]:scroll-p-0" id="related-products-carousel">
+
+      <ul id="related-products-carousel" x-ref="track" class="m-0 -my-1 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth !p-0 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {% for rp in related_products %}
-        <div class="tv-product-card tv-rel-carousel-card {{ rel_card }} {% if rp.offer_banner %}has-offer{% endif %}"
-             data-slug="{{ rp.slug }}"
-             data-brand="{{ rp.brand_slug or (rp.brand_name|lower) }}"
-             data-brand-name="{{ rp.brand_name }}"
-             data-brand-logo="{{ rp.brand_logo or '' }}"
-             data-pattern="{{ rp.pattern_name or rp.display_name }}"
-             data-full-title="{{ rp.full_title or (rp.brand_name ~ ' ' ~ rp.full_size_spec ~ ' ' ~ rp.pattern_name ~ ' ' ~ (rp.year or '2024')) }}"
-             data-size="{{ rp.tire_size_label }}"
-             data-full-spec="{{ rp.full_size_spec }}"
-             data-width="{{ rp.width or '155 mm' }}"
-             data-profile="{{ rp.profile or 'None' }}"
-             data-rim="{{ rp.rim_size or 'R16' }}"
-             data-load-speed="{{ rp.load_speed or '86Q' }}"
-             data-year="{{ rp.year or '2024' }}"
-             data-country="{{ rp.country_of_origin or 'China' }}"
-             data-warranty="{{ rp.warranty or '1 Year Warranty' }}"
-             data-sku="{{ rp.sku or ('TCKL-' ~ rp.id) }}"
-             data-image="{{ rp.image_path or '/static/assets/images/no-image-available.svg' }}"
-             data-vehicle="{{ rp.vehicle_type or 'car' }}"
-             data-type="{{ rp.tire_type or 'summer' }}"
-             data-price="{{ rp.price|float }}"
-             data-price-set2="{{ "%.2f"|format(rp.price * 2) }}"
-             data-price-set4="{{ "%.2f"|format(rp.set_of_4_price or (rp.price * 4)) }}"
-             data-price-set8="{{ "%.2f"|format(rp.set_of_8_price or (rp.price * 8)) }}"
-             data-rating="{{ rp.rating|float }}"
-             data-order="{{ rp.sort_order or loop.index }}"
-             data-runflat="{{ 'Runflat' if rp.is_runflat else '' }}"
-             data-category="{{ rp.tyres_category or 'Premium' }}"
-             data-offer="{{ rp.offer_banner or '' }}">
+        <li class="flex min-w-0 shrink-0 basis-full snap-start md:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)] xl:basis-[calc((100%-3rem)/4)] 2xl:basis-[calc((100%-4rem)/5)]">
+              <div class="{{ r_card }}{% if rp.offer_banner %} has-offer{% endif %}"
+                   data-slug="{{ rp.slug }}"
+                   data-brand="{{ rp.brand_slug or (rp.brand_name|lower) }}"
+                   data-brand-name="{{ rp.brand_name }}"
+                   data-brand-logo="{{ rp.brand_logo or '' }}"
+                   data-pattern="{{ rp.pattern_name or rp.display_name }}"
+                   data-full-title="{{ rp.full_title or (rp.brand_name ~ ' ' ~ rp.full_size_spec ~ ' ' ~ rp.pattern_name ~ ' ' ~ (rp.year or '2024')) }}"
+                   data-size="{{ rp.tire_size_label }}"
+                   data-full-spec="{{ rp.full_size_spec }}"
+                   data-width="{{ rp.width or '155 mm' }}"
+                   data-profile="{{ rp.profile or 'None' }}"
+                   data-rim="{{ rp.rim_size or 'R16' }}"
+                   data-load-speed="{{ rp.load_speed or '86Q' }}"
+                   data-year="{{ rp.year or '2024' }}"
+                   data-country="{{ rp.country_of_origin or 'China' }}"
+                   data-warranty="{{ rp.warranty or '1 Year Warranty' }}"
+                   data-sku="{{ rp.sku or ('TCKL-' ~ rp.id) }}"
+                   data-image="{{ rp.image_path or '/static/assets/images/no-image-available.svg' }}"
+                   data-vehicle="{{ rp.vehicle_type or 'car' }}"
+                   data-type="{{ rp.tire_type or 'summer' }}"
+                   data-price="{{ rp.price|float }}"
+                   data-price-set2="{{ "%.2f"|format((rp.price|float) * 2) }}"
+                   data-price-set4="{{ "%.2f"|format(rp.total_set_price or rp.set_of_4_price or (rp.price|float * 4)) }}"
+                   data-price-set8="{{ "%.2f"|format((rp.total_set_price or rp.set_of_4_price or (rp.price|float * 4)) * 2) }}"
+                   data-rating="{{ rp.rating|float }}"
+                   data-order="{{ rp.sort_order or loop.index }}"
+                   data-runflat="{{ 'Runflat' if rp.is_runflat else '' }}"
+                   data-category="{{ rp.tyres_category or 'Premium' }}"
+                   data-offer="{{ rp.offer_banner or '' }}"
+                   data-staggered="{{ 'true' if rp.is_staggered else 'false' }}"
+                   data-front-size="{{ rp.front_size or '' }}"
+                   data-rear-size="{{ rp.rear_size or '' }}"
+                   data-front-price="{{ rp.front_price or '' }}"
+                   data-rear-price="{{ rp.rear_price or '' }}"
+                   data-total-set-price="{{ rp.total_set_price or '' }}">
           
-          <!-- 0. Top Offer Ribbon (Only when offer exists) -->
-          {% if rp.offer_banner %}
-          <div class="tv-card-offer-ribbon {% if 'ARRIVAL' in rp.offer_banner.upper() %}tv-ribbon-green{% endif %}">
-            <span class="tv-offer-ribbon-text">{{ rp.offer_banner }}</span>
-          </div>
-          {% endif %}
+                <!-- 0. Top Offer Ribbon -->
+                {% if rp.offer_banner %}
+                <div class="{{ r_ribbon }} {% if 'ARRIVAL' in rp.offer_banner.upper() %}tv-ribbon-green{% endif %}">
+                  <span class="{{ r_ribbon_text }}">{{ rp.offer_banner }}</span>
+                </div>
+                {% endif %}
 
-          <!-- 1. Top Header Bar: Brand Logo (Left) & Category Badge (Right) -->
-          <div class="tv-card-header-bar">
-            {% set card_b_slug = rp.brand_slug or (rp.brand_name|lower|replace(' ', '-')) %}
-            <a href="/tyres/brands/{{ card_b_slug }}" class="tv-card-brand-wrap" title="View {{ rp.brand_name }} brand page" onclick="event.stopPropagation();">
-              {% if rp.brand_logo %}
-              <img src="{{ rp.brand_logo }}" alt="{{ rp.brand_name }}" class="tv-card-brand-img" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-              <span class="tv-card-brand-fallback" style="display:none;">{{ rp.brand_name }}</span>
-              {% else %}
-              <span class="tv-card-brand-fallback">{{ rp.brand_name }}</span>
-              {% endif %}
-            </a>
-            {% if rp.tyres_category %}
-            {% set cat_key = (rp.tyres_category|string|lower).strip() %}
-            <div class="tv-card-badge-wrap">
-              <span class="tv-card-badge tv-badge-category tv-category-{{ cat_key }}" data-category="{{ cat_key }}">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
-                <span>{{ rp.tyres_category }}</span>
-              </span>
-            </div>
-            {% endif %}
-          </div>
+ 
 
-          <!-- 2. Centered Tyre Image (Transparent / Clean - No background color) -->
-          <div class="tv-card-img-area">
-            <button class="tv-btn-quickview" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
-
-            <a href="/tyres/{{ rp.slug }}" class="tv-card-img-link" title="{{ rp.pattern_name or rp.display_name }}">
-              <div class="tv-card-tyre-box tv-img-loading">
-                <img src="{{ rp.image_path or '/static/assets/images/no-image-available.svg' }}" 
-                     alt="{{ rp.pattern_name or rp.display_name }}" 
-                     class="tv-product-img" 
-                     loading="lazy" 
-                     onload="this.parentElement.classList.remove('tv-img-loading')"
-                     onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
-              </div>
-            </a>
-
-            {% if rp.oem_logos and rp.oem_logos|length > 0 %}
-            <div class="car-brand-logos">
-              {% for logo in rp.oem_logos %}
-              <img src="{{ logo.image_url }}" alt="{{ logo.name }}" title="{{ logo.name }} Approved OEM Tyre">
-              {% endfor %}
-            </div>
-            {% endif %}
-
-            <div class="tyre-type-icons" onclick="event.stopPropagation(); openTyreVehicleModal(this);" style="cursor: pointer;" title="View Compatible Vehicles">
-              <span>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47.747 16.977" class="w-[1.75rem] sm:w-[2.25rem] h-[0.625rem] sm:h-[1rem] [.tv-card-img-area_&]:w-[2.25rem] [.tv-card-img-area_&]:h-[1rem]">
-                     <g id="Group_243" data-name="Group 243" transform="translate(0)">
-                        <path id="Path_411" data-name="Path 411" d="M-122.615,146.25a14.294,14.294,0,0,0,.9,1.807,1.609,1.609,0,0,0,.935.518c1.073.245,2.161.424,3.313.642a4.4,4.4,0,0,1,2.574-3.96,4.107,4.107,0,0,1,2.686-.294,4.432,4.432,0,0,1,3.413,4.935l21.435.432a4.315,4.315,0,0,1,1.162-4.224,4.061,4.061,0,0,1,3.118-1.236,4.36,4.36,0,0,1,4.163,5.139c.687-.113,1.356-.194,2.011-.338,1.472-.323,1.693-.616,1.987-2.158a5.746,5.746,0,0,0-.342-2.547,2.327,2.327,0,0,0-1.6-1.7,39.349,39.349,0,0,0-7.593-2.017,16.658,16.658,0,0,1-3.88-1.389c-1.793-.78-3.566-1.607-5.351-2.407a21.266,21.266,0,0,0-9.744-1.617,33.618,33.618,0,0,0-11.928,2.885,20.127,20.127,0,0,1-5.156,1.381c-1.089.153-1.255.357-1.256,1.444,0,.358-.012.716,0,1.073a2.047,2.047,0,0,1-.454,1.677,2.842,2.842,0,0,0-.391.931Zm30.034-4.853a.274.274,0,0,1-.12.014c-2.485-.069-4.97-.144-7.455-.2-.27-.007-.33-.139-.381-.359-.23-.982-.476-1.96-.714-2.939-.071-.291-.135-.584-.222-.962,3.475.284,6.78.76,9.465,2.868Zm-9.58-.407a.745.745,0,0,1-.153.049c-2.3-.068-4.594-.135-6.89-.218a.451.451,0,0,1-.317-.243,1.572,1.572,0,0,1,.174-1.881,8.174,8.174,0,0,0,.455-.7.938.938,0,0,1,.418-.325,17.885,17.885,0,0,1,5.381-.687.411.411,0,0,1,.315.232C-102.558,138.468-102.363,139.723-102.161,140.989Zm-11.361-.195a1.036,1.036,0,0,1,.612-1.247c.563-.291,1.137-.561,1.714-.823.506-.23,1.022-.436,1.534-.653-.557.9-1.154,1.725-1.762,2.543a.451.451,0,0,1-.3.172C-112.325,140.8-112.928,140.794-113.522,140.794Z" transform="translate(122.615 -135.806)" />
-                        <path id="Path_412" data-name="Path 412" d="M512.565,314.14a3.6,3.6,0,1,0,3.6,3.624A3.629,3.629,0,0,0,512.565,314.14Zm.312,1.314,1.1.473c-.269.253-.451.444-.653.61-.235.192-.407.1-.443-.176A8.107,8.107,0,0,1,512.877,315.454Zm0,4.553c0-.385-.021-.647.006-.906s.2-.346.412-.185.426.372.718.632Zm-2.582-2.585.5-1.186c.23.3.4.5.543.717.06.089.121.236.086.313a.392.392,0,0,1-.29.149C510.886,317.437,510.64,317.422,510.295,317.422Zm.463,1.772-.445-1.135c.352,0,.615-.021.874.005.3.03.368.2.177.436C511.2,318.705,511.02,318.9,510.757,319.194Zm4.1-1.678-1.151-.247c.2-.267.4-.534.6-.8.012-.015.057,0,.144-.009Zm-.416,1.52-.189.072c-.151-.194-.314-.38-.449-.584a.47.47,0,0,1-.082-.321c.014-.063.158-.13.248-.137.259-.018.52-.006.861-.006Zm-2.194-3.58a7.38,7.38,0,0,1-.008.906c-.039.276-.2.369-.445.165-.2-.165-.407-.324-.714-.568Zm-1.139,4.083c.3-.255.48-.424.679-.567a.428.428,0,0,1,.309-.082c.067.017.138.154.145.242.019.255.007.513.007.871Z" transform="translate(-503.07 -304.356)" />
-                        <path id="Path_413" data-name="Path 413" d="M-32.965,314.14a3.616,3.616,0,0,0-3.619,3.614,3.631,3.631,0,0,0,3.609,3.579,3.607,3.607,0,0,0,3.585-3.545A3.6,3.6,0,0,0-32.965,314.14Zm.3,1.326,1.144.474c-.3.256-.5.447-.72.612s-.389.1-.418-.169S-32.665,315.835-32.665,315.466Zm1.5.812.453,1.144c-.355,0-.617.017-.876,0-.306-.025-.363-.2-.185-.434C-31.619,316.775-31.436,316.585-31.17,316.278Zm.472,1.782-.484,1.09c-.26-.282-.452-.465-.612-.673s-.1-.386.177-.413S-31.093,318.06-30.7,318.06Zm-2.6-2.6c0,.355.012.614-.007.871-.006.088-.074.225-.14.244a.419.419,0,0,1-.314-.071c-.208-.15-.4-.328-.682-.57Zm-1.483.8c.25.3.428.492.58.7a.415.415,0,0,1,.067.313c-.019.066-.156.131-.244.138-.258.018-.518.007-.863.007Zm.011,2.963-.474-1.164c.356,0,.619-.018.878,0,.287.025.382.18.194.428C-34.341,318.712-34.523,318.919-34.774,319.224Zm2.107.794c0-.357-.014-.6.007-.846a.379.379,0,0,1,.15-.279.394.394,0,0,1,.308.076c.213.145.409.314.708.55Zm-1.762-.474c.29-.253.468-.426.666-.572a.429.429,0,0,1,.312-.081c.065.016.136.154.142.242.019.258.007.519.007.871Z" transform="translate(72.415 -304.356)" />
-                     </g>
-                  </svg>
-              </span>
-            </div>
-
-            <span class="tv-card-warranty-badge">
-              <span>{{ rp.warranty }}</span>
-            </span>
-          </div>
-
-          <div class="product-bottom-detail">
-            <!-- 3. Product Info Block -->
-            <div class="tv-card-info-block">
-              <!-- Product Pattern / Model Name (Left) & Run Flat + Origin Flag (Right) -->
-              <div class="tv-card-pattern-row">
-                <a href="/tyres/{{ rp.slug }}" class="tv-card-pattern-link" title="{{ rp.pattern_name or rp.display_name }}">
-                  <h3 class="tv-card-pattern">
-                    {{ rp.pattern_name or rp.display_name }}
-                  </h3>
-                </a>
-
-                <div class="tv-card-origin-row-wrap">
-                  {% if rp.is_ev or rp.ev_text == 'EV' %}
-                  <span class="tv-meta-item tv-meta-ev" title="Technology: Electric Vehicle Compatible (EV)">
-                    <span><img src="{{ url_for('static', filename='assets/images/ev/ev-icon.webp') }}" alt="EV Tyre" class="tv-card-ev-icon"></span>
-                  </span>
-                  {% endif %}
-                  {% if rp.is_runflat or rp.runflat_text == 'Runflat' %}
-                  <span class="tv-meta-item tv-meta-runflat" title="Technology: Run Flat">
-                    <span><img src="{{ url_for('static', filename='assets/images/run-flat.svg') }}" alt="Runflat"></span>
-                  </span>
-                  {% endif %}
-                  {% set origin_name = rp.country_of_origin or 'USA' %}
-                  {% set origin_code = COUNTRY_FLAG_CODES.get(origin_name) %}
-                  <span class="tv-card-origin-row" title="Origin: {{ origin_name }}">
-                    {% if origin_code %}
-                    <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="tv-card-origin-flag" loading="lazy" onerror="this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').style.display='inline';this.style.display='none';">
-                    <span class="tv-card-origin-fallback-text" style="display:none;">{{ origin_name }}</span>
+                <!-- 1. Top Header Bar: Brand Logo (Left) & Top Rated Badge (Right) -->
+                <div class="{{ r_head }}">
+                  {% set card_b_slug = rp.brand_slug or (rp.brand_name|lower|replace(' ', '-')) %}
+                  <a href="/tyres/brands/{{ card_b_slug }}" class="{{ r_brand_wrap }}" title="View {{ rp.brand_name }} brand page" onclick="event.stopPropagation();">
+                    {% if rp.brand_logo %}
+                    <img src="{{ rp.brand_logo }}" alt="{{ rp.brand_name }}" class="{{ r_brand_img }}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                    <span class="{{ r_brand_fb }} hidden">{{ rp.brand_name }}</span>
                     {% else %}
-                    <span>{{ origin_name }}</span>
+                    <span class="{{ r_brand_fb }}">{{ rp.brand_name }}</span>
                     {% endif %}
+                  </a>
+
+                  {% if rp.tyres_category %}
+                  {% set cat_key = (rp.tyres_category|string|lower).strip() %}
+                  <div class="{{ r_badge_wrap }}">
+                    <span class="{{ r_badge }}" data-category="{{ cat_key }}">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      </svg>
+                      <span>{{ rp.tyres_category }}</span>
+                    </span>
+                  </div>
+                  {% endif %}
+                </div>
+
+                <!-- 2. Centered Tyre Image (Transparent / Clean - No background color) -->
+                <div class="{{ r_img_area }}">
+                  <button class="{{ r_qv_btn }}" onclick="event.stopPropagation(); openQuickView(this);" title="Quick view" type="button" aria-label="Quick view">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
+
+                  <a href="/tyres/{{ rp.slug }}" class="{{ r_img_link }}" title="{{ rp.pattern_name or rp.display_name }}">
+                    <div class="{{ r_tyre_box }} tv-img-loading">
+                      <img src="{{ rp.image_path or '/static/assets/images/no-image-available.svg' }}" 
+                           alt="{{ rp.pattern_name or rp.display_name }}" 
+                           class="{{ r_img }}" 
+                           loading="lazy" 
+                           onload="this.parentElement.classList.remove('tv-img-loading')"
+                           onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
+                    </div>
+                  </a>
+
+                  {% if rp.oem_logos and rp.oem_logos|length > 0 %}
+                  <div class="{{ r_oem }}">
+                    {% for logo in rp.oem_logos %}
+                    <img src="{{ logo.image_url }}" class="{{ r_oem_img }}" alt="{{ logo.name }}" title="{{ logo.name }} Approved OEM Tyre">
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+
+                  <div class="{{ r_tti }}" onclick="event.stopPropagation(); openTyreVehicleModal(this);" title="View Compatible Vehicles">
+                    <span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47.747 16.977" class="w-[2.25rem] h-[1rem]">
+                           <g id="Group_243" data-name="Group 243" transform="translate(0)">
+                              <path id="Path_411" data-name="Path 411" d="M-122.615,146.25a14.294,14.294,0,0,0,.9,1.807,1.609,1.609,0,0,0,.935.518c1.073.245,2.161.424,3.313.642a4.4,4.4,0,0,1,2.574-3.96,4.107,4.107,0,0,1,2.686-.294,4.432,4.432,0,0,1,3.413,4.935l21.435.432a4.315,4.315,0,0,1,1.162-4.224,4.061,4.061,0,0,1,3.118-1.236,4.36,4.36,0,0,1,4.163,5.139c.687-.113,1.356-.194,2.011-.338,1.472-.323,1.693-.616,1.987-2.158a5.746,5.746,0,0,0-.342-2.547,2.327,2.327,0,0,0-1.6-1.7,39.349,39.349,0,0,0-7.593-2.017,16.658,16.658,0,0,1-3.88-1.389c-1.793-.78-3.566-1.607-5.351-2.407a21.266,21.266,0,0,0-9.744-1.617,33.618,33.618,0,0,0-11.928,2.885,20.127,20.127,0,0,1-5.156,1.381c-1.089.153-1.255.357-1.256,1.444,0,.358-.012.716,0,1.073a2.047,2.047,0,0,1-.454,1.677,2.842,2.842,0,0,0-.391.931Zm30.034-4.853a.274.274,0,0,1-.12.014c-2.485-.069-4.97-.144-7.455-.2-.27-.007-.33-.139-.381-.359-.23-.982-.476-1.96-.714-2.939-.071-.291-.135-.584-.222-.962,3.475.284,6.78.76,9.465,2.868Zm-9.58-.407a.745.745,0,0,1-.153.049c-2.3-.068-4.594-.135-6.89-.218a.451.451,0,0,1-.317-.243,1.572,1.572,0,0,1,.174-1.881,8.174,8.174,0,0,0,.455-.7.938.938,0,0,1,.418-.325,17.885,17.885,0,0,1,5.381-.687.411.411,0,0,1,.315.232C-102.558,138.468-102.363,139.723-102.161,140.989Zm-11.361-.195a1.036,1.036,0,0,1,.612-1.247c.563-.291,1.137-.561,1.714-.823.506-.23,1.022-.436,1.534-.653-.557.9-1.154,1.725-1.762,2.543a.451.451,0,0,1-.3.172C-112.325,140.8-112.928,140.794-113.522,140.794Z" transform="translate(122.615 -135.806)" />
+                              <path id="Path_412" data-name="Path 412" d="M512.565,314.14a3.6,3.6,0,1,0,3.6,3.624A3.629,3.629,0,0,0,512.565,314.14Zm.312,1.314,1.1.473c-.269.253-.451.444-.653.61-.235.192-.407.1-.443-.176A8.107,8.107,0,0,1,512.877,315.454Zm0,4.553c0-.385-.021-.647.006-.906s.2-.346.412-.185.426.372.718.632Zm-2.582-2.585.5-1.186c.23.3.4.5.543.717.06.089.121.236.086.313a.392.392,0,0,1-.29.149C510.886,317.437,510.64,317.422,510.295,317.422Zm.463,1.772-.445-1.135c.352,0,.615-.021.874.005.3.03.368.2.177.436C511.2,318.705,511.02,318.9,510.757,319.194Zm4.1-1.678-1.151-.247c.2-.267.4-.534.6-.8.012-.015.057,0,.144-.009Zm-.416,1.52-.189.072c-.151-.194-.314-.38-.449-.584a.47.47,0,0,1-.082-.321c.014-.063.158-.13.248-.137.259-.018.52-.006.861-.006Zm-2.194-3.58a7.38,7.38,0,0,1-.008.906c-.039.276-.2.369-.445.165-.2-.165-.407-.324-.714-.568Zm-1.139,4.083c.3-.255.48-.424.679-.567a.428.428,0,0,1,.309-.082c.067.017.138.154.145.242.019.255.007.513.007.871Z" transform="translate(-503.07 -304.356)" />
+                              <path id="Path_413" data-name="Path 413" d="M-32.965,314.14a3.616,3.616,0,0,0-3.619,3.614,3.631,3.631,0,0,0,3.609,3.579,3.607,3.607,0,0,0,3.585-3.545A3.6,3.6,0,0,0-32.965,314.14Zm.3,1.326,1.144.474c-.3.256-.5.447-.72.612s-.389.1-.418-.169S-32.665,315.835-32.665,315.466Zm1.5.812.453,1.144c-.355,0-.617.017-.876,0-.306-.025-.363-.2-.185-.434C-31.619,316.775-31.436,316.585-31.17,316.278Zm.472,1.782-.484,1.09c-.26-.282-.452-.465-.612-.673s-.1-.386.177-.413S-31.093,318.06-30.7,318.06Zm-2.6-2.6c0,.355.012.614-.007.871-.006.088-.074.225-.14.244a.419.419,0,0,1-.314-.071c-.208-.15-.4-.328-.682-.57Zm-1.483.8c.25.3.428.492.58.7a.415.415,0,0,1,.067.313c-.019.066-.156.131-.244.138-.258.018-.518.007-.863.007Zm.011,2.963-.474-1.164c.356,0,.619-.018.878,0,.287.025.382.18.194.428C-34.341,318.712-34.523,318.919-34.774,319.224Zm2.107.794c0-.357-.014-.6.007-.846a.379.379,0,0,1,.15-.279.394.394,0,0,1,.308.076c.213.145.409.314.708.55Zm-1.762-.474c.29-.253.468-.426.666-.572a.429.429,0,0,1,.312-.081c.065.016.136.154.142.242.019.258.007.519.007.871Z" transform="translate(72.415 -304.356)" />
+                           </g>
+                        </svg>
+                    </span>
+
+                  </div>
+
+  
+                  <span class="{{ r_warranty }}">
+                    <span>{{ rp.warranty }}</span>
                   </span>
                 </div>
-              </div>
 
-              <!-- 3. Product Size (Left) & Year (Right) -->
-              <div class="tv-card-size-row">
-                <span class="tv-card-spec-text">{{ rp.full_size_spec }}</span>
-                <span class="tv-card-year-meta" title="Manufacturing Year">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                  <span>{{ rp.year or '2025' }}</span>
-                </span>
-              </div>
-            </div>
+                <div class="{{ r_bottom }}">
+                <!-- 3. Product Info Block -->
+                <div class="{{ r_info }}">
+                  <!-- Product Pattern / Model Name (Left) & Run Flat + Origin Flag (Right) -->
+                  <div class="{{ r_pat_row }}">
+                    <a href="/tyres/{{ rp.slug }}" class="{{ r_pat_link }}" title="{{ rp.pattern_name or rp.display_name }}">
+                      <h3 class="{{ r_pat }}">
+                        {{ rp.pattern_name or rp.display_name }}
+                      </h3>
+                    </a>
 
-            <!-- 5. Bottom Info Strip: In Stock | Fitted Included -->
-            <div class="tv-card-bottom-info">
+                    <div class="{{ r_origin_wrap }}">
+                      {% if rp.is_ev or rp.ev_text == 'EV' %}
+                      <span class="{{ r_meta }}" title="Technology: Electric Vehicle Compatible (EV)">
+                        <span><img src="{{ url_for('static', filename='assets/images/ev/ev-icon.webp') }}" alt="EV Tyre" class="{{ r_meta_img }}"></span>
+                      </span>
+                      {% endif %}
+                      {% if rp.is_runflat or rp.runflat_text == 'Runflat' %}
+                      <span class="{{ r_meta }}" title="Technology: Run Flat">
+                        <span><img src="{{ url_for('static', filename='assets/images/run-flat.svg') }}" alt="Runflat" class="{{ r_meta_img }}"></span>
+                      </span>
+                      {% endif %}
+                      {% set origin_name = rp.country_of_origin or 'USA' %}
+                      {% set origin_code = COUNTRY_FLAG_CODES.get(origin_name) %}
+                      <span class="{{ r_origin }}" title="Origin: {{ origin_name }}">
+                        {% if origin_code %}
+                        <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="{{ r_flag }}" loading="lazy" onerror="this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').style.display='inline';this.style.display='none';">
+                        <span class="tv-card-origin-fallback-text hidden">{{ origin_name }}</span>
+                        {% else %}
+                        <span>{{ origin_name }}</span>
+                        {% endif %}
+                      </span>
+                    </div>
+                  </div>
 
-
-              <div class="tv-fitted-status" onclick="event.stopPropagation(); openFittedPriceModal(event);" role="button" tabindex="0" title="View fitted details">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                </svg>
-                <span>Fitted Included</span>
-                <span class="tv-fitted-info-btn">
-                  <svg class="w-[0.713rem] md:w-[0.813rem] h-auto" width="13" height="13" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 32a224 224 0 1 1 0 448 224 224 0 1 1 0-448zm0 480A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM208 352c-8.8 0-16 7.2-16 16s7.2 16 16 16h96c8.8 0 16-7.2 16-16s-7.2-16-16-16H272V240c0-8.8-7.2-16-16-16H216c-8.8 0-16 7.2-16 16s7.2 16 16 16h24v96H208zm48-168a24 24 0 1 0 0-48 24 24 0 1 0 0 48z"></path></svg>
-                </span>
-              </div>
-            </div>
-
-            <!-- 4. Price & Actions Line -->
-            <div class="tv-card-price-action-row">
-              <div class="tv-card-pricing-left">
-                <div class="tv-card-main-price-line">
-                  <span class="currency-dirham tv-ref-curr">&#xe900;</span>
-                  <strong class="tv-card-price-num">{{ "%.0f"|format(rp.price) if (rp.price % 1 == 0) else "%.2f"|format(rp.price) }}</strong>
-                  <span class="tv-card-per-tyre">/tyre</span>
+                  <!-- 3. Product Size (Left) & Year (Right) -->
+                  <div class="{{ r_size_row }}">
+                    <span class="{{ r_spec }}">{{ rp.full_size_spec }}</span>
+                    <span class="{{ r_year }}" title="Manufacturing Year">
+                      <svg class="{{ r_year_svg }}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                      <span>{{ rp.year or '2025' }}</span>
+                    </span>
+                  </div>
                 </div>
-                <div class="tv-card-set4-line">
-                  Set of 4 &bull; <span class="currency-dirham">&#xe900;</span> {{ "%.0f"|format(rp.set_of_4_price or (rp.price * 4)) if ((rp.set_of_4_price or (rp.price * 4)) % 1 == 0) else "%.2f"|format(rp.set_of_4_price or (rp.price * 4)) }}
+
+                    <!-- 5. Bottom Info Strip: In Stock | Fitted Included -->
+                <div class="{{ r_binfo }}">
+
+
+
+                  <div class="{{ r_fitted }}" onclick="event.stopPropagation(); openFittedPriceModal(event);" role="button" tabindex="0" title="View fitted details">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E02424" stroke-width="2" class="shrink-0" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                      <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                    </svg>
+                    <span>Fitted Included</span>
+                    <span class="{{ r_fitted_btn }}">
+                      <svg class="w-[0.713rem] md:w-[0.813rem] h-auto fill-[#000000a1] shrink-0" width="13" height="13" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M256 32a224 224 0 1 1 0 448 224 224 0 1 1 0-448zm0 480A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM208 352c-8.8 0-16 7.2-16 16s7.2 16 16 16h96c8.8 0 16-7.2 16-16s-7.2-16-16-16H272V240c0-8.8-7.2-16-16-16H216c-8.8 0-16 7.2-16 16s7.2 16 16 16h24v96H208zm48-168a24 24 0 1 0 0-48 24 24 0 1 0 0 48z"></path></svg>
+                    </span>
+                  </div>
                 </div>
+
+                <!-- 4. Price & Add to Cart Line -->
+                <div class="{{ r_par }}">
+                  <div class="{{ r_pleft }}">
+                    <div class="{{ r_pline }}">
+                      <span class="{{ r_cur_ref }}">&#xe900;</span>
+                      <strong class="{{ r_price }}">{{ "%.0f"|format(rp.price) if (rp.price % 1 == 0) else "%.2f"|format(rp.price) }}</strong>
+                      <span class="{{ r_per }}">/tyre</span>
+                    </div>
+                    <div class="{{ r_set4 }}">
+                      {% if rp.is_staggered %}
+                      Set of 2: <span class="{{ r_cur_set }}">&#xe900;</span> {{ "%.0f"|format(rp.set_of_2_price or (rp.price * 2)) if ((rp.set_of_2_price or (rp.price * 2)) % 1 == 0) else "%.2f"|format(rp.set_of_2_price or (rp.price * 2)) }}
+                      {% else %}
+                      Set of 4 &bull; <span class="{{ r_cur_set }}">&#xe900;</span> {{ "%.0f"|format(rp.set_of_4_price or (rp.price * 4)) if ((rp.set_of_4_price or (rp.price * 4)) % 1 == 0) else "%.2f"|format(rp.set_of_4_price or (rp.price * 4)) }}
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div class="{{ r_actions }}">
+                    <!-- WhatsApp Button (Before Contact Button) -->
+                    <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (rp.display_name or rp.name_en or rp.pattern_name or '') ~ ' (Size: ' ~ (rp.full_size_spec or rp.tire_size_label or '') ~ ', Price: AED ' ~ (rp.price or '') ~ ')' ) | urlencode }}" 
+                       target="_blank" 
+                       rel="noopener" 
+                       class="{{ r_wa }}" 
+                       data-product-name="{{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}"
+                       data-enquiry-for="Product Enquiry: {{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}"
+                       data-form-type="product_card_whatsapp"
+                       data-tyre-size="{{ (rp.full_size_spec or rp.tire_size_label or '')|escape }}"
+                       data-brand="{{ rp.brand_name or '' }}"
+                       onclick="event.stopPropagation()" 
+                       title="Chat on WhatsApp"
+                       aria-label="Inquire on WhatsApp">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="{{ r_wa_svg }}"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+                      <span class="hidden">WhatsApp</span>
+                    </a>
+
+                    <!-- Contact Button -->
+                    <button type="button"
+                            class="{{ r_contact }}"
+                            data-product-name="{{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}"
+                            data-tyre-size="{{ (rp.full_size_spec or rp.tire_size_label or '')|escape }}"
+                            data-brand="{{ rp.brand_name or '' }}"
+                            data-price="{{ rp.price or '' }}"
+                            onclick="event.stopPropagation(); openProductEnquiryDrawer(this);"
+                            aria-label="Contact about {{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="{{ r_contact_svg }}">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                      <span class="hidden">Contact</span>
+                    </button>
+
+                    <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
+                    <button type="button"
+                            class="inline-flex w-9 h-9 min-w-[2.25rem] max-w-[2.25rem] p-0 items-center justify-center rounded-lg border-none bg-theme-secondary text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-theme-primary"
+                            @click.stop="$store.cart.addFromCard($el)"
+                            title="Add to cart"
+                            aria-label="Add {{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }} to cart">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    </button>
+                  </div>
+                </div>
+                </div>
+                <!-- /product-bottom-detail -->
+
               </div>
-
-              <div class="tv-card-actions-right">
-                <!-- WhatsApp Button (Before Contact Button) -->
-                <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (rp.display_name or rp.name_en or rp.pattern_name or '') ~ ' (Size: ' ~ (rp.full_size_spec or rp.tire_size_label or '') ~ ', Price: AED ' ~ (rp.price or '') ~ ')' ) | urlencode }}" 
-                   target="_blank" 
-                   rel="noopener" 
-                   class="tv-btn-card-wa" 
-                   data-product-name="{{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}"
-                   data-enquiry-for="Related Product Enquiry: {{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}"
-                   data-form-type="related_product_whatsapp"
-                   data-tyre-size="{{ (rp.full_size_spec or rp.tire_size_label or '')|escape }}"
-                   data-brand="{{ rp.brand_name or '' }}"
-                   onclick="event.stopPropagation()" 
-                   title="Chat on WhatsApp"
-                   aria-label="Inquire on WhatsApp">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-                  <span class="tv-wa-btn-label">WhatsApp</span>
-                </a>
-
-                <!-- Contact Button -->
-                <button type="button"
-                        class="tv-btn-card-contact"
-                        data-product-name="{{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}"
-                        data-tyre-size="{{ (rp.full_size_spec or rp.tire_size_label or '')|escape }}"
-                        data-brand="{{ rp.brand_name or '' }}"
-                        data-price="{{ rp.price or '' }}"
-                        onclick="event.stopPropagation(); openProductEnquiryDrawer(this);"
-                        aria-label="Contact about {{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }}">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                  </svg>
-                  
-                </button>
-
-                <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
-                <button type="button"
-                        class="inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg border-none bg-ink text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-[#1c0b30]"
-                        @click.stop="$store.cart.addFromCard($el)"
-                        title="Add to cart"
-                        aria-label="Add {{ (rp.display_name or rp.name_en or rp.pattern_name or '')|escape }} to cart">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-          <!-- /product-bottom-detail -->
-
-        </div>
+        </li>
         {% endfor %}
-      </div>
+      </ul>
     </div>
   </section>
 
@@ -1388,341 +1432,7 @@ function openPaymentModal() {
 </script>
 
 
-{#- Modals: fitted-price info and quick view (filled by openQuickView() in client.js). -#}
-{%- set modal_close = 'w-9 h-9 rounded-full border border-line bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer [transition:all_0.2s_ease] p-0 shrink-0 hover:bg-[#f7f4fd] hover:text-[#8D25EB] hover:border-[#c0a8ed] hover:scale-[1.06]' -%}
-{%- set modal_container = 'w-full h-[100dvh] max-h-screen bg-white border-l-[5px] border-l-[#8D25EB] rounded-l-[24px] rounded-r-none shadow-none translate-x-full flex flex-col overflow-hidden max-[768px]:max-w-[100vw] max-[768px]:rounded-none max-[768px]:border-l-4' -%}
-{%- set qv_glyph = 'w-[30px] h-[30px] rounded-full bg-[#3a1960] text-white flex items-center justify-center shrink-0 [&_svg]:w-[14px] [&_svg]:h-[14px] [&_svg]:stroke-white max-[420px]:w-[26px] max-[420px]:h-[26px] max-[420px]:[&_svg]:w-3 max-[420px]:[&_svg]:h-3' -%}
-{%- set qv_spec_card = 'bg-white border border-line rounded-xl py-2 px-[10px] flex items-center gap-2 [transition:all_0.18s_ease] shadow-[0_2px_4px_rgba(0,0,0,0.01)] hover:border-[#9f7dde] hover:shadow-[0_4px_12px_rgba(141,37,235,0.06)] max-[768px]:py-[7px] max-[768px]:px-2 max-[768px]:gap-[7px] max-[768px]:rounded-[10px] max-[420px]:p-[6px] max-[420px]:gap-[6px]' -%}
-{%- set qv_spec_key = 'text-[10px] font-bold text-slate-500 uppercase tracking-[0.03em] inline-flex items-center gap-[3px] max-[768px]:text-[9px] max-[420px]:text-[8.5px]' -%}
-{%- set qv_spec_val = 'text-[13px] font-extrabold text-ink whitespace-nowrap overflow-hidden text-ellipsis max-[768px]:text-[11.5px] max-[420px]:text-[10.5px]' -%}
-{%- set qv_trust_icon = 'w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0 mt-px [&_svg]:w-[14px] [&_svg]:h-[14px] [&_svg]:stroke-white max-[768px]:w-7 max-[768px]:h-7 max-[420px]:w-[26px] max-[420px]:h-[26px] max-[420px]:[&_svg]:w-3 max-[420px]:[&_svg]:h-3' -%}
-<!-- Fitted Price Full Screen / Bottom Drawer Modal (Exact match to reference mockup) -->
-<div id="tv-fitted-price-modal" class="tv-fitted-modal-overlay group/fm fixed inset-0 z-[100000] bg-[rgba(15,23,42,0.65)] backdrop-blur-[4px] flex items-center justify-end opacity-0 pointer-events-none [transition:opacity_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.open]:opacity-100 [&.open]:pointer-events-auto ![touch-action:none] ![overscroll-behavior:none] max-[768px]:items-stretch" onclick="handleFittedModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-fitted-modal-title">
-  <div class="{{ modal_container }} max-w-[680px] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease] group-[.open]/fm:translate-x-0 group-[.open]/fm:shadow-[-14px_0_48px_rgba(0,0,0,0.28)]" onclick="event.stopPropagation()">
-    <div class="w-full max-w-full m-0 pt-8 px-9 pb-9 overflow-y-auto box-border ![overscroll-behavior:contain] max-[768px]:pt-6 max-[768px]:px-5 max-[768px]:pb-8 max-[768px]:max-h-screen">
-      <div class="flex items-center justify-between pb-5 border-b-[1.5px] border-b-slate-100 gap-4">
-        <h2 id="tv-fitted-modal-title" class="text-[1.65rem] font-extrabold text-[#8D25EB] tracking-[-0.02em] m-0 leading-[1.25] max-[768px]:text-[1.28rem]">Fully Fitted <span class="text-slate-600">Price per tyre</span></h2>
-        <button type="button" class="{{ modal_close }}" onclick="closeFittedPriceModal()" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <div class="pt-6">
-        <p class="text-[1.05rem] font-extrabold text-ink mt-0 mb-5 leading-[1.5] max-[768px]:text-[0.92rem]">There are NO EXTRAS to pay on the day of your visit - in relation to the tyre fitting.</p>
-        <h3 class="text-[0.84rem] font-extrabold uppercase tracking-[0.05em] text-[#8D25EB] mt-0 mb-4">THE FOLLOWING IS INCLUDED IN THE PRICE,</h3>
-        <ul class="list-none p-0 m-0 flex flex-col gap-[14px]">
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>VAT</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Fitting (Bead lock wheel etc. excluded)</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Balancing</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>New rubber valve (standard valve only)</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Delivery to installer</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Disposal of old tyres</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>On purchase of 4 tyres, 1  scheduled instance of tyre rotation every 20,000kms per year</span>
-          </li>
-        </ul>
-        <div class="mt-6 pt-[18px] border-t border-t-slate-100 flex justify-end">
-          <button type="button" class="bg-[#8D25EB] text-white font-bold text-[0.95rem] py-[10px] px-8 rounded-[10px] border-none cursor-pointer shadow-[0_4px_14px_rgba(74,7,135,0.25)] [transition:all_0.18s_ease] hover:bg-[#008738] hover:-translate-y-px hover:shadow-[0_6px_18px_rgba(0,135,56,0.3)]" onclick="closeFittedPriceModal()">
-            Got It
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Quick View Modal (Full Width Bottom Drawer) -->
-<div id="tv-quickview-modal" class="tv-qv-modal-overlay group/qv fixed inset-0 z-[99999] bg-[rgba(15,23,42,0.65)] backdrop-blur-[5px] flex items-center justify-end opacity-0 pointer-events-none [transition:opacity_0.28s_cubic-bezier(0.16,1,0.3,1)] [&.open]:opacity-100 [&.open]:pointer-events-auto max-[768px]:items-stretch" onclick="handleQuickViewBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-qv-modal-title">
-  <div class="{{ modal_container }} max-w-[980px] [transition:transform_0.34s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.34s_ease] group-[.open]/qv:translate-x-0 group-[.open]/qv:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" onclick="event.stopPropagation()">
-    <div class="w-full max-w-full m-0 py-5 px-7 overflow-y-auto overflow-x-hidden [scrollbar-width:thin] box-border max-h-screen max-[1024px]:pt-[22px] max-[1024px]:px-6 max-[1024px]:pb-8 max-[768px]:pt-[14px] max-[768px]:px-[14px] max-[768px]:pb-7">
-
-      <!-- Modal Header Bar -->
-      <div class="flex items-start justify-between pb-[10px] border-b-[1.5px] border-b-slate-100 mb-[14px] max-[768px]:sticky max-[768px]:-top-[14px] max-[768px]:bg-white max-[768px]:z-20 max-[768px]:-mt-1 max-[768px]:pt-1">
-        <div class="flex flex-col">
-          <h2 id="tv-qv-modal-title" class="text-[1.55rem] font-extrabold text-[#8D25EB] m-0 leading-[1.2] tracking-[-0.02em] max-[768px]:text-[1.22rem]">Quick View</h2>
-          <div class="w-7 h-[3.5px] bg-brand-500 rounded-[2px] mt-[5px] max-[768px]:w-[22px] max-[768px]:h-[3px]"></div>
-        </div>
-        <button type="button" class="{{ modal_close }} max-[768px]:w-8 max-[768px]:h-8" onclick="closeQuickView()" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="p-0 max-w-full overflow-x-hidden">
-        <div class="grid grid-cols-[340px_minmax(0,1fr)] gap-6 [align-items:start] max-w-full max-[1180px]:grid-cols-[320px_minmax(0,1fr)] max-[1180px]:gap-5 max-[960px]:grid-cols-[1fr]">
-
-          <!-- Left: Tyre Showcase Card & Sub-Badges -->
-          <div class="flex flex-col h-full">
-            <div class="bg-white border border-line rounded-[20px] p-4 relative min-h-[unset] h-auto flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.02)] max-[768px]:min-h-[140px] max-[768px]:py-[10px] max-[768px]:px-3 max-[768px]:rounded-2xl">
-              <!-- Top bar of Tyre Card: In Stock badge -->
-              <div class="flex items-start justify-between mb-3 relative z-[4]">
-
-                <!-- Top brand & action buttons (Wishlist & Share) -->
-            <div class="flex items-center justify-between mb-2 max-[768px]:flex-wrap max-[768px]:gap-2 max-[768px]:mb-[6px] max-[420px]:flex-col max-[420px]:items-start max-[420px]:gap-[6px]">
-              <div class="h-7 flex items-center">
-                <img id="tv-qv-brand-logo" src="" alt="Brand Logo" class="max-h-[37px] max-w-[142px] object-contain max-[768px]:max-h-[22px] max-[768px]:max-w-[110px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <span id="tv-qv-brand-fallback" class="hidden text-[1.2rem] font-extrabold text-[#8D25EB] uppercase tracking-[0.04em]">WINDFORCE</span>
-              </div>
-            </div>
-              </div>
-
-              <!-- Center Stage with Radial Glow and Tyre Image (No arrows) -->
-              <div class="relative flex-1 flex items-center justify-center min-h-[130px] max-[768px]:min-h-[110px]">
-                
-                <img id="tv-qv-img" src="/static/assets/images/no-image-available.svg" alt="Tyre Image" class="max-w-full max-h-[250px] object-contain relative z-[2] [transition:transform_0.25s_ease] max-[768px]:max-h-[155px]" loading="eager">
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Right Column: Brand, Title, Subtitle, Specifications, Price, Trust, Tabs -->
-          <div class="flex flex-col min-w-0 max-w-full">
-            
-
-            <!-- Product Title & Subtitle -->
-            <h3 id="tv-qv-title" class="text-[1.35rem] font-extrabold text-[#8D25EB] mt-0 mb-1 leading-[1.25] tracking-[-0.01em] max-[768px]:text-[1.18rem]">Windforce 155 R12C 8GQ Mile Max 2025</h3>
-            <p class="text-[12.5px] text-slate-500 mt-0 mb-3 leading-[1.45] max-[768px]:text-[12px] max-[768px]:leading-[1.4]" id="tv-qv-subtitle">Reliable performance for your daily drive. Built for durability and safety.</p>
-
-            <!-- 11 Specifications Grid (3x3 + 2 layout matching requested design) -->
-            <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2 mb-3 max-[768px]:grid-cols-[repeat(2,1fr)] max-[768px]:gap-[6px] max-[420px]:gap-[5px]">
-              <!-- 1. WIDTH -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">WIDTH</span>
-                  <strong id="tv-qv-spec-width" class="{{ qv_spec_val }}">155 mm</strong>
-                </div>
-              </div>
-
-              <!-- 2. PROFILE -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="7 10 12 5 17 10"></polyline><polyline points="7 14 12 19 17 14"></polyline></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">PROFILE</span>
-                  <strong id="tv-qv-spec-profile" class="{{ qv_spec_val }}">None</strong>
-                </div>
-              </div>
-
-              <!-- 3. RIM SIZE -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="3" x2="12" y2="8"></line><line x1="12" y1="16" x2="12" y2="21"></line><line x1="3" y1="12" x2="8" y2="12"></line><line x1="16" y1="12" x2="21" y2="12"></line></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">RIM SIZE</span>
-                  <strong id="tv-qv-spec-rim" class="{{ qv_spec_val }}">R12C</strong>
-                </div>
-              </div>
-
-              <!-- 4. BRAND -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">BRAND</span>
-                  <strong id="tv-qv-spec-brand" class="{{ qv_spec_val }}">Windforce</strong>
-                </div>
-              </div>
-
-              <!-- 5. PATTERN -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">PATTERN</span>
-                  <strong id="tv-qv-spec-pattern" class="{{ qv_spec_val }}">Mile Max</strong>
-                </div>
-              </div>
-
-              <!-- 6. SIZE (i) -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">SIZE <span class="text-[9.5px] opacity-70" title="Tyre Size Information">ⓘ</span></span>
-                  <strong id="tv-qv-spec-size" class="{{ qv_spec_val }}">155 R12C 86Q</strong>
-                </div>
-              </div>
-
-              <!-- 7. COUNTRY -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">COUNTRY</span>
-                  <strong id="tv-qv-spec-country" class="{{ qv_spec_val }}">China</strong>
-                </div>
-              </div>
-
-              <!-- 8. WARRANTY -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">WARRANTY</span>
-                  <strong id="tv-qv-spec-warranty" class="{{ qv_spec_val }}">1 Year Warranty</strong>
-                </div>
-              </div>
-
-              <!-- 9. SKU -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">SKU</span>
-                  <strong id="tv-qv-spec-sku" class="{{ qv_spec_val }}">TCKL-12726</strong>
-                </div>
-              </div>
-
-              <!-- 10. LOAD/SPEED -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><path d="M12 6v6l4 2"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">LOAD/SPEED</span>
-                  <strong id="tv-qv-spec-loadspeed" class="{{ qv_spec_val }}">86Q</strong>
-                </div>
-              </div>
-
-              <!-- 11. YEAR -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">YEAR</span>
-                  <strong id="tv-qv-spec-year" class="{{ qv_spec_val }}">2025</strong>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Pricing, Sets, Stepper & CTAs Box (Full Width) -->
-        <div class="bg-[#6b00cc1a] border border-line rounded-[14px] py-3 px-[18px] flex items-center justify-between gap-4 mt-[14px] mb-3 w-full box-border max-[768px]:flex-col max-[768px]:items-stretch max-[768px]:px-[14px] max-[768px]:gap-3 max-[768px]:rounded-xl">
-          <div class="flex flex-col max-[768px]:w-full">
-            <div class="inline-flex items-center gap-1 text-[12px] font-bold text-body cursor-pointer mb-1 [transition:color_0.15s_ease] hover:text-brand-500" onclick="openFittedPriceModal(event)" role="button" tabindex="0">
-              <span>Fitted Price</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            </div>
-            <div class="flex items-center gap-3 mb-1">
-              <div class="flex items-baseline gap-1 text-[1.65rem] font-extrabold text-[#8D25EB] max-[768px]:text-[1.45rem]">
-                <span class="{{ dirham }}">&#xe900;</span>
-                <strong id="tv-qv-price" class="font-extrabold">148.00</strong>
-                <span class="text-[12.5px] font-medium text-slate-500 ml-[2px]">/ per pcs</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 text-[12px] font-semibold text-body flex-wrap max-[768px]:text-[11px] max-[768px]:gap-[6px]">
-              <span class="bg-[#f7f4fd] text-[#3a1960] border border-[#c0a8ed] py-[2px] px-2 rounded-md font-bold inline-flex items-center gap-[3px] [transition:all_0.15s_ease]" id="tv-qv-selected-set-wrap">Set of <strong id="tv-qv-selected-qty-label">4</strong>: <strong id="tv-qv-total-price"><span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> 592.00</strong></span>
-              <span class="text-slate-300">|</span>
-              <span>Set of 2 : <strong id="tv-qv-set2"><span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span></strong></span>
-            </div>
-          </div>
-
-          <!-- Controls on the right: Stepper + Add to Cart + Contact Us -->
-          <div class="flex flex-col gap-2 items-end min-w-[220px] shrink-0 max-[768px]:items-stretch max-[768px]:w-full max-[768px]:min-w-0">
-            <!-- Quantity stepper + Add to Cart (stepQuickViewQty / addQuickViewToCart in client.js -> Alpine.store('cart')) -->
-            <div class="flex w-full items-center gap-2">
-              <div class="flex h-[42px] shrink-0 items-center overflow-hidden rounded-lg border-[1.5px] border-line bg-white" role="group" aria-label="Quantity">
-                <button type="button" class="flex h-full w-10 cursor-pointer items-center justify-center border-0 bg-transparent text-[18px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500" onclick="stepQuickViewQty(-1)" aria-label="Decrease quantity">&minus;</button>
-                <input type="text" id="tv-qv-qty-input" class="w-9 border-0 bg-transparent p-0 text-center text-[15px] font-extrabold text-ink outline-none" value="4" readonly aria-label="Quantity">
-                <button type="button" class="flex h-full w-10 cursor-pointer items-center justify-center border-0 bg-transparent text-[18px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500" onclick="stepQuickViewQty(1)" aria-label="Increase quantity">&plus;</button>
-              </div>
-              <button type="button" id="tv-qv-add-cart-btn" onclick="addQuickViewToCart(this)"
-                      class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-none bg-ink px-4 text-[14px] font-bold text-white shadow-[0_4px_12px_rgba(15,23,42,0.22)] [transition:all_0.2s_ease] hover:bg-[#1c0b30]">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-                <span>Add to Cart</span>
-              </button>
-            </div>
-            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20inquire%20about%20tyres" id="tv-qv-wa-btn" target="_blank" rel="noopener" class="w-full h-[42px] bg-[#25D366] !text-white border-none rounded-lg text-[14px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_12px_rgba(37,211,102,0.3)] [transition:all_0.2s_ease] whitespace-nowrap px-4 py-0 no-underline hover:bg-[#1eb956] hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(37,211,102,0.4)]" aria-label="Inquire on WhatsApp">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-              <span>WhatsApp Enquiry</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Trust Strip ( Standard Installation,  Wheel Balancing, Fast & Reliable Delivery) -->
-        <div class="border border-[#daccf5] rounded-xl py-[10px] px-[14px] grid grid-cols-[repeat(3,1fr)] gap-3 mb-0 w-full box-border max-[768px]:grid-cols-[1fr] max-[768px]:gap-2 max-[768px]:px-3 max-[768px]:mb-3">
-          <div class="flex items-start gap-[10px] max-[768px]:gap-2">
-            <div class="{{ qv_trust_icon }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-            </div>
-            <div>
-              <strong class="text-[12.5px] font-extrabold text-ink block leading-[1.3] max-[768px]:text-[11.5px]"> Standard Installation</strong>
-              <p class="text-[11px] text-slate-500 mt-[2px] mb-0 mx-0 leading-[1.35] max-[768px]:text-[10.5px]">At our partner garages across UAE</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-[10px] max-[768px]:gap-2">
-            <div class="{{ qv_trust_icon }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="9"></line><line x1="12" y1="15" x2="12" y2="21"></line></svg>
-            </div>
-            <div>
-              <strong class="text-[12.5px] font-extrabold text-ink block leading-[1.3] max-[768px]:text-[11.5px]"> Wheel Balancing</strong>
-              <p class="text-[11px] text-slate-500 mt-[2px] mb-0 mx-0 leading-[1.35] max-[768px]:text-[10.5px]">With every tyre installation</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-[10px] max-[768px]:gap-2">
-            <div class="{{ qv_trust_icon }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-            </div>
-            <div>
-              <strong class="text-[12.5px] font-extrabold text-ink block leading-[1.3] max-[768px]:text-[11.5px]">Fast &amp; Reliable Delivery</strong>
-              <p class="text-[11px] text-slate-500 mt-[2px] mb-0 mx-0 leading-[1.35] max-[768px]:text-[10.5px]">Across Dubai &amp; Abu Dhabi</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+{#- Shared drawers: fitted-price info and quick view (filled by openQuickView() in client.js). -#}
+{% include 'Client/components/fitted_price_modal.html' %}
+{% include 'Client/components/quickview_modal.html' %}
 {% endblock %}

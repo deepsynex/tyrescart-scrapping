@@ -382,20 +382,13 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
   /* ---------- Ownership notice modal ---------- */
   window.openNotice = function(e) {
     if (e && e.preventDefault) e.preventDefault();
-    var body = document.body;
-    if (window.Alpine && body._x_dataStack && body._x_dataStack.length) {
-      body._x_dataStack[0].noticeModalOpen = true;
-    }
+    // Markup: #noticeModal in templates/Client/layout.html (right-side drawer, shown by .open)
     var m = document.getElementById('noticeModal');
-    if (m) {
-      m.style.setProperty('display', 'flex', 'important');
-      m.classList.add('open');
-      m.removeAttribute('x-cloak');
-    }
+    if (m) m.classList.add('open');
     document.documentElement.classList.add('modal-open');
     document.body.classList.add('modal-open');
     lockMainPageScroll('notice-modal');
-    var sheetBody = m ? m.querySelector('.sheet-body') : null;
+    var sheetBody = m ? m.querySelector('[data-notice-body]') : null;
     if (sheetBody) sheetBody.scrollTop = 0;
     var closeBtn = document.getElementById('noticeClose');
     if (closeBtn && window.innerWidth > 820) closeBtn.focus();
@@ -403,15 +396,8 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
 
   window.closeNotice = function(e) {
     if (e && e.preventDefault) e.preventDefault();
-    var body = document.body;
-    if (window.Alpine && body._x_dataStack && body._x_dataStack.length) {
-      body._x_dataStack[0].noticeModalOpen = false;
-    }
     var m = document.getElementById('noticeModal');
-    if (m) {
-      m.style.setProperty('display', 'none', 'important');
-      m.classList.remove('open');
-    }
+    if (m) m.classList.remove('open');
     document.documentElement.classList.remove('modal-open');
     document.body.classList.remove('modal-open');
     unlockMainPageScroll('notice-modal');
@@ -432,7 +418,7 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
       return;
     }
     var modal = document.getElementById('noticeModal');
-    if (modal && (e.target === modal || (e.target && e.target.classList && e.target.classList.contains('notice-modal-dialog')))) {
+    if (modal && e.target === modal) {
       window.closeNotice(e);
     }
   }, true); // Use capture phase so stopPropagation inside dialog won't block it!
@@ -440,7 +426,7 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
   window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       var modal = document.getElementById('noticeModal');
-      if (modal && (modal.style.display === 'flex' || modal.classList.contains('open') || (window.Alpine && document.body._x_dataStack && document.body._x_dataStack[0] && document.body._x_dataStack[0].noticeModalOpen))) {
+      if (modal && modal.classList.contains('open')) {
         closeNotice();
       }
     }
@@ -1220,7 +1206,7 @@ function tvGetCountryFlagCode(countryName) {
 
 // Tailwind class strings for the product card (mirrors the c_* vars in templates/Client/ProductListing.html)
 const TVC = {
-  "card": "tv-product-card group/card bg-white border border-slate-300 rounded-[18px] overflow-hidden flex flex-col justify-between relative shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 min-w-0 p-0 cursor-default [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] hover:!border-brand-500",
+  "card": "tv-product-card group/card bg-white border border-slate-300 rounded-xl overflow-hidden flex flex-col justify-between relative shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu motion-reduce:transition-none motion-reduce:hover:translate-y-0 min-w-0 p-0 cursor-default [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] hover:!border-brand-500",
   "ribbon": "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden",
   "ribbon_text": "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
   "head": "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]",
@@ -1228,12 +1214,12 @@ const TVC = {
   "brand_img": "tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block",
   "brand_fb": "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]",
   "badge_wrap": "inline-flex items-center",
-  "badge": "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#EA580C] data-[category=budget]:border-[#C2410C] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#16A34A] data-[category=quality]:border-[#15803D] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white",
+  "badge": "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase",
   "img_area": "relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent",
-  "qv_btn": "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-[#FAF5FF] hover:scale-110 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]",
+  "qv_btn": "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]",
   "img_link": "w-full h-full flex items-center justify-center no-underline bg-transparent",
   "tyre_box": "w-full h-full flex items-center justify-center bg-transparent",
-  "img": "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block",
+  "img": "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]",
   "oem": "absolute right-[-7px] bottom-[53px] z-[8] px-2 h-[6.425rem] overflow-y-auto overflow-x-hidden content-end [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d8e9f3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-500",
   "oem_img": "max-h-[1.65rem] max-w-[1.55rem] mt-[0.45rem] min-[640px]:max-h-[1.75rem] min-[640px]:max-w-[1.738rem]",
   "tti": "tyre-type-icons absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col cursor-pointer",
@@ -1242,7 +1228,7 @@ const TVC = {
   "info": "flex flex-col min-w-0 mb-1",
   "pat_row": "flex items-center justify-between gap-2 mb-[6px] min-h-[24px]",
   "pat_link": "group/pl no-underline text-inherit block min-w-0 flex-1",
-  "pat": "tv-card-pattern text-[17px] font-bold text-ink leading-[1.28] m-0 overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:text-brand-500 group-hover/pl:text-brand-500",
+  "pat": "tv-card-pattern text-[17px] font-bold text-ink leading-[1.28] m-0 mb-[6px] overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:text-brand-500 group-hover/pl:text-brand-500",
   "origin_wrap": "inline-flex justify-end items-center gap-2 min-h-[20px] mb-0 shrink-0",
   "meta": "inline-flex items-center gap-1 whitespace-nowrap shrink-0 leading-none",
   "meta_img": "h-[18px] w-auto block object-contain",
@@ -1266,10 +1252,10 @@ const TVC = {
   "actions": "!inline-flex items-center gap-[7px] shrink-0",
   "wa": "tv-btn-card-wa inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center gap-[7px] rounded-lg bg-[#25D366] text-white border-none text-[13px] font-bold cursor-pointer [transition:all_0.25s_ease-in-out] whitespace-nowrap shrink-0 no-underline shadow-[0_2px_6px_rgba(37,211,102,0.28)] max-[1600px]:text-[12px] hover:bg-[#1eb956] hover:-translate-y-px hover:shadow-[0_4px_12px_rgba(37,211,102,0.4)]",
   "wa_svg": "w-[18px] h-[18px] fill-white shrink-0",
-  "contact": "inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg bg-brand-500 text-white shadow-[0_2px_6px_rgba(75,35,123,0.25)] border-none cursor-pointer no-underline [transition:all_0.2s_ease] shrink-0 gap-0 whitespace-nowrap hover:bg-[#6D28D9] hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(109,40,217,0.35)] active:translate-y-0",
-  "contact_svg": "m-0 w-[18px] h-[18px] block shrink-0 text-white stroke-white",
-  "cart": "inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg border-none bg-ink text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-[#1c0b30]",
-  "sg_card": "tv-product-card tv-staggered-combined-card group/card [grid-column:span_2] flex flex-col justify-between relative min-w-0 cursor-default !p-0 overflow-hidden bg-white border-[1.5px] border-solid border-line rounded-2xl shadow-[0_4px_16px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 max-[640px]:[grid-column:span_1] hover:!border-brand-500",
+  "contact": "inline-flex w-9 h-9 min-w-[2.25rem] max-w-[2.25rem] p-0 items-center justify-center rounded-lg bg-theme-primary text-white shadow-[0_2px_6px_rgba(75,35,123,0.25)] border-none cursor-pointer no-underline [transition:all_0.2s_ease] shrink-0 gap-0 whitespace-nowrap hover:bg-theme-secondary hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(109,40,217,0.35)] active:translate-y-0",
+  "contact_svg": "m-0 w-4 h-4 block shrink-0 text-white stroke-white",
+  "cart": "inline-flex w-9 h-9 min-w-[2.25rem] max-w-[2.25rem] p-0 items-center justify-center rounded-lg border-none bg-theme-secondary text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-theme-primary",
+  "sg_card": "tv-product-card tv-staggered-combined-card group/card [grid-column:span_2] flex flex-col justify-between relative min-w-0 cursor-default !p-0 overflow-hidden bg-white border-[1.5px] border-solid border-line rounded-xl shadow-[0_4px_16px_rgba(15,23,42,0.05)] [transition:border-color_0.2s_ease] motion-reduce:transition-none max-[640px]:[grid-column:span_1] hover:!border-brand-500",
   "sg_body": "flex items-stretch w-full pt-3 px-[14px] pb-[10px] bg-white max-[520px]:flex-col max-[520px]:p-[10px]",
   "sg_side": "flex-[1_1_50%] min-w-0 flex flex-col relative py-1 px-2",
   "sg_div": "w-px bg-slate-100 my-[6px] mx-0 shrink-0 max-[520px]:w-full max-[520px]:h-px max-[520px]:my-3",
@@ -1277,12 +1263,12 @@ const TVC = {
   "sg_brand_img": "tv-card-brand-img max-h-[38px] max-w-[100px] w-auto h-auto object-contain block",
   "sg_img_area": "relative w-full h-[185px] flex flex-col items-center justify-center mt-1 mx-0 mb-[10px] bg-transparent",
   "sg_tyre_box": "w-[140px] h-[140px] flex items-center justify-center bg-transparent relative",
-  "sg_img": "tv-product-img max-h-[130px] max-w-[130px] w-auto h-auto object-contain bg-transparent block",
+  "sg_img": "tv-product-img max-h-[130px] max-w-[130px] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]",
   "sg_tti": "tyre-type-icons absolute right-0 bottom-6 z-[2] inline-flex text-center flex-col items-center cursor-pointer",
   "sg_warranty": "tv-card-warranty-badge absolute right-0 bottom-0 z-[2] inline-flex items-center gap-[5px] py-1 px-2 rounded-xl bg-[linear-gradient(135deg,#5B21B6_0%,#4B237B_100%)] text-white text-[10.5px] font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_8px_rgba(75,35,123,0.35)] pointer-events-none uppercase",
   "sg_bottom": "flex flex-col flex-1 min-w-0 p-0",
   "sg_pat_row": "flex items-center justify-between gap-[6px] mb-[5px] min-h-[22px]",
-  "sg_pat": "tv-card-pattern text-[16px] font-bold text-ink leading-[1.25] m-0 overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:!text-brand-500 group-hover/pl:!text-brand-500",
+  "sg_pat": "tv-card-pattern text-[16px] font-bold text-ink leading-[1.25] m-0 mb-[6px] overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:!text-brand-500 group-hover/pl:!text-brand-500",
   "sg_meta": "inline-flex items-center gap-1 whitespace-nowrap",
   "sg_size_row": "flex items-center justify-between mb-[5px]",
   "sg_spec": "tv-card-spec-text text-[13.5px] font-semibold text-[#4a5c73] tracking-[-0.01em] leading-[1.2]",
@@ -1295,7 +1281,7 @@ const TVC = {
   "sg_per": "text-[13.5px] font-medium text-muted ml-[2px]",
   "sg_set2": "text-[13px] font-medium text-[#051f38] mt-[3px] [word-spacing:2px] whitespace-nowrap overflow-hidden text-ellipsis",
   "sg_cur": "[font-family:UAEDirham,sans-serif] relative",
-  "sg_bar": "flex w-full mt-auto border-t border-t-line rounded-b-2xl overflow-hidden",
+  "sg_bar": "flex w-full mt-auto border-t border-t-line rounded-b-[10.5px] overflow-hidden",
   "sg_set4": "tv-staggered-set4-block flex-[1_1_50%] bg-black text-white flex items-center justify-center gap-[6px] py-[13px] px-[14px] text-[0.88rem] font-extrabold tracking-[0.02em] max-[480px]:py-3 max-[480px]:px-[6px] max-[480px]:text-[0.78rem] max-[480px]:gap-1",
   "sg_set4_strong": "text-[1.05rem] text-white max-[480px]:text-[0.92rem]",
   "sg_contact": "tv-staggered-contact-btn flex-[1_1_50%] w-auto min-w-0 max-w-none h-auto min-h-[44px] bg-brand-500 text-white flex items-center justify-center gap-2 py-[13px] px-[14px] text-[0.88rem] font-bold leading-[1.2] border-none rounded-none cursor-pointer no-underline [transition:all_0.2s_ease] hover:bg-[#5B21B6] hover:shadow-[inset_0_0_12px_rgba(255,255,255,0.15)] max-[480px]:py-3 max-[480px]:px-[6px] max-[480px]:text-[0.8rem] max-[480px]:gap-[5px]",
@@ -1308,7 +1294,7 @@ function tvCardOriginHTML(originName, isRunflat, isEv) {
   var code = tvGetCountryFlagCode(originName);
   var inner = '';
   if (code) {
-    inner = '<img src="https://flags.restcountries.com/v5/w640/' + code + '.png" alt="' + safeName + '" class="' + TVC.flag + '" loading="lazy" onerror="this.closest(\'.tv-card-origin-row\').querySelector(\'.tv-card-origin-fallback-text\').style.display=\'inline\';this.style.display=\'none\';">'
+    inner = '<img src="https://flags.restcountries.com/v5/w640/' + code + '.png" alt="' + safeName + '" class="' + TVC.flag + '" loading="lazy" onerror="this.onerror=null;this.closest(\'.tv-card-origin-row\').querySelector(\'.tv-card-origin-fallback-text\').classList.remove(\'hidden\');this.classList.add(\'hidden\');">'
       + '<span class="tv-card-origin-fallback-text hidden">' + safeName + '</span>';
   } else {
     inner = '<span>' + safeName + '</span>';
@@ -1346,7 +1332,7 @@ function renderSkeletons(count) {
   let html = '';
   for (let i = 0; i < num; i++) {
     html += `
-      <div class="tv-product-card tv-card-skeleton pointer-events-none border border-line rounded-2xl bg-white min-h-[280px] flex flex-col justify-between overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.03)] relative min-w-0 p-0 cursor-default" aria-hidden="true">
+      <div class="tv-product-card tv-card-skeleton pointer-events-none border border-line rounded-xl bg-white min-h-[280px] flex flex-col justify-between overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.03)] relative min-w-0 p-0 cursor-default" aria-hidden="true">
         <!-- 1. Top Header Bar: Brand Logo Left & Top Rated Badge Right -->
         <div class="${TVC.head}">
           <div class="${sk} w-[82px] h-[26px] rounded-md"></div>
@@ -1493,7 +1479,7 @@ function createStaggeredCombinedCardHTML(p) {
     const isEv = Boolean(item.is_ev || item.ev_rated === 1 || (item.ev_text && item.ev_text.toLowerCase() === 'ev'));
 
     const brandImgHTML = item.brand_logo
-      ? `<img src="${escapeHtml(item.brand_logo)}" alt="${bName}" class="${TVC.sg_brand_img}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+      ? `<img src="${escapeHtml(item.brand_logo)}" alt="${bName}" class="${TVC.sg_brand_img}" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
          <span class="${TVC.brand_fb} hidden">${bName}</span>`
       : `<span class="${TVC.brand_fb}">${bName}</span>`;
 
@@ -1944,7 +1930,7 @@ function createProductCardHTML(p) {
                         @click.stop="$store.cart.addFromCard($el)"
                         title="Add to cart"
                         aria-label="Add ${cleanTitle} to cart">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 </button>
               </div>
             </div>
@@ -2004,7 +1990,6 @@ function handleProductCardClick(e, slug) {
 
 let currentQuickViewProduct = null;
 let currentQuickViewQty = 4;
-let currentQuickViewAngle = 0;
 
 function openQuickView(btn) {
   const card = btn.closest('.tv-product-card');
@@ -2088,31 +2073,33 @@ function openQuickView(btn) {
     set2Price
   };
   currentQuickViewQty = 4;
-  currentQuickViewAngle = 0;
 
   // 1. Showcase Image
   const imgEl = document.getElementById('tv-qv-img');
   if (imgEl) {
     imgEl.src = image;
     imgEl.alt = fullTitle;
-    imgEl.style.transform = 'rotate(0deg)';
   }
 
   // 2. Main Brand Logo
   const brandImg = document.getElementById('tv-qv-brand-logo');
   const brandFallback = document.getElementById('tv-qv-brand-fallback');
   if (brandImg) {
+    if (brandFallback) brandFallback.textContent = brandName;
     if (brandLogo && !brandLogo.includes('no-image') && !brandLogo.includes('undefined')) {
+      // the <img> onerror swaps to the text fallback if the logo fails to load
+      brandImg.onerror = function () {
+        brandImg.onerror = null;
+        brandImg.classList.add('hidden');
+        if (brandFallback) brandFallback.classList.remove('hidden');
+      };
       brandImg.src = brandLogo;
       brandImg.alt = brandName;
-      brandImg.style.display = 'inline-block';
-      if (brandFallback) brandFallback.style.display = 'none';
+      brandImg.classList.remove('hidden');
+      if (brandFallback) brandFallback.classList.add('hidden');
     } else {
-      brandImg.style.display = 'none';
-      if (brandFallback) {
-        brandFallback.textContent = brandName;
-        brandFallback.style.display = 'inline-block';
-      }
+      brandImg.classList.add('hidden');
+      if (brandFallback) brandFallback.classList.remove('hidden');
     }
   }
 
@@ -2185,10 +2172,6 @@ function openQuickView(btn) {
   if (descEl) {
     descEl.textContent = `${fullTitle} is engineered for reliable performance, durability and road safety. Ideal for ${vehicleLabel.toLowerCase()} and daily UAE driving conditions, it provides responsive handling, enhanced fuel efficiency and a quiet ride.`;
   }
-
-  // Reset tab to Description
-  const descTabBtn = document.querySelector('.tv-qv-tab');
-  if (descTabBtn) switchQuickViewTab('desc', descTabBtn);
 
   // Reset Wishlist active status
   const wishBtn = document.getElementById('tv-qv-wishlist-btn');
@@ -2288,29 +2271,6 @@ function shareQuickViewProduct() {
   }
 }
 
-function switchQuickViewTab(tabKey, btn) {
-  document.querySelectorAll('.tv-qv-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-
-  const tabs = ['desc', 'specs', 'reviews'];
-  tabs.forEach(t => {
-    const el = document.getElementById(`tv-qv-tab-${t}`);
-    if (el) el.style.display = t === tabKey ? 'block' : 'none';
-  });
-}
-
-function rotateQuickViewImage(dir) {
-  currentQuickViewAngle += dir * 25;
-  const imgEl = document.getElementById('tv-qv-img');
-  if (imgEl) {
-    imgEl.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
-    imgEl.style.transform = `rotate(${currentQuickViewAngle}deg) scale(1.05)`;
-    setTimeout(() => {
-      if (imgEl) imgEl.style.transform = `rotate(${currentQuickViewAngle}deg) scale(1)`;
-    }, 350);
-  }
-}
-
 function closeQuickView() {
   const modal = document.getElementById('tv-quickview-modal');
   if (modal) modal.classList.remove('open');
@@ -2340,7 +2300,7 @@ function renderPaginationControls(totalP, curP) {
 
   const controls = document.getElementById('pagination-controls');
   if (!controls) return;
-  const pageBtnCls = 'min-w-[40px] h-10 py-0 px-[10px] inline-flex items-center justify-center border border-line bg-white text-slate-600 text-[0.95rem] font-bold rounded-[10px] cursor-pointer [transition:all_0.18s_cubic-bezier(0.16,1,0.3,1)] no-underline shadow-[0_1px_3px_rgba(0,0,0,0.05)] select-none [&:hover:not(:disabled):not(.active)]:border-[#8229DE] [&:hover:not(:disabled):not(.active)]:text-[#8229DE] [&:hover:not(:disabled):not(.active)]:bg-[#FAF5FF] [&.active]:!bg-[#8229DE] [&.active]:!border-[#8229DE] [&.active]:!text-white [&.active]:shadow-[0_4px_12px_rgba(130,41,222,0.25)] [&.active]:cursor-default disabled:opacity-[0.45] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:border-line disabled:text-slate-400 disabled:shadow-none max-[640px]:min-w-[34px] max-[640px]:h-[34px] max-[640px]:px-[6px] max-[640px]:text-[0.85rem] max-[640px]:rounded-lg';
+  const pageBtnCls = 'min-w-[40px] h-10 py-0 px-[10px] inline-flex items-center justify-center border border-line bg-white text-slate-600 text-[0.95rem] font-bold rounded-[10px] cursor-pointer [transition:all_0.18s_cubic-bezier(0.16,1,0.3,1)] no-underline shadow-[0_1px_3px_rgba(0,0,0,0.05)] select-none [&:hover:not(:disabled):not(.active)]:border-theme-primary [&:hover:not(:disabled):not(.active)]:text-theme-primary [&:hover:not(:disabled):not(.active)]:bg-theme-primary/5 [&.active]:!bg-theme-primary [&.active]:!border-theme-primary [&.active]:!text-white [&.active]:shadow-[0_4px_12px_rgba(23,1,71,0.25)] [&.active]:cursor-default disabled:opacity-[0.45] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:border-line disabled:text-slate-400 disabled:shadow-none max-[640px]:min-w-[34px] max-[640px]:h-[34px] max-[640px]:px-[6px] max-[640px]:text-[0.85rem] max-[640px]:rounded-lg';
 
   if (totalP <= 0 || (typeof window.totalCount !== 'undefined' && window.totalCount === 0)) {
     controls.style.display = 'none';
@@ -2639,6 +2599,8 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
     const heroSub = document.getElementById('tv-hero-sub');
     const breadcrumbCurrent = document.getElementById('tv-breadcrumb-current');
     const metaDesc = document.querySelector('meta[name="description"]');
+    // Keep the hero heading identical to the server-rendered one (ProductListing.html #tv-hero-title)
+    const heroHtml = (line1, line2) => '<span class="block capitalize">' + escapeHtml(line1) + '</span><span class="block text-theme-primary">' + escapeHtml(line2) + '</span>';
 
     if (selectedBrands.length === 1) {
       const brandInput = document.querySelector(`input[name="brand"][value="${selectedBrands[0]}"]`);
@@ -2653,7 +2615,7 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
         breadcrumbCurrent.textContent = brandName;
       }
       if (heroTitle) {
-        heroTitle.innerHTML = `Buy ${brandName} Tyres <span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">Online UAE</span>`;
+        heroTitle.innerHTML = heroHtml(`${brandName} tyres.`, 'Genuine stock & fitted across UAE');
       }
       if (heroSub) {
         heroSub.textContent = `Looking for ${brandName} tyres in Dubai and Abu Dhabi? Shop online from a wide selection of tyre sizes with fast delivery throughout the UAE.`;
@@ -2669,7 +2631,7 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
       if (data.is_staggered) {
         document.title = `Staggered Tyres (${data.front_size_label || ''} + ${data.rear_size_label || ''}) | TyresVision`;
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = `Staggered (${data.front_size_label || ''} + ${data.rear_size_label || ''})`;
-        if (heroTitle) heroTitle.innerHTML = `Staggered Tyres <span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">(Front: ${data.front_size_label || ''} • Rear: ${data.rear_size_label || ''})</span>`;
+        if (heroTitle) heroTitle.innerHTML = heroHtml('Staggered tyres.', `Front ${data.front_size_label || ''} • Rear ${data.rear_size_label || ''}`);
         if (heading) heading.textContent = `${window.totalCount.toLocaleString()} Car Tyres`;
       } else {
         document.title = 'Car Tyres Dubai & Abu Dhabi | Buy Premium Tyres Online | TyresVision';
@@ -2680,7 +2642,10 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
           breadcrumbCurrent.textContent = 'Car Tyres';
         }
         if (heroTitle) {
-          heroTitle.innerHTML = 'Buy All Types of Tyres <span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">Online in UAE</span>';
+          const evActive = !!document.querySelector('input[name="ev_tyre"]:checked');
+          heroTitle.innerHTML = evActive
+            ? heroHtml('EV tyres.', 'Engineered for electric range in UAE')
+            : heroHtml('Buy tyres.', 'Delivered & fitted across the UAE');
         }
         if (heroSub) {
           heroSub.textContent = 'Choose from a wide range of premium tyres for a safer and smoother journey.';
@@ -2899,11 +2864,6 @@ function refreshFilterVisibility() {
       if (header) {
         header.classList.remove('collapsed');
       }
-      Array.from(group.children).forEach(child => {
-        if (child !== header && !child.classList.contains('tv-filter-empty')) {
-          child.style.display = '';
-        }
-      });
     }
   });
 }
@@ -2956,98 +2916,6 @@ function sortProducts(sortBy) {
     window.syncCustomSortUI(sortBy);
   }
   fetchProducts(1, true);
-}
-
-function initCustomSortDropdown() {
-  const customSort = document.getElementById('tv-custom-sort');
-  const trigger = document.getElementById('tv-sort-trigger');
-  const menu = document.getElementById('tv-sort-menu');
-  const nativeSelect = document.getElementById('sort-select');
-  const triggerText = document.getElementById('tv-sort-trigger-text');
-  if (!customSort || !trigger || !menu) return;
-
-  const sortLabels = {
-    'price-asc': 'Price: Low to High',
-    'price-desc': 'Price: High to Low'
-  };
-
-  function openDropdown() {
-    customSort.classList.add('is-open');
-    trigger.setAttribute('aria-expanded', 'true');
-  }
-
-  function closeDropdown() {
-    customSort.classList.remove('is-open');
-    trigger.setAttribute('aria-expanded', 'false');
-  }
-
-  trigger.onclick = function(e) {
-    e.stopPropagation();
-    if (customSort.classList.contains('is-open')) {
-      closeDropdown();
-    } else {
-      openDropdown();
-    }
-  };
-
-  menu.querySelectorAll('.tv-sort-item').forEach(item => {
-    item.onclick = function(e) {
-      e.stopPropagation();
-      const val = item.getAttribute('data-value');
-      selectSortOption(val);
-      closeDropdown();
-      sortProducts(val);
-    };
-
-    item.onkeydown = function(e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        const val = item.getAttribute('data-value');
-        selectSortOption(val);
-        closeDropdown();
-        sortProducts(val);
-      }
-    };
-  });
-
-  function selectSortOption(val) {
-    if (!val) return;
-    if (nativeSelect) {
-      nativeSelect.value = val;
-    }
-    if (triggerText && sortLabels[val]) {
-      triggerText.textContent = sortLabels[val];
-    }
-    menu.querySelectorAll('.tv-sort-item').forEach(el => {
-      if (el.getAttribute('data-value') === val) {
-        el.classList.add('is-active');
-      } else {
-        el.classList.remove('is-active');
-      }
-    });
-  }
-
-  window.syncCustomSortUI = selectSortOption;
-
-  // Initialize selected state from native select value
-  if (nativeSelect && nativeSelect.value) {
-    selectSortOption(nativeSelect.value);
-  }
-
-  // Close when clicking outside
-  document.addEventListener('click', (e) => {
-    if (!customSort.contains(e.target)) {
-      closeDropdown();
-    }
-  });
-
-  // Close on Escape key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && customSort.classList.contains('is-open')) {
-      closeDropdown();
-      trigger.focus();
-    }
-  });
 }
 
 function updateSliderTrack() {
@@ -3215,12 +3083,7 @@ function toggleFilterGroup(el) {
 
   el.classList.toggle('collapsed', willCollapse);
   if (group) {
-    group.classList.toggle('is-collapsed', willCollapse);
-    Array.from(group.children).forEach(child => {
-      if (child !== el) {
-        child.style.display = willCollapse ? 'none' : '';
-      }
-    });
+    group.classList.toggle('is-collapsed', willCollapse); // CSS (grid-rows transition in ProductListing.html) animates the body
 
     // Accordion behaviour: opening a filter group closes every other open group
     if (!willCollapse && group.parentElement) {
@@ -3229,11 +3092,6 @@ function toggleFilterGroup(el) {
           sibling.classList.add('is-collapsed');
           const siblingHeader = sibling.querySelector('.tv-filter-header');
           if (siblingHeader) siblingHeader.classList.add('collapsed');
-          Array.from(sibling.children).forEach(child => {
-            if (child !== siblingHeader) {
-              child.style.display = 'none';
-            }
-          });
         }
       });
     }
@@ -3328,10 +3186,9 @@ function updateActiveFilterBadges() {
 
   const btnBadge = document.getElementById('tv-filter-badge');
   const drawerBadge = document.getElementById('tv-drawer-badge');
-  const stickyBadge = document.getElementById('tv-sticky-filter-badge');
   const applyCount = document.getElementById('tv-apply-count');
 
-  [btnBadge, drawerBadge, stickyBadge].forEach(b => {
+  [btnBadge, drawerBadge].forEach(b => {
     if (!b) return;
     if (totalActive > 0) {
       b.textContent = totalActive;
@@ -3482,35 +3339,35 @@ function renderAppliedFilters() {
   }
 
   if (activeFilters.length === 0) {
-    wrap.style.display = 'none';
+    wrap.classList.add('hidden');
+    wrap.classList.remove('flex');
     list.innerHTML = '';
     return;
   }
 
-  wrap.style.display = 'flex';
+  wrap.classList.remove('hidden');
+  wrap.classList.add('flex');
   const escapeFn = typeof escapeHtml === 'function' ? escapeHtml : function(s) {
     return String(s).replace(/[&<>"']/g, function(m) {
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
     });
   };
 
+  // Green "Label: value ✕" pill, same look as the tyre finder sidebar pills.
   list.innerHTML = activeFilters.map(f => `
-    <span class="inline-flex items-center gap-[6px] bg-[#F3E8FF] border border-[#D8B4FE] text-brand-500 text-[0.78rem] font-semibold py-1 px-[10px] rounded-full leading-[1.25] [transition:all_0.15s_ease] select-none [animation:tvChipFadeIn_0.2s_ease-out] hover:bg-[#EDE9FE] hover:border-[#C084FC]" data-facet="${escapeFn(f.type)}" data-val="${escapeFn(f.val)}">
-      <span class="text-[#7C3AED] font-medium text-[0.74rem]">${escapeFn(f.facetLabel)}:</span>
-      <span class="text-[#3B0764] font-bold">${escapeFn(f.displayVal)}</span>
-      <button type="button" class="inline-flex items-center justify-center w-4 h-4 ml-[2px] p-0 bg-transparent border-none rounded-full text-[#7C3AED] cursor-pointer [transition:background_0.15s_ease,color_0.15s_ease,transform_0.15s_ease] hover:bg-[#DDD6FE] hover:text-[#1E1B4B] hover:scale-110" onclick="removeFilter('${escapeFn(f.type)}', '${escapeFn(f.val)}')" aria-label="Remove ${escapeFn(f.facetLabel)}: ${escapeFn(f.displayVal)} filter">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </span>
+    <button type="button" class="group/pill inline-flex max-w-full select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#008A44] px-2.5 py-[5px] text-[12px] font-semibold leading-[1.2] text-white shadow-[0_2px_8px_rgba(0,138,68,0.22)] cursor-pointer [animation:tvChipFadeIn_0.2s_ease-out] [transition:background-color_0.15s_ease,box-shadow_0.15s_ease] hover:bg-[#007338] hover:shadow-[0_4px_12px_rgba(0,138,68,0.32)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008A44] [@media_not_all_and_(min-width:40rem)]:px-2 [@media_not_all_and_(min-width:40rem)]:py-1 [@media_not_all_and_(min-width:40rem)]:text-[11px]" data-facet="${escapeFn(f.type)}" data-val="${escapeFn(f.val)}" onclick="removeFilter('${escapeFn(f.type)}', '${escapeFn(f.val)}')" aria-label="Remove ${escapeFn(f.facetLabel)}: ${escapeFn(f.displayVal)} filter" title="Remove ${escapeFn(f.facetLabel)}: ${escapeFn(f.displayVal)}">
+      <span class="min-w-0 truncate">${escapeFn(f.facetLabel)}: ${escapeFn(f.displayVal)}</span>
+      <svg class="h-3 w-3 shrink-0 opacity-90 [transition:transform_0.15s_ease,opacity_0.15s_ease] group-hover/pill:scale-[1.15] group-hover/pill:opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
   `).join('');
 }
 window.renderAppliedFilters = renderAppliedFilters;
 
 window.addEventListener('resize', function() {
-  if (window.innerWidth > 1024 && document.body.classList.contains('filter-open')) {
+  if (window.innerWidth > 768 && document.body.classList.contains('filter-open')) {
     closeMobileFilter();
   }
 });
@@ -3520,33 +3377,6 @@ window.addEventListener('keydown', function(e) {
     closeMobileFilter();
   }
 });
-
-function initStickyFilterButton() {
-  const stickyBtn = document.getElementById('tv-sticky-floating-filter-btn');
-  if (!stickyBtn || stickyBtn._initialized) return;
-  stickyBtn._initialized = true;
-
-  function checkScroll() {
-    if (window.scrollY > 280) {
-      stickyBtn.classList.add('is-visible');
-    } else {
-      stickyBtn.classList.remove('is-visible');
-    }
-  }
-
-  let ticking = false;
-  window.addEventListener('scroll', function() {
-    if (!ticking) {
-      window.requestAnimationFrame(function() {
-        checkScroll();
-        ticking = false;
-      });
-      ticking = true;
-    }
-  }, { passive: true });
-
-  checkScroll();
-}
 
 function initProductCatalog(config) {
   if (config) {
@@ -3559,9 +3389,7 @@ function initProductCatalog(config) {
     renderPaginationControls(window.totalPages, window.currentPage);
     updateActiveFilterBadges();
     updateSliderTrack();
-    initCustomSortDropdown();
     refreshFilterVisibility();
-    initStickyFilterButton();
 
     // Clean up any legacy page-X segment or unwanted trailing slash after /tyres from the browser URL
     if (window.location.pathname.match(/\/page-\d+/i) || (window.location.pathname.endsWith('/') && window.location.pathname.length > 1)) {
@@ -3597,81 +3425,9 @@ function openFittedPriceModal(e) {
     e.preventDefault();
     e.stopPropagation();
   }
-  let modal = document.getElementById('tv-fitted-price-modal');
-  if (!modal) {
-    // Dynamic fallback injection if modal markup is not present in DOM
-    const modalHTML = `
-    <div id="tv-fitted-price-modal" class="tv-fitted-modal-overlay group/fm fixed inset-0 z-[100000] bg-[rgba(15,23,42,0.65)] backdrop-blur-[4px] flex items-center justify-end opacity-0 pointer-events-none [transition:opacity_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.open]:opacity-100 [&.open]:pointer-events-auto ![touch-action:none] ![overscroll-behavior:none] max-[768px]:items-stretch" onclick="handleFittedModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-fitted-modal-title">
-      <div class="w-full h-[100dvh] max-h-screen bg-white border-l-[5px] border-l-[#8D25EB] rounded-l-[24px] rounded-r-none shadow-none translate-x-full flex flex-col overflow-hidden max-[768px]:max-w-[100vw] max-[768px]:rounded-none max-[768px]:border-l-4 max-w-[680px] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease] group-[.open]/fm:translate-x-0 group-[.open]/fm:shadow-[-14px_0_48px_rgba(0,0,0,0.28)]" onclick="event.stopPropagation()">
-        <div class="w-full max-w-full m-0 pt-8 px-9 pb-9 overflow-y-auto box-border ![overscroll-behavior:contain] max-[768px]:pt-6 max-[768px]:px-5 max-[768px]:pb-8 max-[768px]:max-h-screen">
-          <div class="flex items-center justify-between pb-5 border-b-[1.5px] border-b-slate-100 gap-4">
-            <h2 id="tv-fitted-modal-title" class="text-[1.65rem] font-extrabold text-[#8D25EB] tracking-[-0.02em] m-0 leading-[1.25] max-[768px]:text-[1.28rem]">Fully Fitted <span class="text-slate-600">Price per tyre</span></h2>
-            <button type="button" class="w-9 h-9 rounded-full border border-line bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer [transition:all_0.2s_ease] p-0 shrink-0 hover:bg-[#f7f4fd] hover:text-[#8D25EB] hover:border-[#c0a8ed] hover:scale-[1.06]" onclick="closeFittedPriceModal()" aria-label="Close modal">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-          <div class="pt-6">
-            <p class="text-[1.05rem] font-extrabold text-ink mt-0 mb-5 leading-[1.5] max-[768px]:text-[0.92rem]">There are NO EXTRAS to pay on the day of your visit - in relation to the tyre fitting.</p>
-            <h3 class="text-[0.84rem] font-extrabold uppercase tracking-[0.05em] text-[#8D25EB] mt-0 mb-4">THE FOLLOWING IS INCLUDED IN THE PRICE,</h3>
-            <ul class="list-none p-0 m-0 flex flex-col gap-[14px]">
-              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </span>
-                <span>VAT</span>
-              </li>
-              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </span>
-                <span>Fitting (Bead lock wheel etc. excluded)</span>
-              </li>
-              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </span>
-                <span>Balancing</span>
-              </li>
-              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </span>
-                <span>New rubber valve (standard valve only)</span>
-              </li>
-              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </span>
-                <span>Delivery to installer</span>
-              </li>
-              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </span>
-                <span>Disposal of old tyres</span>
-              </li>
-              <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-                <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </span>
-                <span>On purchase of 4 tyres, 1  scheduled instance of tyre rotation every 20,000kms per year</span>
-              </li>
-            </ul>
-            <div class="mt-6 pt-[18px] border-t border-t-slate-100 flex justify-end">
-              <button type="button" class="bg-[#8D25EB] text-white font-bold text-[0.95rem] py-[10px] px-8 rounded-[10px] border-none cursor-pointer shadow-[0_4px_14px_rgba(74,7,135,0.25)] [transition:all_0.18s_ease] hover:bg-[#008738] hover:-translate-y-px hover:shadow-[0_6px_18px_rgba(0,135,56,0.3)]" onclick="closeFittedPriceModal()">
-                Got It
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>`;
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-    modal = document.getElementById('tv-fitted-price-modal');
-  }
+  // Markup: templates/Client/components/fitted_price_modal.html (included where this is opened)
+  const modal = document.getElementById('tv-fitted-price-modal');
+  if (!modal) return;
   document.body.classList.add('tv-modal-active');
   modal.classList.add('open');
   lockMainPageScroll('fitted-modal');
@@ -3756,7 +3512,6 @@ function updateStaggeredCardQty(select) {
   }
 }
 window.updateStaggeredCardQty = updateStaggeredCardQty;
-window.initStickyFilterButton = initStickyFilterButton;
 window.addToCartWithCard = addToCartWithCard;
 window.handleProductCardClick = handleProductCardClick;
 window.openQuickView = openQuickView;
@@ -3767,8 +3522,6 @@ window.stepQuickViewQty = stepQuickViewQty;
 window.addQuickViewToCart = addQuickViewToCart;
 window.toggleQuickViewWishlist = toggleQuickViewWishlist;
 window.shareQuickViewProduct = shareQuickViewProduct;
-window.switchQuickViewTab = switchQuickViewTab;
-window.rotateQuickViewImage = rotateQuickViewImage;
 window.openFittedPriceModal = openFittedPriceModal;
 window.closeFittedPriceModal = closeFittedPriceModal;
 window.handleFittedModalBackdrop = handleFittedModalBackdrop;
@@ -3794,8 +3547,6 @@ window.closeMobileFilter = closeMobileFilter;
 window.applyMobileFilter = applyMobileFilter;
 window.updateActiveFilterBadges = updateActiveFilterBadges;
 window.initProductCatalog = initProductCatalog;
-window.initCustomSortDropdown = initCustomSortDropdown;
-window.syncCustomSortUI = typeof syncCustomSortUI !== 'undefined' ? syncCustomSortUI : null;
 
 // ============================================================================
 // PRODUCT DETAIL PAGE (PDP) INTERACTIVITY
@@ -5619,18 +5370,18 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       chips.forEach(function(chip) {
         var chipText = chip.textContent.toLowerCase();
         if (!q || makeMatches || chipText.indexOf(q) !== -1) {
-          chip.style.removeProperty('display');
+          chip.classList.remove('hidden');
           matchingChipsCount++;
         } else {
-          chip.style.setProperty('display', 'none', 'important');
+          chip.classList.add('hidden');
         }
       });
 
       if (!q || makeMatches || matchingChipsCount > 0) {
-        card.style.removeProperty('display');
+        card.classList.remove('hidden');
         visibleCardCount++;
       } else {
-        card.style.setProperty('display', 'none', 'important');
+        card.classList.add('hidden');
       }
     });
 
@@ -5643,15 +5394,15 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       }
       emptyEl.innerHTML =
         '<div class="py-12 px-4 text-center">' +
-          '<div class="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-100 flex items-center justify-center text-[#7C3AED]">' +
+          '<div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-theme-primary ring-1 ring-line">' +
             '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>' +
           '</div>' +
-          '<h5 class="text-sm font-bold text-slate-800 mb-1">No matching vehicles found</h5>' +
-          '<p class="text-xs text-slate-500">No make or model found for "' + escapeHtml(q) + '". Try searching for another brand or model name.</p>' +
+          '<h5 class="!mb-1 text-[0.9375rem] font-bold text-theme-primary">No matching vehicles found</h5>' +
+          '<p class="!m-0 text-[13px] text-slate-500">No make or model found for "' + escapeHtml(q) + '". Try another brand or model name.</p>' +
         '</div>';
-      emptyEl.style.removeProperty('display');
+      emptyEl.classList.remove('hidden');
     } else if (emptyEl) {
-      emptyEl.style.setProperty('display', 'none', 'important');
+      emptyEl.classList.add('hidden');
     }
   }
 
@@ -5660,11 +5411,11 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       var summaryEl = document.getElementById('item-size-summary');
       if (summaryEl) summaryEl.classList.add('hidden');
       return '<div class="py-16 px-4 text-center col-span-full">' +
-        '<div class="w-12 h-12 mx-auto mb-3 rounded-full bg-purple-100 flex items-center justify-center text-[#7C3AED]">' +
+        '<div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-theme-primary ring-1 ring-line">' +
           '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>' +
         '</div>' +
-        '<h5 class="text-sm font-bold text-slate-800 mb-1">No vehicle fitment data found</h5>' +
-        '<p class="text-xs text-slate-500 max-w-sm mx-auto">We could not find specific vehicle fitments for this tyre size in our database.</p>' +
+        '<h5 class="!mb-1 text-[0.9375rem] font-bold text-theme-primary">No vehicle fitment data found</h5>' +
+        '<p class="!m-0 mx-auto max-w-sm text-[13px] text-slate-500">We could not find specific vehicle fitments for this tyre size in our database.</p>' +
       '</div>';
     }
     var byMake = {};
@@ -5712,16 +5463,14 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
     var summaryEl = document.getElementById('item-size-summary');
     if (summaryEl) {
       summaryEl.innerHTML =
-        '<div class="flex items-center justify-between text-xs text-purple-950 font-medium w-full flex-wrap gap-2">' +
-          '<div class="flex items-center gap-2">' +
-            '<span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED] ring-4 ring-purple-200/60 shrink-0"></span>' +
-            '<span>Verified for <strong class="text-[#4B237B] font-extrabold">' + makesList.length + ' ' + (makesList.length === 1 ? 'Make' : 'Makes') + '</strong> and <strong class="text-[#4B237B] font-extrabold">' + totalModelsCount + ' ' + (totalModelsCount === 1 ? 'Vehicle Model' : 'Vehicle Models') + '</strong></span>' +
-          '</div>' +
-          '<span class="text-[11px] font-bold text-[#7C3AED] bg-white border border-[#DDD6FE] px-2.5 py-0.5 rounded-full shadow-2xs">OEM Fitment</span>' +
+        '<div class="flex w-full flex-wrap items-center justify-between gap-2 text-[13px] font-medium text-slate-600">' +
+          '<span>Verified for <strong class="font-bold text-theme-primary">' + makesList.length + ' ' + (makesList.length === 1 ? 'make' : 'makes') + '</strong> and <strong class="font-bold text-theme-primary">' + totalModelsCount + ' ' + (totalModelsCount === 1 ? 'model' : 'models') + '</strong></span>' +
+          '<span class="inline-flex rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] font-bold text-theme-primary">OEM fitment</span>' +
         '</div>';
       summaryEl.classList.remove('hidden');
     }
 
+    // Vehicle cards: quick view drawer style (components/quickview_modal.html spec boxes)
     var cards = [];
     makesList.forEach(function(mName) {
       var minfo = byMake[mName];
@@ -5737,12 +5486,12 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
         var yearText = sortedYears.join(', ');
 
         modelChips.push(
-          '<a class="tv-vehicle-model-chip group group/chip flex items-center justify-between py-2 px-[10px] bg-[#faf5ff] border border-[#ede9fe] rounded-[10px] no-underline [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] cursor-pointer hover:bg-[#f3e8ff] hover:border-[#c084fc] hover:-translate-y-[1.5px] hover:shadow-[0_4px_12px_rgba(124,58,237,0.12)]" href="/tyres/cars/' + escapeHtml(mSlug) + '/' + escapeHtml(mod.slug) + '" title="View tyres for ' + escapeHtml(mName) + ' ' + escapeHtml(modName) + '">' +
-            '<div class="flex flex-col items-start text-left min-w-0">' +
-              '<span class="text-[12.5px] font-bold text-[#1e1b4b] leading-[1.25] whitespace-nowrap overflow-hidden text-ellipsis max-w-[120px] [transition:color_0.15s_ease] group-hover/chip:text-[#4b237b]">' + escapeHtml(modName) + '</span>' +
-              (yearText ? '<span class="text-[10.5px] font-semibold text-[#7c3aed] bg-[rgba(255,255,255,0.9)] border border-[#e9d5ff] py-[1.5px] px-[6px] rounded-[5px] mt-[3px] leading-[1.2] inline-block">' + escapeHtml(yearText) + '</span>' : '') +
-            '</div>' +
-            '<svg class="text-[#c084fc] opacity-60 shrink-0 ml-[6px] [transition:all_0.15s_ease] group-hover/chip:text-[#7c3aed] group-hover/chip:opacity-100 group-hover/chip:translate-x-[2px]" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+          '<a class="tv-vehicle-model-chip group/chip flex min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-brand-50/50 px-2.5 py-2 no-underline transition-colors hover:border-theme-secondary hover:bg-brand-50" href="/tyres/cars/' + escapeHtml(mSlug) + '/' + escapeHtml(mod.slug) + '" title="View tyres for ' + escapeHtml(mName) + ' ' + escapeHtml(modName) + '">' +
+            '<span class="flex min-w-0 flex-col items-start">' +
+              '<span class="max-w-full truncate text-[13px] font-bold leading-tight text-theme-primary transition-colors group-hover/chip:text-theme-secondary">' + escapeHtml(modName) + '</span>' +
+              (yearText ? '<span class="mt-0.5 max-w-full truncate text-[11px] font-medium leading-tight text-slate-600">' + escapeHtml(yearText) + '</span>' : '') +
+            '</span>' +
+            '<svg class="h-[13px] w-[13px] shrink-0 text-slate-400 transition-colors group-hover/chip:text-theme-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
               '<path d="M5 12h14M12 5l7 7-7 7"/>' +
             '</svg>' +
           '</a>'
@@ -5750,19 +5499,17 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       });
 
       var cardHtml =
-        '<div class="tv-vehicle-make-card bg-white border-[1.5px] border-solid border-[#f3e8ff] border-l-4 border-l-[#7c3aed] rounded-[14px] py-[14px] px-4 shadow-[0_2px_8px_-2px_rgba(75,35,123,0.04),0_1px_3px_rgba(0,0,0,0.02)] [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] hover:border-[#d8b4fe] hover:border-l-[#4b237b] hover:shadow-[0_8px_24px_-4px_rgba(75,35,123,0.1)] hover:-translate-y-px" data-make="' + escapeHtml(mName.toLowerCase()) + '">' +
-          '<div class="flex items-center justify-between mb-3 gap-3">' +
-            '<div class="flex items-center gap-[10px]">' +
-              '<div class="w-[38px] h-[38px] min-w-[38px] min-h-[38px] rounded-[10px] bg-[#faf5ff] border border-[#ede9fe] flex items-center justify-center p-[5px] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">' +
-                '<img class="max-w-full max-h-full w-auto h-auto object-contain" src="' + escapeHtml(logoUrl) + '" alt="' + escapeHtml(mName) + '" onerror="this.onerror=null; this.src=\'/static/assets/images/cars-logo/' + escapeHtml(mSlug) + '.webp\';" />' +
-              '</div>' +
-              '<div>' +
-                '<h4 class="text-[13.5px] font-extrabold uppercase text-[#2a0e4e] tracking-[0.04em] m-0">' + escapeHtml(mName) + '</h4>' +
-              '</div>' +
+        '<div class="tv-vehicle-make-card rounded-xl border border-line bg-white p-4 shadow-sm max-[480px]:p-3" data-make="' + escapeHtml(mName.toLowerCase()) + '">' +
+          '<div class="mb-3 flex items-center justify-between gap-3">' +
+            '<div class="flex min-w-0 items-center gap-2.5">' +
+              '<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1.5 ring-1 ring-line">' +
+                '<img class="h-auto max-h-full w-auto max-w-full object-contain" src="' + escapeHtml(logoUrl) + '" alt="' + escapeHtml(mName) + '" loading="lazy" onerror="this.onerror=null; this.src=\'/static/assets/images/cars-logo/' + escapeHtml(mSlug) + '.webp\';" />' +
+              '</span>' +
+              '<h4 class="!m-0 truncate text-[0.9375rem] font-bold uppercase tracking-[0.02em] text-theme-primary">' + escapeHtml(mName) + '</h4>' +
             '</div>' +
-            '<span class="text-[11px] font-bold text-[#7c3aed] bg-[#f5f3ff] border border-[#ddd6fe] py-[3px] px-[9px] rounded-full whitespace-nowrap">' + modelCount + ' ' + (modelCount === 1 ? 'Model' : 'Models') + '</span>' +
+            '<span class="inline-flex shrink-0 rounded-full border border-line bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-theme-primary">' + modelCount + ' ' + (modelCount === 1 ? 'Model' : 'Models') + '</span>' +
           '</div>' +
-          '<div class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2 pt-[10px] border-t border-t-[#faf5ff] max-[480px]:grid-cols-[repeat(2,1fr)] max-[480px]:gap-[6px]">' +
+          '<div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2 border-t border-line pt-3 max-[480px]:grid-cols-2 max-[480px]:gap-1.5">' +
             modelChips.join('\n') +
           '</div>' +
         '</div>';
@@ -6127,12 +5874,12 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       if (brandLogo && !brandLogo.includes('no-image') && !brandLogo.includes('undefined')) {
         brandLogoEl.src = brandLogo;
         brandLogoEl.alt = brandName;
-        brandLogoEl.style.display = 'inline-block';
-        brandFallbackEl.style.display = 'none';
+        brandLogoEl.classList.remove('hidden');
+        brandFallbackEl.classList.add('hidden');
       } else {
-        brandLogoEl.style.display = 'none';
+        brandLogoEl.classList.add('hidden');
         brandFallbackEl.textContent = brandName.toUpperCase();
-        brandFallbackEl.style.display = 'inline-block';
+        brandFallbackEl.classList.remove('hidden');
       }
     }
     if (productNameEl) productNameEl.textContent = productName;
@@ -6149,12 +5896,12 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       if (flagCode) {
         specCountryFlagEl.src = 'https://flags.restcountries.com/v5/w640/' + flagCode.toLowerCase() + '.png';
         specCountryFlagEl.alt = country;
-        specCountryFlagEl.style.display = 'inline-block';
-        if (countryIconEl) countryIconEl.style.display = 'none';
+        specCountryFlagEl.classList.remove('hidden');
+        if (countryIconEl) countryIconEl.classList.add('hidden');
       } else {
-        specCountryFlagEl.style.display = 'none';
+        specCountryFlagEl.classList.add('hidden');
         specCountryFlagEl.src = '';
-        if (countryIconEl) countryIconEl.style.display = 'inline-block';
+        if (countryIconEl) countryIconEl.classList.remove('hidden');
       }
     }
 
@@ -6169,7 +5916,7 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
     if (alertBox) {
       alertBox.classList.add('hidden');
       alertBox.textContent = '';
-      alertBox.className = 'hidden tv-pe-alert';
+      alertBox.className = 'hidden';
     }
 
     if (form) form.reset();
@@ -6212,9 +5959,9 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       alertBox.textContent = text;
       alertBox.classList.remove('hidden');
       if (isError) {
-        alertBox.className = 'tv-pe-alert bg-rose-50 text-rose-700 border border-rose-200';
+        alertBox.className = 'mb-4 rounded-lg px-3.5 py-3 text-[0.8125rem] font-semibold border border-rose-200 bg-rose-50 text-rose-700';
       } else {
-        alertBox.className = 'tv-pe-alert bg-emerald-50 text-emerald-800 border border-emerald-200';
+        alertBox.className = 'mb-4 rounded-lg px-3.5 py-3 text-[0.8125rem] font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800';
       }
     }
 

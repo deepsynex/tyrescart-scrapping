@@ -1,0 +1,54 @@
+{#- Fitted price info drawer, opened by openFittedPriceModal() in static/js/client.js
+    (listing cards, quick view and product page). Same shell as the quick view drawer
+    (components/quickview_modal.html): header with icon badge and close button, scrolling body. -#}
+{%- set fp_items = [
+  'VAT',
+  'Fitting (bead lock wheels etc. excluded)',
+  'Balancing',
+  'New rubber valve (standard valve only)',
+  'Delivery to installer',
+  'Disposal of old tyres',
+  'On purchase of 4 tyres, 1 scheduled tyre rotation every 20,000 km per year',
+] -%}
+<div id="tv-fitted-price-modal" class="tv-fitted-modal-overlay group/fm pointer-events-none fixed inset-0 z-[100000] flex items-stretch justify-end bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[8px] ![overscroll-behavior:none] ![touch-action:none] [transition:opacity_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.open]:pointer-events-auto [&.open]:opacity-100" onclick="handleFittedModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-fitted-modal-title">
+  <div class="relative flex h-[100dvh] max-h-[100dvh] w-[min(560px,100vw)] translate-x-full flex-col overflow-hidden bg-white [transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] group-[.open]/fm:translate-x-0 group-[.open]/fm:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" onclick="event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="flex shrink-0 items-center gap-3 border-b-[1.5px] border-b-slate-200 px-5 py-2 max-[640px]:px-4 max-[640px]:py-3">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-100 text-theme-primary max-[640px]:h-[38px] max-[640px]:w-[38px]">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+      </div>
+      <div class="min-w-0 flex-1">
+        <span class="mb-[2px] block text-[11px] font-bold uppercase tracking-[0.08em] text-theme-primary max-[640px]:text-[10px]">Fully fitted price</span>
+        <h2 id="tv-fitted-modal-title" class="!m-0 !text-[21px] font-bold leading-[1.2] tracking-[-0.015em] text-ink max-[640px]:!text-[18px]">What's included per tyre</h2>
+      </div>
+      <button type="button" class="group flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-theme-primary p-0 text-white [transition:background-color_0.25s_ease] hover:bg-theme-secondary max-[640px]:h-7 max-[640px]:w-7" onclick="closeFittedPriceModal()" aria-label="Close">
+        <svg class="h-[17px] w-[17px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-90 motion-reduce:transition-none motion-reduce:group-hover:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto px-5 pb-6 pt-[18px] ![overscroll-behavior:contain] [scrollbar-width:thin] max-[640px]:px-4 max-[640px]:pt-[14px]">
+      <!-- Note box (same as the tyre finder's "What is ...?" tip box) -->
+      <div class="flex items-center gap-3 rounded-xl border border-line bg-brand-50 p-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-theme-secondary text-white">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        </span>
+        <p class="!m-0 min-w-0 text-[0.9375rem] font-bold leading-snug text-theme-primary">There are NO EXTRAS to pay on the day of your visit - in relation to the tyre fitting.</p>
+      </div>
+
+      <p class="!mb-3 !mt-6 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">Included in the price</p>
+      <ul class="!m-0 flex list-none flex-col gap-2 !p-0">
+        {%- for item in fp_items %}
+        <li class="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2.5">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-theme-primary ring-1 ring-line">
+            <svg class="h-[14px] w-[14px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="text-[0.9375rem] font-semibold leading-snug text-theme-primary max-[640px]:text-[0.875rem]">{{ item }}</span>
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+
+  </div>
+</div>

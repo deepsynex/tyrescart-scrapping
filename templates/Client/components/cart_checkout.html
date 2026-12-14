@@ -8,7 +8,7 @@
    ========================================================================== #}
 {% set cart_icon %}<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>{% endset %}
 {% set field_label = 'mb-[5px] block text-[12px] font-bold text-body' %}
-{% set field_input = 'box-border h-10 w-full rounded-[10px] border bg-white px-3 text-[13px] text-ink [outline:none] focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)] disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-muted' %}
+{% set field_input = 'box-border h-10 w-full rounded-[10px] border bg-white px-3 text-[13px] text-ink [outline:none] focus:border-brand-500 disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-muted' %}
 {% set field_err = 'mb-0 mt-1 text-[11.5px] font-semibold text-[#DC2626]' %}
 {% set step_title = 'm-0 text-[15px] font-extrabold text-ink' %}
 {% set step_sub = 'mb-4 mt-1 text-[12.5px] text-muted' %}
@@ -18,7 +18,7 @@
 {% set edit_btn = 'cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-extrabold text-brand-500 hover:underline' %}
 {% import 'Client/components/checkout_icons.html' as ci %}
 {% set field_border = 'border-[#CBD5E1]' %}
-{% set phone_shell = 'flex h-10 overflow-hidden rounded-[10px] border bg-white focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]' %}
+{% set phone_shell = 'flex h-10 overflow-hidden rounded-[10px] border bg-white focus-within:border-brand-500' %}
 {% set phone_prefix = 'flex shrink-0 items-center gap-[6px] border-r border-[#CBD5E1] bg-[#F8FAFC] px-[10px] text-[12.5px] font-bold text-ink' %}
 {% set pay_list = 'flex flex-col px-2 py-2' %}
 {% set pay_item = 'flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-[10px] hover:bg-soft' %}
@@ -26,10 +26,10 @@
 {% if page %}
   {# Checkout page look: slim pill-shaped fields (26px) with an icon inside, icon headings, payment methods as cards. #}
   {% set field_label = 'mb-[6px] block text-[12.5px] font-bold text-ink' %}
-  {% set field_input = 'box-border h-[26px] w-full rounded-full border bg-white px-3 text-[12px] text-ink placeholder:text-[#9AA3B5] [outline:none] [transition:border-color_0.15s_ease,box-shadow_0.15s_ease] focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)] disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-muted' %}
+  {% set field_input = 'box-border h-11 w-full rounded-[12px] border bg-white px-[14px] text-[13.5px] text-ink placeholder:text-[#9AA3B5] [outline:none] [transition:border-color_0.15s_ease,box-shadow_0.15s_ease] focus:border-brand-500 disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-muted' %}
   {% set field_border = 'border-[#DFE3EC]' %}
-  {% set phone_shell = 'flex h-[26px] overflow-hidden rounded-full border bg-white [transition:border-color_0.15s_ease,box-shadow_0.15s_ease] focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]' %}
-  {% set phone_prefix = 'flex shrink-0 items-center gap-[6px] border-r border-[#DFE3EC] bg-[#FAFAFD] px-3 text-[12px] font-bold text-ink' %}
+  {% set phone_shell = 'flex h-11 overflow-hidden rounded-[12px] border bg-white [transition:border-color_0.15s_ease,box-shadow_0.15s_ease] focus-within:border-brand-500' %}
+  {% set phone_prefix = 'flex shrink-0 items-center gap-[6px] border-r border-[#DFE3EC] bg-[#FAFAFD] px-3 text-[13px] font-bold text-ink' %}
   {# Checkout page: payment methods as small cards in a 3-column grid (2 columns on phones and in the narrow
      three-column range, 1280-1479px): radio and logo on top, the name below. Notes and errors span the full width. #}
   {% set pay_list = 'grid grid-cols-2 gap-2 px-5 pb-4 pt-3 sm:grid-cols-3 xl:grid-cols-2 min-[1480px]:grid-cols-3' if part else 'flex flex-col gap-2 px-5 pb-5 pt-4' %}
@@ -41,33 +41,31 @@
 
 {% if not page %}
     <!-- 1. Header -->
-    <div class="shrink-0 border-b-[1.5px] border-[#F1F5F9] bg-white px-6 pb-[14px] pt-5 max-[480px]:px-4">
-     <div class="flex items-start justify-between">
-      <div class="flex flex-col">
-        <div class="flex items-center gap-[10px]">
-          <h2 id="tvCartTitle" class="m-0 text-[1.5rem] font-extrabold leading-[1.2] tracking-[-0.02em] text-[#8D25EB]">Your Cart</h2>
+    <div class="shrink-0 border-b-[1.5px] border-[#F1F5F9] bg-white">
+     <div class="flex items-center justify-between gap-3 bg-theme-primary px-6 py-3 max-[480px]:px-4 max-[480px]:py-2">
+        <div class="flex min-w-0 items-center gap-[10px]">
+          <h3 id="tvCartTitle" class="m-0 text-[1rem] font-semibold uppercase leading-[1.2] tracking-[0.01em] text-white max-[480px]:text-[0.875rem]">My Cart</h3>
           <span x-show="$store.cart.count" x-text="$store.cart.tyreLabel($store.cart.count)"
-                class="inline-flex rounded-full border border-[#d8b4fe] bg-soft px-[10px] py-[2px] text-[12px] font-bold text-brand-500"></span>
+                class="inline-flex rounded-full bg-white/15 px-[10px] py-[2px] text-[12px] font-bold text-white max-[480px]:px-2 max-[480px]:py-px max-[480px]:text-[10.5px]"></span>
         </div>
-        <div class="mt-[5px] h-[3.5px] w-[28px] rounded-[2px] bg-brand-500 max-[768px]:h-[3px] max-[768px]:w-[22px]"></div>
-      </div>
 
-      <button
-        type="button"
-        @click="$store.cart.hide()"
-        class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-[#F1F5F9] text-muted [transition:all_0.2s_ease] hover:border-[#C0A8ED] hover:bg-soft hover:text-[#8D25EB]"
-        aria-label="Close cart"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
+        <button
+          type="button"
+          @click="$store.cart.hide()"
+          class="sidebar-close group flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/15 text-white [transition:background-color_0.25s_ease] hover:bg-white/25"
+          aria-label="Close cart"
+        >
+          <svg class="transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-90 motion-reduce:transition-none motion-reduce:group-hover:rotate-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
      </div>
 
+     <div class="px-6 max-[480px]:px-4">
       <!-- Progress: done steps show a tick, the current one is filled; any step can be clicked
            (going forward checks the steps before it first). -->
-      <nav x-show="$store.cart.items.length" aria-label="Checkout progress" class="mt-4">
+      <nav x-show="$store.cart.items.length" aria-label="Checkout progress" class="mt-4 pb-[14px]">
         <p class="mb-[10px] mt-0 text-[12px] font-semibold text-muted">
           Step <span x-text="$store.cart.step"></span> of <span x-text="$store.cart.steps.length"></span>
           <span class="text-body">&middot; <span x-text="['Cart', 'Fitting', 'Contact &amp; vehicle', 'Confirm'][$store.cart.step - 1]"></span></span>
@@ -92,18 +90,19 @@
           </template>
         </ol>
       </nav>
+     </div>
     </div>
 {% endif %}
 
     <!-- 2. Body: the current step, or the empty state -->
 {% if not page %}
-    <div x-ref="cartBody" class="flex-1 overflow-y-auto px-6 pb-6 pt-4 max-[480px]:px-4">
+    <div x-ref="cartBody" class="flex flex-1 flex-col overflow-y-auto [&>*]:shrink-0 [overscroll-behavior:contain] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-button]:h-0 [&::-webkit-scrollbar-track]:my-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-theme-secondary [&::-webkit-scrollbar-thumb:hover]:bg-theme-primary [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin] [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-color:#9f13fb_#f1f5f9] px-6 pb-6 pt-4 max-[480px]:px-4">
 {% endif %}
       {% if not part %}
       <!-- Step 1: Cart -->
       <ul x-show="$store.cart.step === 1" class="m-0 {{ 'grid grid-cols-1 items-start min-[1480px]:grid-cols-2' if page else 'flex flex-col' }} list-none gap-3 p-0" aria-live="polite">
         <template x-for="item in $store.cart.items" :key="item.key">
-          <li class="relative flex gap-3 rounded-[14px] border-[1.5px] p-3 [transition:border-color_0.3s_ease,background-color_0.3s_ease]"
+          <li class="relative flex gap-3 rounded-lg border-[1.5px] p-3 [transition:border-color_0.3s_ease,background-color_0.3s_ease]"
               :class="item.key === $store.cart.lastAddedKey ? 'border-[#d8b4fe] bg-soft' : 'border-line bg-white'">
             <a :href="item.slug ? '/tyres/' + item.slug : null" class="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[10px] p-1">
               <img :src="item.image" :alt="item.name" class="max-h-full max-w-full object-contain" loading="lazy"
@@ -113,7 +112,7 @@
             <div class="flex min-w-0 flex-1 flex-col">
               <span x-show="item.brand" x-text="item.brand" class="text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted"></span>
               <a :href="item.slug ? '/tyres/' + item.slug : null" x-text="item.name"
-                 class="line-clamp-2 pr-7 text-[14px] font-extrabold leading-[1.3] text-ink no-underline hover:text-brand-500"></a>
+                 class="line-clamp-2 pr-7 text-[14px] font-bold leading-[1.3] text-ink no-underline hover:text-brand-500"></a>
               <div class="mt-[6px] flex flex-wrap items-center gap-[6px]">
                 <span x-show="item.size" x-text="item.size" class="rounded-md border border-[#d8b4fe] bg-soft px-2 py-[1px] text-[11.5px] font-bold text-brand-600"></span>
                 <span x-show="item.year" x-text="item.year" class="rounded-md border border-line bg-[#F8FAFC] px-2 py-[1px] text-[11.5px] font-bold text-body"></span>
@@ -121,8 +120,8 @@
 
               <!-- Promotion: badge + whether this quantity earns it -->
               <div x-show="item.offer" class="mt-[7px] flex flex-wrap items-center gap-[6px]">
-                <span class="inline-flex items-center gap-1 rounded-md bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-2 py-[2px] text-[10.5px] font-extrabold uppercase tracking-[0.04em] text-white">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
+                <span class="inline-flex items-center gap-1 rounded-md bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-2 py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-white">
+                  <svg class="relative top-[-1px]" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
                   <span x-text="item.offer"></span>
                 </span>
                 <span class="text-[11.5px] font-bold" :class="$store.cart.offerMet(item) ? 'text-[#15803D]' : 'text-[#B45309]'" x-text="$store.cart.offerHint(item)"></span>
@@ -342,10 +341,11 @@
 
         <div class="bg-[#FCFBFE] px-4 pb-5 pt-4">
           <div class="{{ fit_grid }}">
-            <!-- Mode of Delivery -->
-            <div class="min-w-0">
+            <!-- Mode of Delivery: its own row (drawer and checkout page) -->
+            <div class="col-span-full min-w-0">
               <label class="{{ field_label }}" for="tvFitMode">Mode of Delivery{{ fit_req|safe }}</label>
-              <div class="relative">
+              {#- Own row, select 70% wide (full width on very small screens). -#}
+              <div class="relative w-[70%] max-[440px]:w-full">
                 <select id="tvFitMode" :value="mode" @change="setMode($event.target.value)" class="{{ fit_select }} {{ field_border }}">
                   <option value="outlet" x-text="'Install at Outlet' + modeFeeText('outlet')">Install at Outlet</option>
                   <option value="van" x-text="'Mobile Van Service' + modeFeeText('van')">Mobile Van Service</option>
@@ -463,6 +463,16 @@
       {% if not part or part == 'contact' %}
       <!-- Step 3: Contact — checkout sections: Contact Information, Customer Details, Vehicle Information,
            Payment Method and the Shipping Method chosen on the Fitting step -->
+      {% set co_card = 'overflow-hidden rounded-[12px] border border-line bg-white' %}
+      {% set co_head = 'm-0 bg-ink px-4 py-1.5 text-[14px] font-semibold text-white' %}
+      {% set co_body = 'flex flex-col gap-3 px-4 pb-4 pt-3' %}
+      {% set co_gap = 'gap-4' %}
+      {% if page %}
+        {% set co_card = 'min-w-0 overflow-hidden rounded-[16px] border border-[#E6E0F2] bg-white shadow-[0_12px_26px_-22px_rgba(75,35,123,0.55)]' %}
+        {% set co_head = 'm-0 bg-[linear-gradient(120deg,#7C3AED_0%,#5B21B6_55%,#4B237B_100%)] px-5 py-[11px] text-[15px] font-extrabold tracking-[-0.005em] text-white' %}
+        {% set co_body = 'flex flex-col gap-[14px] px-5 pb-5 pt-4' %}
+        {% set co_gap = 'gap-5' %}
+      {% endif %}
       {# Page, wide screens: two columns (contact + delivery details | vehicle, delivery method, payment), so the
          step fits the screen without scrolling. In the drawer the column wrappers are not rendered. #}
       {% set co_layout = 'flex flex-col ' ~ co_gap %}
@@ -746,13 +756,13 @@
       {% endif %}
 
       {% if not part or part == 'fitting' %}
-      <div x-show="!$store.cart.items.length" class="flex flex-col items-center px-4 py-16 text-center">
+      <div x-show="!$store.cart.items.length" class="my-auto flex flex-col items-center px-4 py-10 text-center">
         <span class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-soft text-brand-500">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ cart_icon }}</svg>
         </span>
-        <p class="mb-1 text-[1.05rem] font-extrabold text-ink">Your cart is empty</p>
+        <p class="mb-1 text-[1.5rem] font-bold text-ink">Your cart is empty</p>
         <p class="mb-5 max-w-[30ch] text-[13.5px] text-muted">Add tyres from any product page or listing and they'll show up here.</p>
-        <a href="/tyres" @click="$store.cart.hide()" class="inline-flex h-[42px] items-center justify-center rounded-[10px] bg-brand-500 px-5 text-[13.5px] font-extrabold text-white no-underline [transition:all_0.2s_ease] hover:bg-brand-600">Browse tyres</a>
+        <a href="/tyres" @click="$store.cart.hide()" class="group inline-flex h-10 items-center gap-2 rounded-lg bg-theme-secondary px-5 text-[0.8125rem] font-semibold text-white no-underline shadow-md shadow-black/20 transition-colors hover:bg-black md:h-11 md:text-[0.875rem]"><span>Browse Tyres</span><svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
       </div>
       {% endif %}
 {% if not page %}
@@ -761,10 +771,10 @@
 
 {% if not page %}
     <!-- 3. Footer: totals + actions -->
-    <div x-show="$store.cart.items.length" class="flex shrink-0 flex-col gap-3 border-t-[1.5px] border-[#F1F5F9] bg-white px-6 pb-6 pt-4 max-[480px]:px-4">
+    <div x-show="$store.cart.items.length" class="flex shrink-0 flex-col gap-3 border-t bg-white px-6 pb-6 pt-4 max-[480px]:gap-1.5 max-[480px]:px-4 max-[480px]:pb-3 max-[480px]:pt-2.5">
       <!-- Totals: Discount (only when an offer applies), Subtotal (excl. tax) = Grand Total / 1.05, VAT = Grand Total - Subtotal, Grand Total -->
       <!-- Full breakdown on Cart and Confirm; just the Grand Total while filling in Fitting / Contact. -->
-      <div x-show="$store.cart.savings > 0 && ($store.cart.step === 1 || $store.cart.step === 4)" class="flex items-baseline justify-between gap-3 border-b border-dashed border-line pb-3 text-[13.5px] font-bold text-[#15803D]">
+      <div x-show="$store.cart.savings > 0 && ($store.cart.step === 1 || $store.cart.step === 4)" class="flex items-baseline justify-between gap-3 border-b border-dashed border-line pb-3 text-[13.5px] font-bold text-[#15803D] max-[480px]:pb-2 max-[480px]:text-[12px]">
         <span class="inline-flex min-w-0 items-center gap-[6px]">
           <svg class="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
           <span class="truncate">Discount<span x-show="$store.cart.discountLabels" x-text="' (' + $store.cart.discountLabels + ')'"></span></span>
@@ -772,36 +782,36 @@
         <span class="flex shrink-0 items-baseline gap-1">&minus;<span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.savings)"></span></span>
       </div>
 
-      <div x-show="$store.cart.step === 1 || $store.cart.step === 4" class="flex flex-col gap-[7px] border-b border-dashed border-line pb-3">
-        <div class="flex items-baseline justify-between text-[13.5px] font-semibold text-body">
+      <div x-show="$store.cart.step === 1 || $store.cart.step === 4" class="flex flex-col gap-[7px] border-b border-dashed border-line pb-3 max-[480px]:gap-1 max-[480px]:pb-2">
+        <div class="flex items-baseline justify-between text-[13.5px] font-semibold text-body max-[480px]:text-[12px]">
           <span>Subtotal <span class="font-medium text-muted">(excl. tax)</span></span>
           <span class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.subtotalExTax)"></span></span>
         </div>
-        <div class="flex items-baseline justify-between text-[13.5px] font-semibold text-body">
+        <div class="flex items-baseline justify-between text-[13.5px] font-semibold text-body max-[480px]:text-[12px]">
           <span>VAT <span class="font-medium text-muted">(5%)</span></span>
           <span class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.vatShown)"></span></span>
         </div>
       </div>
 
-      <div x-show="$store.cart.fitting && $store.cart.step >= 2" class="flex items-start justify-between gap-3 text-[13.5px] font-semibold text-body">
+      <div x-show="$store.cart.fitting && $store.cart.step >= 2" class="flex items-start justify-between gap-3 text-[13.5px] font-semibold text-body max-[480px]:text-[12px]">
         <span>Shipping Fee <span x-show="$store.cart.shippingFee > 0" class="font-medium text-muted">(incl. VAT)</span>
-          <span class="block text-[11.5px] font-medium text-muted" x-text="$store.cart.shippingFeeLabel"></span></span>
+          <span class="block text-[11.5px] font-medium text-muted max-[480px]:text-[10.5px]" x-text="$store.cart.shippingFeeLabel"></span></span>
         <span x-show="$store.cart.shippingFee > 0" class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.shippingFee)"></span></span><span x-show="!$store.cart.shippingFee" class="font-bold text-[#15803D]">Free</span>
       </div>
 
-      <div x-show="$store.cart.fee > 0" class="flex items-baseline justify-between text-[13.5px] font-semibold text-body">
+      <div x-show="$store.cart.fee > 0" class="flex items-baseline justify-between text-[13.5px] font-semibold text-body max-[480px]:text-[12px]">
         <span><span x-text="$store.cart.feeLabel"></span> <span class="font-medium text-muted">(excl. tax)</span></span>
         <span class="flex items-baseline gap-1"><span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span><span x-text="$store.cart.fmt($store.cart.feeExTax)"></span></span>
       </div>
 
       <div class="flex items-baseline justify-between">
-        <span class="text-[15px] font-extrabold text-ink">Grand Total</span>
-        <span class="flex items-baseline gap-1 text-[1.4rem] font-black tracking-[-0.02em] text-ink">
-          <span class="[font-family:UAEDirham,sans-serif] relative top-px text-[1.15rem]">&#xe900;</span>
+        <span class="text-[15px] font-extrabold text-ink max-[480px]:text-[13px]">Grand Total</span>
+        <span class="flex items-baseline gap-1 text-[1.4rem] font-black tracking-[-0.02em] text-ink max-[480px]:text-[1.15rem]">
+          <span class="[font-family:UAEDirham,sans-serif] relative top-px text-[1.15rem] max-[480px]:text-[0.95rem]">&#xe900;</span>
           <strong x-text="$store.cart.fmt($store.cart.grandTotal)"></strong>
         </span>
       </div>
-      <p x-show="$store.cart.step === 1" class="m-0 flex items-center gap-[6px] text-[12px] font-semibold text-muted">
+      <p x-show="$store.cart.step === 1" class="m-0 flex items-center gap-[6px] text-[12px] font-semibold text-muted max-[480px]:text-[11px] max-[480px]:leading-tight">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-[#7C3AED]" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         Fully fitted price: VAT, fitting, balancing and disposal included.
       </p>
@@ -820,17 +830,21 @@
       </div>
 
       <div class="flex gap-2">
+        <button type="button" x-show="$store.cart.step === 1" @click="$store.cart.hide()"
+                class="flex max-[480px]:hidden h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-[10px] border-0 bg-black px-4 text-[14px] uppercase tracking-[0.4px] max-[480px]:h-10 max-[480px]:px-3 max-[480px]:text-[12px] font-bold text-white transition-colors hover:bg-theme-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Continue shopping
+        </button>
         <button type="button" x-show="$store.cart.step > 1" @click="$store.cart.back()"
-                class="flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[10px] border-[1.5px] border-line bg-white px-4 text-[13.5px] font-extrabold text-ink [transition:all_0.2s_ease] hover:border-[#d8b4fe] hover:text-brand-500">
+                class="flex h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[10px] border-0 bg-black px-4 text-[14px] uppercase tracking-[0.4px] max-[480px]:h-10 max-[480px]:px-3 max-[480px]:text-[12px] font-bold text-white transition-colors hover:bg-theme-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
           Back
         </button>
         <button type="button" @click="$store.cart.step === 4 ? $store.cart.checkout() : $store.cart.next()" :disabled="$store.cart.placing"
-                class="flex h-[46px] min-w-0 flex-1 cursor-pointer disabled:cursor-wait disabled:opacity-75 items-center justify-center gap-2 rounded-[10px] border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-5 text-[14px] font-extrabold tracking-[0.4px] text-white shadow-[0_4px_14px_rgba(108,43,217,0.3)] [transition:all_0.2s_ease] hover:bg-[linear-gradient(135deg,#7C3AED_0%,#5B21B6_100%)]">
+                class="flex h-[46px] min-w-0 flex-1 max-[480px]:h-10 max-[480px]:px-3 max-[480px]:text-[12px] cursor-pointer disabled:cursor-wait disabled:opacity-75 items-center justify-center gap-2 rounded-[10px] border-0 bg-theme-secondary px-5 text-[14px] font-bold tracking-[0.4px] text-white shadow-md shadow-black/20 transition-colors hover:bg-theme-primary disabled:hover:bg-theme-secondary">
           <span class="truncate uppercase" x-text="$store.cart.placing ? 'Placing order…' : [$store.cart.usePage ? 'Checkout' : 'Continue to fitting', 'Continue to contact', 'Review order', 'Place order'][$store.cart.step - 1]"></span>
           <svg x-show="$store.cart.step < 4" class="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </button>
       </div>
-      <button type="button" x-show="$store.cart.step === 1" @click="$store.cart.hide()" class="cursor-pointer border-0 bg-transparent p-0 text-[13px] font-bold text-brand-500 underline-offset-2 hover:underline">Continue shopping</button>
     </div>
 {% endif %}

@@ -19,7 +19,7 @@
 
 {% block content %}
 {#- Product card class strings (mirrored in static/js/client.js TVC) -#}
-{%- set c_card = "tv-product-card group/card bg-white border border-slate-300 rounded-[18px] overflow-hidden flex flex-col justify-between relative shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 min-w-0 p-0 cursor-default [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] hover:!border-brand-500" -%}
+{%- set c_card = "tv-product-card group/card bg-white border border-slate-300 rounded-xl overflow-hidden flex flex-col justify-between relative shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu motion-reduce:transition-none motion-reduce:hover:translate-y-0 min-w-0 p-0 cursor-default [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] hover:!border-brand-500" -%}
 {%- set c_ribbon = "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden" -%}
 {%- set c_ribbon_text = "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]" -%}
 {%- set c_head = "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]" -%}
@@ -27,12 +27,12 @@
 {%- set c_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block" -%}
 {%- set c_brand_fb = "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]" -%}
 {%- set c_badge_wrap = "inline-flex items-center" -%}
-{%- set c_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#EA580C] data-[category=budget]:border-[#C2410C] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#16A34A] data-[category=quality]:border-[#15803D] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white" -%}
+{%- set c_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase" -%}
 {%- set c_img_area = "relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent" -%}
-{%- set c_qv_btn = "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-[#FAF5FF] hover:scale-110 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]" -%}
+{%- set c_qv_btn = "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]" -%}
 {%- set c_img_link = "w-full h-full flex items-center justify-center no-underline bg-transparent" -%}
 {%- set c_tyre_box = "w-full h-full flex items-center justify-center bg-transparent" -%}
-{%- set c_img = "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block" -%}
+{%- set c_img = "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
 {%- set c_oem = "absolute right-[-7px] bottom-[53px] z-[8] px-2 h-[6.425rem] overflow-y-auto overflow-x-hidden content-end [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d8e9f3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-500" -%}
 {%- set c_oem_img = "max-h-[1.65rem] max-w-[1.55rem] mt-[0.45rem] min-[640px]:max-h-[1.75rem] min-[640px]:max-w-[1.738rem]" -%}
 {%- set c_tti = "tyre-type-icons absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col cursor-pointer" -%}
@@ -41,7 +41,7 @@
 {%- set c_info = "flex flex-col min-w-0 mb-1" -%}
 {%- set c_pat_row = "flex items-center justify-between gap-2 mb-[6px] min-h-[24px]" -%}
 {%- set c_pat_link = "group/pl no-underline text-inherit block min-w-0 flex-1" -%}
-{%- set c_pat = "tv-card-pattern text-[17px] font-bold text-ink leading-[1.28] m-0 overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:text-brand-500 group-hover/pl:text-brand-500" -%}
+{%- set c_pat = "tv-card-pattern text-[17px] font-bold text-ink leading-[1.28] m-0 mb-[6px] overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:text-brand-500 group-hover/pl:text-brand-500" -%}
 {%- set c_origin_wrap = "inline-flex justify-end items-center gap-2 min-h-[20px] mb-0 shrink-0" -%}
 {%- set c_meta = "inline-flex items-center gap-1 whitespace-nowrap shrink-0 leading-none" -%}
 {%- set c_meta_img = "h-[18px] w-auto block object-contain" -%}
@@ -65,9 +65,9 @@
 {%- set c_actions = "!inline-flex items-center gap-[7px] shrink-0" -%}
 {%- set c_wa = "tv-btn-card-wa inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center gap-[7px] rounded-lg bg-[#25D366] text-white border-none text-[13px] font-bold cursor-pointer [transition:all_0.25s_ease-in-out] whitespace-nowrap shrink-0 no-underline shadow-[0_2px_6px_rgba(37,211,102,0.28)] max-[1600px]:text-[12px] hover:bg-[#1eb956] hover:-translate-y-px hover:shadow-[0_4px_12px_rgba(37,211,102,0.4)]" -%}
 {%- set c_wa_svg = "w-[18px] h-[18px] fill-white shrink-0" -%}
-{%- set c_contact = "inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg bg-brand-500 text-white shadow-[0_2px_6px_rgba(75,35,123,0.25)] border-none cursor-pointer no-underline [transition:all_0.2s_ease] shrink-0 gap-0 whitespace-nowrap hover:bg-[#6D28D9] hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(109,40,217,0.35)] active:translate-y-0" -%}
-{%- set c_contact_svg = "m-0 w-[18px] h-[18px] block shrink-0 text-white stroke-white" -%}
-{%- set sg_card = "tv-product-card tv-staggered-combined-card group/card [grid-column:span_2] flex flex-col justify-between relative min-w-0 cursor-default !p-0 overflow-hidden bg-white border-[1.5px] border-solid border-line rounded-2xl shadow-[0_4px_16px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 max-[640px]:[grid-column:span_1] hover:!border-brand-500" -%}
+{%- set c_contact = "inline-flex w-9 h-9 min-w-[2.25rem] max-w-[2.25rem] p-0 items-center justify-center rounded-lg bg-theme-primary text-white shadow-[0_2px_6px_rgba(75,35,123,0.25)] border-none cursor-pointer no-underline [transition:all_0.2s_ease] shrink-0 gap-0 whitespace-nowrap hover:bg-theme-secondary hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(109,40,217,0.35)] active:translate-y-0" -%}
+{%- set c_contact_svg = "m-0 w-4 h-4 block shrink-0 text-white stroke-white" -%}
+{%- set sg_card = "tv-product-card tv-staggered-combined-card group/card [grid-column:span_2] flex flex-col justify-between relative min-w-0 cursor-default !p-0 overflow-hidden bg-white border-[1.5px] border-solid border-slate-300 rounded-xl shadow-[0_4px_16px_rgba(15,23,42,0.05)] [transition:border-color_0.2s_ease] motion-reduce:transition-none max-[640px]:[grid-column:span_1] hover:!border-brand-500" -%}
 {%- set sg_body = "flex items-stretch w-full pt-3 px-[14px] pb-[10px] bg-white max-[520px]:flex-col max-[520px]:p-[10px]" -%}
 {%- set sg_side = "flex-[1_1_50%] min-w-0 flex flex-col relative py-1 px-2" -%}
 {%- set sg_div = "w-px bg-slate-100 my-[6px] mx-0 shrink-0 max-[520px]:w-full max-[520px]:h-px max-[520px]:my-3" -%}
@@ -75,12 +75,12 @@
 {%- set sg_brand_img = "tv-card-brand-img max-h-[38px] max-w-[100px] w-auto h-auto object-contain block" -%}
 {%- set sg_img_area = "relative w-full h-[185px] flex flex-col items-center justify-center mt-1 mx-0 mb-[10px] bg-transparent" -%}
 {%- set sg_tyre_box = "w-[140px] h-[140px] flex items-center justify-center bg-transparent relative" -%}
-{%- set sg_img = "tv-product-img max-h-[130px] max-w-[130px] w-auto h-auto object-contain bg-transparent block" -%}
+{%- set sg_img = "tv-product-img max-h-[130px] max-w-[130px] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
 {%- set sg_tti = "tyre-type-icons absolute right-0 bottom-6 z-[2] inline-flex text-center flex-col items-center cursor-pointer" -%}
 {%- set sg_warranty = "tv-card-warranty-badge absolute right-0 bottom-0 z-[2] inline-flex items-center gap-[5px] py-1 px-2 rounded-xl bg-[linear-gradient(135deg,#5B21B6_0%,#4B237B_100%)] text-white text-[10.5px] font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_8px_rgba(75,35,123,0.35)] pointer-events-none uppercase" -%}
 {%- set sg_bottom = "flex flex-col flex-1 min-w-0 p-0" -%}
 {%- set sg_pat_row = "flex items-center justify-between gap-[6px] mb-[5px] min-h-[22px]" -%}
-{%- set sg_pat = "tv-card-pattern text-[16px] font-bold text-ink leading-[1.25] m-0 overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:!text-brand-500 group-hover/pl:!text-brand-500" -%}
+{%- set sg_pat = "tv-card-pattern text-[16px] font-bold text-ink leading-[1.25] m-0 mb-[6px] overflow-hidden cursor-pointer [transition:color_0.15s_ease] whitespace-nowrap text-ellipsis hover:!text-brand-500 group-hover/pl:!text-brand-500" -%}
 {%- set sg_meta = "inline-flex items-center gap-1 whitespace-nowrap" -%}
 {%- set sg_size_row = "flex items-center justify-between mb-[5px]" -%}
 {%- set sg_spec = "tv-card-spec-text text-[13.5px] font-semibold text-[#4a5c73] tracking-[-0.01em] leading-[1.2]" -%}
@@ -93,96 +93,81 @@
 {%- set sg_per = "text-[13.5px] font-medium text-muted ml-[2px]" -%}
 {%- set sg_set2 = "text-[13px] font-medium text-[#051f38] mt-[3px] [word-spacing:2px] whitespace-nowrap overflow-hidden text-ellipsis" -%}
 {%- set sg_cur = "[font-family:UAEDirham,sans-serif] relative" -%}
-{%- set sg_bar = "flex w-full mt-auto border-t border-t-line rounded-b-2xl overflow-hidden" -%}
+{%- set sg_bar = "flex w-full mt-auto border-t border-t-line rounded-b-[10.5px] overflow-hidden" -%}
 {%- set sg_set4 = "tv-staggered-set4-block flex-[1_1_50%] bg-black text-white flex items-center justify-center gap-[6px] py-[13px] px-[14px] text-[0.88rem] font-extrabold tracking-[0.02em] max-[480px]:py-3 max-[480px]:px-[6px] max-[480px]:text-[0.78rem] max-[480px]:gap-1" -%}
 {%- set sg_set4_strong = "text-[1.05rem] text-white max-[480px]:text-[0.92rem]" -%}
 {%- set sg_contact = "tv-staggered-contact-btn flex-[1_1_50%] w-auto min-w-0 max-w-none h-auto min-h-[44px] bg-brand-500 text-white flex items-center justify-center gap-2 py-[13px] px-[14px] text-[0.88rem] font-bold leading-[1.2] border-none rounded-none cursor-pointer no-underline [transition:all_0.2s_ease] hover:bg-[#5B21B6] hover:shadow-[inset_0_0_12px_rgba(255,255,255,0.15)] max-[480px]:py-3 max-[480px]:px-[6px] max-[480px]:text-[0.8rem] max-[480px]:gap-[5px]" -%}
 {%- set sg_contact_span = "inline visible w-auto h-auto text-[0.88rem] leading-[inherit] text-white max-[480px]:text-[0.8rem]" -%}
 {%- set sg_contact_svg = "block w-4 h-4 m-0 shrink-0 text-white max-[480px]:w-[14px] max-[480px]:h-[14px]" -%}
-{%- set page_btn_cls = "min-w-[40px] h-10 py-0 px-[10px] inline-flex items-center justify-center border border-line bg-white text-slate-600 text-[0.95rem] font-bold rounded-[10px] cursor-pointer [transition:all_0.18s_cubic-bezier(0.16,1,0.3,1)] no-underline shadow-[0_1px_3px_rgba(0,0,0,0.05)] select-none [&:hover:not(:disabled):not(.active)]:border-[#8229DE] [&:hover:not(:disabled):not(.active)]:text-[#8229DE] [&:hover:not(:disabled):not(.active)]:bg-[#FAF5FF] [&.active]:!bg-[#8229DE] [&.active]:!border-[#8229DE] [&.active]:!text-white [&.active]:shadow-[0_4px_12px_rgba(130,41,222,0.25)] [&.active]:cursor-default disabled:opacity-[0.45] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:border-line disabled:text-slate-400 disabled:shadow-none max-[640px]:min-w-[34px] max-[640px]:h-[34px] max-[640px]:px-[6px] max-[640px]:text-[0.85rem] max-[640px]:rounded-lg" -%}
+{%- set page_btn_cls = "min-w-[40px] h-10 py-0 px-[10px] inline-flex items-center justify-center border border-line bg-white text-slate-600 text-[0.95rem] font-bold rounded-[10px] cursor-pointer [transition:all_0.18s_cubic-bezier(0.16,1,0.3,1)] no-underline shadow-[0_1px_3px_rgba(0,0,0,0.05)] select-none [&:hover:not(:disabled):not(.active)]:border-theme-primary [&:hover:not(:disabled):not(.active)]:text-theme-primary [&:hover:not(:disabled):not(.active)]:bg-theme-primary/5 [&.active]:!bg-theme-primary [&.active]:!border-theme-primary [&.active]:!text-white [&.active]:shadow-[0_4px_12px_rgba(23,1,71,0.25)] [&.active]:cursor-default disabled:opacity-[0.45] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:border-line disabled:text-slate-400 disabled:shadow-none max-[640px]:min-w-[34px] max-[640px]:h-[34px] max-[640px]:px-[6px] max-[640px]:text-[0.85rem] max-[640px]:rounded-lg" -%}
 {#- Repeated class strings (filter sidebar groups) -#}
-{%- set fg_cls = 'tv-filter-group group/fg border-b border-b-slate-100 pb-4 mb-4 last-of-type:border-b-0 last-of-type:mb-0 last-of-type:pb-0 [&.is-collapsed]:pb-3 [&.is-collapsed]:mb-3 [&.tv-group-empty]:!hidden' -%}
-{%- set fh_cls = 'tv-filter-header group/fh flex justify-between items-center cursor-pointer select-none mb-[14px] group-[.is-collapsed]/fg:mb-0' -%}
-{%- set fht_cls = 'flex items-center gap-[10px] text-[1rem] font-bold text-ink tracking-[-0.01em] leading-[1.1]' -%}
-{%- set fch_cls = 'stroke-brand-500 [transition:transform_0.2s_ease] shrink-0 group-[.collapsed]/fh:rotate-180 group-[.is-collapsed]/fg:rotate-180' -%}
-{%- set fsearch_cls = 'tv-search-filter-box w-full py-2 px-3 text-[0.86rem] border border-line rounded-lg bg-[#0000000d] mb-[10px] [outline:none] [transition:all_0.15s_ease] focus:border-brand-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(141,37,235,0.1)] group-[.is-collapsed]/fg:!hidden' -%}
-{%- set flist_cls = 'tv-filter-list flex flex-col gap-2 group-[.is-collapsed]/fg:!hidden' -%}
-{%- set fscroll_cls = 'max-h-[220px] overflow-y-auto overflow-x-hidden [overscroll-behavior:contain] [-webkit-overflow-scrolling:touch] [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] pr-[6px] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-track]:rounded [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb:hover]:bg-slate-400' -%}
-{%- set fitem_cls = 'tv-filter-item flex items-center justify-between w-full py-1 px-0 cursor-pointer select-none [transition:opacity_0.15s_ease] [&.tv-filter-empty]:!hidden' -%}
-{%- set fleft_cls = 'tv-filter-item-left flex items-center gap-[11px] flex-1 min-w-0' -%}
-{%- set fcb_cls = "appearance-none w-5 h-5 rounded-md border-[1.8px] border-solid border-slate-300 bg-white cursor-pointer inline-grid place-content-center shrink-0 m-0 [transition:all_0.15s_ease-in-out] hover:border-brand-500 checked:bg-brand-500 checked:border-brand-500 checked:after:content-[''] checked:after:w-[5px] checked:after:h-[9px] checked:after:border-solid checked:after:border-white checked:after:[border-width:0_2px_2px_0] checked:after:rotate-45 checked:after:mb-[2px]" -%}
-{%- set flabel_cls = 'text-[0.94rem] text-ink-2 font-medium whitespace-nowrap overflow-hidden text-ellipsis' -%}
-{%- set fcount_cls = 'tv-filter-count bg-[#EBF5FF] text-brand-500 rounded-full font-semibold text-[0.82rem] py-[2.5px] px-[9px] leading-[1.2] inline-flex items-center justify-center ml-2 shrink-0 [transition:background_0.15s_ease,color_0.15s_ease]' -%}
-{%- set badge_cls = 'hidden max-[768px]:bg-[#008738] max-[768px]:text-white max-[768px]:text-[0.74rem] max-[768px]:font-extrabold max-[768px]:py-px max-[768px]:px-[7px] max-[768px]:rounded-xl max-[768px]:min-w-[20px] max-[768px]:h-5 max-[768px]:items-center max-[768px]:justify-center max-[768px]:leading-none' -%}
+{%- set fg_cls = 'tv-filter-group group/fg border-b border-b-slate-200 py-3 last-of-type:border-b-0 [&.tv-group-empty]:!hidden' -%}
+{%- set fh_cls = 'tv-filter-header group/fh flex cursor-pointer select-none items-center justify-between gap-2' -%}
+{%- set fht_cls = 'flex items-center gap-2.5 text-[0.938rem] font-bold leading-tight text-brand-deep' -%}
+{%- set fch_cls = 'shrink-0 text-slate-400 [transition:transform_0.2s_ease,color_0.15s_ease] group-hover/fh:text-theme-secondary group-[.collapsed]/fh:rotate-180 group-[.is-collapsed]/fg:rotate-180' -%}
+{%- set fsearch_wrap_cls = 'mb-2.5 flex h-8 items-center rounded-lg bg-white ps-4 pe-1 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-[#ccc] transition focus-within:ring-theme-primary' -%}
+{%- set fsearch_cls = 'tv-search-filter-box min-w-0 flex-1 border-0 bg-transparent p-0 text-[0.8125rem] text-slate-800 outline-none placeholder:text-slate-800 focus:outline-none focus:ring-0' -%}
+{%- set flist_cls = 'tv-filter-list flex flex-col gap-0.5' -%}
+{%- set fscroll_cls = 'max-h-[13.75rem] overflow-y-auto overflow-x-hidden [overscroll-behavior:contain] [-webkit-overflow-scrolling:touch] pr-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-button]:h-0 [&::-webkit-scrollbar-track]:my-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-theme-secondary [&::-webkit-scrollbar-thumb:hover]:bg-theme-primary [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin] [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-color:#9f13fb_#f1f5f9]' -%}
+{%- set fitem_cls = 'tv-filter-item flex w-full cursor-pointer select-none items-center justify-between rounded-md px-1.5 py-1.5 transition-colors hover:bg-slate-50 [&.tv-filter-empty]:!hidden' -%}
+{%- set fleft_cls = 'tv-filter-item-left flex min-w-0 flex-1 items-center gap-2.5' -%}
+{%- set fcb_cls = "appearance-none w-[1.125rem] h-[1.125rem] rounded-[3px] border-[0.09375rem] border-solid border-slate-600 bg-white cursor-pointer inline-grid place-content-center shrink-0 m-0 transition-all hover:border-theme-secondary checked:bg-theme-primary checked:border-theme-primary checked:after:content-[''] checked:after:w-[0.3125rem] checked:after:h-[0.5625rem] checked:after:border-solid checked:after:border-white checked:after:[border-width:0_0.125rem_0.125rem_0] checked:after:rotate-45 checked:after:mb-[0.125rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-secondary" -%}
+{%- set flabel_cls = 'truncate text-[0.875rem] font-medium text-black md:text-[0.938rem]' -%}
+{%- set fcount_cls = 'tv-filter-count ms-2 inline-flex shrink-0 items-center justify-center rounded-full bg-theme-primary/10 px-2 py-0.5 text-[0.75rem] font-bold leading-[1.2] text-theme-primary' -%}
+{%- set badge_cls = 'hidden [@media_not_all_and_(min-width:48.0625rem)]:bg-theme-secondary [@media_not_all_and_(min-width:48.0625rem)]:text-white [@media_not_all_and_(min-width:48.0625rem)]:text-[0.75rem] [@media_not_all_and_(min-width:48.0625rem)]:font-extrabold [@media_not_all_and_(min-width:48.0625rem)]:py-px [@media_not_all_and_(min-width:48.0625rem)]:px-[0.4375rem] [@media_not_all_and_(min-width:48.0625rem)]:rounded-xl [@media_not_all_and_(min-width:48.0625rem)]:min-w-[1.25rem] [@media_not_all_and_(min-width:48.0625rem)]:h-5 [@media_not_all_and_(min-width:48.0625rem)]:items-center [@media_not_all_and_(min-width:48.0625rem)]:justify-center [@media_not_all_and_(min-width:48.0625rem)]:leading-none' -%}
 <!-- 1. HERO BANNER -->
-<section class="relative bg-[#300259] tv-cat-banner-bg bg-cover bg-right bg-no-repeat pt-[clamp(48px,6vw,76px)] px-0 pb-[clamp(52px,6.5vw,84px)] text-white overflow-hidden">
-  <div class="relative z-[2] max-w-[1400px] mx-auto px-6">
-    <div class="max-w-[580px]">
-      <nav class="flex items-center gap-2 text-[0.88rem] text-brand-400 mb-4" aria-label="Breadcrumb" id="tv-cat-breadcrumb">
-        <a href="/" class="text-[#c0a8ed] no-underline inline-flex items-center gap-1 [transition:color_0.15s_ease] hover:text-white">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-          <span>Home</span>
-        </a>
-        <span class="text-brand-400 text-[0.75rem]">&rsaquo;</span>
-        <a href="/tyres" class="text-[#c0a8ed] no-underline inline-flex items-center gap-1 [transition:color_0.15s_ease] hover:text-white">Tyres</a>
-        <span class="text-brand-400 text-[0.75rem]">&rsaquo;</span>
-        {% if is_staggered %}
-        <span class="text-white font-semibold" id="tv-breadcrumb-current">Staggered ({{ front_size_label }} + {{ rear_size_label }})</span>
-        {% elif active_ev_tyre %}
-        <span class="text-white font-semibold" id="tv-breadcrumb-current">EV Tyres</span>
-        {% elif active_brand_name %}
-        <span class="text-white font-semibold" id="tv-breadcrumb-current">{{ active_brand_name }}</span>
-        {% else %}
-        <span class="text-white font-semibold" id="tv-breadcrumb-current">Car Tyres</span>
-        {% endif %}
-      </nav>
 
-      <h1 class="flex flex-col text-[clamp(2.1rem,3.8vw,3.2rem)] font-extrabold leading-[1.3] tracking-[-0.025em] text-white mt-0 mx-0 mb-3 [text-shadow:0_2px_10px_rgba(37,2,68,0.5)] max-[400px]:text-[1.6rem]" id="tv-hero-title">
+<div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+      style="background-image: url('/static/assets/images/list-page-banner.webp');">
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
+  <div class="container-theme relative">
+    <nav class="mb-6 flex min-w-0 items-center justify-center gap-2 whitespace-nowrap text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb" id="tv-cat-breadcrumb">
+      <a href="/" class="shrink-0 transition-colors hover:text-theme-secondary">Home</a>
+      <span class="shrink-0 text-theme-primary/40">/</span>
+      <a href="/tyres" class="shrink-0 transition-colors hover:text-theme-secondary">Tyres</a>
+      <span class="shrink-0 text-theme-primary/40">/</span>
+      {% if is_staggered %}
+      <span class="min-w-0 truncate text-theme-secondary" id="tv-breadcrumb-current">Staggered ({{ front_size_label }} + {{ rear_size_label }})</span>
+      {% elif active_ev_tyre %}
+      <span class="min-w-0 truncate text-theme-secondary" id="tv-breadcrumb-current">EV Tyres</span>
+      {% elif active_brand_name %}
+      <span class="min-w-0 truncate text-theme-secondary" id="tv-breadcrumb-current">{{ active_brand_name }}</span>
+      {% else %}
+      <span class="min-w-0 truncate text-theme-secondary" id="tv-breadcrumb-current">Car Tyres</span>
+      {% endif %}
+    </nav>
+    <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
+      <h1 class="!mb-0 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem]" id="tv-hero-title">
         {% if active_ev_tyre %}
-        EV tyres.<br class="flex flex-col"><span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">Engineered for electric range in UAE</span>
+        <span class="block capitalize">EV tyres.</span><span class="block text-theme-primary">Engineered for electric range in UAE</span>
         {% elif active_brand_name %}
-        {{ active_brand_name }} tyres.<br class="flex flex-col"><span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">Genuine stock & fitted across UAE</span>
+        <span class="block capitalize">{{ active_brand_name }} tyres.</span><span class="block text-theme-primary">Genuine stock &amp; fitted across UAE</span>
         {% else %}
-        Buy tyres.<br class="flex flex-col"><span class="not-italic text-[37px] flex flex-col text-white bg-none [background-clip:border-box] [-webkit-text-fill-color:#fff]">Delivered & fitted across the UAE</span>
+        <span class="block capitalize">Buy tyres.</span><span class="block text-theme-primary">Delivered &amp; fitted across the UAE</span>
         {% endif %}
       </h1>
     </div>
-    
   </div>
-</section>
+</div>
 
 <!-- 2. MAIN CATALOG WRAPPER -->
 <!-- Mobile Filter Backdrop Overlay -->
 <div class="tv-filter-backdrop hidden max-[768px]:block max-[768px]:fixed max-[768px]:inset-0 max-[768px]:bg-[rgba(15,23,42,0.55)] max-[768px]:backdrop-blur-[2px] max-[768px]:z-[99998] max-[768px]:opacity-0 max-[768px]:invisible max-[768px]:pointer-events-none max-[768px]:[transition:opacity_0.28s_cubic-bezier(0.16,1,0.3,1),visibility_0.28s_cubic-bezier(0.16,1,0.3,1)] max-[768px]:[&.active]:opacity-100 max-[768px]:[&.active]:visible max-[768px]:[&.active]:pointer-events-auto ![touch-action:none] ![overscroll-behavior:none]" id="tv-filter-backdrop" onclick="closeMobileFilter()" aria-hidden="true"></div>
 
-<main class="max-w-[1720px] w-[96%] mx-auto pt-8 px-4 pb-[72px] max-[1600px]:w-full max-[640px]:pt-[14px] max-[640px]:px-3 max-[640px]:pb-[95px]">
+<main class="product-list-main py-5 md:py-10">
+<div class="container-theme">
   <div class="flex gap-6 items-start min-[769px]:max-[1120px]:gap-4 max-[768px]:block">
     
     <!-- LEFT SIDEBAR FILTERS (Sticky Desktop & Off-Canvas Mobile Drawer) -->
-    <aside class="tv-filter-sidebar w-[270px] shrink-0 bg-white border border-line rounded-2xl p-[10px] shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] sticky top-[100px] self-start max-h-none overflow-visible flex flex-col z-20 ![overscroll-behavior:contain] min-[769px]:max-[1120px]:w-[240px] min-[769px]:max-[1120px]:top-5 max-[768px]:fixed max-[768px]:top-0 max-[768px]:left-0 max-[768px]:bottom-0 max-[768px]:w-[330px] max-[768px]:max-w-[86vw] max-[768px]:h-screen max-[768px]:max-h-[100vh] max-[768px]:rounded-l-none max-[768px]:rounded-r-[24px] max-[768px]:border-0 max-[768px]:border-r-[5px] max-[768px]:border-r-[#8D25EB] max-[768px]:shadow-[14px_0_48px_rgba(0,0,0,0.26)] max-[768px]:z-[100005] max-[768px]:-translate-x-full max-[768px]:[transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] max-[768px]:p-0 max-[768px]:overflow-hidden max-[768px]:invisible max-[768px]:[&.open]:translate-x-0 max-[768px]:[&.open]:visible" id="tv-filter-sidebar" aria-label="Product Filters">
-      <!-- Sidebar Top Header (Matching Reference Design) -->
-      <div class="flex items-center justify-between py-4 px-[18px] border-b border-b-slate-100 bg-white shrink-0 max-[768px]:px-5 max-[768px]:border-b-line">
-        <div class="flex items-center gap-[10px]">
-          <div class="w-8 h-8 rounded-lg bg-brand-50 text-[#8D25EB] flex items-center justify-center shrink-0">
-            <svg class="stroke-[#8D25EB] shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-            </svg>
-          </div>
-          <div class="flex flex-col gap-[3px]">
-            <span class="text-[1.2rem] font-extrabold text-ink tracking-[-0.01em] leading-[1.1]">Filters</span>
-            <div class="w-8 h-[3px] bg-[#8D25EB] rounded-full mt-[5px]"></div>
-          </div>
-          <span class="{{ badge_cls }}" id="tv-drawer-badge">0</span>
+    <aside class="tv-filter-sidebar sticky top-[0.5rem] z-20 flex w-[16.875rem] shrink-0 flex-col self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ![overscroll-behavior:contain] [@media(min-width:48.0625rem)_and_(max-width:69.9375rem)]:top-5 [@media(min-width:48.0625rem)_and_(max-width:69.9375rem)]:w-[15rem] [@media_not_all_and_(min-width:48.0625rem)]:invisible [@media_not_all_and_(min-width:48.0625rem)]:fixed [@media_not_all_and_(min-width:48.0625rem)]:inset-y-0 [@media_not_all_and_(min-width:48.0625rem)]:left-0 [@media_not_all_and_(min-width:48.0625rem)]:z-[100005] [@media_not_all_and_(min-width:48.0625rem)]:h-screen [@media_not_all_and_(min-width:48.0625rem)]:max-h-[100vh] [@media_not_all_and_(min-width:48.0625rem)]:w-[20.625rem] [@media_not_all_and_(min-width:48.0625rem)]:max-w-[86vw] [@media_not_all_and_(min-width:48.0625rem)]:-translate-x-full [@media_not_all_and_(min-width:48.0625rem)]:rounded-none [@media_not_all_and_(min-width:48.0625rem)]:border-0 [@media_not_all_and_(min-width:48.0625rem)]:shadow-[0.875rem_0_3rem_rgba(0,0,0,0.26)] [@media_not_all_and_(min-width:48.0625rem)]:[transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] [@media_not_all_and_(min-width:48.0625rem)]:[&.open]:visible [@media_not_all_and_(min-width:48.0625rem)]:[&.open]:translate-x-0" id="tv-filter-sidebar" aria-label="Product Filters">
+      <!-- Sidebar header: same purple bar as the site's table headers -->
+      <div class="flex shrink-0 items-center justify-between gap-2 bg-theme-primary px-4 py-1.5 md:py-3 text-white">
+        <div class="flex items-center gap-2.5">
+          <span class="text-[0.80rem] font-bold uppercase leading-none tracking-wider">Filters</span>
         </div>
-        <div class="flex items-center gap-[10px]">
-          <button type="button" class="tv-btn-clear-all group/clr hidden items-center gap-[5px] bg-transparent border-none text-brand-500 text-[0.95rem] font-semibold cursor-pointer py-1 px-[6px] rounded-md [transition:all_0.15s_ease] hover:bg-brand-50 hover:text-brand-600" onclick="clearAllFilters()" aria-label="Clear all filters">
-            <svg class="stroke-current [transition:transform_0.25s_ease] group-hover/clr:-rotate-45" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"></path>
-            </svg>
-            <span>Clear All</span>
-          </button>
-          <button type="button" class="hidden bg-slate-100 border-none rounded-lg w-8 h-8 cursor-pointer text-slate-500 items-center justify-center [transition:all_0.15s_ease] hover:bg-line hover:text-ink max-[768px]:flex max-[768px]:w-9 max-[768px]:h-9 max-[768px]:rounded-full max-[768px]:text-slate-600" onclick="closeMobileFilter()" aria-label="Close filters">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <div class="flex items-center gap-2">
+          <button type="button" class="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full border-0 bg-white/10 text-white transition-colors hover:bg-white/20 [@media_not_all_and_(min-width:48.0625rem)]:flex" onclick="closeMobileFilter()" aria-label="Close filters">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -191,7 +176,7 @@
       </div>
 
       <!-- Scrollable Drawer Body with Smooth Inner Scroll -->
-      <div class="flex-1 overflow-y-visible pt-4 px-[18px] pb-6 max-[768px]:overflow-y-auto max-[768px]:[-webkit-overflow-scrolling:touch] max-[768px]:[overscroll-behavior:contain] max-[768px]:p-5 max-[768px]:[scrollbar-width:thin]" id="tv-filter-drawer-body">
+      <div class="flex-1 overflow-y-visible px-4 py-1 [@media_not_all_and_(min-width:48.0625rem)]:overflow-y-auto [@media_not_all_and_(min-width:48.0625rem)]:[-webkit-overflow-scrolling:touch] [@media_not_all_and_(min-width:48.0625rem)]:[overscroll-behavior:contain] [@media_not_all_and_(min-width:48.0625rem)]:py-2 [@media_not_all_and_(min-width:48.0625rem)]:[scrollbar-width:thin]" id="tv-filter-drawer-body">
         <!-- Hidden Size Filters (Kept functional for query/URL/programmatic filtering, omitted from visible sidebar) -->
         <div id="hidden-size-filters" class="hidden">
           {% for asz in active_sizes %}
@@ -212,30 +197,30 @@
         <div class="{{ fg_cls }} {% if not has_active_tc %}is-collapsed{% endif %} {% if not ns_tc.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_tc %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7"></rect>
-                <rect x="14" y="3" width="7" height="7"></rect>
-                <rect x="14" y="14" width="7" height="7"></rect>
-                <rect x="3" y="14" width="7" height="7"></rect>
-              </svg>
               <span>Tyres Category</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <div class="{{ flist_cls }}" id="filter-tyres-category-list">
-            {% if filter_tyres_categories|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No categories available</span>
-            {% endif %}
-            {% for tc in filter_tyres_categories %}
-            {% set is_active_tc = active_tyres_categories and (tc.category in active_tyres_categories or (tc.category|lower) in active_tyres_categories or (tc.category|capitalize) in active_tyres_categories) %}
-            <label class="{{ fitem_cls }} {% if tc.count == 0 and not is_active_tc %}tv-filter-empty{% endif %}" data-filter-name="{{ tc.category }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="tyres_category" class="{{ fcb_cls }}" value="{{ tc.category }}" {% if is_active_tc %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ tc.category }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(tc.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ flist_cls }}" id="filter-tyres-category-list">
+                {% if filter_tyres_categories|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No categories available</span>
+                {% endif %}
+                {% for tc in filter_tyres_categories %}
+                {% set is_active_tc = active_tyres_categories and (tc.category in active_tyres_categories or (tc.category|lower) in active_tyres_categories or (tc.category|capitalize) in active_tyres_categories) %}
+                <label class="{{ fitem_cls }} {% if tc.count == 0 and not is_active_tc %}tv-filter-empty{% endif %}" data-filter-name="{{ tc.category }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="tyres_category" class="{{ fcb_cls }}" value="{{ tc.category }}" {% if is_active_tc %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ tc.category }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(tc.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -249,29 +234,31 @@
         <div class="{{ fg_cls }} {% if not has_active_brand %}is-collapsed{% endif %} {% if not ns_b.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_brand %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                <line x1="7" y1="7" x2="7.01" y2="7"></line>
-              </svg>
               <span>Brand</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <input type="text" class="{{ fsearch_cls }}" placeholder="Search Brand..." oninput="searchFilterList(this, '#filter-brand-list')">
-          <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-brand-list">
-            {% if filter_brands|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No brands available</span>
-            {% endif %}
-            {% for b in filter_brands %}
-            {% set is_active_b = active_brands and (b.slug in active_brands or (b.name|lower) in active_brands) %}
-            <label class="{{ fitem_cls }} {% if b.count == 0 and not is_active_b %}tv-filter-empty{% endif %}" data-filter-name="{{ b.name }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="brand" class="{{ fcb_cls }}" value="{{ b.slug }}" {% if is_active_b %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ b.name }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(b.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ fsearch_wrap_cls }}"><input type="text" class="{{ fsearch_cls }}" placeholder="Search Brand..." aria-label="Search Brand" oninput="searchFilterList(this, '#filter-brand-list')"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-700" aria-hidden="true"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span></div>
+              <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-brand-list">
+                {% if filter_brands|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No brands available</span>
+                {% endif %}
+                {% for b in filter_brands %}
+                {% set is_active_b = active_brands and (b.slug in active_brands or (b.name|lower) in active_brands) %}
+                <label class="{{ fitem_cls }} {% if b.count == 0 and not is_active_b %}tv-filter-empty{% endif %}" data-filter-name="{{ b.name }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="brand" class="{{ fcb_cls }}" value="{{ b.slug }}" {% if is_active_b %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ b.name }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(b.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -285,33 +272,31 @@
         <div class="{{ fg_cls }} {% if not has_active_pattern %}is-collapsed{% endif %} {% if not ns_p.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_pattern %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <circle cx="12" cy="12" r="4"></circle>
-                <line x1="12" y1="2" x2="12" y2="4"></line>
-                <line x1="12" y1="20" x2="12" y2="22"></line>
-                <line x1="20" y1="12" x2="22" y2="12"></line>
-                <line x1="2" y1="12" x2="4" y2="12"></line>
-              </svg>
               <span>Pattern</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <input type="text" class="{{ fsearch_cls }}" placeholder="Search Pattern..." oninput="searchFilterList(this, '#filter-pattern-list')">
-          <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-pattern-list">
-            {% if filter_patterns|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No patterns available</span>
-            {% endif %}
-            {% for p in filter_patterns %}
-            {% set is_active_p = active_patterns and (p.pattern in active_patterns or (p.pattern|lower) in active_patterns or (p.pattern|lower|replace(' ', '-')) in active_patterns or (p.pattern|lower|replace('-', ' ')) in active_patterns) %}
-            <label class="{{ fitem_cls }} {% if p.count == 0 and not is_active_p %}tv-filter-empty{% endif %}" data-filter-name="{{ p.pattern }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="pattern" class="{{ fcb_cls }}" value="{{ p.pattern }}" {% if is_active_p %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ p.pattern }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(p.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ fsearch_wrap_cls }}"><input type="text" class="{{ fsearch_cls }}" placeholder="Search Pattern..." aria-label="Search Pattern" oninput="searchFilterList(this, '#filter-pattern-list')"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-700" aria-hidden="true"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span></div>
+              <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-pattern-list">
+                {% if filter_patterns|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No patterns available</span>
+                {% endif %}
+                {% for p in filter_patterns %}
+                {% set is_active_p = active_patterns and (p.pattern in active_patterns or (p.pattern|lower) in active_patterns or (p.pattern|lower|replace(' ', '-')) in active_patterns or (p.pattern|lower|replace('-', ' ')) in active_patterns) %}
+                <label class="{{ fitem_cls }} {% if p.count == 0 and not is_active_p %}tv-filter-empty{% endif %}" data-filter-name="{{ p.pattern }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="pattern" class="{{ fcb_cls }}" value="{{ p.pattern }}" {% if is_active_p %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ p.pattern }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(p.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -325,28 +310,31 @@
         <div class="{{ fg_cls }} {% if not has_active_tm %}is-collapsed{% endif %} {% if not ns_tm.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_tm %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>
               <span>Tyre Marking</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <input type="text" class="{{ fsearch_cls }}" placeholder="Search Tyre Marking..." oninput="searchFilterList(this, '#filter-marking-list')">
-          <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-marking-list">
-            {% if filter_tyre_markings|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No tyre markings available</span>
-            {% endif %}
-            {% for tm in filter_tyre_markings %}
-            {% set is_active_tm = active_tyre_markings and (tm.marking in active_tyre_markings or (tm.marking|lower) in active_tyre_markings) %}
-            <label class="{{ fitem_cls }} {% if tm.count == 0 and not is_active_tm %}tv-filter-empty{% endif %}" data-filter-name="{{ tm.marking }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="tyre_marking" class="{{ fcb_cls }}" value="{{ tm.marking }}" {% if is_active_tm %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ tm.marking }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(tm.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ fsearch_wrap_cls }}"><input type="text" class="{{ fsearch_cls }}" placeholder="Search Tyre Marking..." aria-label="Search Tyre Marking" oninput="searchFilterList(this, '#filter-marking-list')"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-700" aria-hidden="true"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span></div>
+              <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-marking-list">
+                {% if filter_tyre_markings|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No tyre markings available</span>
+                {% endif %}
+                {% for tm in filter_tyre_markings %}
+                {% set is_active_tm = active_tyre_markings and (tm.marking in active_tyre_markings or (tm.marking|lower) in active_tyre_markings) %}
+                <label class="{{ fitem_cls }} {% if tm.count == 0 and not is_active_tm %}tv-filter-empty{% endif %}" data-filter-name="{{ tm.marking }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="tyre_marking" class="{{ fcb_cls }}" value="{{ tm.marking }}" {% if is_active_tm %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ tm.marking }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(tm.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -360,29 +348,31 @@
         <div class="{{ fg_cls }} {% if not has_active_oem %}is-collapsed{% endif %} {% if not ns_oem.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_oem %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="8" r="7"></circle>
-                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
-              </svg>
               <span>OEM Tyres</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <input type="text" class="{{ fsearch_cls }}" placeholder="Search OEM Tyres..." oninput="searchFilterList(this, '#filter-oem-list')">
-          <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-oem-list">
-            {% if filter_oem_tyres|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No OEM tyres available</span>
-            {% endif %}
-            {% for o in filter_oem_tyres %}
-            {% set is_active_o = active_oem_tyres and (o.oem in active_oem_tyres or (o.oem|lower) in active_oem_tyres or (o.oem|lower|replace(' ', '-')) in active_oem_tyres or (o.oem|lower|replace('-', ' ')) in active_oem_tyres) %}
-            <label class="{{ fitem_cls }} {% if o.count == 0 and not is_active_o %}tv-filter-empty{% endif %}" data-filter-name="{{ o.oem }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="oem" class="{{ fcb_cls }}" value="{{ o.oem }}" {% if is_active_o %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ o.oem }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(o.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ fsearch_wrap_cls }}"><input type="text" class="{{ fsearch_cls }}" placeholder="Search OEM Tyres..." aria-label="Search OEM Tyres" oninput="searchFilterList(this, '#filter-oem-list')"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-700" aria-hidden="true"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span></div>
+              <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-oem-list">
+                {% if filter_oem_tyres|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No OEM tyres available</span>
+                {% endif %}
+                {% for o in filter_oem_tyres %}
+                {% set is_active_o = active_oem_tyres and (o.oem in active_oem_tyres or (o.oem|lower) in active_oem_tyres or (o.oem|lower|replace(' ', '-')) in active_oem_tyres or (o.oem|lower|replace('-', ' ')) in active_oem_tyres) %}
+                <label class="{{ fitem_cls }} {% if o.count == 0 and not is_active_o %}tv-filter-empty{% endif %}" data-filter-name="{{ o.oem }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="oem" class="{{ fcb_cls }}" value="{{ o.oem }}" {% if is_active_o %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ o.oem }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(o.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -396,31 +386,30 @@
         <div class="{{ fg_cls }} {% if not has_active_promo %}is-collapsed{% endif %} {% if not ns_pr.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_promo %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 12 20 22 4 22 4 12"></polyline>
-                <rect x="2" y="7" width="20" height="5"></rect>
-                <line x1="12" y1="22" x2="12" y2="7"></line>
-                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
-                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
-              </svg>
               <span>Promotion</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <div class="{{ flist_cls }}" id="filter-promotion-list">
-            {% if filter_promotions|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No promotions available</span>
-            {% endif %}
-            {% for pr in filter_promotions %}
-            {% set is_active_pr = active_promotions and (pr.key in active_promotions or (pr.key|replace('_', '-')) in active_promotions) %}
-            <label class="{{ fitem_cls }} {% if pr.count == 0 and not is_active_pr %}tv-filter-empty{% endif %}" data-filter-name="{{ pr.label }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="promotion" class="{{ fcb_cls }}" value="{{ pr.key }}" {% if is_active_pr %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ pr.label }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(pr.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ flist_cls }}" id="filter-promotion-list">
+                {% if filter_promotions|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No promotions available</span>
+                {% endif %}
+                {% for pr in filter_promotions %}
+                {% set is_active_pr = active_promotions and (pr.key in active_promotions or (pr.key|replace('_', '-')) in active_promotions) %}
+                <label class="{{ fitem_cls }} {% if pr.count == 0 and not is_active_pr %}tv-filter-empty{% endif %}" data-filter-name="{{ pr.label }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="promotion" class="{{ fcb_cls }}" value="{{ pr.key }}" {% if is_active_pr %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ pr.label }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(pr.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -430,26 +419,24 @@
         <div class="{{ fg_cls }} {% if not active_runflat %}is-collapsed{% endif %} {% if not rf_has_count and not is_active_rf %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not active_runflat %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <circle cx="12" cy="12" r="4"></circle>
-                <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"></line>
-                <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"></line>
-                <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"></line>
-                <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"></line>
-              </svg>
               <span>RunFlat</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <div class="{{ flist_cls }}" id="filter-runflat-list">
-            <label class="{{ fitem_cls }} {% if not rf_has_count and not is_active_rf %}tv-filter-empty{% endif %}" data-filter-name="Run Flat">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="runflat" class="{{ fcb_cls }}" value="runflat" {% if active_runflat %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">RunFlat</span>
-              </span>
-              <span class="{{ fcount_cls }}" id="tv-filter-count-runflat">{{ "{:,}".format(filter_runflat_count or 0) }}</span>
-            </label>
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ flist_cls }}" id="filter-runflat-list">
+                <label class="{{ fitem_cls }} {% if not rf_has_count and not is_active_rf %}tv-filter-empty{% endif %}" data-filter-name="Run Flat">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="runflat" class="{{ fcb_cls }}" value="runflat" {% if active_runflat %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">RunFlat</span>
+                  </span>
+                  <span class="{{ fcount_cls }}" id="tv-filter-count-runflat">{{ "{:,}".format(filter_runflat_count or 0) }}</span>
+                </label>
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -459,21 +446,24 @@
         <div class="{{ fg_cls }} {% if not active_ev_tyre %}is-collapsed{% endif %} {% if not ev_has_count and not is_active_ev %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not active_ev_tyre %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
               <span>EV Tyre</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <div class="{{ flist_cls }}" id="filter-ev-list">
-            <label class="{{ fitem_cls }} {% if not ev_has_count and not is_active_ev %}tv-filter-empty{% endif %}" data-filter-name="EV Tyre">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="ev_tyre" class="{{ fcb_cls }}" value="ev" {% if active_ev_tyre %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">EV Tyre</span>
-              </span>
-              <span class="{{ fcount_cls }}" id="tv-filter-count-ev">{{ "{:,}".format(filter_ev_tyre_count or 0) }}</span>
-            </label>
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ flist_cls }}" id="filter-ev-list">
+                <label class="{{ fitem_cls }} {% if not ev_has_count and not is_active_ev %}tv-filter-empty{% endif %}" data-filter-name="EV Tyre">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="ev_tyre" class="{{ fcb_cls }}" value="ev" {% if active_ev_tyre %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">EV Tyre</span>
+                  </span>
+                  <span class="{{ fcount_cls }}" id="tv-filter-count-ev">{{ "{:,}".format(filter_ev_tyre_count or 0) }}</span>
+                </label>
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -487,27 +477,30 @@
         <div class="{{ fg_cls }} {% if not has_active_w %}is-collapsed{% endif %} {% if not ns_w.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_w %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
               <span>Warranty Period</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <div class="{{ flist_cls }}" id="filter-warranty-list">
-            {% if filter_warranties|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No warranty options available</span>
-            {% endif %}
-            {% for w in filter_warranties %}
-            {% set is_active_w = active_warranties and (w.warranty in active_warranties or (w.warranty|lower) in active_warranties) %}
-            <label class="{{ fitem_cls }} {% if w.count == 0 and not is_active_w %}tv-filter-empty{% endif %}" data-filter-name="{{ w.warranty }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="warranty" class="{{ fcb_cls }}" value="{{ w.warranty }}" {% if is_active_w %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ w.warranty }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(w.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ flist_cls }}" id="filter-warranty-list">
+                {% if filter_warranties|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No warranty options available</span>
+                {% endif %}
+                {% for w in filter_warranties %}
+                {% set is_active_w = active_warranties and (w.warranty in active_warranties or (w.warranty|lower) in active_warranties) %}
+                <label class="{{ fitem_cls }} {% if w.count == 0 and not is_active_w %}tv-filter-empty{% endif %}" data-filter-name="{{ w.warranty }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="warranty" class="{{ fcb_cls }}" value="{{ w.warranty }}" {% if is_active_w %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ w.warranty }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(w.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -521,30 +514,30 @@
         <div class="{{ fg_cls }} {% if not has_active_y %}is-collapsed{% endif %} {% if not ns_y.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_y %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
               <span>Year</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <div class="{{ flist_cls }}" id="filter-year-list">
-            {% if filter_years|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No years available</span>
-            {% endif %}
-            {% for y in filter_years %}
-            {% set is_active_y = active_years and (y.year|string in active_years) %}
-            <label class="{{ fitem_cls }} {% if y.count == 0 and not is_active_y %}tv-filter-empty{% endif %}" data-filter-name="{{ y.year }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="year" class="{{ fcb_cls }}" value="{{ y.year }}" {% if is_active_y %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ y.year }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(y.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ flist_cls }}" id="filter-year-list">
+                {% if filter_years|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No years available</span>
+                {% endif %}
+                {% for y in filter_years %}
+                {% set is_active_y = active_years and (y.year|string in active_years) %}
+                <label class="{{ fitem_cls }} {% if y.count == 0 and not is_active_y %}tv-filter-empty{% endif %}" data-filter-name="{{ y.year }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="year" class="{{ fcb_cls }}" value="{{ y.year }}" {% if is_active_y %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ y.year }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(y.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -558,37 +551,38 @@
         <div class="{{ fg_cls }} {% if not has_active_origin %}is-collapsed{% endif %} {% if not ns_org.has_visible %}tv-group-empty{% endif %}">
           <div class="{{ fh_cls }} {% if not has_active_origin %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
-              <svg class="stroke-brand-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
               <span>Origin</span>
             </div>
-            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            <svg class="{{ fch_cls }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
           </div>
-          <input type="text" class="{{ fsearch_cls }}" placeholder="Search Origin..." oninput="searchFilterList(this, '#filter-origin-list')">
-          <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-origin-list">
-            {% if filter_origins|length == 0 %}
-            <span class="text-[0.85rem] text-slate-400 py-1 px-0">No origins available</span>
-            {% endif %}
-            {% for org in filter_origins %}
-            {% set is_active_org = active_origins and (org.origin in active_origins or (org.origin|lower) in active_origins or (org.origin|lower|replace(' ', '-')) in active_origins or (org.origin|lower|replace('-', ' ')) in active_origins) %}
-            <label class="{{ fitem_cls }} {% if org.count == 0 and not is_active_org %}tv-filter-empty{% endif %}" data-filter-name="{{ org.origin }}">
-              <span class="{{ fleft_cls }}">
-                <input type="checkbox" name="origin" class="{{ fcb_cls }}" value="{{ org.origin }}" {% if is_active_org %}checked{% endif %} onchange="filterProducts()">
-                <span class="{{ flabel_cls }}">{{ org.origin }}</span>
-              </span>
-              <span class="{{ fcount_cls }}">{{ "{:,}".format(org.count) }}</span>
-            </label>
-            {% endfor %}
+          <div class="tv-filter-body grid grid-rows-[1fr] [transition:grid-template-rows_0.35s_cubic-bezier(0.16,1,0.3,1),opacity_0.25s_ease,visibility_0.35s] group-[.is-collapsed]/fg:invisible group-[.is-collapsed]/fg:grid-rows-[0fr] group-[.is-collapsed]/fg:opacity-0 motion-reduce:transition-none">
+            <div class="-mx-1 min-h-0 overflow-hidden px-1">
+              <div class="pt-3">
+              <div class="{{ fsearch_wrap_cls }}"><input type="text" class="{{ fsearch_cls }}" placeholder="Search Origin..." aria-label="Search Origin" oninput="searchFilterList(this, '#filter-origin-list')"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-700" aria-hidden="true"><svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span></div>
+              <div class="{{ flist_cls }} {{ fscroll_cls }}" id="filter-origin-list">
+                {% if filter_origins|length == 0 %}
+                <span class="text-[0.85rem] text-slate-400 py-1 px-0">No origins available</span>
+                {% endif %}
+                {% for org in filter_origins %}
+                {% set is_active_org = active_origins and (org.origin in active_origins or (org.origin|lower) in active_origins or (org.origin|lower|replace(' ', '-')) in active_origins or (org.origin|lower|replace('-', ' ')) in active_origins) %}
+                <label class="{{ fitem_cls }} {% if org.count == 0 and not is_active_org %}tv-filter-empty{% endif %}" data-filter-name="{{ org.origin }}">
+                  <span class="{{ fleft_cls }}">
+                    <input type="checkbox" name="origin" class="{{ fcb_cls }}" value="{{ org.origin }}" {% if is_active_org %}checked{% endif %} onchange="filterProducts()">
+                    <span class="{{ flabel_cls }}">{{ org.origin }}</span>
+                  </span>
+                  <span class="{{ fcount_cls }}">{{ "{:,}".format(org.count) }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Mobile Drawer Footer with Apply Button -->
-      <div class="hidden max-[768px]:block py-[14px] px-5 border-t border-t-line bg-white shrink-0 shadow-[0_-4px_18px_rgba(0,0,0,0.05)]">
-        <button type="button" class="w-full h-12 bg-[#8D25EB] text-white border-none rounded-xl text-[1rem] font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_14px_rgba(74,7,135,0.25)] [transition:background_0.15s_ease,transform_0.1s_ease] hover:bg-[#008738] active:scale-[0.98]" onclick="applyMobileFilter()">
+      <div class="hidden shrink-0 border-t border-t-slate-200 bg-white px-4 py-3 shadow-[0_-0.25rem_1.125rem_rgba(0,0,0,0.05)] [@media_not_all_and_(min-width:48.0625rem)]:block">
+        <button type="button" class="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-none bg-theme-primary text-[0.938rem] font-semibold text-white shadow-md shadow-theme-primary/25 transition-colors hover:bg-theme-secondary active:scale-[0.98]" onclick="applyMobileFilter()">
           <span>Show Tyres</span>
           <span id="tv-apply-count">({{ "{:,}".format(total_count or 0) }})</span>
         </button>
@@ -598,16 +592,16 @@
     <!-- RIGHT MAIN CATALOG COLUMN -->
     <div class="tv-catalog-main flex-1 min-w-0">
       <!-- Top Sort Bar -->
-      <div class="flex justify-between items-center mb-4 max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-3 max-[640px]:mb-[18px] min-[900px]:gap-4">
+      <div class="flex justify-between items-center mb-3 max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-3 min-[900px]:gap-4">
         <div class="flex items-center flex-[0_0_auto] max-[640px]:justify-between">
-          <h2 class="text-[1.25rem] font-extrabold text-ink m-0 max-[640px]:text-[1.15rem]" id="catalog-count-heading">{{ "{:,}".format(total_count or 0) }} {% if active_brand_name %}{{ active_brand_name }} Tyres{% else %}Car Tyres{% endif %}</h2>
+          <h4 class="text-[1rem] font-bold m-0" id="catalog-count-heading">{{ "{:,}".format(total_count or 0) }} {% if active_brand_name %}{{ active_brand_name }} Tyres{% else %}Car Tyres{% endif %}</h4>
         </div>
 
         <div class="flex items-center gap-3 flex-[0_0_auto] max-[640px]:gap-[10px] max-[640px]:w-full">
 
           <!-- Mobile Filter Button (Visible on mobile/tablet) -->
-          <button type="button" class="hidden max-[768px]:inline-flex items-center justify-center gap-2 h-10 px-4 bg-white border-[1.5px] border-solid border-[#8D25EB] text-[#8D25EB] rounded-[10px] text-[0.92rem] font-bold cursor-pointer [transition:all_0.15s_ease] shadow-[0_2px_8px_rgba(74,7,135,0.08)] hover:bg-brand-50 active:scale-[0.98] max-[640px]:flex-1 max-[640px]:h-[42px]" onclick="openMobileFilter()" aria-label="Open Filters">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="hidden max-[768px]:inline-flex items-center justify-center gap-2 h-10 px-4 bg-white border-[1.5px] border-solid border-slate-300 text-theme-primary rounded-lg text-[0.92rem] font-semibold cursor-pointer [transition:all_0.15s_ease] shadow-[0_2px_8px_rgba(74,7,135,0.08)] hover:bg-brand-50 active:scale-[0.98] max-[640px]:flex-1 max-[640px]:h-9 max-[640px]:gap-1.5 max-[640px]:px-3 max-[640px]:text-[0.8125rem]" onclick="openMobileFilter()" aria-label="Open Filters">
+            <svg class="max-[640px]:h-[15px] max-[640px]:w-[15px]" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="21" x2="4" y2="14"></line>
               <line x1="4" y1="10" x2="4" y2="3"></line>
               <line x1="12" y1="21" x2="12" y2="12"></line>
@@ -622,71 +616,44 @@
             <span class="{{ badge_cls }}" id="tv-filter-badge">0</span>
           </button>
 
-          <div class="flex items-center gap-3 relative max-[640px]:flex-1">
-            <span class="text-[0.92rem] font-semibold text-slate-600 select-none max-[640px]:hidden">Sort by:</span>
-            <!-- Hidden native select retained for backward compatibility & programmatic readers -->
-            <select id="sort-select" class="hidden" onchange="sortProducts(this.value)">
-              <option value="price-asc" {% if active_sort == 'price-asc' or not active_sort %}selected{% endif %}>Price: Low to High</option>
-              <option value="price-desc" {% if active_sort == 'price-desc' %}selected{% endif %}>Price: High to Low</option>
-            </select>
-
-            <!-- Custom Animated Sort Dropdown -->
-            <div class="group/sort relative inline-block max-[640px]:w-full" id="tv-custom-sort">
-              <button type="button" class="inline-flex items-center py-2 px-[14px] bg-white border-2 border-solid border-[#8600FF] rounded-xl text-[0.92rem] font-bold text-ink cursor-pointer [outline:none] shadow-[0_1px_3px_rgba(134,0,255,0.08)] [transition:border-color_0.2s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.2s_cubic-bezier(0.16,1,0.3,1),background-color_0.2s_cubic-bezier(0.16,1,0.3,1)] select-none hover:bg-[#0000000d] hover:border-[#6B00CC] focus-visible:border-[#8600FF] focus-visible:shadow-[0_0_0_3.5px_rgba(134,0,255,0.18)] group-[.is-open]/sort:border-[#8600FF] group-[.is-open]/sort:shadow-[0_0_0_3.5px_rgba(134,0,255,0.18)] max-[640px]:w-full max-[640px]:justify-between max-[640px]:h-[42px]" id="tv-sort-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort products">
-                <svg class="shrink-0 text-ink-2" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 20V4m0 0L3 8m4-4 4 4"/>
-                  <path d="M17 4v16m0 0 4-4m-4 4-4-4"/>
-                </svg>
-                <span class="whitespace-nowrap tracking-[-0.01em]" id="tv-sort-trigger-text">
-                  {% if active_sort == 'price-desc' %}Price: High to Low{% else %}Price: Low to High{% endif %}
-                </span>
-                <span class="inline-block w-px h-5 bg-line mx-1 my-0" aria-hidden="true"></span>
-                <svg class="shrink-0 text-[#8600FF] stroke-[#8600FF] [transition:transform_0.22s_cubic-bezier(0.16,1,0.3,1)] group-[.is-open]/sort:rotate-180" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </button>
-
-              <div class="absolute top-[calc(100%+6px)] right-0 min-w-[250px] bg-white border border-line rounded-xl shadow-[0_10px_25px_-5px_rgba(0,0,0,0.12),0_8px_10px_-6px_rgba(0,0,0,0.06)] p-[6px] z-[150] opacity-0 invisible [transform:translateY(-6px)_scale(0.98)] origin-top-right [transition:opacity_0.18s_cubic-bezier(0.16,1,0.3,1),transform_0.18s_cubic-bezier(0.16,1,0.3,1),visibility_0.18s] pointer-events-none group-[.is-open]/sort:opacity-100 group-[.is-open]/sort:visible group-[.is-open]/sort:[transform:translateY(0)_scale(1)] group-[.is-open]/sort:pointer-events-auto max-[640px]:left-0 max-[640px]:right-0 max-[640px]:w-full max-[640px]:min-w-[unset]" id="tv-sort-menu" role="listbox" aria-label="Sort by">
-                <div class="tv-sort-item group/si relative flex items-center gap-3 py-[10px] pr-[14px] pl-4 rounded-lg text-[0.92rem] font-semibold text-body cursor-pointer select-none [transition:background-color_0.15s_ease,color_0.15s_ease] overflow-hidden [outline:none] mb-[2px] hover:bg-slate-100 hover:text-ink focus-visible:bg-slate-100 focus-visible:text-ink [&.is-active]:!bg-[#8600FF] [&.is-active]:!text-white [&.is-active]:font-bold {% if active_sort == 'price-asc' or not active_sort %}is-active{% endif %}" data-value="price-asc" role="option" tabindex="0">
-                  <span aria-hidden="true"></span>
-                  <svg class="group-[.is-active]/si:!text-white" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="20" x2="12" y2="4"></line>
-                    <polyline points="6 10 12 4 18 10"></polyline>
-                    <polyline points="6 16 12 10 18 16"></polyline>
-                  </svg>
-                  <span class="flex-1 whitespace-nowrap tracking-[-0.01em]">Price: Low to High</span>
-                  <span class="hidden items-center justify-center ml-auto shrink-0 text-white group-[.is-active]/si:flex" aria-hidden="true">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </span>
-                </div>
-
-                <div class="tv-sort-item group/si relative flex items-center gap-3 py-[10px] pr-[14px] pl-4 rounded-lg text-[0.92rem] font-semibold text-body cursor-pointer select-none [transition:background-color_0.15s_ease,color_0.15s_ease] overflow-hidden [outline:none] mb-[2px] hover:bg-slate-100 hover:text-ink focus-visible:bg-slate-100 focus-visible:text-ink [&.is-active]:!bg-[#8600FF] [&.is-active]:!text-white [&.is-active]:font-bold {% if active_sort == 'price-desc' %}is-active{% endif %}" data-value="price-desc" role="option" tabindex="0">
-                  <span aria-hidden="true"></span>
-                  <svg class="group-[.is-active]/si:!text-white" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="4" x2="12" y2="20"></line>
-                    <polyline points="6 14 12 20 18 14"></polyline>
-                    <polyline points="6 8 12 14 18 8"></polyline>
-                  </svg>
-                  <span class="flex-1 whitespace-nowrap tracking-[-0.01em]">Price: High to Low</span>
-                  <span class="hidden items-center justify-center ml-auto shrink-0 text-white group-[.is-active]/si:flex" aria-hidden="true">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </span>
-                </div>
-              </div>
+          <div class="relative flex items-center gap-3 [@media_not_all_and_(min-width:40rem)]:w-full">
+            <label for="sort-select" class="select-none text-[0.875rem] font-semibold text-slate-500 md:text-[0.938rem] [@media_not_all_and_(min-width:40rem)]:hidden">Sort by:</label>
+            <div class="relative [@media_not_all_and_(min-width:40rem)]:w-full">
+              <select id="sort-select" class="h-10 w-full min-w-[12.5rem] cursor-pointer appearance-none rounded-lg border border-slate-300 bg-white py-0 pl-3.5 pr-10 text-[0.875rem] font-medium text-slate-800 outline-none transition-[border-color,box-shadow] duration-150 hover:border-theme-secondary focus:border-theme-secondary md:text-[0.938rem] max-[640px]:h-9 max-[640px]:min-w-0 max-[640px]:pl-3 max-[640px]:pr-9 max-[640px]:text-[0.8125rem]" onchange="sortProducts(this.value)" aria-label="Sort products">
+                <option value="price-asc" {% if active_sort == 'price-asc' or not active_sort %}selected{% endif %}>Price: Low to High</option>
+                <option value="price-desc" {% if active_sort == 'price-desc' %}selected{% endif %}>Price: High to Low</option>
+              </select>
+              <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 max-[640px]:right-3 max-[640px]:h-[15px] max-[640px]:w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Applied Filters Row (Below Heading/Sort Bar, Above Products Grid) -->
-      <div class="hidden items-center w-full gap-[10px] mt-0 mx-0 mb-[18px] min-w-0 flex-wrap max-[640px]:mb-[14px]" id="tv-applied-filters-wrap">
-        <div class="flex items-center flex-wrap gap-[6px] min-w-0" id="tv-applied-chips-list"></div>
-        <button type="button" class="inline-flex items-center py-1 px-2 bg-transparent border-none text-[#7C3AED] text-[0.78rem] font-bold underline cursor-pointer whitespace-nowrap [transition:color_0.15s_ease] hover:text-brand-500 hover:no-underline" onclick="clearAllFilters()" aria-label="Clear all applied filters">Clear all</button>
+      <div class="mb-4 hidden min-h-[28px] w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-2 [@media_not_all_and_(min-width:40rem)]:mb-3" id="tv-applied-filters-wrap">
+        <div class="flex min-w-0 flex-wrap items-center gap-2" id="tv-applied-chips-list"></div>
+        <button type="button" class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-transparent bg-transparent px-2.5 py-1 text-[0.8125rem] font-semibold text-theme-primary transition-colors duration-150  hover:text-theme-secondary" onclick="clearAllFilters()" aria-label="Clear all applied filters">Clear all</button>
       </div>
+      {# Show the applied-filters row before first paint when the server rendered any active filter,
+         so the product grid does not jump down when client.js fills in the chips.
+         The filter checkboxes are all earlier in the page, so they exist when this runs. #}
+      <script>
+        (function () {
+          var wrap = document.getElementById('tv-applied-filters-wrap');
+          if (!wrap) return;
+          var active = !!document.querySelector('.tv-filter-sidebar input[type="checkbox"]:checked, #hidden-size-filters input[type="checkbox"]:checked');
+          if (!active) {
+            var mn = document.getElementById('min-price-slider');
+            var mx = document.getElementById('max-price-slider');
+            active = (mn && parseFloat(mn.value) > parseFloat(mn.min || 0))
+                  || (mx && parseFloat(mx.value) < parseFloat(mx.max || 2000));
+          }
+          if (active) {
+            wrap.classList.remove('hidden');
+            wrap.classList.add('flex');
+          }
+        })();
+      </script>
 
       {% set COUNTRY_FLAG_CODES = {
         'Brazil': 'br', 'China': 'cn', 'Czech Republic': 'cz', 'France': 'fr',
@@ -733,7 +700,7 @@
                 {% set front_b_slug = p.front.brand_slug or (p.front.brand_name|lower|replace(' ', '-')) %}
                 <a href="/tyres/brands/{{ front_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.front.brand_name }} brand page" onclick="event.stopPropagation();">
                   {% if p.front.brand_logo %}
-                  <img src="{{ p.front.brand_logo }}" alt="{{ p.front.brand_name }}" class="{{ sg_brand_img }}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                  <img src="{{ p.front.brand_logo }}" alt="{{ p.front.brand_name }}" class="{{ sg_brand_img }}" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
                   <span class="{{ c_brand_fb }} hidden">{{ p.front.brand_name }}</span>
                   {% else %}
                   <span class="{{ c_brand_fb }}">{{ p.front.brand_name }}</span>
@@ -797,7 +764,7 @@
                     {% set origin_code = COUNTRY_FLAG_CODES.get(origin_name) %}
                     <span class="{{ c_origin }}" title="Origin: {{ origin_name }}">
                       {% if origin_code %}
-                      <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="{{ c_flag }}" loading="lazy" onerror="this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').style.display='inline';this.style.display='none';">
+                      <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="{{ c_flag }}" loading="lazy" onerror="this.onerror=null;this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').classList.remove('hidden');this.classList.add('hidden');">
                       <span class="tv-card-origin-fallback-text hidden">{{ origin_name }}</span>
                       {% else %}
                       <span>{{ origin_name }}</span>
@@ -875,7 +842,7 @@
                 {% set rear_b_slug = p.rear.brand_slug or (p.rear.brand_name|lower|replace(' ', '-')) %}
                 <a href="/tyres/brands/{{ rear_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.rear.brand_name }} brand page" onclick="event.stopPropagation();">
                   {% if p.rear.brand_logo %}
-                  <img src="{{ p.rear.brand_logo }}" alt="{{ p.rear.brand_name }}" class="{{ sg_brand_img }}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                  <img src="{{ p.rear.brand_logo }}" alt="{{ p.rear.brand_name }}" class="{{ sg_brand_img }}" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
                   <span class="{{ c_brand_fb }} hidden">{{ p.rear.brand_name }}</span>
                   {% else %}
                   <span class="{{ c_brand_fb }}">{{ p.rear.brand_name }}</span>
@@ -939,7 +906,7 @@
                     {% set origin_code = COUNTRY_FLAG_CODES.get(origin_name) %}
                     <span class="{{ c_origin }}" title="Origin: {{ origin_name }}">
                       {% if origin_code %}
-                      <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="{{ c_flag }}" loading="lazy" onerror="this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').style.display='inline';this.style.display='none';">
+                      <img src="https://flags.restcountries.com/v5/w640/{{ origin_code }}.png" alt="{{ origin_name }}" class="{{ c_flag }}" loading="lazy" onerror="this.onerror=null;this.closest('.tv-card-origin-row').querySelector('.tv-card-origin-fallback-text').classList.remove('hidden');this.classList.add('hidden');">
                       <span class="tv-card-origin-fallback-text hidden">{{ origin_name }}</span>
                       {% else %}
                       <span>{{ origin_name }}</span>
@@ -1271,11 +1238,11 @@
 
               <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
               <button type="button"
-                      class="inline-flex w-10 h-10 min-w-[40px] max-w-[40px] p-0 items-center justify-center rounded-lg border-none bg-ink text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-[#1c0b30]"
+                      class="inline-flex w-9 h-9 min-w-[2.25rem] max-w-[2.25rem] p-0 items-center justify-center rounded-lg border-none bg-theme-secondary text-white shadow-[0_2px_6px_rgba(15,23,42,0.25)] cursor-pointer [transition:all_0.2s_ease] shrink-0 hover:bg-theme-primary"
                       @click.stop="$store.cart.addFromCard($el)"
                       title="Add to cart"
                       aria-label="Add {{ (p.display_name or p.name_en or p.pattern_name or '')|escape }} to cart">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
               </button>
             </div>
           </div>
@@ -1339,20 +1306,8 @@
 
     </div>
   </div>
+</div>
 </main>
-
-<!-- Floating Sticky Filter Button for Mobile & Tablet -->
-<button type="button" 
-        class="hidden fixed bottom-[82px] left-1/2 [transform:translateX(-50%)_translateY(100px)] opacity-0 pointer-events-none z-[88] items-center justify-center gap-2 py-[10px] px-[22px] bg-[linear-gradient(135deg,#4B237B_0%,#6D28D9_100%)] text-white text-[0.92rem] font-bold tracking-[0.02em] border-[1.5px] border-solid border-[rgba(255,255,255,0.3)] rounded-full shadow-[0_10px_26px_rgba(75,35,123,0.45),0_2px_6px_rgba(0,0,0,0.2)] cursor-pointer [transition:all_0.3s_cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap [&.is-visible]:[transform:translateX(-50%)_translateY(0)] [&.is-visible]:opacity-100 [&.is-visible]:pointer-events-auto hover:bg-[linear-gradient(135deg,#3B1B61_0%,#5B21B6_100%)] hover:![transform:translateX(-50%)_translateY(-2px)] hover:shadow-[0_14px_32px_rgba(75,35,123,0.55)] active:![transform:translateX(-50%)_translateY(0)] max-[768px]:inline-flex" 
-        id="tv-sticky-floating-filter-btn" 
-        onclick="openMobileFilter()" 
-        aria-label="Open Filters">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-  </svg>
-  <span>Filters</span>
-  <span class="hidden bg-[#10B981] text-white text-[0.72rem] font-extrabold py-px px-[7px] rounded-[10px]" id="tv-sticky-filter-badge">0</span>
-</button>
 
 <!-- Floating Toast Notification -->
 <div id="tv-toast" class="fixed bottom-6 right-6 bg-ink text-white py-[14px] px-[22px] rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.25)] flex items-center gap-[10px] text-[0.92rem] font-semibold z-[9999] translate-y-[80px] opacity-0 [transition:transform_0.3s_cubic-bezier(0.16,1,0.3,1),opacity_0.3s_ease] [&.show]:translate-y-0 [&.show]:opacity-100" role="status" aria-live="polite">
@@ -1361,342 +1316,9 @@
 </div>
 
 {#- Modals: fitted-price info and quick view (filled by openQuickView() in client.js); same markup as ProductDetail.html. -#}
-{%- set modal_close = 'w-9 h-9 rounded-full border border-line bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer [transition:all_0.2s_ease] p-0 shrink-0 hover:bg-[#f7f4fd] hover:text-[#8D25EB] hover:border-[#c0a8ed] hover:scale-[1.06]' -%}
-{%- set modal_container = 'w-full h-[100dvh] max-h-screen bg-white border-l-[5px] border-l-[#8D25EB] rounded-l-[24px] rounded-r-none shadow-none translate-x-full flex flex-col overflow-hidden max-[768px]:max-w-[100vw] max-[768px]:rounded-none max-[768px]:border-l-4' -%}
-{%- set qv_glyph = 'w-[30px] h-[30px] rounded-full bg-[#3a1960] text-white flex items-center justify-center shrink-0 [&_svg]:w-[14px] [&_svg]:h-[14px] [&_svg]:stroke-white max-[420px]:w-[26px] max-[420px]:h-[26px] max-[420px]:[&_svg]:w-3 max-[420px]:[&_svg]:h-3' -%}
-{%- set qv_spec_card = 'bg-white border border-line rounded-xl py-2 px-[10px] flex items-center gap-2 [transition:all_0.18s_ease] shadow-[0_2px_4px_rgba(0,0,0,0.01)] hover:border-[#9f7dde] hover:shadow-[0_4px_12px_rgba(141,37,235,0.06)] max-[768px]:py-[7px] max-[768px]:px-2 max-[768px]:gap-[7px] max-[768px]:rounded-[10px] max-[420px]:p-[6px] max-[420px]:gap-[6px]' -%}
-{%- set qv_spec_key = 'text-[10px] font-bold text-slate-500 uppercase tracking-[0.03em] inline-flex items-center gap-[3px] max-[768px]:text-[9px] max-[420px]:text-[8.5px]' -%}
-{%- set qv_spec_val = 'text-[13px] font-extrabold text-ink whitespace-nowrap overflow-hidden text-ellipsis max-[768px]:text-[11.5px] max-[420px]:text-[10.5px]' -%}
-{%- set qv_trust_icon = 'w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0 mt-px [&_svg]:w-[14px] [&_svg]:h-[14px] [&_svg]:stroke-white max-[768px]:w-7 max-[768px]:h-7 max-[420px]:w-[26px] max-[420px]:h-[26px] max-[420px]:[&_svg]:w-3 max-[420px]:[&_svg]:h-3' -%}
-<!-- Fitted Price Full Screen / Bottom Drawer Modal (Exact match to reference mockup) -->
-<div id="tv-fitted-price-modal" class="tv-fitted-modal-overlay group/fm fixed inset-0 z-[100000] bg-[rgba(15,23,42,0.65)] backdrop-blur-[4px] flex items-center justify-end opacity-0 pointer-events-none [transition:opacity_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.open]:opacity-100 [&.open]:pointer-events-auto ![touch-action:none] ![overscroll-behavior:none] max-[768px]:items-stretch" onclick="handleFittedModalBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-fitted-modal-title">
-  <div class="{{ modal_container }} max-w-[680px] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease] group-[.open]/fm:translate-x-0 group-[.open]/fm:shadow-[-14px_0_48px_rgba(0,0,0,0.28)]" onclick="event.stopPropagation()">
-    <div class="w-full max-w-full m-0 pt-8 px-9 pb-9 overflow-y-auto box-border ![overscroll-behavior:contain] max-[768px]:pt-6 max-[768px]:px-5 max-[768px]:pb-8 max-[768px]:max-h-screen">
-      <div class="flex items-center justify-between pb-5 border-b-[1.5px] border-b-slate-100 gap-4">
-        <h2 id="tv-fitted-modal-title" class="text-[1.65rem] font-extrabold text-[#8D25EB] tracking-[-0.02em] m-0 leading-[1.25] max-[768px]:text-[1.28rem]">Fully Fitted <span class="text-slate-600">Price per tyre</span></h2>
-        <button type="button" class="{{ modal_close }}" onclick="closeFittedPriceModal()" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <div class="pt-6">
-        <p class="text-[1.05rem] font-extrabold text-ink mt-0 mb-5 leading-[1.5] max-[768px]:text-[0.92rem]">There are NO EXTRAS to pay on the day of your visit - in relation to the tyre fitting.</p>
-        <h3 class="text-[0.84rem] font-extrabold uppercase tracking-[0.05em] text-[#8D25EB] mt-0 mb-4">THE FOLLOWING IS INCLUDED IN THE PRICE,</h3>
-        <ul class="list-none p-0 m-0 flex flex-col gap-[14px]">
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>VAT</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Fitting (Bead lock wheel etc. excluded)</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Balancing</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>New rubber valve (standard valve only)</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Delivery to installer</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>Disposal of old tyres</span>
-          </li>
-          <li class="flex items-center gap-3 text-[0.98rem] font-semibold text-ink-2 leading-[1.4] max-[768px]:text-[0.86rem] max-[768px]:gap-[10px]">
-            <span class="w-[22px] h-[22px] rounded-full text-[#8600ff] flex items-center justify-center shrink-0">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            </span>
-            <span>On purchase of 4 tyres, 1  scheduled instance of tyre rotation every 20,000kms per year</span>
-          </li>
-        </ul>
-        <div class="mt-6 pt-[18px] border-t border-t-slate-100 flex justify-end">
-          <button type="button" class="bg-[#8D25EB] text-white font-bold text-[0.95rem] py-[10px] px-8 rounded-[10px] border-none cursor-pointer shadow-[0_4px_14px_rgba(74,7,135,0.25)] [transition:all_0.18s_ease] hover:bg-[#008738] hover:-translate-y-px hover:shadow-[0_6px_18px_rgba(0,135,56,0.3)]" onclick="closeFittedPriceModal()">
-            Got It
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Quick View Modal (Full Width Bottom Drawer) -->
-<div id="tv-quickview-modal" class="tv-qv-modal-overlay group/qv fixed inset-0 z-[99999] bg-[rgba(15,23,42,0.65)] backdrop-blur-[5px] flex items-center justify-end opacity-0 pointer-events-none [transition:opacity_0.28s_cubic-bezier(0.16,1,0.3,1)] [&.open]:opacity-100 [&.open]:pointer-events-auto max-[768px]:items-stretch" onclick="handleQuickViewBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-qv-modal-title">
-  <div class="{{ modal_container }} max-w-[980px] [transition:transform_0.34s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.34s_ease] group-[.open]/qv:translate-x-0 group-[.open]/qv:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" onclick="event.stopPropagation()">
-    <div class="w-full max-w-full m-0 py-5 px-7 overflow-y-auto overflow-x-hidden [scrollbar-width:thin] box-border max-h-screen max-[1024px]:pt-[22px] max-[1024px]:px-6 max-[1024px]:pb-8 max-[768px]:pt-[14px] max-[768px]:px-[14px] max-[768px]:pb-7">
-
-      <!-- Modal Header Bar -->
-      <div class="flex items-start justify-between pb-[10px] border-b-[1.5px] border-b-slate-100 mb-[14px] max-[768px]:sticky max-[768px]:-top-[14px] max-[768px]:bg-white max-[768px]:z-20 max-[768px]:-mt-1 max-[768px]:pt-1">
-        <div class="flex flex-col">
-          <h2 id="tv-qv-modal-title" class="text-[1.55rem] font-extrabold text-[#8D25EB] m-0 leading-[1.2] tracking-[-0.02em] max-[768px]:text-[1.22rem]">Quick View</h2>
-          <div class="w-7 h-[3.5px] bg-brand-500 rounded-[2px] mt-[5px] max-[768px]:w-[22px] max-[768px]:h-[3px]"></div>
-        </div>
-        <button type="button" class="{{ modal_close }} max-[768px]:w-8 max-[768px]:h-8" onclick="closeQuickView()" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="p-0 max-w-full overflow-x-hidden">
-        <div class="grid grid-cols-[340px_minmax(0,1fr)] gap-6 [align-items:start] max-w-full max-[1180px]:grid-cols-[320px_minmax(0,1fr)] max-[1180px]:gap-5 max-[960px]:grid-cols-[1fr]">
-
-          <!-- Left: Tyre Showcase Card & Sub-Badges -->
-          <div class="flex flex-col h-full">
-            <div class="bg-white border border-line rounded-[20px] p-4 relative min-h-[unset] h-auto flex flex-col justify-between shadow-[0_4px_20px_rgba(0,0,0,0.02)] max-[768px]:min-h-[140px] max-[768px]:py-[10px] max-[768px]:px-3 max-[768px]:rounded-2xl">
-              <!-- Top bar of Tyre Card: In Stock badge -->
-              <div class="flex items-start justify-between mb-3 relative z-[4]">
-
-                <!-- Top brand & action buttons (Wishlist & Share) -->
-            <div class="flex items-center justify-between mb-2 max-[768px]:flex-wrap max-[768px]:gap-2 max-[768px]:mb-[6px] max-[420px]:flex-col max-[420px]:items-start max-[420px]:gap-[6px]">
-              <div class="h-7 flex items-center">
-                <img id="tv-qv-brand-logo" src="" alt="Brand Logo" class="max-h-[37px] max-w-[142px] object-contain max-[768px]:max-h-[22px] max-[768px]:max-w-[110px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-                <span id="tv-qv-brand-fallback" class="hidden text-[1.2rem] font-extrabold text-[#8D25EB] uppercase tracking-[0.04em]">WINDFORCE</span>
-              </div>
-            </div>
-              </div>
-
-              <!-- Center Stage with Radial Glow and Tyre Image (No arrows) -->
-              <div class="relative flex-1 flex items-center justify-center min-h-[130px] max-[768px]:min-h-[110px]">
-                
-                <img id="tv-qv-img" src="/static/assets/images/no-image-available.svg" alt="Tyre Image" class="max-w-full max-h-[250px] object-contain relative z-[2] [transition:transform_0.25s_ease] max-[768px]:max-h-[155px]" loading="eager">
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Right Column: Brand, Title, Subtitle, Specifications, Price, Trust, Tabs -->
-          <div class="flex flex-col min-w-0 max-w-full">
-            
-
-            <!-- Product Title & Subtitle -->
-            <h3 id="tv-qv-title" class="text-[1.35rem] font-extrabold text-[#8D25EB] mt-0 mb-1 leading-[1.25] tracking-[-0.01em] max-[768px]:text-[1.18rem]"></h3>
-            <p class="text-[12.5px] text-slate-500 mt-0 mb-3 leading-[1.45] max-[768px]:text-[12px] max-[768px]:leading-[1.4]" id="tv-qv-subtitle"></p>
-
-            <!-- 11 Specifications Grid (3x3 + 2 layout matching requested design) -->
-            <div class="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2 mb-3 max-[768px]:grid-cols-[repeat(2,1fr)] max-[768px]:gap-[6px] max-[420px]:gap-[5px]">
-              <!-- 1. WIDTH -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">WIDTH</span>
-                  <strong id="tv-qv-spec-width" class="{{ qv_spec_val }}">155 mm</strong>
-                </div>
-              </div>
-
-              <!-- 2. PROFILE -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="7 10 12 5 17 10"></polyline><polyline points="7 14 12 19 17 14"></polyline></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">PROFILE</span>
-                  <strong id="tv-qv-spec-profile" class="{{ qv_spec_val }}">None</strong>
-                </div>
-              </div>
-
-              <!-- 3. RIM SIZE -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="3" x2="12" y2="8"></line><line x1="12" y1="16" x2="12" y2="21"></line><line x1="3" y1="12" x2="8" y2="12"></line><line x1="16" y1="12" x2="21" y2="12"></line></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">RIM SIZE</span>
-                  <strong id="tv-qv-spec-rim" class="{{ qv_spec_val }}">R12C</strong>
-                </div>
-              </div>
-
-              <!-- 4. BRAND -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">BRAND</span>
-                  <strong id="tv-qv-spec-brand" class="{{ qv_spec_val }}">Windforce</strong>
-                </div>
-              </div>
-
-              <!-- 5. PATTERN -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">PATTERN</span>
-                  <strong id="tv-qv-spec-pattern" class="{{ qv_spec_val }}">Mile Max</strong>
-                </div>
-              </div>
-
-              <!-- 6. SIZE (i) -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">SIZE <span class="text-[9.5px] opacity-70" title="Tyre Size Information">ⓘ</span></span>
-                  <strong id="tv-qv-spec-size" class="{{ qv_spec_val }}">155 R12C 86Q</strong>
-                </div>
-              </div>
-
-              <!-- 7. COUNTRY -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">COUNTRY</span>
-                  <strong id="tv-qv-spec-country" class="{{ qv_spec_val }}">China</strong>
-                </div>
-              </div>
-
-              <!-- 8. WARRANTY -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">WARRANTY</span>
-                  <strong id="tv-qv-spec-warranty" class="{{ qv_spec_val }}">1 Year Warranty</strong>
-                </div>
-              </div>
-
-              <!-- 9. SKU -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">SKU</span>
-                  <strong id="tv-qv-spec-sku" class="{{ qv_spec_val }}">TCKL-12726</strong>
-                </div>
-              </div>
-
-              <!-- 10. LOAD/SPEED -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><path d="M12 6v6l4 2"></path></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">LOAD/SPEED</span>
-                  <strong id="tv-qv-spec-loadspeed" class="{{ qv_spec_val }}">86Q</strong>
-                </div>
-              </div>
-
-              <!-- 11. YEAR -->
-              <div class="{{ qv_spec_card }}">
-                <div class="{{ qv_glyph }}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                </div>
-                <div class="flex flex-col overflow-hidden">
-                  <span class="{{ qv_spec_key }}">YEAR</span>
-                  <strong id="tv-qv-spec-year" class="{{ qv_spec_val }}">2025</strong>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Pricing, Sets, Stepper & CTAs Box (Full Width) -->
-        <div class="bg-[#6b00cc1a] border border-line rounded-[14px] py-3 px-[18px] flex items-center justify-between gap-4 mt-[14px] mb-3 w-full box-border max-[768px]:flex-col max-[768px]:items-stretch max-[768px]:px-[14px] max-[768px]:gap-3 max-[768px]:rounded-xl">
-          <div class="flex flex-col max-[768px]:w-full">
-            <div class="inline-flex items-center gap-1 text-[12px] font-bold text-body cursor-pointer mb-1 [transition:color_0.15s_ease] hover:text-brand-500" onclick="openFittedPriceModal(event)" role="button" tabindex="0">
-              <span>Fitted Price</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            </div>
-            <div class="flex items-center gap-3 mb-1">
-              <div class="flex items-baseline gap-1 text-[1.65rem] font-extrabold text-[#8D25EB] max-[768px]:text-[1.45rem]">
-                <span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span>
-                <strong id="tv-qv-price" class="font-extrabold">148.00</strong>
-                <span class="text-[12.5px] font-medium text-slate-500 ml-[2px]">/ per pcs</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 text-[12px] font-semibold text-body flex-wrap max-[768px]:text-[11px] max-[768px]:gap-[6px]">
-              <span class="bg-[#f7f4fd] text-[#3a1960] border border-[#c0a8ed] py-[2px] px-2 rounded-md font-bold inline-flex items-center gap-[3px] [transition:all_0.15s_ease]" id="tv-qv-selected-set-wrap">Set of <strong id="tv-qv-selected-qty-label">4</strong>: <strong id="tv-qv-total-price"><span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> 592.00</strong></span>
-              <span class="text-slate-300">|</span>
-              <span>Set of 2 : <strong id="tv-qv-set2"><span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> 296.00</strong></span>
-            </div>
-          </div>
-
-          <!-- Controls on the right: Stepper + Add to Cart + Contact Us -->
-          <div class="flex flex-col gap-2 items-end min-w-[220px] shrink-0 max-[768px]:items-stretch max-[768px]:w-full max-[768px]:min-w-0">
-            <!-- Quantity stepper + Add to Cart (stepQuickViewQty / addQuickViewToCart in client.js -> Alpine.store('cart')) -->
-            <div class="flex w-full items-center gap-2">
-              <div class="flex h-[42px] shrink-0 items-center overflow-hidden rounded-lg border-[1.5px] border-line bg-white" role="group" aria-label="Quantity">
-                <button type="button" class="flex h-full w-10 cursor-pointer items-center justify-center border-0 bg-transparent text-[18px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500" onclick="stepQuickViewQty(-1)" aria-label="Decrease quantity">&minus;</button>
-                <input type="text" id="tv-qv-qty-input" class="w-9 border-0 bg-transparent p-0 text-center text-[15px] font-extrabold text-ink outline-none" value="4" readonly aria-label="Quantity">
-                <button type="button" class="flex h-full w-10 cursor-pointer items-center justify-center border-0 bg-transparent text-[18px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500" onclick="stepQuickViewQty(1)" aria-label="Increase quantity">&plus;</button>
-              </div>
-              <button type="button" id="tv-qv-add-cart-btn" onclick="addQuickViewToCart(this)"
-                      class="inline-flex h-[42px] flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-none bg-ink px-4 text-[14px] font-bold text-white shadow-[0_4px_12px_rgba(15,23,42,0.22)] [transition:all_0.2s_ease] hover:bg-[#1c0b30]">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-                <span>Add to Cart</span>
-              </button>
-            </div>
-            <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20inquire%20about%20tyres" id="tv-qv-wa-btn" target="_blank" rel="noopener" class="w-full h-[42px] bg-[#25D366] !text-white border-none rounded-lg text-[14px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_12px_rgba(37,211,102,0.3)] [transition:all_0.2s_ease] whitespace-nowrap px-4 py-0 no-underline hover:bg-[#1eb956] hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(37,211,102,0.4)]" aria-label="Inquire on WhatsApp">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-              <span>WhatsApp Enquiry</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Trust Strip ( Standard Installation,  Wheel Balancing, Fast & Reliable Delivery) -->
-        <div class="border border-[#daccf5] rounded-xl py-[10px] px-[14px] grid grid-cols-[repeat(3,1fr)] gap-3 mb-0 w-full box-border max-[768px]:grid-cols-[1fr] max-[768px]:gap-2 max-[768px]:px-3 max-[768px]:mb-3">
-          <div class="flex items-start gap-[10px] max-[768px]:gap-2">
-            <div class="{{ qv_trust_icon }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-            </div>
-            <div>
-              <strong class="text-[12.5px] font-extrabold text-ink block leading-[1.3] max-[768px]:text-[11.5px]"> Standard Installation</strong>
-              <p class="text-[11px] text-slate-500 mt-[2px] mb-0 mx-0 leading-[1.35] max-[768px]:text-[10.5px]">At our partner garages across UAE</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-[10px] max-[768px]:gap-2">
-            <div class="{{ qv_trust_icon }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="9"></line><line x1="12" y1="15" x2="12" y2="21"></line></svg>
-            </div>
-            <div>
-              <strong class="text-[12.5px] font-extrabold text-ink block leading-[1.3] max-[768px]:text-[11.5px]"> Wheel Balancing</strong>
-              <p class="text-[11px] text-slate-500 mt-[2px] mb-0 mx-0 leading-[1.35] max-[768px]:text-[10.5px]">With every tyre installation</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-[10px] max-[768px]:gap-2">
-            <div class="{{ qv_trust_icon }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-            </div>
-            <div>
-              <strong class="text-[12.5px] font-extrabold text-ink block leading-[1.3] max-[768px]:text-[11.5px]">Fast &amp; Reliable Delivery</strong>
-              <p class="text-[11px] text-slate-500 mt-[2px] mb-0 mx-0 leading-[1.35] max-[768px]:text-[10.5px]">Across Dubai &amp; Abu Dhabi</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+{#- Shared drawers: fitted-price info and quick view (filled by openQuickView() in client.js). -#}
+{% include 'Client/components/fitted_price_modal.html' %}
+{% include 'Client/components/quickview_modal.html' %}
 {% endblock %}
 
 {% block extra_scripts %}

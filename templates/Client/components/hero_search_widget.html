@@ -5,8 +5,8 @@
    class strings in TVHM (not TVC: client.js already declares a global const TVC); the @keyframes it uses live in static/css/tw-src/home.css.
    ========================================================================= #}
 {%- set hs_grid = 'grid gap-[8px] max-[1180px]:gap-[10px] max-[480px]:gap-[8px]' -%}
-{%- set hs_card = 'group/opt flex items-center gap-[6px] px-[8px] py-[12px] bg-white border-[1.5px] border-solid border-line rounded-[14px] no-underline text-inherit [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] cursor-pointer min-w-0 overflow-hidden hover:border-[#7C3AED] hover:shadow-[0_0_0_3px_rgba(124,58,237,0.12)] hover:-translate-y-[2px] hover:bg-[#FAF5FF] max-[480px]:py-[10px]' -%}
-{%- set hs_icon = 'shrink-0 w-[32px] h-[32px] rounded-[50%] bg-[#F3F4F6] flex items-center justify-center text-[#4B5563] [transition:background_0.2s,color_0.2s] group-hover/opt:bg-[#EDE9FE] group-hover/opt:text-[#7C3AED] max-[480px]:w-[28px] max-[480px]:h-[28px]' -%}
+{%- set hs_card = 'group/opt flex items-center gap-[6px] px-[8px] py-[12px] bg-white border-[1.5px] border-solid border-line rounded-[14px] no-underline text-inherit [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] cursor-pointer min-w-0 overflow-hidden hover:border-theme-secondary hover:shadow-[0_0_0_3px_rgba(159,19,251,0.12)] hover:-translate-y-[2px] hover:bg-brand-50 max-[480px]:py-[10px]' -%}
+{%- set hs_icon = 'shrink-0 w-[32px] h-[32px] rounded-[50%] bg-[#F3F4F6] flex items-center justify-center text-[#4B5563] [transition:background_0.2s,color_0.2s] group-hover/opt:bg-brand-100 group-hover/opt:text-theme-secondary max-[480px]:w-[28px] max-[480px]:h-[28px]' -%}
 {%- set hs_text = 'flex-1 min-w-0 flex flex-col gap-[1px]' -%}
 {%- set hs_label = 'text-[9px] font-semibold text-[#9CA3AF] tracking-[0.06em] uppercase leading-none whitespace-nowrap max-[480px]:text-[8.5px]' -%}
 {%- set hs_name = 'text-[13px] font-bold text-[#111827] leading-[1.3] max-[480px]:text-[12px]' -%}
@@ -23,25 +23,22 @@
 {%- endmacro %}
 
 {# ── Modal overlay ── #}
-<div id="tvHeroModal" class="hidden fixed inset-0 z-[9000] bg-[rgba(15,23,42,0.6)] backdrop-blur-[8px] animate-[tvhm-bd-in_0.22s_ease] [&.open]:flex [&.open]:items-stretch [&.open]:justify-end [&.open]:p-0" aria-modal="true" role="dialog" onclick="tvHeroModalClose(event)">
-  <div class="w-[min(660px,100vw)] h-[100dvh] max-h-[100dvh] bg-white border-l-[5px] border-solid border-l-[#8D25EB] rounded-l-[24px] rounded-r-none shadow-[-14px_0_48px_rgba(0,0,0,0.26)] flex flex-col overflow-hidden animate-[tvhm-slide-left_0.32s_cubic-bezier(0.16,1,0.3,1)] origin-right relative max-[640px]:w-[100vw] max-[640px]:max-w-[100vw] max-[640px]:rounded-none max-[640px]:border-l-0 max-[640px]:animate-[tvhm-slide-left_0.28s_cubic-bezier(0.16,1,0.3,1)]" id="tvhmPanel">
-    <div class="flex items-center gap-[12px] pt-[18px] px-[20px] pb-[14px] border-b-[1.5px] border-solid border-b-[#F1F5F9] shrink-0 max-[640px]:pt-[14px] max-[640px]:px-[16px] max-[640px]:pb-[12px]">
-      <button type="button" class="items-center justify-center w-[40px] h-[40px] rounded-[50%] bg-[#EDE9FE] text-[#6320EE] border-[1.5px] border-solid border-[#C4B5FD] cursor-pointer shrink-0 [transition:all_0.18s] [&_svg]:stroke-[#6320EE] hover:bg-[#DDD6FE] hover:border-[#A78BFA] hover:text-[#4C1D95] hover:scale-[1.05]" id="tvhmBackBtn" onclick="tvHeroGoBack()" aria-label="Go Back" title="Previous step" style="display:none;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-      </button>
-      <div class="flex items-center justify-center w-[44px] h-[44px] rounded-[50%] bg-[#EDE9FE] text-[#6320EE] shrink-0 max-[640px]:w-[38px] max-[640px]:h-[38px]" id="tvhmHeaderIcon">
+<div id="tvHeroModal" class="tyrefinder-sidebar hidden fixed inset-0 z-[9000] bg-[rgba(15,23,42,0.6)] backdrop-blur-[8px] animate-[tvhm-bd-in_0.22s_ease] [&.open]:flex [&.open]:items-stretch [&.open]:justify-end [&.open]:p-0" aria-modal="true" role="dialog" onclick="tvHeroModalClose(event)">
+  <div class="w-[min(660px,100vw)] h-[100dvh] max-h-[100dvh] bg-white flex flex-col overflow-hidden animate-[tvhm-slide-left_0.32s_cubic-bezier(0.16,1,0.3,1)] origin-right relative max-[640px]:w-[100vw] max-[640px]:max-w-[100vw] max-[640px]:rounded-none max-[640px]:border-l-0 max-[640px]:animate-[tvhm-slide-left_0.28s_cubic-bezier(0.16,1,0.3,1)]" id="tvhmPanel">
+    <div class="flex items-center gap-[12px] py-2 px-[20px] border-b-[1.5px] border-solid border-b-slate-200 shrink-0 max-[640px]:pt-[14px] max-[640px]:px-[16px] max-[640px]:pb-[12px]">
+      <div class="flex items-center justify-center w-[44px] h-[44px] rounded-[50%] bg-brand-100 text-theme-primary shrink-0 max-[640px]:w-[38px] max-[640px]:h-[38px]" id="tvhmHeaderIcon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
       <div class="flex-1 min-w-0">
-        <span class="block text-[11px] font-bold text-[#6320EE] uppercase tracking-[0.08em] mb-[2px] max-[640px]:text-[10px] max-[640px]:mb-[1px]" id="tvhmBadge">SEARCH BY</span>
+        <span class="block text-[11px] font-bold text-theme-primary uppercase tracking-[0.08em] mb-[2px] max-[640px]:text-[10px] max-[640px]:mb-[1px]" id="tvhmBadge">SEARCH BY</span>
         <h2 class="text-[21px] font-extrabold text-ink leading-[1.2] m-0 tracking-[-0.015em] max-[640px]:text-[18px]" id="tvhmTitle">Size</h2>
       </div>
-      <button type="button" class="w-[36px] h-[36px] rounded-[50%] border-[1.5px] border-solid border-line bg-[#F8FAFC] text-muted flex items-center justify-center cursor-pointer shrink-0 [transition:all_0.18s] hover:bg-[#FEE2E2] hover:border-[#FECACA] hover:text-[#DC2626] hover:scale-[1.05] max-[640px]:w-[34px] max-[640px]:h-[34px]" onclick="tvHeroModalClose(null,true)" aria-label="Close">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <button type="button" class="group flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-theme-primary p-0 text-white [transition:background-color_0.25s_ease] hover:bg-theme-secondary max-[640px]:h-7 max-[640px]:w-7" onclick="tvHeroModalClose(null,true)" aria-label="Close">
+        <svg class="h-[17px] w-[17px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-90 motion-reduce:transition-none motion-reduce:group-hover:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="flex-1 overflow-y-auto pt-[18px] px-[18px] pb-[28px] scroll-smooth [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D1D5DB] [&::-webkit-scrollbar-thumb]:rounded-[10px] max-[640px]:pt-[14px] max-[640px]:px-[16px] max-[640px]:pb-[20px] max-[640px]:[-webkit-overflow-scrolling:touch]" id="tvhmBody"></div>
-    <div class="flex items-center justify-between px-[24px] py-[16px] border-t-[1.5px] border-solid border-t-[#F1F5F9] bg-white shrink-0 gap-[12px] max-[640px]:pt-[10px] max-[640px]:px-[14px] max-[640px]:pb-[max(14px,env(safe-area-inset-bottom))] max-[640px]:gap-[8px] max-[640px]:shadow-[0_-4px_18px_rgba(0,0,0,0.07)]" id="tvhmFooter" style="display:none;"></div>
+    <div class="hidden flex items-center justify-between px-[24px] py-2 border-t-[1.5px] border-solid border-t-slate-200 bg-white shrink-0 gap-[12px] max-[640px]:pt-[10px] max-[640px]:px-[14px] max-[640px]:pb-[max(14px,env(safe-area-inset-bottom))] max-[640px]:gap-[8px] max-[640px]:shadow-[0_-4px_18px_rgba(0,0,0,0.07)]" id="tvhmFooter"></div>
   </div>
 </div>
 
@@ -124,7 +121,7 @@
         <svg class="{{ _tf_arrow }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
     </div>
-    <p class="mt-4 sm:mt-5 text-center text-[0.7rem] md:text-[0.8125rem] text-slate-500">{{ _('Our tyre experts are available daily and reply within minutes.') }}</p>
+    <p class="mt-4 sm:mt-5 text-center text-[0.7rem] md:text-[0.8125rem] text-slate-500 mb-3">{{ _('Our tyre experts are available daily and reply within minutes.') }}</p>
   </div>
 </div>
 </div>
@@ -139,93 +136,94 @@ var TVHM = {
   accent: 'text-[#6C2BD9] font-black',
   stepRow: 'flex items-center justify-between mb-[16px] max-[1024px]:mb-[6px]',
   stepDots: 'flex items-center gap-[6px]',
-  stepDot: 'w-[8px] h-[8px] rounded-[50%] bg-[#E2E8F0] [transition:all_0.22s_cubic-bezier(0.16,1,0.3,1)] [&.active]:bg-[#6C2BD9] [&.active]:w-[22px] [&.active]:rounded-[10px] [&.active]:scale-[1.3] [&.done]:bg-[#10B981]',
+  stepDot: 'w-[8px] h-[8px] rounded-[50%] bg-[#E2E8F0] [transition:all_0.22s_cubic-bezier(0.16,1,0.3,1)] [&.active]:bg-[#6C2BD9] [&.active]:w-[22px] [&.active]:rounded-lg [&.active]:scale-[1.3] [&.done]:bg-[#10B981]',
   stepText: 'text-[11px] font-extrabold text-muted tracking-[0.08em] uppercase',
   sizeHero: 'grid grid-cols-[1.15fr_1fr] gap-[16px] mb-[18px] items-stretch max-[1024px]:grid-cols-[1fr] max-[1024px]:gap-0 max-[1024px]:mb-[8px]',
   heroInfo: 'flex flex-col justify-center',
   stepTitle: 'text-[30px] font-black text-ink m-[0_0_6px] tracking-[-0.02em] leading-[1.15] max-[1024px]:text-[22px] max-[1024px]:leading-[1.2] max-[1024px]:mb-[3px]',
-  stepSub: 'text-[13.5px] text-muted m-[0_0_12px] leading-[1.45] max-[1024px]:text-[12.5px] max-[1024px]:mb-[6px] max-[1024px]:leading-[1.35]',
-  tipBox: 'bg-[#F8FAFC] border-[1.5px] border-solid border-[#EDE9FE] rounded-[16px] px-[15px] py-[13px] flex gap-[12px] items-start mt-[6px] shadow-[0_2px_8px_rgba(108,43,217,0.04)] max-[1024px]:hidden',
+  stepSub: 'text-[0.875rem] py-1.5',
+  tipBox: 'bg-[#F8FAFC] border-[1.5px] border-solid border-brand-100 rounded-lg px-[15px] py-[13px] flex gap-[12px] items-start mt-[6px] shadow-[0_2px_8px_rgba(108,43,217,0.04)] max-[1024px]:hidden',
   tipIcon: 'w-[32px] h-[32px] rounded-[50%] bg-[#6C2BD9] text-white flex items-center justify-center shrink-0 shadow-[0_3px_8px_rgba(108,43,217,0.3)] mt-[1px]',
   tipContent: 'flex-1 min-w-0',
-  tipHeading: 'text-[13.5px] font-extrabold text-ink m-[0_0_3px] tracking-[-0.01em]',
+  tipHeading: 'text-[13.5px] font-bold text-ink m-[0_0_3px] tracking-[-0.01em]',
   tipDesc: 'text-[12px] text-muted leading-[1.45] m-0',
-  tyreVisual: 'relative bg-[radial-gradient(circle_at_60%_50%,rgba(108,43,217,0.07)_0%,rgba(255,255,255,0)_72%)] border-0 rounded-[20px] flex items-center justify-center min-h-[245px] p-[8px] overflow-visible max-[1024px]:hidden',
-  tyreBadge: 'absolute top-[2px] left-1/2 -translate-x-1/2 bg-[#6C2BD9] text-white px-[18px] py-[6px] rounded-[12px] shadow-[0_6px_20px_rgba(108,43,217,0.4)] flex flex-col items-center justify-center z-10 whitespace-nowrap pointer-events-none [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)]',
+  tyreVisual: 'relative bg-[radial-gradient(circle_at_60%_50%,rgba(108,43,217,0.07)_0%,rgba(255,255,255,0)_72%)] border-0 rounded-lg flex items-center justify-center min-h-[245px] p-[8px] overflow-visible max-[1024px]:hidden',
+  tyreBadge: 'absolute top-[2px] left-1/2 -translate-x-1/2 bg-[#6C2BD9] text-white px-[18px] py-[6px] rounded-lg shadow-[0_6px_20px_rgba(108,43,217,0.4)] flex flex-col items-center justify-center z-10 whitespace-nowrap pointer-events-none [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)]',
   badgeLabel: 'text-[10.5px] font-semibold opacity-95 leading-[1.2] tracking-[0.01em]',
   badgeVal: 'text-[14.5px] font-extrabold leading-[1.2]',
   tyreImg: 'max-h-[220px] w-auto max-w-full object-contain block select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.16)]',
   selectorBar: 'flex items-center justify-between gap-[12px] mt-[4px] mb-[12px] max-[640px]:gap-[8px] max-[640px]:mb-[8px]',
   selectorLbl: 'text-[11px] font-bold text-muted uppercase tracking-[0.08em] m-0 max-[640px]:text-[10.5px]',
-  searchBox: 'relative w-[180px] max-[640px]:w-[140px] max-[640px]:shrink-0',
-  searchBoxSvg: 'absolute left-[11px] top-1/2 -translate-y-1/2 text-[#94A3B8] pointer-events-none max-[640px]:w-[13px] max-[640px]:h-[13px]',
-  searchBoxInput: 'w-full py-[8px] pr-[12px] pl-[34px] border-[1.5px] border-solid border-line rounded-[12px] text-[12.5px] font-semibold text-ink bg-[#F8FAFC] [outline:none] [transition:border-color_0.15s,box-shadow_0.15s] box-border focus:border-[#6C2BD9] focus:bg-white focus:shadow-[0_0_0_3px_rgba(108,43,217,0.12)] max-[640px]:h-[34px]',
-  chipsGrid: 'grid grid-cols-[repeat(6,1fr)] gap-[10px] max-h-[clamp(230px,35vh,340px)] overflow-y-auto pt-[4px] px-[4px] pb-[8px] mb-[8px] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-thumb]:bg-[#CBD5E1] [&::-webkit-scrollbar-thumb]:rounded-[6px] max-[640px]:grid-cols-[repeat(4,1fr)] max-[640px]:gap-[8px] max-[640px]:max-h-none max-[640px]:overflow-y-visible max-[640px]:pt-[2px] max-[640px]:px-0 max-[640px]:pb-[16px] max-[640px]:mb-0 max-[360px]:grid-cols-[repeat(3,1fr)] max-[360px]:gap-[6px]',
-  sizeChip: 'tvhm-size-chip px-[4px] py-[10px] bg-white border-[1.5px] border-solid border-line rounded-[12px] text-[14px] font-bold text-ink-2 text-center cursor-pointer [transition:all_0.15s_ease] select-none shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:border-[#C4B5FD] hover:bg-[#F5F3FF] hover:text-[#6C2BD9] hover:-translate-y-[1px] [&.selected]:!border-[#6C2BD9] [&.selected]:!bg-[#6C2BD9] [&.selected]:!text-white [&.selected]:shadow-[0_8px_22px_rgba(108,43,217,0.38)] [&.selected]:font-extrabold [&.selected]:!-translate-y-[2px]',
+  searchBox: 'relative w-[200px] max-[640px]:w-[150px] max-[640px]:shrink-0',
+  searchBoxSvg: 'absolute right-[14px] top-1/2 -translate-y-1/2 text-slate-700 pointer-events-none max-[640px]:right-[11px] max-[640px]:w-[14px] max-[640px]:h-[14px]',
+  searchBoxInput: 'w-full h-[40px] pl-[16px] pr-[38px] border border-solid border-[#ccc] rounded-full bg-white text-[13px] text-slate-800 placeholder:text-slate-800 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] [outline:none] [transition:border-color_0.15s] box-border focus:border-theme-primary max-[640px]:h-[36px] max-[640px]:pl-[12px] max-[640px]:pr-[32px] max-[640px]:text-[12px]',
+  chipsGrid: 'grid grid-cols-[repeat(6,1fr)] gap-[10px] pt-[4px] px-[4px] pb-[8px] mb-[8px] max-[640px]:grid-cols-[repeat(4,1fr)] max-[640px]:gap-[8px] max-[640px]:pt-[2px] max-[640px]:px-0 max-[640px]:pb-[16px] max-[640px]:mb-0 max-[360px]:grid-cols-[repeat(3,1fr)] max-[360px]:gap-[6px]',
+  sizeChip: 'tvhm-size-chip px-[4px] py-[10px] bg-white border-[1.5px] border-solid border-line rounded-lg text-[14px] font-bold text-ink-2 text-center cursor-pointer [transition:all_0.15s_ease] select-none shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:border-theme-secondary hover:bg-brand-50 hover:text-[#6C2BD9] [&.selected]:!border-[#6C2BD9] [&.selected]:!bg-[#6C2BD9] [&.selected]:!text-white [&.selected]:font-extrabold [&.selected]:!-translate-y-[2px]',
   chipsMsg: 'col-[1/-1] text-center p-[24px] text-[13px] font-semibold text-[#9CA3AF] mb-[22px]',
   emptyNote: 'px-[4px] py-[14px] text-[13px] font-semibold text-[#9CA3AF] mb-[22px]',
-  pillsRow: 'flex items-center flex-wrap gap-[8px] mt-[14px] max-[640px]:mt-[6px] max-[640px]:gap-[6px]',
-  pill: 'group/pill inline-flex items-center justify-center gap-[8px] px-[14px] py-[6px] rounded-[9999px] bg-[#008A44] border-0 text-white text-[13.5px] font-bold leading-[1.2] cursor-pointer [transition:all_0.15s_ease] shadow-[0_2px_8px_rgba(0,138,68,0.22)] whitespace-nowrap hover:bg-[#007338] hover:-translate-y-[1px] hover:shadow-[0_4px_12px_rgba(0,138,68,0.32)] active:translate-y-0 max-[640px]:px-[10px] max-[640px]:py-[5px] max-[640px]:text-[12px]',
-  pillIcon: 'inline-block stroke-white [transition:transform_0.15s_ease,opacity_0.15s_ease] opacity-90 group-hover/pill:scale-[1.15] group-hover/pill:opacity-100',
-  backBtn: 'inline-flex items-center gap-[8px] px-[24px] py-[12px] rounded-[14px] bg-[#F1F5F9] border-[1.5px] border-solid border-line text-body text-[14px] font-bold cursor-pointer [transition:all_0.15s_ease] hover:bg-[#E2E8F0] hover:text-ink max-[640px]:px-[16px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[13.5px] max-[640px]:rounded-[12px] max-[640px]:shrink-0 max-[640px]:gap-[6px]',
-  nextBtn: 'inline-flex items-center gap-[8px] px-[28px] py-[12px] rounded-[14px] bg-[#6C2BD9] border-0 text-white text-[14px] font-extrabold cursor-pointer [transition:all_0.15s_ease] shadow-[0_8px_24px_rgba(108,43,217,0.35)] ml-auto hover:bg-[#5B21B6] hover:shadow-[0_10px_28px_rgba(108,43,217,0.45)] hover:-translate-y-[1px] disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none max-[640px]:px-[16px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[13.5px] max-[640px]:rounded-[12px] max-[640px]:flex-1 max-[640px]:justify-center max-[640px]:gap-[6px]',
-  searchBtn: 'inline-flex items-center gap-[8px] px-[28px] py-[12px] rounded-[14px] bg-[linear-gradient(135deg,#10B981,#059669)] border-0 text-white text-[14px] font-extrabold cursor-pointer [transition:all_0.15s_ease] shadow-[0_4px_14px_rgba(16,185,129,0.3)] ml-0 hover:bg-[linear-gradient(135deg,#059669,#047857)] hover:shadow-[0_6px_18px_rgba(16,185,129,0.4)] hover:-translate-y-[1px] disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:shadow-[0_6px_18px_rgba(16,185,129,0.4)] max-[640px]:px-[16px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[13.5px] max-[640px]:rounded-[12px] max-[640px]:flex-1 max-[640px]:justify-center max-[640px]:gap-[6px]',
-  rearBtn: 'inline-flex items-center justify-center gap-[6px] px-[22px] py-[12px] rounded-[14px] bg-[#008A44] border-0 text-white text-[13.5px] font-bold cursor-pointer [transition:all_0.15s_ease] shadow-[0_4px_14px_rgba(0,138,68,0.25)] whitespace-nowrap hover:bg-[#007338] hover:shadow-[0_6px_18px_rgba(0,138,68,0.35)] hover:-translate-y-[1px] active:translate-y-0 disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none max-[640px]:px-[12px] max-[640px]:py-[10px] max-[640px]:h-[44px] max-[640px]:text-[12px] max-[640px]:rounded-[12px] max-[640px]:shrink-0',
-  footerActions: 'inline-flex items-center gap-[10px] ml-auto max-[640px]:flex max-[640px]:flex-1 max-[640px]:gap-[8px] max-[640px]:ml-0',
+  pillsRow: 'flex items-center flex-nowrap overflow-x-auto gap-[6px] mt-0 mb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[640px]:mt-[6px] max-[640px]:gap-[4px]',
+  pill: 'group/pill inline-flex shrink-0 items-center justify-center gap-[6px] px-[10px] py-[5px] rounded-[9999px] bg-[#008A44] border-0 text-white text-[12px] font-semibold leading-[1.2] cursor-pointer [transition:all_0.15s_ease] shadow-[0_2px_8px_rgba(0,138,68,0.22)] whitespace-nowrap hover:bg-[#007338] hover:shadow-[0_4px_12px_rgba(0,138,68,0.32)] active:translate-y-0 max-[640px]:px-[8px] max-[640px]:py-[4px] max-[640px]:text-[11px]',
+  crumbPills: 'flex items-center flex-wrap gap-[6px] mb-[14px] max-[640px]:gap-[4px]',
+  pillIcon:'inline-block stroke-white [transition:transform_0.15s_ease,opacity_0.15s_ease] opacity-90 group-hover/pill:scale-[1.15] group-hover/pill:opacity-100',
+  backBtn: 'inline-flex items-center gap-[8px] px-[24px] py-[12px] rounded-lg bg-black border-0 text-white text-[14px] font-semibold cursor-pointer shadow-md shadow-black/20 [transition:background-color_0.15s_ease] hover:bg-theme-primary max-[640px]:px-[10px] max-[640px]:py-0 max-[640px]:h-[36px] max-[640px]:text-[12px] max-[640px]:rounded-lg max-[640px]:shrink-0 max-[640px]:gap-[4px] max-[640px]:whitespace-nowrap max-[640px]:[&_svg]:w-[14px] max-[640px]:[&_svg]:h-[14px]',
+  nextBtn: 'inline-flex items-center gap-[8px] px-[28px] py-[12px] rounded-lg bg-theme-primary border-0 text-white text-[14px] font-semibold cursor-pointer shadow-md shadow-black/20 [transition:background-color_0.15s_ease] ml-auto hover:bg-theme-secondary disabled:hover:bg-theme-primary disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none max-[640px]:px-[10px] max-[640px]:py-0 max-[640px]:h-[36px] max-[640px]:text-[12px] max-[640px]:rounded-lg max-[640px]:flex-1 max-[640px]:min-w-0 max-[640px]:justify-center max-[640px]:gap-[4px] max-[640px]:whitespace-nowrap max-[640px]:[&_svg]:w-[14px] max-[640px]:[&_svg]:h-[14px]',
+  searchBtn: 'inline-flex items-center gap-[8px] px-[28px] py-[12px] rounded-lg bg-theme-primary border-0 text-white text-[14px] font-semibold cursor-pointer [transition:all_0.15s_ease] shadow-md shadow-black/20 ml-0 hover:bg-theme-secondary disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:bg-theme-primary max-[640px]:px-[10px] max-[640px]:py-0 max-[640px]:h-[36px] max-[640px]:text-[12px] max-[640px]:rounded-lg max-[640px]:flex-1 max-[640px]:min-w-0 max-[640px]:justify-center max-[640px]:gap-[4px] max-[640px]:whitespace-nowrap max-[640px]:[&_svg]:w-[14px] max-[640px]:[&_svg]:h-[14px]',
+  rearBtn: 'inline-flex items-center justify-center gap-[6px] px-[22px] py-[12px] rounded-lg bg-theme-secondary border-0 text-white text-[13.5px] font-semibold cursor-pointer [transition:all_0.15s_ease] shadow-md shadow-black/20 whitespace-nowrap hover:bg-theme-primary active:translate-y-0 disabled:opacity-[.45] disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:hover:bg-theme-secondary max-[640px]:px-[10px] max-[640px]:py-0 max-[640px]:h-[36px] max-[640px]:text-[12px] max-[640px]:rounded-lg max-[640px]:shrink-0',
+  footerActions: 'inline-flex items-center gap-[10px] ml-auto max-[640px]:flex max-[640px]:flex-1 max-[640px]:min-w-0 max-[640px]:gap-[6px] max-[640px]:ml-0',
   navRow: 'flex items-center mb-[12px]',
-  bodyBack: 'inline-flex items-center gap-[6px] px-[12px] py-[5px] rounded-[8px] bg-[#F8FAFC] text-[#475569] text-[12px] font-bold border-[1.5px] border-solid border-line cursor-pointer [transition:all_0.18s] leading-[1.3] [&_svg]:stroke-[#475569] [&_svg]:shrink-0 hover:bg-[#EDE9FE] hover:text-[#6320EE] hover:border-[#C4B5FD] hover:-translate-x-[2px] [&:hover_svg]:stroke-[#6320EE]',
-  selectedSize: 'flex flex-row flex-wrap gap-[8px] mb-[14px]',
-  sizeBadge: 'inline-flex flex-row items-center gap-[5px] px-[10px] py-[5px] bg-[#F5F3FF] border-[1.5px] border-solid border-[#C4B5FD] rounded-[10px] cursor-pointer leading-[1.2] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] hover:bg-[#EDE9FE] hover:border-[#A78BFA] hover:text-[#6D28D9] hover:-translate-y-[1px] hover:shadow-[0_4px_12px_rgba(124,58,237,0.15)]',
-  sizeBadgeLbl: 'text-[11px] font-bold text-[#7C3AED] uppercase tracking-[0.04em]',
-  sizeBadgeVal: 'text-[12px] font-extrabold text-[#7C3AED] whitespace-nowrap',
+  bodyBack: 'inline-flex items-center gap-[6px] h-[32px] px-[12px] rounded-lg bg-brand-50 text-theme-primary text-[12px] font-bold border border-solid border-brand-200 cursor-pointer leading-none [transition:background-color_0.18s,color_0.18s,border-color_0.18s] [&_svg]:shrink-0 hover:bg-theme-primary hover:text-white hover:border-theme-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary',
   sectionLbl: 'text-[11px] font-bold text-[#6B7280] uppercase tracking-[0.08em] m-[0_0_10px]',
-  spinner: 'flex items-center gap-[10px] py-[20px] text-[#9CA3AF]',
-  spinnerBrand: 'flex items-center gap-[10px] py-[24px] text-[#9CA3AF]',
-  spinPath: 'animate-[spin_.9s_linear_infinite] origin-center',
+  /* Loader overlay: positioned against #tvhmPanel (relative), so it sits in the
+     centre of the sidebar whatever is above it. Clicks pass through to the header. */
+  spinner: 'pointer-events-none absolute inset-0 z-[1] flex flex-col items-center justify-center gap-[12px] px-[24px] text-center',
+  spinSvg: 'h-[40px] w-[40px] animate-spin text-theme-secondary',
+  spinText: 'm-0 text-[13px] font-semibold text-slate-500',
   error: 'p-[20px] text-center text-[#EF4444] text-[13px]',
   msgBox: 'p-[24px] text-center text-[13px]',
   searchWrap: 'relative mb-[18px]',
-  searchSvg: 'absolute left-[12px] top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none',
-  searchInput: 'w-full pt-[11px] pr-[14px] pb-[11px] pl-[38px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[10px] text-[14px] text-[#111827] [outline:none] [transition:border-color_0.18s] box-border focus:border-[#7C3AED] focus:shadow-[0_0_0_3px_rgba(124,58,237,0.1)]',
-  makeGrid: 'grid grid-cols-[repeat(5,1fr)] gap-[10px] mb-[18px] max-[445px]:grid-cols-[repeat(3,1fr)]',
-  makeCard: 'tvhm-make-logo-card flex flex-col items-center gap-[6px] px-[8px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer [transition:all_0.18s] hover:border-[#A78BFA] hover:bg-[#F5F3FF] hover:-translate-y-[2px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.12)]',
-  makeImg: 'w-[64px] h-[34px] object-contain',
-  makeName: 'text-[11px] font-bold text-[#374151] text-center leading-[1.2]',
-  chips: 'flex flex-wrap gap-[8px] mb-[22px]',
-  chip: 'tvhm-chip px-[14px] py-[7px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[20px] text-[13px] font-semibold text-[#374151] bg-[#F9FAFB] cursor-pointer [transition:all_0.18s] select-none hover:border-[#A78BFA] hover:text-[#7C3AED] hover:bg-[#F5F3FF]',
-  cardsList: 'flex flex-row gap-[10px] w-[30%]',
-  engineCard: 'group/eng items-center justify-between gap-[8px] px-[14px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer text-left [transition:all_0.18s] w-full box-border hover:border-[#7C3AED] hover:bg-[#FAF5FF] hover:-translate-y-[2px] hover:shadow-[0_10px_24px_-4px_rgba(124,58,237,0.16)]',
-  engineLeft: 'flex flex-col gap-[3px] min-w-0',
-  engineName: 'text-[14px] font-bold text-[#111827]',
-  engineSpec: 'text-[12px] text-[#6B7280]',
-  engineFuel: 'text-[12px] text-[#7C3AED] font-semibold whitespace-nowrap shrink-0 [transition:transform_0.2s_ease] group-hover/eng:scale-[1.05]',
+  searchSvg: 'absolute right-[16px] top-1/2 -translate-y-1/2 text-slate-700 pointer-events-none',
+  searchInput: 'w-full h-[44px] pl-[20px] pr-[44px] border border-solid border-[#ccc] rounded-full bg-white text-[13px] text-slate-800 placeholder:text-slate-800 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] [outline:none] [transition:border-color_0.15s] box-border focus:border-theme-primary max-[640px]:h-[40px] max-[640px]:pl-[16px]',
+  /* Cards follow the /tyres/cars brand box: white, slate-200 border, rounded-xl,
+     shadow-sm -> shadow-md on hover, name turns theme-secondary on hover. */
+  makeGrid: 'grid grid-cols-[repeat(4,1fr)] gap-[10px] mb-[18px] max-[445px]:grid-cols-[repeat(3,1fr)]',
+  makeCard: 'tvhm-make-logo-card group/mk flex flex-col overflow-hidden p-0 rounded-xl border border-solid border-slate-200 bg-white shadow-sm cursor-pointer [transition:box-shadow_0.2s] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary',
+  makeLogo: 'flex h-[64px] w-full items-center justify-center px-[10px]',
+  makeImg: 'max-h-[42px] max-w-full object-contain',
+  makePh: 'hidden h-[42px] w-[42px] items-center justify-center rounded-xl bg-purple-50 text-[16px] font-extrabold text-theme-secondary ring-1 ring-purple-200',
+  makeName: 'mt-auto block w-full truncate border-t border-solid border-slate-100 bg-slate-50/70 px-[8px] py-[6px] text-center text-[12px] font-bold leading-tight text-black [transition:color_0.2s] group-hover/mk:text-theme-secondary',
+  chips: 'grid grid-cols-[repeat(4,1fr)] gap-[10px] mb-[22px] max-[445px]:grid-cols-[repeat(3,1fr)]',
+  chip: 'tvhm-chip flex items-center justify-center min-h-[46px] px-[10px] py-[8px] rounded-lg border border-solid border-slate-200 bg-white shadow-sm text-[13px] font-bold leading-tight text-black text-center cursor-pointer select-none [transition:box-shadow_0.2s,color_0.2s] hover:shadow-md hover:text-theme-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary',
+  /* Engine / trim and tyre size cards follow the /tyres/cars/<make>/<model>/<year> page:
+     centred text, badge pinned to the top-right corner, shadow-sm -> shadow-md on hover. */
+  cardsList: 'grid grid-cols-[repeat(3,1fr)] gap-x-[10px] gap-y-[16px] pt-[8px] mb-[22px] max-[445px]:grid-cols-[repeat(2,1fr)]',
+  engineCard: 'group/eng relative flex flex-col items-center justify-center w-full min-h-[68px] px-[8px] pt-[14px] pb-[12px] rounded-lg border border-solid border-slate-200 bg-white text-center shadow-sm cursor-pointer box-border [transition:box-shadow_0.2s] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary',
+  cardBadge: 'absolute right-[8px] -top-[9px] inline-flex items-center rounded-md px-[8px] py-[2px] text-[11px] font-bold uppercase leading-[1.4] text-white whitespace-nowrap pointer-events-none',
+  cardBadgeRed: 'bg-red-600',
+  cardBadgePrimary: 'bg-theme-primary',
+  engineName: 'block text-[15px] font-bold leading-tight text-brand-deep [transition:color_0.2s] group-hover/eng:text-theme-secondary',
+  engineSpec: 'block mt-[4px] text-[13px] font-medium text-slate-500',
   noteP: 'text-[#6B7280] text-[13px] py-[16px]',
-  actionBtn: 'flex items-center justify-center gap-[8px] w-full px-[20px] py-[13px] border-0 rounded-[12px] bg-[linear-gradient(135deg,#7C3AED,#9333EA)] text-white text-[15px] font-bold cursor-pointer [transition:opacity_0.18s,transform_0.18s] mt-[6px] no-underline hover:opacity-90 hover:-translate-y-[1px] active:translate-y-0',
+  actionBtn: 'flex items-center justify-center gap-[8px] w-full px-[20px] py-[13px] border-0 rounded-lg bg-theme-primary text-white text-[15px] font-bold cursor-pointer [transition:background-color_0.18s,transform_0.18s] mt-[6px] no-underline hover:bg-theme-secondary hover:-translate-y-[1px] active:translate-y-0',
   optionsCount: 'text-[14.5px] font-medium text-muted m-[14px_0_16px_2px] tracking-[-0.01em]',
-  fitGrid: 'grid grid-cols-[repeat(2,1fr)] gap-[14px] content-between max-[532px]:grid-cols-[repeat(1,1fr)]',
-  fitCard: 'relative flex items-center bg-white border-[1.5px] border-solid border-[#CBD5E1] rounded-[12px] pt-[15px] px-[14px] pb-[13px] cursor-pointer text-left box-border [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] shadow-[0_1px_3px_rgba(0,0,0,0.04)] [font-family:inherit] w-full hover:border-[#007A3D] hover:-translate-y-[2px] hover:shadow-[0_8px_22px_rgba(0,0,0,0.08)]',
-  fitTag: 'absolute -top-[11px] left-[10px] px-[8px] py-[3px] rounded-[5px] text-[10px] font-extrabold tracking-[0.04em] uppercase leading-[1.2] shadow-[0_2px_4px_rgba(0,0,0,0.12)] pointer-events-none text-white',
-  fitTagFactory: 'bg-[#007A3D]',
-  fitTagOptional: 'bg-black',
-  fitBody: 'flex items-center gap-[14px]',
-  fitAxle: 'flex items-center gap-[6px]',
-  axleBadge: 'inline-flex items-center justify-center w-[22px] h-[22px] rounded-[4px] text-[11px] font-extrabold text-white leading-none shrink-0',
-  axleF: 'bg-[#00875A]',
-  axleR: 'bg-[#1D68CD]',
-  axleSize: 'text-[15px] font-bold text-ink-2 tracking-[-0.01em] whitespace-nowrap',
-  brandsGrid: 'grid grid-cols-[repeat(3,1fr)] gap-[10px] mb-[18px]',
-  brandCard: 'tvhm-brand-card group/bc flex flex-col items-center justify-center gap-[7px] px-[8px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer no-underline text-[#374151] [transition:all_0.18s] min-h-[84px] box-border hover:border-[#A78BFA] hover:bg-[#F5F3FF] hover:-translate-y-[2px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.12)]',
-  brandImg: 'w-[64px] h-[36px] object-contain grayscale-[0.2] [transition:filter_0.18s] group-hover/bc:grayscale-0',
-  brandName: 'text-[11px] font-bold text-[#374151] text-center leading-[1.2] [word-break:break-word]',
-  brandPh: 'w-[64px] h-[36px] flex items-center justify-center text-[15px] font-extrabold text-[#7C3AED] bg-[#EDE9FE] rounded-[8px]',
-  allLink: 'flex items-center justify-center gap-[6px] mt-[14px] p-[10px] rounded-[10px] border-[1.5px] border-dashed border-[#C4B5FD] text-[#7C3AED] text-[13px] font-semibold no-underline [transition:background_0.18s] hover:bg-[#F5F3FF]',
-  prodCard: 'group/bp flex items-center gap-[12px] px-[14px] py-[12px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[14px] bg-white no-underline text-inherit [transition:all_0.18s_ease] w-full box-border hover:border-[#7C3AED] hover:bg-[#F5F3FF] hover:-translate-y-[1px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.1)]',
-  prodImg: 'w-[58px] h-[58px] object-contain shrink-0 bg-[#F9FAFB] rounded-[8px] p-[4px] border border-solid border-[#F3F4F6]',
+  fitGrid: 'grid grid-cols-[repeat(3,1fr)] gap-x-[10px] gap-y-[16px] pt-[8px] mb-[22px] max-[445px]:grid-cols-[repeat(2,1fr)]',
+  fitCard: 'group/fit relative flex flex-col items-center justify-center w-full min-h-[76px] px-[8px] pt-[16px] pb-[12px] rounded-lg border border-solid border-slate-200 bg-white text-center shadow-sm cursor-pointer box-border [font-family:inherit] [transition:box-shadow_0.2s] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary',
+  fitSize: 'block text-[14px] font-bold leading-tight text-brand-deep whitespace-nowrap [transition:color_0.2s] group-hover/fit:text-theme-secondary',
+  fitRear: 'block mt-[2px] text-[11px] font-semibold text-slate-600 whitespace-nowrap',
+  fitRim: 'block mt-[2px] text-[12px] font-medium text-slate-500',
+  brandsGrid: 'grid grid-cols-[repeat(5,1fr)] gap-[10px] mb-[18px] max-[640px]:grid-cols-[repeat(4,1fr)] max-[445px]:grid-cols-[repeat(3,1fr)]',
+  brandCard: 'tvhm-brand-card group/bc flex flex-col overflow-hidden p-0 rounded-xl border border-solid border-slate-200 bg-white shadow-sm cursor-pointer no-underline [transition:box-shadow_0.2s] box-border hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary',
+  brandLogo: 'flex h-[64px] w-full items-center justify-center px-[10px]',
+  brandImg: 'max-h-[42px] max-w-full object-contain',
+  brandName: 'mt-auto block w-full truncate border-t border-solid border-slate-100 bg-slate-50/70 px-[8px] py-[6px] text-center text-[12px] font-bold leading-tight text-black [transition:color_0.2s] group-hover/bc:text-theme-secondary',
+  brandPh: 'flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-purple-50 text-[16px] font-extrabold text-theme-secondary ring-1 ring-purple-200',
+  allLink: 'flex items-center justify-center gap-[6px] mt-[14px] p-[10px] rounded-lg border-[1.5px] border-dashed border-brand-200 text-theme-primary text-[13px] font-semibold no-underline [transition:background_0.18s] hover:bg-brand-50',
+  prodCard: 'group/bp flex items-center gap-[12px] px-[14px] py-[12px] rounded-xl border border-solid border-slate-200 bg-white shadow-sm no-underline text-inherit [transition:box-shadow_0.2s] w-full box-border hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary',
+  prodImg: 'w-[58px] h-[58px] object-contain shrink-0 bg-[#F9FAFB] rounded-lg p-[4px] border border-solid border-[#F3F4F6]',
   prodDetails: 'flex flex-col gap-[3px] min-w-0 flex-1',
-  prodPattern: 'text-[11px] font-bold text-[#7C3AED] uppercase tracking-[0.04em]',
+  prodPattern: 'text-[11px] font-bold text-theme-primary uppercase tracking-[0.04em]',
   prodName: 'text-[13px] font-bold text-[#111827] leading-[1.3] line-clamp-2',
   prodTags: 'flex items-center gap-[6px] flex-wrap mt-[2px]',
-  prodBadge: 'text-[10px] font-bold px-[6px] py-[2px] rounded-[6px]',
+  prodBadge: 'text-[10px] font-bold px-[6px] py-[2px] rounded-lg',
   prodBadgeGrey: 'bg-[#F3F4F6] text-[#4B5563]',
   prodBadgeRf: 'bg-[#FEF3C7] text-[#92400E]',
   prodBadgeEv: 'bg-[#E0E7FF] text-[#3730A3]',
@@ -233,10 +231,10 @@ var TVHM = {
   prodPrice: 'text-[15px] font-extrabold text-[#111827] whitespace-nowrap',
   prodOld: 'line-through text-[#9CA3AF] text-[11px] font-bold mr-[4px]',
   prodAed: 'text-[10px] font-bold text-[#6B7280]',
-  prodArrow: 'w-[28px] h-[28px] rounded-[50%] bg-[#EDE9FE] text-[#7C3AED] flex items-center justify-center [transition:all_0.18s] group-hover/bp:bg-[#7C3AED] group-hover/bp:text-white group-hover/bp:translate-x-[2px]',
+  prodArrow: 'w-[28px] h-[28px] rounded-[50%] bg-brand-100 text-theme-primary flex items-center justify-center [transition:all_0.18s] group-hover/bp:bg-theme-secondary group-hover/bp:text-white group-hover/bp:translate-x-[2px]',
   evGrid: 'grid grid-cols-[1fr_1fr] gap-[10px] mb-[22px]',
-  evCard: 'flex flex-col gap-[4px] p-[14px] border-[1.5px] border-solid border-[#E5E7EB] rounded-[12px] bg-[#F9FAFB] cursor-pointer no-underline [transition:all_0.18s] hover:border-[#A78BFA] hover:bg-[#F5F3FF] hover:-translate-y-[2px] hover:shadow-[0_4px_14px_rgba(124,58,237,0.12)]',
-  evLabel: 'text-[10px] font-bold text-[#7C3AED] uppercase tracking-[0.06em]',
+  evCard: 'flex flex-col gap-[4px] p-[14px] border-[1.5px] border-solid border-[#E5E7EB] rounded-lg bg-[#F9FAFB] cursor-pointer no-underline [transition:all_0.18s] hover:border-theme-secondary hover:bg-brand-50 hover:-translate-y-[2px]',
+  evLabel: 'text-[10px] font-bold text-theme-primary uppercase tracking-[0.06em]',
   evName: 'text-[14px] font-bold text-[#111827]',
   evSub: 'text-[11px] text-[#6B7280]'
 };
@@ -432,6 +430,23 @@ function tvHeroGoBack() {
   }
 }
 
+/* Header icon for the current size step: width, height or rim.
+   Wheels: step 1 is rim diameter, step 2 is wheel width. */
+function _tvSizeStepIcon(isWheel, step) {
+  var kind = isWheel ? (step === 1 ? 'rim' : 'width')
+                     : (step === 1 ? 'width' : (step === 2 ? 'height' : 'rim'));
+  var open = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var paths = {
+    // horizontal measure between two stops
+    width:  '<path d="M3 5v14M21 5v14"/><path d="M7 12h10"/><path d="M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
+    // vertical measure between two stops
+    height: '<path d="M5 3h14M5 21h14"/><path d="M12 7v10"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/>',
+    // alloy wheel: tyre, rim, hub and five spokes
+    rim:    '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 10V5M13.9 11.38l4.76-1.54M13.18 13.62l2.94 4.04M10.82 13.62l-2.94 4.04M10.1 11.38 5.34 9.84"/>'
+  };
+  return open + paths[kind] + '</svg>';
+}
+
 /* ══════════════════════════════════════════════════════
    RENDER MODAL CONTENT
 ══════════════════════════════════════════════════════ */
@@ -443,32 +458,20 @@ function _tvRenderModal() {
   var title = document.getElementById('tvhmTitle');
   var body  = document.getElementById('tvhmBody');
   var icon  = document.getElementById('tvhmHeaderIcon');
-  var backBtn = document.getElementById('tvhmBackBtn');
   var footer = document.getElementById('tvhmFooter');
   var panel  = document.getElementById('tvhmPanel');
   if (panel) {
     panel.classList.toggle('tvhm-panel--vehicle', t === 'vehicle');
   }
 
-  var canGoBack = tvHeroCanGoBack();
-  if (backBtn) {
-    backBtn.style.display = canGoBack ? 'inline-flex' : 'none';
-    if (canGoBack) {
-      backBtn.title = tvHeroGetBackLabel();
-    }
-  }
-  if (icon) {
-    icon.style.display = canGoBack ? 'none' : 'flex';
-  }
-
   if (footer && t !== 'size') {
-    footer.style.display = 'none';
+    footer.classList.add('hidden');
   }
 
   if (t === 'size') {
     badge.textContent = s.selectingRear ? 'REAR TYRE SIZE' : 'SEARCH BY';
     title.textContent = tab === 'car-wheels' ? 'Wheel Size' : tab === 'motorbike' ? 'Motorbike Tyre Size' : (s.selectingRear ? 'Rear Tyre Size' : 'Tyre Size');
-    icon.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/></svg>';
+    icon.innerHTML = _tvSizeStepIcon(tab === 'car-wheels', s.step || 1);
     _tvRenderSizePanel(body, tab);
   } else if (t === 'vehicle') {
     badge.textContent = 'SEARCH BY';
@@ -521,7 +524,7 @@ function _tvRenderSizePanel(body, tab) {
   var totalSteps = isWheel ? 2 : 3;
 
   var footer = document.getElementById('tvhmFooter');
-  if (footer) footer.style.display = 'flex';
+  if (footer) footer.classList.remove('hidden');
 
   var stepTitle = '';
   var stepSub = '';
@@ -536,10 +539,10 @@ function _tvRenderSizePanel(body, tab) {
 
   if (s.step === 1) {
     stepTitle = isWheel
-      ? 'Select Wheel<br><span class="' + TVHM.accent + '">Diameter</span>'
+      ? 'Select Wheel <span class="' + TVHM.accent + '">Diameter</span>'
       : (isMoto
-          ? 'Select Tyre<br><span class="' + TVHM.accent + '">Width</span>'
-          : 'Select Tyre<br><span class="' + TVHM.accent + '">Width</span>');
+          ? 'Select Tyre <span class="' + TVHM.accent + '">Width</span>'
+          : 'Select Tyre <span class="' + TVHM.accent + '">Width</span>');
     stepSub = isWheel ? 'Choose the wheel rim size in inches.' : 'Choose the width of your tyre in millimetres (mm)';
     badgeLabel = isWheel ? 'Wheel Rim' : 'Tyre Width';
     badgeUnit = isWheel ? '"' : ' mm';
@@ -553,10 +556,10 @@ function _tvRenderSizePanel(body, tab) {
       : 'Tyre width is the distance across the tyre from sidewall to sidewall.';
   } else if (s.step === 2) {
     stepTitle = isWheel
-      ? 'Select Wheel<br><span class="' + TVHM.accent + '">Width</span>'
+      ? 'Select Wheel <span class="' + TVHM.accent + '">Width</span>'
       : (isMoto
-          ? 'Select Aspect<br><span class="' + TVHM.accent + '">Ratio</span>'
-          : 'Select Tyre<br><span class="' + TVHM.accent + '">Height</span>');
+          ? 'Select Aspect <span class="' + TVHM.accent + '">Ratio</span>'
+          : 'Select Tyre <span class="' + TVHM.accent + '">Height</span>');
     stepSub = isWheel ? 'Choose the rim width in inches (J).' : 'Choose the aspect ratio (height as % of width).';
     badgeLabel = isWheel ? 'Wheel Width' : 'Tyre Height';
     badgeUnit = isWheel ? '' : '%';
@@ -569,7 +572,7 @@ function _tvRenderSizePanel(body, tab) {
       ? 'Wheel width is the distance between the inner and outer bead seats in inches.'
       : 'Tyre height or profile is the sidewall height as a percentage of tyre width.';
   } else if (s.step === 3) {
-    stepTitle = 'Select<br><span class="' + TVHM.accent + '">Rim Size</span>';
+    stepTitle = 'Select <span class="' + TVHM.accent + '">Rim Size</span>';
     stepSub = 'Choose the diameter of the wheel rim in inches.';
     badgeLabel = 'Rim Size';
     badgeUnit = '"';
@@ -726,7 +729,7 @@ function _tvRenderSizePanel(body, tab) {
       +      tipBoxHtml
       + '  </div>'
       + '  <div class="' + TVHM.tyreVisual + '">'
-      + '    <div class="' + TVHM.tyreBadge + '" id="tvhmTyreBadge"' + (displayBadgeVal ? '' : ' style="display:none;"') + '>'
+      + '    <div class="' + TVHM.tyreBadge + (displayBadgeVal ? '' : ' hidden') + '" id="tvhmTyreBadge">'
       + '      <span class="' + TVHM.badgeLabel + '" id="tvBadgeLabel">' + badgeLabel + '</span>'
       + '      <strong class="' + TVHM.badgeVal + '" id="tvBadgeVal">' + displayBadgeVal + '</strong>'
       + '    </div>'
@@ -856,7 +859,7 @@ function tvSelectSizeChip(val, autoAdvance) {
   }
 
   var badgeEl = document.getElementById('tvhmTyreBadge');
-  if (badgeEl) badgeEl.style.display = '';
+  if (badgeEl) badgeEl.classList.remove('hidden');
   var badgeVal = document.getElementById('tvBadgeVal');
   if (badgeVal) {
     var cleanVal = (s.step === 3 && !isWheel) ? String(val).replace(/^R/i, '').trim() : val;
@@ -893,7 +896,7 @@ function tvHoverSizeChip(val) {
   var isWheel = s.tab === 'car-wheels';
   var badgeUnit = s.step === 1 ? (isWheel ? '"' : ' mm') : (s.step === 2 ? (isWheel ? '' : '%') : '"');
   var badgeEl = document.getElementById('tvhmTyreBadge');
-  if (badgeEl) badgeEl.style.display = '';
+  if (badgeEl) badgeEl.classList.remove('hidden');
   var badgeVal = document.getElementById('tvBadgeVal');
   if (badgeVal) {
     var cleanVal = (s.step === 3 && !isWheel) ? String(val).replace(/^R/i, '').trim() : val;
@@ -909,10 +912,10 @@ function tvLeaveSizeChip() {
   var badgeEl = document.getElementById('tvhmTyreBadge');
   var badgeVal = document.getElementById('tvBadgeVal');
   if (!currentVal) {
-    if (badgeEl) badgeEl.style.display = 'none';
+    if (badgeEl) badgeEl.classList.add('hidden');
     if (badgeVal) badgeVal.textContent = '';
   } else {
-    if (badgeEl) badgeEl.style.display = '';
+    if (badgeEl) badgeEl.classList.remove('hidden');
     if (badgeVal) {
       var cleanVal = (s.step === 3 && !isWheel && currentVal) ? String(currentVal).replace(/^R/i, '').trim() : currentVal;
       badgeVal.textContent = cleanVal + badgeUnit;
@@ -927,7 +930,7 @@ function tvFilterSizeChips(q) {
   var chips = grid.querySelectorAll('.tvhm-size-chip');
   chips.forEach(function(chip) {
     var txt = (chip.getAttribute('data-val') || chip.textContent).trim().toLowerCase();
-    chip.style.display = (!term || txt.indexOf(term) !== -1) ? '' : 'none';
+    chip.classList.toggle('hidden', !(!term || txt.indexOf(term) !== -1));
   });
 }
 
@@ -1047,6 +1050,29 @@ function _esc(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+/* Loader centred in the sidebar. msg is trusted text built by the caller
+   (values in it are already escaped). */
+function _tvSpinnerHtml(msg) {
+  return '<div class="' + TVHM.spinner + '" role="status" aria-live="polite">'
+    + '<svg class="' + TVHM.spinSvg + '" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+    + '<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.18"/>'
+    + '<path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'
+    + '</svg>'
+    + '<p class="' + TVHM.spinText + '">' + (msg || 'Loading…') + '</p>'
+    + '</div>';
+}
+
+/* Green "Label: value ✕" pill, same look as the tyre size step pills.
+   onclickJs is trusted code built by the caller. */
+function _tvPill(label, value, onclickJs) {
+  var text = _esc(label) + ': ' + _esc(value);
+  return '<button type="button" class="' + TVHM.pill + '" onclick="' + onclickJs + '" title="Change ' + _esc(label) + '">'
+    + '<span>' + text + '</span>'
+    + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="' + TVHM.pillIcon + '">'
+    + '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>'
+    + '</svg></button>';
+}
+
 var _vsMakesCache   = null;   // [{slug,name,logo}]
 var _vsModelsCache  = {};     // make_slug → [{slug,name,years}]
 var _vsYearsCache   = {};     // make|model → [year strings]
@@ -1065,25 +1091,16 @@ function _tvRenderVehiclePanel(body, tab) {
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
       + '<span>' + _esc(backLbl) + '</span></button>'
       + '</div>';
-    b += '<div class="' + TVHM.selectedSize + '">';
-    if (s.makeSlug) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'make\')" title="Change Make"><span class="' + TVHM.sizeBadgeLbl + '">Make</span>'
-      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.makeName || s.makeSlug) + ' ✕</span></button>';
-    if (s.modelSlug) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'model\')" title="Change Model"><span class="' + TVHM.sizeBadgeLbl + '">Model</span>'
-      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.modelName || s.modelSlug) + ' ✕</span></button>';
-    if (s.year) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'year\')" title="Change Car Year"><span class="' + TVHM.sizeBadgeLbl + '">Car Year</span>'
-      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.year) + ' ✕</span></button>';
-    if (s.engineTrim) b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvGoToStep(\'engine\')" title="Change Engine"><span class="' + TVHM.sizeBadgeLbl + '">Engine</span>'
-      + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.engineTrim) + ' ✕</span></button>';
+    b += '<div class="' + TVHM.crumbPills + '">';
+    if (s.makeSlug)   b += _tvPill('Make', s.makeName || s.makeSlug, "tvGoToStep('make')");
+    if (s.modelSlug)  b += _tvPill('Model', s.modelName || s.modelSlug, "tvGoToStep('model')");
+    if (s.year)       b += _tvPill('Year', s.year, "tvGoToStep('year')");
+    if (s.engineTrim) b += _tvPill('Engine', s.engineTrim, "tvGoToStep('engine')");
     return b + '</div>';
   }
 
   function renderSpinner(msg) {
-    body.innerHTML = makeBreadcrumb()
-      + '<p class="' + TVHM.sectionLbl + '">' + msg + '</p>'
-      + '<div class="' + TVHM.spinner + '">'
-      + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.5" stroke-linecap="round"><path class="' + TVHM.spinPath + '" d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>'
-      + '<span class="text-[13px] text-[#6B7280]">Loading…</span>'
-      + '</div>';
+    body.innerHTML = makeBreadcrumb() + _tvSpinnerHtml(msg);
   }
 
   function renderError(msg) {
@@ -1201,8 +1218,14 @@ function _renderMakeGrid(body, makes) {
   html += '<p class="' + TVHM.sectionLbl + '">Select Make (' + makes.length + ' available)</p>';
   html += '<div class="' + TVHM.makeGrid + '" id="tvMakeGrid">';
   makes.forEach(function(m) {
-    html += '<button class="' + TVHM.makeCard + '" onclick="tvSelectMake(\'' + m.slug + '\',\'' + m.name.replace(/'/g,"\\'") + '\')">'
-      + '<img class="' + TVHM.makeImg + '" src="' + m.logo + '" alt="' + m.name + '" loading="lazy" onerror="this.style.opacity=0">'
+    var initial = _esc((m.name || '?').charAt(0).toUpperCase());
+    html += '<button type="button" class="' + TVHM.makeCard + '" title="' + _esc(m.name) + '" onclick="tvSelectMake(\'' + m.slug + '\',\'' + m.name.replace(/'/g,"\\'") + '\')">'
+      + '<div class="' + TVHM.makeLogo + '">'
+      + (m.logo
+          ? '<img class="' + TVHM.makeImg + '" src="' + m.logo + '" alt="' + _esc(m.name) + ' logo" loading="lazy" onerror="this.onerror=null;this.classList.add(\'hidden\');this.nextElementSibling.classList.remove(\'hidden\');this.nextElementSibling.classList.add(\'flex\');">'
+            + '<div class="' + TVHM.makePh + '">' + initial + '</div>'
+          : '<div class="' + TVHM.makePh + ' !flex">' + initial + '</div>')
+      + '</div>'
       + '<span class="' + TVHM.makeName + '">' + m.name + '</span></button>';
   });
   html += '</div>';
@@ -1253,14 +1276,11 @@ function _renderEngineCards(body, engines, breadcrumb, tab) {
   }
   html += '<p class="' + TVHM.sectionLbl + '">Select Engine / Trim</p><div class="' + TVHM.cardsList + '">';
   engines.forEach(function(e) {
-    var fuelIcon = e.fuel === 'Electric' ? '⚡' : e.fuel === 'Diesel' ? '🛢' : '⛽';
     html += '<button type="button" class="' + TVHM.engineCard + '" onclick="tvSelectEngine(\''
       + e.slug + '\',\'' + e.trim.replace(/'/g,"\\'") + '\',\'' + dest + '\')">'
-      + '<div class="' + TVHM.engineLeft + '">'
-      + '<span class="' + TVHM.engineName + '">' + e.trim + '</span>'
-      + (e.engine ? '<span class="' + TVHM.engineSpec + '">' + e.engine + '</span>' : '')
-      + '</div>'
-      + '<span class="' + TVHM.engineFuel + '">' + fuelIcon + ' ' + (e.fuel || '') + '</span>'
+      + (e.fuel ? '<span class="' + TVHM.cardBadge + ' ' + TVHM.cardBadgeRed + '">' + _esc(e.fuel) + '</span>' : '')
+      + '<span class="' + TVHM.engineName + '">' + _esc(e.trim) + '</span>'
+      + (e.engine ? '<span class="' + TVHM.engineSpec + '">' + _esc(e.engine) + '</span>' : '')
       + '</button>';
   });
   html += '</div>';
@@ -1284,29 +1304,25 @@ function _renderTyreSizeOptions(body, sizes, breadcrumb, tab) {
   html += '<div class="' + TVHM.fitGrid + '">';
   sizes.forEach(function(sz) {
     var isStock = sz.isFactory !== undefined ? sz.isFactory : sz.is_stock;
-    var badgeClass = isStock ? TVHM.fitTagFactory : TVHM.fitTagOptional;
-    var badgeText = isStock ? 'FACTORY SIZE' : 'OPTIONAL SIZE';
+    var badgeClass = isStock ? TVHM.cardBadgeRed : TVHM.cardBadgePrimary;
+    var badgeText = sz.badge || (isStock ? 'Standard / OEM' : 'Optional Size');
     var frontLabel = sz.label || sz.front_tire || (sz.width + '/' + sz.height + 'R' + sz.rim);
     var rearLabel = sz.rearLabel || (sz.rear ? (sz.rear.width + '/' + sz.rear.height + 'R' + sz.rear.rim) : frontLabel);
     var frontSlug = sz.front_slug || (sz.width + '-' + sz.height + '-' + sz.rim);
     var rearSlug = sz.rear_slug || (sz.rear ? (sz.rear.width + '-' + sz.rear.height + '-' + sz.rear.rim) : frontSlug);
     var isStaggered = Boolean(rearLabel && rearLabel !== frontLabel);
 
-    var contentHtml = '<div class="' + TVHM.fitBody + '">'
-      + '<div class="' + TVHM.fitAxle + '">'
-      + '<span class="' + TVHM.axleBadge + ' ' + TVHM.axleF + '">F</span>'
-      + '<span class="' + TVHM.axleSize + '">' + _esc(frontLabel) + '</span>'
-      + '</div>'
-      + '<div class="' + TVHM.fitAxle + '">'
-      + '<span class="' + TVHM.axleBadge + ' ' + TVHM.axleR + '">R</span>'
-      + '<span class="' + TVHM.axleSize + '">' + _esc(rearLabel) + '</span>'
-      + '</div>'
-      + '</div>';
+    // "155/70R14" -> "155/70 R14", like the vehicle page
+    var pretty = function(lbl) { return String(lbl || '').replace(/\s*R\s*/i, ' R'); };
+    var rimMatch = String(frontLabel).match(/R\s*(\d+(?:\.\d+)?)/i);
+    var rim = sz.rim || (rimMatch ? rimMatch[1] : '');
 
     html += '<button type="button" class="' + TVHM.fitCard + (isStaggered ? ' is-staggered' : ' is-square') + '" onclick="tvSelectTyreSize(\''
       + _esc(frontSlug) + '\',\'' + _esc(rearSlug || frontSlug) + '\',\'' + dest + '\')">'
-      + '<span class="' + TVHM.fitTag + ' ' + badgeClass + '">' + badgeText + '</span>'
-      + contentHtml
+      + '<span class="' + TVHM.cardBadge + ' ' + badgeClass + '">' + _esc(badgeText) + '</span>'
+      + '<span class="' + TVHM.fitSize + '">' + _esc(pretty(frontLabel)) + '</span>'
+      + (isStaggered ? '<span class="' + TVHM.fitRear + '">Rear: ' + _esc(pretty(rearLabel)) + '</span>' : '')
+      + (rim ? '<span class="' + TVHM.fitRim + '">' + _esc(rim) + '" Rim</span>' : '')
       + '</button>';
   });
   html += '</div>';
@@ -1317,13 +1333,13 @@ function _renderTyreSizeOptions(body, sizes, breadcrumb, tab) {
 function tvVehFilterMake(q) {
   q = q.toLowerCase();
   document.querySelectorAll('.tvhm-make-logo-card').forEach(function(c) {
-    c.style.display = c.querySelector('span').textContent.toLowerCase().includes(q) ? '' : 'none';
+    c.classList.toggle('hidden', !c.querySelector('span').textContent.toLowerCase().includes(q));
   });
 }
 function tvVehFilterModel(q) {
   q = q.toLowerCase();
   document.querySelectorAll('.tvhm-chip').forEach(function(c) {
-    c.style.display = c.textContent.trim().toLowerCase().includes(q) ? '' : 'none';
+    c.classList.toggle('hidden', !c.textContent.trim().toLowerCase().includes(q));
   });
 }
 function tvSelectMake(slug, name) {
@@ -1407,38 +1423,17 @@ function _tvRenderBrandsPanel(body) {
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>'
       + '<span>' + _esc(backLbl) + '</span></button>'
       + '</div>';
-    b += '<div class="' + TVHM.selectedSize + '">';
-    if (s.brandSlug) {
-      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'brand\')" title="Change Brand">'
-        + '<span class="' + TVHM.sizeBadgeLbl + '">Brand</span>'
-        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.brandName || s.brandSlug) + ' ✕</span></button>';
-    }
-    if (s.width) {
-      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'width\')" title="Change Width">'
-        + '<span class="' + TVHM.sizeBadgeLbl + '">Width</span>'
-        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.width) + ' ✕</span></button>';
-    }
-    if (s.profile) {
-      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'profile\')" title="Change Profile">'
-        + '<span class="' + TVHM.sizeBadgeLbl + '">Profile</span>'
-        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.profile) + ' ✕</span></button>';
-    }
-    if (s.rim) {
-      b += '<button type="button" class="' + TVHM.sizeBadge + '" onclick="tvBrandGoToStep(\'rim\')" title="Change Rim">'
-        + '<span class="' + TVHM.sizeBadgeLbl + '">Rim</span>'
-        + '<span class="' + TVHM.sizeBadgeVal + '">' + _esc(s.rim) + ' ✕</span></button>';
-    }
+    b += '<div class="' + TVHM.crumbPills + '">';
+    if (s.brandSlug) b += _tvPill('Brand', s.brandName || s.brandSlug, "tvBrandGoToStep('brand')");
+    if (s.width)     b += _tvPill('Width', s.width, "tvBrandGoToStep('width')");
+    if (s.profile)   b += _tvPill('Height', s.profile, "tvBrandGoToStep('profile')");
+    if (s.rim)       b += _tvPill('Rim', s.rim, "tvBrandGoToStep('rim')");
     b += '</div>';
     return b;
   }
 
   function renderBrandSpinner(msg) {
-    body.innerHTML = makeBrandBreadcrumb()
-      + '<p class="' + TVHM.sectionLbl + '">' + msg + '</p>'
-      + '<div class="' + TVHM.spinnerBrand + '">'
-      + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round"><path class="' + TVHM.spinPath + '" d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>'
-      + '<span class="text-[13px] font-semibold text-[#6B7280]">Loading…</span>'
-      + '</div>';
+    body.innerHTML = makeBrandBreadcrumb() + _tvSpinnerHtml(msg);
   }
 
   // STEP 1: Select Brand
@@ -1646,17 +1641,17 @@ function _renderBrandsGrid(body, brands) {
   html += '<div class="' + TVHM.brandsGrid + '" id="tvBrandGrid">';
   brands.forEach(function(b) {
     var logoHtml = b.logo
-      ? '<img class="' + TVHM.brandImg + '" src="' + _esc(b.logo) + '" alt="' + _esc(b.name) + '" loading="lazy" onerror="this.onerror=null;this.style.display=\'none\';var sib=this.nextElementSibling;if(sib)sib.style.display=\'flex\';">'
-        + '<div class="' + TVHM.brandPh + '" style="display:none">' + _esc(b.name.charAt(0)) + '</div>'
+      ? '<img class="' + TVHM.brandImg + '" src="' + _esc(b.logo) + '" alt="' + _esc(b.name) + '" loading="lazy" onerror="this.onerror=null;this.classList.add(\'hidden\');var sib=this.nextElementSibling;if(sib)sib.classList.remove(\'hidden\');">'
+        + '<div class="' + TVHM.brandPh + ' hidden">' + _esc(b.name.charAt(0)) + '</div>'
       : '<div class="' + TVHM.brandPh + '">' + _esc(b.name.charAt(0)) + '</div>';
 
     html += '<button type="button" class="' + TVHM.brandCard + '" onclick="tvSelectBrand(\'' + _esc(b.slug) + '\',\'' + _esc(b.name).replace(/'/g,"\\'") + '\',\'' + _esc(b.logo || '').replace(/'/g,"\\'") + '\')" data-name="' + _esc(b.name.toLowerCase()) + '" title="' + _esc(b.name) + '">'
-          + logoHtml
+          + '<div class="' + TVHM.brandLogo + '">' + logoHtml + '</div>'
           + '<span class="' + TVHM.brandName + '">' + _esc(b.name) + '</span></button>';
   });
   html += '</div>';
 
-  html += '<div id="tvBrandNoResults" class="px-[16px] py-[32px] text-center text-[#6B7280] text-[13px]" style="display:none">'
+  html += '<div id="tvBrandNoResults" class="px-[16px] py-[32px] text-center text-[#6B7280] text-[13px] hidden">'
     + '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="2" stroke-linecap="round" class="m-[0_auto_10px]"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'
     + 'No tyre brands found matching "<span id="tvBrandQuery" class="font-bold text-[#111827]"></span>".'
     + '</div>';
@@ -1677,7 +1672,7 @@ function tvBrandFilter(q) {
   cards.forEach(function(c) {
     var name = c.getAttribute('data-name') || c.querySelector('span').textContent.toLowerCase();
     var match = !q || name.indexOf(q) !== -1;
-    c.style.display = match ? '' : 'none';
+    c.classList.toggle('hidden', !match);
     if (match) count++;
   });
   var lbl = document.getElementById('tvBrandCountLbl');
@@ -1686,7 +1681,7 @@ function tvBrandFilter(q) {
   }
   var noRes = document.getElementById('tvBrandNoResults');
   if (noRes) {
-    noRes.style.display = (count === 0) ? 'block' : 'none';
+    noRes.classList.toggle('hidden', count !== 0);
     var qSpan = document.getElementById('tvBrandQuery');
     if (qSpan) qSpan.textContent = q;
   }

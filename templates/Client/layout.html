@@ -111,7 +111,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     };
   </script>
 </head>
-<body class="{% block body_class %}{% endblock %}" x-data="{ mobileNavOpen: false, noticeModalOpen: false, mobileTyresOpen: false, mobileServicesOpen: false, mobileCoverageOpen: false }" :class="{ 'overflow-hidden': mobileNavOpen }" @keydown.escape.window="mobileNavOpen = false; noticeModalOpen = false;">
+{#- max-[819px]:has-[.mobile-cta]:pb-[53px] = room for the fixed mobile CTA bar (h-9 buttons + py-2 + border), only on pages that render it -#}
+<body class="max-[819px]:has-[.mobile-cta]:pb-[53px] {% block body_class %}{% endblock %}" x-data="{ mobileNavOpen: false, mobileTyresOpen: false, mobileServicesOpen: false, mobileCoverageOpen: false }" :class="{ 'overflow-hidden': mobileNavOpen }" @keydown.escape.window="mobileNavOpen = false">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MNN5FHT2"
 height="0" width="0" class="hidden invisible"></iframe></noscript>
@@ -199,8 +200,8 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
   </div>
 
   <!-- ================= MAIN NAV ================= -->
-  {% set _dd_item = 'flex items-center justify-between gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-theme-primary transition-colors' %}
-  <nav class="bg-gradient-to-b from-white to-slate-50" aria-label="Main" x-data="{ searchOpen: false }">
+  {% set _dd_item = 'flex items-center justify-between gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-theme-primary hover:bg-brand-50 hover:text-theme-secondary transition-colors' %}
+  <nav class="bg-gradient-to-b from-white to-slate-50 border-b" aria-label="Main" x-data="{ searchOpen: false }">
     <div class="container-theme flex items-center gap-6 lg:gap-6 xl:gap-8 h-[3rem] md:h-[3.5rem] lg:h-18 xl:h-20">
       <!-- Logo -->
       <a href="/" class="shrink-0 flex items-center" aria-label="TyresVision home">
@@ -209,9 +210,9 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
              class="w-auto h-5 md:h-6"
              loading="eager" />
       </a>
-      <div class="hidden lg:flex lg:ms-4 xl:ms-8 xl2:ms-12 items-center gap-7 whitespace-nowrap text-[0.8125rem] xl:text-[1rem] font-bold text-slate-800" data-desktop-nav>
+      <div class="hidden lg:flex lg:ms-4 xl:ms-8 xl2:ms-12 items-center gap-7 whitespace-nowrap text-[0.8125rem] xl:text-[1rem] font-bold text-theme-primary" data-desktop-nav>
         <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
-          <button type="button" @click="open = !open" class="flex items-center gap-1 py-2 hover:text-theme-primary transition-colors" :class="{ 'text-theme-primary': open }" aria-haspopup="true" :aria-expanded="open.toString()">
+          <button type="button" @click="open = !open" class="flex items-center gap-1 py-2 hover:text-theme-secondary transition-colors" :class="{ 'text-theme-secondary': open }" aria-haspopup="true" :aria-expanded="open.toString()">
             <span>{{ _('Shop Tyres') }}</span>
             <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -229,7 +230,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
           </div>
         </div>
         <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
-          <button type="button" @click="open = !open" class="flex items-center gap-1 py-2 hover:text-theme-primary transition-colors" :class="{ 'text-theme-primary': open }" aria-haspopup="true" :aria-expanded="open.toString()">
+          <button type="button" @click="open = !open" class="flex items-center gap-1 py-2 hover:text-theme-secondary transition-colors" :class="{ 'text-theme-secondary': open }" aria-haspopup="true" :aria-expanded="open.toString()">
             <span>{{ _('Car Services') }}</span>
             <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -256,12 +257,11 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
             </div>
           </div>
         </div>
-        <a href="/#why" data-nav-target="#why" class="py-2 hover:text-theme-primary transition-colors">{{ _('Why us') }}</a>
-        <a href="/#prices" data-nav-target="#prices" class="py-2 hover:text-theme-primary transition-colors">{{ _('Prices') }}</a>
-        <a href="/#brands" data-nav-target="#brands" class="py-2 hover:text-theme-primary transition-colors">{{ _('Tyre Brands') }}</a>
-        <a href="/#how" data-nav-target="#how" class="hidden xl:block py-2 hover:text-theme-primary transition-colors">{{ _('How it works') }}</a>
-        <a href="/blog" class="py-2 hover:text-theme-primary transition-colors">{{ _('Blogs') }}</a>
-        <a href="/#faq" data-nav-target="#faq" class="hidden xl:block py-2 hover:text-theme-primary transition-colors">{{ _('FAQ') }}</a>
+        <a href="/#why-choose" data-nav-target="#why-choose" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Why us') }}</a>
+        <a href="/#popular-tyres" data-nav-target="#popular-tyres" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Prices') }}</a>
+        <a href="/#special-offers" data-nav-target="#special-offers" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Tyre Brands') }}</a>
+        <a href="/blog" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Blogs') }}</a>
+        <a href="/#faq" data-nav-target="#faq" class="hidden xl:block py-2 hover:text-theme-secondary transition-colors">{{ _('FAQ') }}</a>
       </div>
       <div class="ms-auto flex items-center gap-2">
         <form action="/tyres" method="get" role="search" class="hidden xl2:flex items-center w-80 2xl:w-96 h-11 rounded-full bg-white ps-5 pe-1.5 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-[#ccc] focus-within:ring-1 focus-within:ring-theme-primary transition">
@@ -308,46 +308,45 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 </main>
 
 <!-- ================= OWNERSHIP / NON-ASSOCIATION NOTICE (MODAL) ================= -->
-{% set short_screen = '[@media(max-height:600px)]' %}
-<div class="notice-modal fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto border-0 !bg-[#8600ff0d] p-4 backdrop-blur-[4px] [-webkit-overflow-scrolling:touch] max-[820px]:overflow-hidden max-[820px]:px-[14px] max-[820px]:py-6 [@media(max-height:600px)]:items-start [@media(max-height:600px)]:p-[6px]"
-     id="noticeModal"
-     x-show="noticeModalOpen"
-     x-transition.opacity.duration.200ms
-     x-cloak
-     @keydown.escape.window="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);"
-     @click.self="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="notice-title">
-  <div class="notice-modal-dialog relative m-auto max-h-[calc(100dvh-100px)] w-full max-w-[min(680px,calc(100vw-32px))] animate-modal-in max-[820px]:flex max-[820px]:h-[calc(100dvh-140px)] max-[820px]:max-h-[520px] max-[820px]:min-h-[130px] max-[820px]:max-w-full max-[820px]:flex-col" @click.self="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);">
-    <div class="relative z-[100001] flex h-full max-h-[calc(100dvh-100px)] flex-col overflow-hidden rounded-[20px] border-t-[5px] border-t-brand-500 !bg-white text-left shadow-[0_30px_80px_rgba(0,0,0,.5)] max-[820px]:!h-full max-[820px]:!max-h-full max-[820px]:w-full max-[820px]:!rounded-[20px] max-[820px]:!shadow-[0_20px_60px_rgba(0,0,0,.5)] [@media(max-height:600px)]:max-h-[calc(100dvh-12px)]">
-      <div class="relative flex-[0_0_auto] border-b border-line pb-4 pl-[26px] pr-14 pt-[22px] max-[820px]:bg-white max-[820px]:!pb-[14px] max-[820px]:!pl-[18px] max-[820px]:!pr-[52px] max-[820px]:!pt-4 [@media(max-height:600px)]:pb-2 [@media(max-height:600px)]:pl-[14px] [@media(max-height:600px)]:pr-[42px] [@media(max-height:600px)]:pt-[10px]">
-        <h2 id="notice-title" class="mb-1 mt-0 flex items-start gap-[9px] text-[1.08rem] font-extrabold leading-[1.3] tracking-[-.01em] max-[820px]:m-0 max-[820px]:gap-2 max-[820px]:text-[0.95rem] max-[820px]:leading-[1.35] max-[820px]:text-ink">
-          <svg class="mt-[2px] flex-[0_0_auto] text-brand-600 max-[820px]:mt-px max-[820px]:h-[18px] max-[820px]:w-[18px] max-[820px]:shrink-0" width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-          Important notice regarding ownership of this domain
-        </h2>
-        <p class="m-0 pl-[29px] text-[.72rem] font-bold uppercase tracking-[.1em] text-body max-[820px]:mt-[3px] max-[820px]:pl-[26px] max-[820px]:text-[0.68rem]">Last updated: January 2026</p>
-        <button type="button" class="absolute right-4 top-4 grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-[9px] border border-line bg-white leading-[0] text-body [transition:background_.15s_ease,color_.15s_ease] hover:bg-soft hover:text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-600 max-[820px]:!absolute max-[820px]:right-3 max-[820px]:top-3 max-[820px]:flex max-[820px]:h-[38px] max-[820px]:w-[38px] max-[820px]:items-center max-[820px]:justify-center max-[820px]:rounded-[10px] max-[820px]:bg-[#f1f5f0]" id="noticeClose" @click="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);" onclick="if(window.closeNotice) window.closeNotice(event);" aria-label="Close notice">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
+{#- Right-side drawer, same shell as components/fitted_price_modal.html.
+    Opened/closed by window.openNotice / window.closeNotice in static/js/client.js (toggles .open). -#}
+<div id="noticeModal" class="group/nm pointer-events-none fixed inset-0 z-[100000] flex items-stretch justify-end bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[8px] ![overscroll-behavior:none] ![touch-action:none] [transition:opacity_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.open]:pointer-events-auto [&.open]:opacity-100" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+  <div class="relative flex h-[100dvh] max-h-[100dvh] w-[min(560px,100vw)] translate-x-full flex-col overflow-hidden bg-white [transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] group-[.open]/nm:translate-x-0 group-[.open]/nm:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]">
+
+    <!-- Header -->
+    <div class="flex shrink-0 items-center gap-3 border-b-[1.5px] border-b-slate-200 px-5 py-2 max-[640px]:px-4 max-[640px]:py-3">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-100 text-theme-primary max-[640px]:h-[38px] max-[640px]:w-[38px]">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
       </div>
-
-      <div class="sheet-body min-h-0 flex-[1_1_auto] !overflow-x-hidden !overflow-y-auto overscroll-contain pb-1 pl-[26px] pr-[26px] pt-5 [-webkit-overflow-scrolling:touch] ![touch-action:pan-y] [&_p]:mb-[13px] [&_p]:mt-0 [&_p]:text-[.9rem] [&_p]:leading-[1.66] [&_p]:text-body [&_strong]:text-ink max-[820px]:!min-h-0 max-[820px]:!flex-[1_1_auto] max-[820px]:!overflow-y-scroll max-[820px]:!overscroll-contain max-[820px]:!pb-3 max-[820px]:!pl-[18px] max-[820px]:!pr-[18px] max-[820px]:!pt-4 max-[820px]:[&_p]:mb-3 max-[820px]:[&_p]:text-[0.86rem] max-[820px]:[&_p]:leading-[1.6] [@media(max-height:600px)]:pb-1 [@media(max-height:600px)]:pl-[14px] [@media(max-height:600px)]:pr-[14px] [@media(max-height:600px)]:pt-[10px]">
-        <p>The domain <strong>tyresvision.com</strong> was acquired by <strong>DSP Trade Hub FZ-LLC</strong> in <strong>January 2026</strong> through an arm&rsquo;s-length purchase of the domain name. The website now published at this address is owned and operated solely by DSP Trade Hub FZ-LLC.</p>
-
-        <p>DSP Trade Hub FZ-LLC is a separate and independent legal entity. It has <strong>no association, affiliation, partnership, joint venture, agency, successor relationship or common ownership</strong> with any person, firm or company that previously owned this domain or operated a website or business under this or any similar name.</p>
-
-        <p>The transaction was limited to the domain name itself. <strong>No business, trading operation, goodwill, contracts, stock, customer accounts, employees, obligations or liabilities of any former operator were acquired or assumed</strong> by DSP Trade Hub FZ-LLC. Accordingly, DSP Trade Hub FZ-LLC does not accept and is not responsible for any debt, invoice, order, deposit, warranty, guarantee, refund, service commitment, claim or other obligation arising from the activities of any former operator, whether arising before or after the date of acquisition.</p>
-
-        <p>Any enquiry, claim or correspondence relating to a transaction, order or account with a former operator of this domain should be directed to that party, as DSP Trade Hub FZ-LLC holds no records of, and has no authority over, such matters.</p>
-
-        <p>For any matter concerning TyresVision as operated by DSP Trade Hub FZ-LLC, please contact us on <br> <a href="{{ compyinfo.phone_url }}" class="font-bold text-brand-600">{{ compyinfo.phone_number }}</a>.</p>
+      <div class="min-w-0 flex-1">
+        <span class="mb-[2px] block text-[11px] font-bold uppercase tracking-[0.08em] text-theme-primary max-[640px]:text-[10px]">Last updated: January 2026</span>
+        <h2 id="notice-title" class="!m-0 !text-[21px] font-bold leading-[1.2] tracking-[-0.015em] text-ink max-[640px]:!text-[18px]">Notice of domain ownership</h2>
       </div>
-
-      <div class="flex flex-[0_0_auto] justify-end border-t border-line bg-soft pb-5 pl-[26px] pr-[26px] pt-4 max-[820px]:!pb-[14px] max-[820px]:!pl-[18px] max-[820px]:!pr-[18px] max-[820px]:!pt-3 [@media(max-height:600px)]:pb-[10px] [@media(max-height:600px)]:pl-[14px] [@media(max-height:600px)]:pr-[14px] [@media(max-height:600px)]:pt-2">
-        <button type="button" class="btn btn-call px-6 py-[11px] text-[.93rem] max-[820px]:flex max-[820px]:w-full max-[820px]:items-center max-[820px]:justify-center max-[820px]:px-4 max-[820px]:py-3 max-[820px]:text-[0.95rem] max-[820px]:font-bold" id="noticeClose2" @click="noticeModalOpen = false; if (window.closeNotice) window.closeNotice(event);" onclick="if(window.closeNotice) window.closeNotice(event);">Close</button>
-      </div>
+      <button type="button" id="noticeClose" class="group flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-theme-primary p-0 text-white [transition:background-color_0.25s_ease] hover:bg-theme-secondary max-[640px]:h-7 max-[640px]:w-7" aria-label="Close notice">
+        <svg class="h-[17px] w-[17px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-90 motion-reduce:transition-none motion-reduce:group-hover:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
+
+    <!-- Body -->
+    <div data-notice-body class="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-[18px] ![overscroll-behavior:contain] ![touch-action:pan-y] [scrollbar-width:thin] max-[640px]:px-4 max-[640px]:pt-[14px] [&_p]:mb-3 [&_p]:mt-0 [&_p]:text-[0.9375rem] [&_p]:leading-[1.65] [&_p]:text-body [&_strong]:text-ink max-[640px]:[&_p]:text-[0.875rem]">
+      <div class="mb-5 flex items-center gap-3 rounded-xl border border-line bg-brand-50 p-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-theme-secondary text-white">
+          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <p class="!m-0 min-w-0 !text-[0.9375rem] font-bold !leading-snug !text-theme-primary">Important notice regarding ownership of this domain</p>
+      </div>
+
+      <p>The domain <strong>tyresvision.com</strong> was acquired by <strong>DSP Trade Hub FZ-LLC</strong> in <strong>January 2026</strong> through an arm&rsquo;s-length purchase of the domain name. The website now published at this address is owned and operated solely by DSP Trade Hub FZ-LLC.</p>
+
+      <p>DSP Trade Hub FZ-LLC is a separate and independent legal entity. It has <strong>no association, affiliation, partnership, joint venture, agency, successor relationship or common ownership</strong> with any person, firm or company that previously owned this domain or operated a website or business under this or any similar name.</p>
+
+      <p>The transaction was limited to the domain name itself. <strong>No business, trading operation, goodwill, contracts, stock, customer accounts, employees, obligations or liabilities of any former operator were acquired or assumed</strong> by DSP Trade Hub FZ-LLC. Accordingly, DSP Trade Hub FZ-LLC does not accept and is not responsible for any debt, invoice, order, deposit, warranty, guarantee, refund, service commitment, claim or other obligation arising from the activities of any former operator, whether arising before or after the date of acquisition.</p>
+
+      <p>Any enquiry, claim or correspondence relating to a transaction, order or account with a former operator of this domain should be directed to that party, as DSP Trade Hub FZ-LLC holds no records of, and has no authority over, such matters.</p>
+
+      <p>For any matter concerning TyresVision as operated by DSP Trade Hub FZ-LLC, please contact us on <br> <a href="{{ compyinfo.phone_url }}" class="font-bold text-brand-600">{{ compyinfo.phone_number }}</a>.</p>
+    </div>
+
   </div>
 </div>
 
@@ -459,7 +458,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
           </h4>
           <div x-show="openCol === id || md" x-collapse.duration.350ms x-cloak>
             <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
-          <li><a href="/#notice" data-notice @click.prevent="noticeModalOpen = true" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>{{ _('Ownership notice') }}</span></a></li>
+          <li><a href="/#notice" data-notice class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>{{ _('Ownership notice') }}</span></a></li>
           <li><a href="/about-us" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>{{ _('About Us') }}</span></a></li>
         </ul>
           </div>
@@ -475,14 +474,15 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 {% endblock %}
 
 {% block mobile_cta %}
-<div class="mobile-cta fixed bottom-0 left-0 right-0 z-[80] grid grid-cols-2 gap-[10px] border-t border-line bg-white/[.97] px-[14px] py-3 shadow-[0_-6px_24px_rgba(14,17,8,.11)] backdrop-blur-[10px] min-[820px]:hidden" role="group" aria-label="Contact TyresVision">
-  <a class="btn btn-call w-full px-[10px] py-[14px] text-[.97rem]" href="{{ compyinfo.phone_url }}">
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ call_icon }}</svg>
-    Call now
+<div class="mobile-cta fixed bottom-0 left-0 right-0 z-[80] grid grid-cols-2 gap-[10px] border-t border-line bg-theme-primary px-[14px] py-2 shadow-[0_-6px_24px_rgba(14,17,8,.11)] backdrop-blur-[10px] min-[820px]:hidden" role="group" aria-label="Contact TyresVision">
+  {# Same look as the home page "Ready to buy tyres online?" buttons #}
+  <a class="inline-flex h-9 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-3 text-[0.875rem] font-semibold text-brand-deep no-underline shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary" href="{{ compyinfo.phone_url }}">
+    <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ call_icon }}</svg>
+    {{ _('Call now') }}
   </a>
-  <a class="btn btn-wa w-full px-[10px] py-[14px] text-[.97rem]" href="{{ wa_quote_url }}" target="_blank" rel="noopener">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ wa_icon }}</svg>
-    WhatsApp
+  <a class="inline-flex h-9 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-wa px-3 text-[0.875rem] font-semibold text-theme-primary no-underline shadow-lg shadow-black/20 transition-colors hover:bg-black" href="{{ wa_quote_url }}" target="_blank" rel="noopener">
+    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ wa_icon }}</svg>
+    {{ _('WhatsApp') }}
   </a>
 </div>
 {% endblock %}
@@ -495,42 +495,41 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 
 <!-- Mobile Navigation Drawer Panel (Floating Modal Overlay - Alpine-controlled) -->
 <aside class="pointer-events-none invisible fixed bottom-0 left-0 right-auto top-0 z-[99999] flex h-dvh w-[320px] max-w-[85vw] -translate-x-full flex-col overflow-hidden bg-white !overscroll-contain shadow-[0_0_50px_rgba(0,0,0,0.15)] will-change-[transform,visibility] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease,box-shadow_0.35s_ease] rtl:left-auto rtl:right-0 rtl:translate-x-full [&.open]:pointer-events-auto [&.open]:visible [&.open]:translate-x-0 [&.open]:shadow-[0_0_60px_rgba(0,0,0,0.35)]" id="mobileNavDrawer" :class="{ 'open': mobileNavOpen }" aria-label="Mobile Navigation" aria-hidden="true">
-  <div class="flex items-center justify-between border-b border-line bg-white px-5 py-4">
-    <a class="inline-flex items-center gap-[10px] pt-[0.3rem] no-underline max-[460px]:gap-[7px] max-[360px]:gap-[5px] rtl:[direction:ltr]" href="/" aria-label="TyresVision home">
-      <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}"
+  {# Header, rows and footer follow the listing page's Filters drawer #}
+  <div class="flex shrink-0 items-center justify-between gap-2 bg-theme-primary px-4 py-3 text-white">
+    <a class="inline-flex items-center no-underline rtl:[direction:ltr]" href="/" aria-label="TyresVision home">
+      <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-white.webp') }}"
            alt="TyresVision"
-           class="block h-[34px] max-h-[34px] w-auto max-w-[145px] object-contain"
+           class="block h-[28px] max-h-[28px] w-auto max-w-[145px] object-contain"
            loading="eager" />
     </a>
-    <button type="button" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-soft text-body [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] hover:rotate-90 hover:border-[#fca5a5] hover:bg-[#fee2e2] hover:text-[#ef4444]" id="mobileNavClose" @click="mobileNavOpen = false" aria-label="Close navigation menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    <button type="button" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-0 bg-white/10 text-white transition-colors hover:bg-white/20" id="mobileNavClose" @click="mobileNavOpen = false" aria-label="Close navigation menu">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
 
-  {% set m_link = 'flex items-center gap-3 rounded-xl px-4 py-3 text-[0.95rem] font-bold text-body no-underline transition-all duration-200 ease-[ease] hover:bg-soft hover:text-brand-600 [&_svg]:shrink-0 [&_svg]:text-brand-600 [&_svg]:transition-transform [&_svg]:duration-200 [&_svg]:ease-[ease] hover:[&_svg]:scale-[1.15] [&.active]:bg-ink [&.active]:text-white [&.active_svg]:text-brand-400' %}
-  {% set m_acc_btn = 'group/acc flex w-full cursor-pointer items-center justify-between rounded-xl border-0 bg-transparent px-[14px] py-3 text-left font-[inherit] text-[0.94rem] font-semibold text-body transition-all duration-[180ms] ease-[ease] hover:bg-soft hover:text-brand-500 [&.is-open]:bg-soft [&.is-open]:text-brand-500' %}
-  {% set m_chevron = 'text-[#94a3b8] transition-transform duration-[250ms] ease-[ease] group-[.is-open]/acc:rotate-180 group-[.is-open]/acc:text-brand-500' %}
-  {% set m_sublink = 'group/sl flex items-center justify-between gap-2 rounded-lg px-[14px] py-[9px] text-[0.88rem] font-semibold text-body no-underline transition-all duration-[180ms] ease-[ease] hover:bg-soft hover:text-brand-500' %}
-  <div class="flex-1 overflow-y-auto px-3 py-4">
-    <nav class="mobile-nav-links flex flex-col gap-1">
+  {% set m_link = 'flex items-center gap-2.5 border-b border-b-slate-200 py-3 text-[0.938rem] font-bold leading-tight text-brand-deep no-underline transition-colors hover:text-theme-secondary [&.active]:text-theme-secondary' %}
+  {% set m_acc_btn = 'group/acc flex w-full cursor-pointer select-none items-center justify-between gap-2 border-0 bg-transparent px-0 py-3 text-left font-[inherit] text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors hover:text-theme-secondary [&.is-open]:text-theme-secondary' %}
+  {% set m_chevron = 'shrink-0 text-slate-400 [transition:transform_0.2s_ease,color_0.15s_ease] group-hover/acc:text-theme-secondary group-[.is-open]/acc:rotate-180 group-[.is-open]/acc:text-theme-secondary' %}
+  {% set m_sublink = 'group/sl flex items-center justify-between gap-2 rounded-md px-1.5 py-1.5 text-[0.875rem] font-medium text-black no-underline transition-colors hover:bg-slate-50 hover:text-theme-secondary' %}
+  <div class="flex-1 overflow-y-auto px-4 py-1 [overscroll-behavior:contain] [scrollbar-width:thin]">
+    <nav class="mobile-nav-links flex flex-col">
       <a href="/" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="/">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>{{ _('Home') }}</span>
       </a>
 
       <!-- Mobile Accordion: Tyres -->
-      <div class="border-b border-black/5">
+      <div class="border-b border-b-slate-200">
         <button type="button"
                 class="{{ m_acc_btn }}"
                 :class="{ 'is-open': mobileTyresOpen }"
                 @click="mobileTyresOpen = !mobileTyresOpen; mobileServicesOpen = false; mobileCoverageOpen = false;">
-          <div class="flex items-center gap-3">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="flex items-center">
             <span>{{ _('Tyres') }}</span>
           </div>
           <svg class="{{ m_chevron }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="flex flex-col gap-[2px] pb-2 pl-9 pr-0 pt-1" x-show="mobileTyresOpen" x-collapse x-cloak>
+        <div class="flex flex-col gap-0.5 pb-3 ps-3 pe-0 pt-0" x-show="mobileTyresOpen" x-collapse x-cloak>
           {% for href, label in tyre_links %}
           <a href="{{ href }}" @click="mobileNavOpen = false" class="{{ m_sublink }}">
             <span>{{ label }}</span>
@@ -541,31 +540,28 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
       </div>
 
       <a href="/#why" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#why">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         <span>{{ _('Why Us') }}</span>
       </a>
       <a href="/#prices" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#prices">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span>{{ _('Prices') }}</span>
       </a>
 
-      {% for acc_label, acc_state, acc_others, acc_links, acc_icon in [
-        (_('Services'), 'mobileServicesOpen', 'mobileTyresOpen = false; mobileCoverageOpen = false;', service_links, '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
-        (_('Coverage'), 'mobileCoverageOpen', 'mobileTyresOpen = false; mobileServicesOpen = false;', coverage_links, '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+      {% for acc_label, acc_state, acc_others, acc_links in [
+        (_('Services'), 'mobileServicesOpen', 'mobileTyresOpen = false; mobileCoverageOpen = false;', service_links),
+        (_('Coverage'), 'mobileCoverageOpen', 'mobileTyresOpen = false; mobileServicesOpen = false;', coverage_links),
       ] %}
       <!-- Mobile Accordion: {{ acc_label }} -->
-      <div class="border-b border-black/5">
+      <div class="border-b border-b-slate-200">
         <button type="button"
                 class="{{ m_acc_btn }}"
                 :class="{ 'is-open': {{ acc_state }} }"
                 @click="{{ acc_state }} = !{{ acc_state }}; {{ acc_others }}">
-          <div class="flex items-center gap-3">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ acc_icon | safe }}</svg>
+          <div class="flex items-center">
             <span>{{ acc_label }}</span>
           </div>
           <svg class="{{ m_chevron }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-        <div class="flex flex-col gap-[2px] pb-2 pl-9 pr-0 pt-1" x-show="{{ acc_state }}" x-collapse x-cloak>
+        <div class="flex flex-col gap-0.5 pb-3 ps-3 pe-0 pt-0" x-show="{{ acc_state }}" x-collapse x-cloak>
           {% for link in acc_links %}
           <a href="{{ link[0] }}" @click="mobileNavOpen = false" class="{{ m_sublink }}">
             <span>{{ link[1] }}</span>
@@ -574,44 +570,39 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
         </div>
       </div>
       {% endfor %}
-      <a href="/#how" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#how">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
-        <span>{{ _('How it Works') }}</span>
-      </a>
       <a href="/#brands" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#brands">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/></svg>
         <span>{{ _('Brands') }}</span>
       </a>
       <a href="/#faq" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#faq">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         <span>{{ _('FAQ') }}</span>
       </a>
-      <a href="#notice" data-notice @click="mobileNavOpen = false; noticeModalOpen = true;" class="{{ m_link }} mt-[6px] border-t border-dashed border-line !text-body">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <a href="#notice" data-notice @click="mobileNavOpen = false" class="{{ m_link }} !border-b-0 !font-semibold !text-slate-600">
         <span>{{ _('Ownership Notice') }}</span>
       </a>
     </nav>
   </div>
 
-  <div class="flex flex-col gap-[14px] border-t border-line bg-soft px-5 pb-5 pt-4">
-    <div class="flex flex-col gap-2">
-      <button type="button" class="btn !flex w-full items-center justify-center gap-[7px] whitespace-nowrap rounded-full border-[1.5px] border-brand-500 bg-brand-500 px-[18px] py-3 text-[0.92rem] font-bold !text-white shadow-[0_2px_8px_rgba(75,35,123,0.22)] [transition:transform_0.2s_ease,background_0.2s_ease,border-color_0.2s_ease,box-shadow_0.2s_ease] hover:-translate-y-[2px] hover:border-[#7C3AED] hover:bg-[#7C3AED] hover:shadow-[0_6px_18px_rgba(124,58,237,0.35)] active:translate-y-0" onclick="mobileNavOpen = false; openContactDrawer();">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-        <span>{{ _('Contact Us') }}</span>
-      </button>
-      <a class="btn btn-wa w-full justify-center px-[18px] py-3 text-[0.92rem]" href="{{ wa_quote_url }}" target="_blank" rel="noopener">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">{{ wa_icon }}</svg>
-        <span>WhatsApp</span>
+  <div class="flex shrink-0 flex-col gap-2 border-t border-t-slate-200 bg-white px-4 py-3 shadow-[0_-0.25rem_1.125rem_rgba(0,0,0,0.05)]">
+    {# Main action: same as the Filters drawer's "Show Tyres" button #}
+    <button type="button" class="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-none bg-theme-primary text-[0.938rem] font-semibold text-white shadow-md shadow-theme-primary/25 transition-colors hover:bg-theme-secondary" onclick="mobileNavOpen = false; openContactDrawer();">
+      <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+      <span>{{ _('Contact Us') }}</span>
+    </button>
+    {# Call / WhatsApp: same pair as the bottom mobile bar #}
+    <div class="grid grid-cols-2 gap-2">
+      <a class="inline-flex h-10 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.875rem] font-semibold text-brand-deep no-underline shadow-sm ring-1 ring-brand-200 transition-colors hover:text-theme-primary" href="{{ compyinfo.phone_url }}">
+        <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ call_icon }}</svg>
+        <span>{{ _('Call Now') }}</span>
       </a>
-      <a class="btn btn-call w-full justify-center px-[18px] py-3 text-[0.92rem]" href="{{ compyinfo.phone_url }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">{{ call_icon }}</svg>
-        <span>Call Now</span>
-      </a>
-      <a class="flex items-center justify-center gap-2 pt-1 text-[0.88rem] font-semibold text-brand-500 no-underline hover:text-brand-600 hover:underline" href="mailto:{{ compyinfo.email }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        <span>{{ compyinfo.email }}</span>
+      <a class="inline-flex h-10 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-wa px-3 text-[0.875rem] font-semibold text-theme-primary no-underline shadow-sm transition-colors hover:bg-[#20BA5A]" href="{{ wa_quote_url }}" target="_blank" rel="noopener">
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ wa_icon }}</svg>
+        <span>{{ _('WhatsApp') }}</span>
       </a>
     </div>
+    <a class="flex min-w-0 items-center justify-center gap-2 pt-0.5 text-[0.8125rem] font-medium text-slate-600 no-underline transition-colors hover:text-theme-secondary" href="mailto:{{ compyinfo.email }}">
+      <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <span class="truncate">{{ compyinfo.email }}</span>
+    </a>
   </div>
 </aside>
 

@@ -3,125 +3,128 @@
 {% block canonical_url %}https://www.tyresvision.com/register{% endblock %}
 
 {# Customer Create Account page: POST /api/account/register with form=full (siteapp/account.py). #}
-{% set label = 'mb-[4px] block text-[12px] font-semibold text-body' %}
-{% set req = '<span class="text-[#DC2626]" aria-hidden="true">*</span>' %}
-{% set input = 'box-border h-[38px] w-full rounded-[8px] border bg-white px-3 text-[13.5px] text-ink placeholder:text-[#9AA0AC] [outline:none] transition-[border-color,box-shadow] duration-150 focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]' %}
-{% set err = 'mb-0 mt-1 text-[11.5px] font-semibold text-[#DC2626]' %}
-{% set section_title = 'm-0 flex items-center gap-2 text-[15px] font-extrabold text-[#2b1247]' %}
+{#- Same look as the login page (account_login.html): About-style banner, white card, same field / link / button styles. -#}
+{% set label = 'mb-1.5 block text-[13px] font-semibold text-brand-deep' %}
+{% set req = '<span class="ml-0.5 text-[#DC2626]" aria-hidden="true">*</span>' %}
+{#- Border colour comes from cls() (red when the field has an error). -#}
+{#- Field size matches the cart drawer (cart_checkout.html field_input): h-10, 13px; selects use its chevron. -#}
+{% set input = 'box-border h-10 w-full rounded-[10px] border bg-white px-3 text-[13px] text-ink placeholder:text-[#9AA3B5] [outline:none] transition-colors focus:border-brand-500' %}
+{% set err = '!mb-0 mt-1 text-[12px] font-semibold text-[#DC2626]' %}
+{% set section_title = '!m-0 flex items-center gap-2 !text-[1rem] font-bold text-theme-primary' %}
+{% set link = 'cursor-pointer border-0 bg-transparent p-0 font-semibold text-theme-primary underline underline-offset-2 transition-colors hover:text-theme-secondary text-[0.875rem] md:text-[0.938rem]' %}
 
 {% block content %}
-<section x-data="tvRegisterPage()" x-cloak
-         class="relative flex items-center overflow-hidden bg-[linear-gradient(135deg,#F6F1FF_0%,#EEE6FD_55%,#E4D8FB_100%)] py-12 lg:py-16">
-  {% with part = "rings" %}{% include "Client/components/account_art.html" %}{% endwith %}
+{%- set is_reg = true -%}
+{% include "Client/components/account_banner.html" %}
+{#- No x-cloak on the wrapper (it made the page jump on a hard refresh while deferred Alpine loaded); only parts that start hidden are cloaked. -#}
+<div x-data="tvRegisterPage()" class="bg-white py-5 md:py-10">
+  <div class="container-theme">
+    <div class="w-full overflow-hidden rounded-xl border border-line border-b-4 border-b-theme-primary bg-white shadow-[0_8px_30px_-12px_rgba(23,1,71,0.18)]">
+      <div class="p-6 sm:p-8 max-[380px]:p-5">
+        <h2 class="!m-0 text-center !text-[1.3rem] md:!text-[1.5rem] font-bold leading-tight text-theme-primary">Create your account</h2>
+        <p class="!mb-0 mt-1.5 text-center text-[0.875rem] md:text-[0.938rem] leading-relaxed text-slate-600">Order faster, track your tyres and get member-only deals.</p>
 
-  <div class="wrap relative grid w-full items-start gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <p x-show="error" x-text="error" x-cloak role="alert" class="!mb-0 mt-4 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-[13px] font-semibold text-[#B91C1C]"></p>
 
-    <!-- Welcome -->
-    <div class="relative pt-2 max-lg:text-center lg:pt-6">
-      <span class="mb-4 block w-max rounded-full bg-[linear-gradient(135deg,#7C3AED_0%,#5B21B6_100%)] px-4 py-[6px] text-[12.5px] font-bold text-white shadow-[0_6px_18px_rgba(109,40,217,0.3)] max-lg:mx-auto">Drive Smarter. Go Further.</span>
-      <h1 class="m-0 text-[clamp(2.8rem,6vw,4.6rem)] font-black leading-[1.02] tracking-[-0.035em] text-[#120B2E]">
-        <span class="block">Create Your</span>
-        <span class="block text-brand-500">Account</span>
-      </h1>
-      <p class="mb-0 mt-4 max-w-[30ch] text-[17px] leading-[1.5] text-body max-lg:mx-auto">Join TyresVision and get the best deals on tyres in UAE.</p>
-      {% with part = "tyre", size = 380 %}{% include "Client/components/account_art.html" %}{% endwith %}
-    </div>
-
-    <!-- Form card -->
-    <div class="mx-auto w-full max-w-[480px] rounded-[20px] border border-white/80 bg-white/95 p-[clamp(20px,3vw,30px)] shadow-[0_24px_60px_-18px_rgba(75,35,123,0.35)] backdrop-blur">
-      <template x-if="google">
-        <div>
-          <a :href="'/account/google?next=' + encodeURIComponent(nextUrl)"
-             class="flex h-[44px] items-center justify-center gap-[10px] rounded-full border border-[#D9D2EA] bg-[#FBF9FF] text-[14px] font-bold text-ink no-underline transition-colors duration-150 hover:border-[#B8A6E0] hover:bg-white">
-            <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-            Sign in with Google
-          </a>
-          <div class="my-4 flex items-center gap-3 text-[12.5px] text-muted"><span class="h-px flex-1 bg-line"></span>or<span class="h-px flex-1 bg-line"></span></div>
-        </div>
-      </template>
-
-      <p x-show="error" x-text="error" role="alert" class="mb-4 mt-0 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-[9px] text-[13px] font-semibold text-[#B91C1C]"></p>
-
-      <form class="flex flex-col gap-3" @submit.prevent="submit()" novalidate>
-        <!-- Personal Information -->
-        <h2 class="{{ section_title }}">
-          <svg class="text-brand-500" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-8 2.67-8 6v2h16v-2c0-3.33-2.67-6-8-6z"/></svg>
-          Personal Information</h2>
-        <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
-          <div><label class="{{ label }}" for="rgFirst">First Name {{ req|safe }}</label>
-            <input id="rgFirst" type="text" autocomplete="given-name" x-model="f.first_name" class="{{ input }}" :class="cls('first_name')">
-            <p x-show="fe.first_name" x-text="fe.first_name" class="{{ err }}"></p></div>
-          <div><label class="{{ label }}" for="rgLast">Last Name {{ req|safe }}</label>
-            <input id="rgLast" type="text" autocomplete="family-name" x-model="f.last_name" class="{{ input }}" :class="cls('last_name')">
-            <p x-show="fe.last_name" x-text="fe.last_name" class="{{ err }}"></p></div>
-        </div>
-        <div>
-          <label class="{{ label }}" for="rgPhone">Phone Number {{ req|safe }}</label>
-          <div class="flex h-[38px] overflow-hidden rounded-[8px] border bg-white focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_rgba(124,58,237,0.12)] sm:max-w-[300px]" :class="cls('phone')">
-            <span class="flex shrink-0 items-center border-r border-[#D9D2EA] bg-[#F8FAFC] pl-[10px]">
-              <svg x-show="f.dial_code === '+971'" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#00732F"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#000"/><rect width="5" height="12" fill="#FF0000"/></svg>
-              <select x-model="f.dial_code" aria-label="Country code" class="h-full cursor-pointer border-0 bg-transparent pl-[6px] pr-1 text-[13px] font-bold text-ink [outline:none]">
-                {% for code, name, dial in countries %}<option value="{{ dial }}" title="{{ name }}">{{ dial }}</option>{% endfor %}
-              </select>
-            </span>
-            <input id="rgPhone" type="tel" inputmode="tel" autocomplete="tel-national" :placeholder="f.dial_code === '+971' ? '5XXXXXXXX' : 'Phone number'"
-                   x-model="f.phone" class="min-w-0 flex-1 border-0 bg-transparent px-3 text-[14px] text-ink placeholder:text-[#9AA0AC] [outline:none]">
+        {#- Horizontal on desktop: Personal Information (left, 3 columns) | Sign-in Information (right); actions span both. -#}
+        <form class="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]" @submit.prevent="submit()" novalidate>
+          <!-- Personal Information -->
+          <div class="flex min-w-0 flex-col gap-4">
+          <h3 class="{{ section_title }}">
+            <svg class="h-[18px] w-[18px] text-theme-secondary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-8 2.67-8 6v2h16v-2c0-3.33-2.67-6-8-6z"/></svg>
+            Personal Information</h3>
+          <div class="grid grid-cols-1 gap-4 min-[421px]:grid-cols-2 md:grid-cols-3">
+            <div><label class="{{ label }}" for="rgFirst">First Name{{ req|safe }}</label>
+              <input id="rgFirst" type="text" autocomplete="given-name" x-model="f.first_name" class="{{ input }}" :class="cls('first_name')">
+              <p x-show="fe.first_name" x-text="fe.first_name" x-cloak class="{{ err }}"></p></div>
+            <div><label class="{{ label }}" for="rgLast">Last Name{{ req|safe }}</label>
+              <input id="rgLast" type="text" autocomplete="family-name" x-model="f.last_name" class="{{ input }}" :class="cls('last_name')">
+              <p x-show="fe.last_name" x-text="fe.last_name" x-cloak class="{{ err }}"></p></div>
+            <div class="min-[421px]:col-span-2 md:col-span-1">
+            <label class="{{ label }}" for="rgPhone">Phone Number{{ req|safe }}</label>
+            <div class="flex h-10 overflow-hidden rounded-[10px] border bg-white transition-colors focus-within:border-brand-500" :class="cls('phone')">
+              <span class="flex shrink-0 items-center border-r border-[#CBD5E1] bg-[#F8FAFC] pl-[10px]">
+                <svg x-show="f.dial_code === '+971'" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#00732F"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#000"/><rect width="5" height="12" fill="#FF0000"/></svg>
+                <select x-model="f.dial_code" aria-label="Country code" class="h-full cursor-pointer border-0 bg-transparent pl-[6px] pr-1 text-[13px] font-bold text-ink [outline:none]">
+                  {% for code, name, dial in countries %}<option value="{{ dial }}" title="{{ name }}">{{ dial }}</option>{% endfor %}
+                </select>
+              </span>
+              <input id="rgPhone" type="tel" inputmode="tel" autocomplete="tel-national" :placeholder="f.dial_code === '+971' ? '5XXXXXXXX' : 'Phone number'"
+                     x-model="f.phone" class="min-w-0 flex-1 border-0 bg-transparent px-3 text-[13px] text-ink placeholder:text-[#9AA3B5] [outline:none]">
+            </div>
+            <p x-show="fe.phone" x-text="fe.phone" x-cloak class="{{ err }}"></p>
           </div>
-          <p x-show="fe.phone" x-text="fe.phone" class="{{ err }}"></p>
-        </div>
-        <label class="-mt-1 flex w-max cursor-pointer items-center gap-2 text-[13px] text-body">
-          <input type="checkbox" x-model="f.newsletter" class="h-4 w-4 cursor-pointer accent-[#4B237B]"> Sign Up for Newsletter</label>
-        <div><label class="{{ label }}" for="rgStreet">Street Address {{ req|safe }}</label>
-          <input id="rgStreet" type="text" autocomplete="street-address" x-model="f.street" class="{{ input }}" :class="cls('street')">
-          <p x-show="fe.street" x-text="fe.street" class="{{ err }}"></p></div>
-        <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
-          <div><label class="{{ label }}" for="rgCity">City {{ req|safe }}</label>
-            <input id="rgCity" type="text" autocomplete="address-level2" x-model="f.city" class="{{ input }}" :class="cls('city')">
-            <p x-show="fe.city" x-text="fe.city" class="{{ err }}"></p></div>
-          <div><label class="{{ label }}" for="rgCountry">Country {{ req|safe }}</label>
-            <select id="rgCountry" autocomplete="country" x-model="f.country" @change="syncDial()" class="{{ input }} cursor-pointer" :class="cls('country')">
-              {% for code, name, dial in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
-            </select>
-            <p x-show="fe.country" x-text="fe.country" class="{{ err }}"></p></div>
-        </div>
-        <div><label class="{{ label }}" for="rgState">State/Province {{ req|safe }}</label>
-          <input id="rgState" type="text" autocomplete="address-level1" :placeholder="f.country === 'AE' ? 'e.g. Dubai' : ''" x-model="f.state" class="{{ input }}" :class="cls('state')">
-          <p x-show="fe.state" x-text="fe.state" class="{{ err }}"></p></div>
+          <div class="min-[421px]:col-span-2"><label class="{{ label }}" for="rgStreet">Street Address{{ req|safe }}</label>
+            <input id="rgStreet" type="text" autocomplete="street-address" x-model="f.street" class="{{ input }}" :class="cls('street')">
+            <p x-show="fe.street" x-text="fe.street" x-cloak class="{{ err }}"></p></div>
+            <div><label class="{{ label }}" for="rgCity">City{{ req|safe }}</label>
+              <input id="rgCity" type="text" autocomplete="address-level2" x-model="f.city" class="{{ input }}" :class="cls('city')">
+              <p x-show="fe.city" x-text="fe.city" x-cloak class="{{ err }}"></p></div>
+            <div><label class="{{ label }}" for="rgCountry">Country{{ req|safe }}</label>
+              <div class="relative">
+                <select id="rgCountry" autocomplete="country" x-model="f.country" @change="syncDial()" class="{{ input }} cursor-pointer appearance-none truncate pr-9" :class="cls('country')">
+                  {% for code, name, dial in countries %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                </select>
+                <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <p x-show="fe.country" x-text="fe.country" x-cloak class="{{ err }}"></p></div>
+          <div><label class="{{ label }}" for="rgState">State/Province{{ req|safe }}</label>
+            <input id="rgState" type="text" autocomplete="address-level1" :placeholder="f.country === 'AE' ? 'e.g. Dubai' : ''" x-model="f.state" class="{{ input }}" :class="cls('state')">
+            <p x-show="fe.state" x-text="fe.state" x-cloak class="{{ err }}"></p></div>
+          <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] text-body md:h-10 md:self-end">
+            <input type="checkbox" x-model="f.newsletter" class="h-4 w-4 cursor-pointer accent-theme-primary"> Sign up for newsletter</label>
+          </div>
+          </div>
 
-        <!-- Sign-in Information -->
-        <h2 class="{{ section_title }} mt-2 border-t border-line pt-4">
-          <svg class="text-brand-500" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>
-          Sign-in Information</h2>
-        <div><label class="{{ label }}" for="rgEmail">Email {{ req|safe }}</label>
-          <input id="rgEmail" type="email" autocomplete="email" x-model="f.email" class="{{ input }}" :class="cls('email')">
-          <p x-show="fe.email" x-text="fe.email" class="{{ err }}"></p></div>
-        <div><label class="{{ label }}" for="rgPw">Password {{ req|safe }}</label>
-          <div class="relative">
-            <input id="rgPw" :type="showPw ? 'text' : 'password'" autocomplete="new-password" x-model="f.password" class="{{ input }} pr-11" :class="cls('password')">
-            <button type="button" @click="showPw = !showPw" :aria-label="showPw ? 'Hide password' : 'Show password'"
-                    class="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#8A8F9C] hover:text-brand-500">
-              <svg x-show="!showPw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-              <svg x-show="showPw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <!-- Sign-in Information -->
+          <div class="flex min-w-0 flex-col gap-4 border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          <h3 class="{{ section_title }}">
+            <svg class="h-[17px] w-[17px] text-theme-secondary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>
+            Sign-in Information</h3>
+          <div><label class="{{ label }}" for="rgEmail">Email{{ req|safe }}</label>
+            <input id="rgEmail" type="email" autocomplete="email" placeholder="name@example.com" x-model="f.email" class="{{ input }}" :class="cls('email')">
+            <p x-show="fe.email" x-text="fe.email" x-cloak class="{{ err }}"></p></div>
+          <div><label class="{{ label }}" for="rgPw">Password{{ req|safe }}</label>
+            <div class="relative">
+              <input id="rgPw" :type="showPw ? 'text' : 'password'" autocomplete="new-password" x-model="f.password" class="{{ input }} pr-11" :class="cls('password')">
+              <button type="button" @click="showPw = !showPw" :aria-label="showPw ? 'Hide password' : 'Show password'"
+                      class="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-slate-500 transition-colors hover:text-theme-secondary">
+                <svg x-show="!showPw" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg x-show="showPw" x-cloak width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+            <p class="!mb-0 mt-1.5 text-[12px] text-body" aria-live="polite">Password strength: <span class="font-semibold" :class="strength.text" x-text="strength.label">No Password</span></p>
+            <p x-show="fe.password" x-text="fe.password" x-cloak class="{{ err }}"></p></div>
+          <div><label class="{{ label }}" for="rgPw2">Confirm Password{{ req|safe }}</label>
+            <input id="rgPw2" :type="showPw ? 'text' : 'password'" autocomplete="new-password" x-model="f.confirm_password" class="{{ input }}" :class="cls('confirm_password')">
+            <p x-show="fe.confirm_password" x-text="fe.confirm_password" x-cloak class="{{ err }}"></p></div>
+          </div>
+
+          <!-- Divider + actions: link left, button right (stacks on very small screens) -->
+          <div class="lg:col-span-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 max-[380px]:flex-col-reverse max-[380px]:items-stretch">
+            <a :href="'/login' + (nextUrl !== '/' ? '?next=' + encodeURIComponent(nextUrl) : '')" class="{{ link }} max-[380px]:self-center">Back to login</a>
+            <button type="submit" :disabled="busy"
+                    class="group inline-flex h-10 min-w-[120px] cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-theme-secondary px-5 text-[0.8125rem] font-semibold text-white shadow-md shadow-black/20 transition-colors hover:bg-black disabled:cursor-wait disabled:opacity-75 disabled:hover:bg-theme-secondary md:h-11 md:text-[0.875rem]">
+              <span x-text="busy ? 'Creating…' : 'Create Account'">Create Account</span>
+              <svg x-show="!busy" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
           </div>
-          <p class="mb-0 mt-[5px] text-[11.5px] text-body" aria-live="polite">Password Strength: <span class="font-semibold" :class="strength.text" x-text="strength.label"></span></p>
-          <p x-show="fe.password" x-text="fe.password" class="{{ err }}"></p></div>
-        <div><label class="{{ label }}" for="rgPw2">Confirm Password {{ req|safe }}</label>
-          <input id="rgPw2" :type="showPw ? 'text' : 'password'" autocomplete="new-password" x-model="f.confirm_password" class="{{ input }}" :class="cls('confirm_password')">
-          <p x-show="fe.confirm_password" x-text="fe.confirm_password" class="{{ err }}"></p></div>
+        </form>
 
-        <div class="mt-2 flex items-center justify-between gap-3">
-          <a :href="'/login' + (nextUrl !== '/' ? '?next=' + encodeURIComponent(nextUrl) : '')" class="text-[13.5px] font-bold text-brand-500 underline underline-offset-2 hover:text-brand-600">Back</a>
-          <button type="submit" :disabled="busy"
-                  class="flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[linear-gradient(135deg,#6C2BD9_0%,#4B237B_100%)] px-6 text-[14.5px] font-extrabold text-white shadow-[0_8px_20px_-6px_rgba(75,35,123,0.5)] transition-[background-color,transform] duration-150 hover:bg-[linear-gradient(135deg,#5B21B6_0%,#3B1A63_100%)] active:translate-y-px disabled:cursor-wait disabled:opacity-70">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-            <span x-text="busy ? 'Creating…' : 'Create an Account'"></span>
-          </button>
-        </div>
-      </form>
+        {%- if google %}
+          <div>
+            <div class="my-5 flex items-center gap-3 text-[12.5px] text-slate-500"><span class="h-px flex-1 bg-line"></span>or continue with<span class="h-px flex-1 bg-line"></span></div>
+            <a href="/account/google?next={{ next_url|urlencode }}" :href="'/account/google?next=' + encodeURIComponent(nextUrl)"
+               class="flex h-11 items-center justify-center gap-[10px] rounded-[10px] border border-[#CBD5E1] bg-white text-[14px] font-semibold text-ink no-underline transition-colors hover:border-brand-500 hover:bg-brand-50">
+              <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+              Continue with Google
+            </a>
+          </div>
+        {%- endif %}
+      </div>
     </div>
   </div>
-</section>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -136,7 +139,7 @@ function tvRegisterPage() {
 
     // Picking a country also picks its phone code (the code can still be changed by hand).
     syncDial() { if (DIALS[this.f.country]) this.f.dial_code = DIALS[this.f.country]; },
-    cls(k) { return this.fe[k] ? 'border-[#DC2626]' : 'border-[#D9D2EA]'; },
+    cls(k) { return this.fe[k] ? 'border-[#DC2626]' : 'border-[#CBD5E1]'; },
 
     // 0 bars: empty; 1 red: too short / weak; 2 amber: medium; 3-4 green: strong / very strong.
     get strength() {
