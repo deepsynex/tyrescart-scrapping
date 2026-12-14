@@ -6,10 +6,15 @@
 {% set page_h1 = (page.get_title(locale) if page else '') or (slug | replace('-', ' ') | title) %}
 {% set page_body = page.get_content(locale) if page else '' %}
 {#- Pages whose admin content is plain Tailwind markup: no page.css, a plain block wrapper (not the flex
-    column, so centred containers (mx-auto, no width) keep their full width), and no inline CSS: the admin
-    banner image is not applied (its style var and script painted the first <section>); the content's own
-    Tailwind classes set the hero background. -#}
+    column, so centred containers (mx-auto, no width) keep their full width), and no inline CSS: no banner
+    style var or banner script (they painted the first <section>); the admin banner comes in through
+    [page_banner] below. -#}
 {% set tw_only_page = (slug or (page.slug if page else '')) in ('mobile-tyre-fitting',) %}
+{#- [page_banner] in the content (e.g. the hero <img src="[page_banner]">) becomes the banner image uploaded
+    in admin (Pages > Banner), so changing the banner there changes the hero, without inline CSS. -#}
+{% if '[page_banner]' in page_body %}
+{% set page_body = (page_body | safe) | replace('[page_banner]', (page.banner_image if page and page.banner_image else '/static/assets/images/no-image-available.svg') | e) %}
+{% endif %}
 
 {% block title %}{{ page_title }}{% endblock %}
 

@@ -56,7 +56,6 @@ bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_6
 bg-[position:75%_60%]
 bg-[position:center_left_62%]
 bg-[rgba(23,1,71,0.85)]
-bg-[url('/static/assets/images/hero-banner.png')]
 bg-[url('/static/assets/images/location-banner-1.webp')]
 bg-[url(/static/assets/images/evs-run-flats.webp)]
 bg-amber-50
@@ -64,7 +63,6 @@ bg-blue-600
 bg-brand-deep
 bg-center
 bg-cover
-bg-emerald-400
 bg-emerald-50
 bg-emerald-600
 bg-gradient-to-br
@@ -187,7 +185,6 @@ group-hover:text-theme-primary
 group-hover:text-white
 group-hover:text-white/85
 group-hover:translate-x-0.5
-h-1.5
 h-10
 h-11
 h-12
@@ -292,6 +289,7 @@ lg:mt-10
 lg:mt-6
 lg:mt-8
 lg:mx-0
+lg:object-center
 lg:opacity-70
 lg:order-none
 lg:p-8
@@ -438,6 +436,7 @@ mtf-timeline
 mtf-van
 mx-auto
 no
+object-[center_left_62%]
 object-contain
 object-cover
 open
@@ -875,7 +874,6 @@ uppercase
 via-[#2a0d6e]
 via-transparent
 via-white/75
-w-1.5
 w-10
 w-11
 w-12
