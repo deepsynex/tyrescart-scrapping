@@ -5,8 +5,10 @@
 {% set page_desc = (page.get_meta_desc(locale) if page else '') or "TyresVision UAE — 60+ genuine tyre brands with upfront pricing and  fitting across Dubai, Abu Dhabi and all Emirates." %}
 {% set page_h1 = (page.get_title(locale) if page else '') or (slug | replace('-', ' ') | title) %}
 {% set page_body = page.get_content(locale) if page else '' %}
-{#- Pages whose admin content is plain Tailwind markup: no page.css, and a plain block wrapper (not the
-    flex column), so centred containers (mx-auto, no width) keep their full width. -#}
+{#- Pages whose admin content is plain Tailwind markup: no page.css, a plain block wrapper (not the flex
+    column, so centred containers (mx-auto, no width) keep their full width), and no inline CSS: the admin
+    banner image is not applied (its style var and script painted the first <section>); the content's own
+    Tailwind classes set the hero background. -#}
 {% set tw_only_page = (slug or (page.slug if page else '')) in ('mobile-tyre-fitting',) %}
 
 {% block title %}{{ page_title }}{% endblock %}
@@ -43,7 +45,7 @@
 <span id="top"></span>
 
 <!-- Full CKEditor Super-Design Section Renderer -->
-<div class="{{ 'w-full overflow-x-hidden' if tw_only_page else 'flex w-full flex-col overflow-x-hidden' }}" id="tv-page-content-root" {% if page and page.banner_image %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
+<div class="{{ 'w-full overflow-x-hidden' if tw_only_page else 'flex w-full flex-col overflow-x-hidden' }}" id="tv-page-content-root" {% if page and page.banner_image and not tw_only_page %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
   {% if page_body %}
     {{ page_body | safe }}
   {% else %}
@@ -69,7 +71,7 @@
 <script>
 // Auto-initialize FAQ accordions, quote triggers, interactive widgets, and dynamic hero banner on Page.html
 document.addEventListener('DOMContentLoaded', function() {
-  {% if page and page.banner_image %}
+  {% if page and page.banner_image and not tw_only_page %}
   try {
     var bannerUrl = {{ page.banner_image | tojson }};
     if (bannerUrl) {
