@@ -737,11 +737,26 @@ def about_us_locale(lang_code):
     return resp
 
 
+def _mobile_tyre_fitting_view(page, locale):
+    """(template, extra context) for /mobile-tyre-fitting.
+
+    The page body is dynamic: when the admin has saved HTML content for the
+    `mobile-tyre-fitting` page (visionadmin -> Pages), that content is shown
+    through the generic CMS template, like the other service pages. The fixed
+    MobileTyreFitting.html design is only the fallback for an empty page.
+    """
+    if page and (page.get_content(locale) or '').strip():
+        raw_sections = PageSection.all_for_page('mobile-tyre-fitting', include_inactive=False)
+        return 'Client/Page.html', {'sections': [PageSection.to_localized_dict(s, locale=locale) for s in raw_sections]}
+    return 'Client/MobileTyreFitting.html', {}
+
+
 @site_bp.route('/mobile-tyre-fitting')
 def mobile_tyre_fitting():
     """Dedicated high-fidelity Mobile Tyre Fitting landing page."""
     locale = _get_locale()
     page = Page.find_by_slug('mobile-tyre-fitting')
+    template, view_ctx = _mobile_tyre_fitting_view(page, locale)
 
     # This slug already has a complete, admin-authored schema graph in the
     # `pages` table (WebPage + ImageObject + Service + FAQPage, correctly
@@ -749,7 +764,7 @@ def mobile_tyre_fitting():
     # context processor serves it automatically, so this route only builds
     # a fallback for the unlikely case that row is ever cleared.
     if seo_builder.page_has_manual_seo('mobile-tyre-fitting'):
-        resp = make_response(render_template('Client/MobileTyreFitting.html', page=page, slug='mobile-tyre-fitting', locale=locale))
+        resp = make_response(render_template(template, page=page, slug='mobile-tyre-fitting', locale=locale, **view_ctx))
     else:
         title = 'Mobile Tyre Fitting in Dubai & Abu Dhabi | TyresVision'
         description = (
@@ -767,7 +782,7 @@ def mobile_tyre_fitting():
             ],
             faqs=seo_builder.MOBILE_TYRE_FITTING_FAQS,
         )
-        resp = make_response(render_template('Client/MobileTyreFitting.html', page=page, slug='mobile-tyre-fitting', locale=locale, **seo))
+        resp = make_response(render_template(template, page=page, slug='mobile-tyre-fitting', locale=locale, **view_ctx, **seo))
     resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
     return resp
 
@@ -778,7 +793,8 @@ def mobile_tyre_fitting_locale(lang_code):
     code = lang_code.lower()
     session['site_locale'] = code
     page = Page.find_by_slug('mobile-tyre-fitting')
-    resp = make_response(render_template('Client/MobileTyreFitting.html', page=page, slug='mobile-tyre-fitting', locale=code))
+    template, view_ctx = _mobile_tyre_fitting_view(page, code)
+    resp = make_response(render_template(template, page=page, slug='mobile-tyre-fitting', locale=code, **view_ctx))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
     return resp
 
@@ -1833,6 +1849,24 @@ def _fetch_catalog_products_es(args, locale='en'):
         if any(e.lower() in ('1', 'true', 'yes', 'ev', 'ev_ready', 'ev_tyre') for e in raw_ev):
             facet_filters["ev_tyre"] = {"bool": {"should": _ES_EV_SHOULD, "minimum_should_match": 1}}
 
+        # 11b. Promotion. The index holds the product's promotion text ("Free Wheel Alignment"),
+        # the filter sends keys (free_wheel_alignment, as promo_key and the SQL path use): match the
+        # active rule's name for the key, and the key with spaces, ignoring letter case.
+        raw_promos = args.getlist('promotion') or args.getlist('promotions') or args.getlist('offer') or args.getlist('offers')
+        promo_keys = []
+        for p_entry in raw_promos:
+            for p_part in p_entry.split(','):
+                pk = promo_key(p_part)  # accepts keys, slugs (free-wheel-alignment) or labels
+                if pk and pk not in promo_keys:
+                    promo_keys.append(pk)
+        if promo_keys:
+            rule_labels = {pr['key']: pr['label'] for pr in _get_base_static_metadata().get('promotions', [])}
+            promo_should = []
+            for pk in promo_keys:
+                for val in {rule_labels.get(pk, ''), pk.replace('_', ' ')} - {''}:
+                    promo_should.append({"term": {"promotion": {"value": val, "case_insensitive": True}}})
+            facet_filters["promotions"] = {"bool": {"should": promo_should, "minimum_should_match": 1}}
+
         # 12. Price range
         min_p = args.get('min_price')
         max_p = args.get('max_price')
@@ -1891,6 +1925,7 @@ def _fetch_catalog_products_es(args, locale='en'):
             "origins": {"terms": {"field": "country_of_origin", "size": 40}},
             "years": {"terms": {"field": "year", "size": 15}},
             "warranties": {"terms": {"field": "warranty_period", "size": 10}},
+            "promotions": {"terms": {"field": "promotion", "size": 50}},
             "runflat": {"filter": {"term": {"run_flat": True}}},
             "ev_tyre": {"filter": {"bool": {"should": _ES_EV_SHOULD, "minimum_should_match": 1}}},
             "min_price": {"min": {"field": "effective_price"}},
@@ -1956,6 +1991,14 @@ def _fetch_catalog_products_es(args, locale='en'):
                 buckets = agg_val.get('inner', {}).get('buckets') if 'inner' in agg_val else agg_val.get('buckets')
                 if buckets is not None:
                     facets[agg_key] = {b['key']: b['doc_count'] for b in buckets}
+
+        # Promotion counts keyed like the filter options (promo_key of the stored text).
+        if 'promotions' in raw_aggs:
+            agg_val = raw_aggs['promotions']
+            for b in (agg_val.get('inner', {}).get('buckets') if 'inner' in agg_val else agg_val.get('buckets')) or []:
+                pk = promo_key(str(b.get('key') or ''))
+                if pk and pk not in ('0', 'none'):
+                    facets['promotions'][pk] = facets['promotions'].get(pk, 0) + b['doc_count']
 
         if 'runflat' in raw_aggs:
             agg_val = raw_aggs['runflat']
@@ -6550,10 +6593,6 @@ def page_detail(slug):
 
     abort(404)
 
-
-@site_bp.route('/samplepage')
-def sample_page():
-    return render_template('Client/sample-page.html')
 
 
 @site_bp.route('/sample-shop-page')

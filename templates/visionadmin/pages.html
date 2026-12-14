@@ -356,6 +356,7 @@
 {% block scripts %}
 <!-- Flask-CKEditor JS -->
 {{ ckeditor.load() }}
+<script src="/static/visionadmin/ckeditor_alpine.js?v=20261214a"></script>
 <script>
   // The CDN <script src="cdn.ckeditor.com/..."> tag from ckeditor.load() can
   // still be mid-download when DOMContentLoaded fires (slower connections,
@@ -366,6 +367,7 @@
   // (same fix as blogs.js's initBlogCkeditor/poll pattern).
   function initPageCkeditor() {
     if (!window.CKEDITOR) return false;
+    if (window.tvHookCkeditorAlpine) window.tvHookCkeditorAlpine(); // keep Alpine @attributes (ckeditor_alpine.js)
 
     // Allow ALL HTML tags, attributes, styles, and classes so CKEditor NEVER strips CSS classes or structure
     CKEDITOR.config.allowedContent = true;
