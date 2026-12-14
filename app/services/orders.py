@@ -25,7 +25,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import pymysql
 
 from db import get_connection
-from services import payment_config
+from services import payment_config, shipping_methods
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +51,9 @@ FITTING_LABELS = {'outlet': 'Install at Outlet', 'van': 'Mobile Van Service', 's
 _ADDED_COLUMNS = {
     'orders': (
         ('fitting_type', "VARCHAR(20) NULL AFTER `delivery_type`"),
+        # Magento's shipping code / title for the fitting choice (services/shipping_methods.py), as on Tyrescart
+        ('shipping_method', "VARCHAR(100) NULL AFTER `fitting_type`"),
+        ('shipping_description', "VARCHAR(255) NULL AFTER `shipping_method`"),
         ('fitting_partner_json', "JSON NULL AFTER `pickup_store_id`"),
         ('vehicle_json', "JSON NULL AFTER `shipping_address_json`"),
         ('payment_fee', "DECIMAL(10,3) NOT NULL DEFAULT 0.000 AFTER `shipping_amount`"),
@@ -59,6 +62,11 @@ _ADDED_COLUMNS = {
         ('placed_ip', "VARCHAR(45) NULL AFTER `notes`"),
         ('payment_reference', "VARCHAR(100) NULL AFTER `payment_method`"),   # the gateway's order id
         ('payment_url', "VARCHAR(500) NULL AFTER `payment_reference`"),      # where the customer pays
+        # Sent to Tyrescart's GraphQL (services/tyrescart_orders.py): sending / sent / failed, its order number
+        ('tyrescart_status', "VARCHAR(20) NULL AFTER `payment_url`"),
+        ('tyrescart_order_number', "VARCHAR(40) NULL AFTER `tyrescart_status`"),
+        ('tyrescart_error', "VARCHAR(1000) NULL AFTER `tyrescart_order_number`"),
+        ('tyrescart_synced_at', "DATETIME NULL AFTER `tyrescart_error`"),
     ),
     'order_items': (
         ('offer_label', "VARCHAR(100) NULL AFTER `subtotal`"),
@@ -99,6 +107,11 @@ def _ensure():
                 idx = None
             if not idx:
                 cur.execute('ALTER TABLE orders ADD UNIQUE INDEX idx_orders_request_key (request_key)')
+            # orders placed before the shipping config: their shipping code / title from their fitting choice
+            for fitting, row in shipping_methods.get_all().items():
+                cur.execute("""UPDATE orders SET shipping_method = %s, shipping_description = %s
+                               WHERE shipping_method IS NULL AND fitting_type = %s""",
+                            [row['shipping_method'], row['shipping_description'], fitting])
         conn.commit()
         _ready = True
     finally:
@@ -206,12 +219,17 @@ def _partner(fitting):
     m = re.fullmatch(r'sl-(\d+)', str(fitting.get('id') or ''))
     if not m:
         return None
+    from services import installer_sync
+    installer_sync.ensure_columns()
     conn = get_connection()
     try:
         with conn.cursor() as cur:
+            # a fitting partner only: not a delivery / pickup row synced from Tyrescart, not hidden from checkout
             cur.execute("""SELECT id, name, city, region, address, phone, is_mobile_van, shipping_amount,
-                                  skip_days, cutoff_time, skip_hours, opening_hours_one, opening_hours_two FROM storelocator
-                           WHERE id = %s AND status = 1 AND is_deleted = 0 AND coming_soon = 0""", [int(m.group(1))])
+                                  skip_days, cutoff_time, skip_hours, opening_hours_one, opening_hours_two,
+                                  tyrescart_id, schedule_json FROM storelocator
+                           WHERE id = %s AND status = 1 AND is_deleted = 0 AND coming_soon = 0 AND allow_checkout = 1
+                             AND (fitting_type IS NULL OR fitting_type IN ('outlet', 'mobile_van'))""", [int(m.group(1))])
             row = cur.fetchone()
     finally:
         conn.close()
@@ -221,7 +239,7 @@ def _partner(fitting):
             'address': row['address'] or '', 'phone': row['phone'] or '',
             'fee': float(money(row.get('shipping_amount') or 0)),   # its price (e.g. the mobile van charge)
             '_hours': {k: row.get(k) for k in ('skip_days', 'cutoff_time', 'skip_hours',
-                                                'opening_hours_one', 'opening_hours_two')}}
+                                                'opening_hours_one', 'opening_hours_two', 'tyrescart_id', 'schedule_json')}}
 
 
 def _details(contact, fitting):
@@ -349,19 +367,22 @@ def place(payload, customer_id=None, ip=None):
         if d['pickup']:
             shipping.update(d['pickup'])   # lat / lng of the van's pickup point
 
+    ship_row = shipping_methods.for_fitting(d['mode'])   # Magento shipping code / title (Shipping Config)
     conn = get_connection()
     try:
         with conn.cursor() as cur:
             cur.execute("""INSERT INTO orders (order_number, request_key, user_id, guest_email, guest_phone, subtotal,
                                discount_amount, shipping_amount, payment_fee, payment_fee_label, tax_amount, total, currency,
-                               status, payment_status, payment_method, delivery_type, fitting_type, delivery_date, time_slot,
+                               status, payment_status, payment_method, delivery_type, fitting_type, shipping_method,
+                               shipping_description, delivery_date, time_slot,
                                pickup_store_id, fitting_partner_json, billing_address_json, shipping_address_json,
                                vehicle_json, notes, placed_ip, created_at, updated_at)
                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'AED', %s, 'pending', %s, %s, %s, %s, %s,
-                                   %s, %s, %s, %s, %s, %s, %s, NOW(), NOW())""",
+                                   %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), NOW())""",
                         ['PENDING', key or None, customer_id, d['email'], d['phone'], subtotal, discount, shipping_fee, fee,
                          (method.get('fee_label') or 'COD fee') if fee else None, tax, total, status, pay,
-                         'pickup' if d['mode'] == 'outlet' else 'delivery', d['mode'], d['date'], d['slot'] or None,
+                         'pickup' if d['mode'] == 'outlet' else 'delivery', d['mode'],
+                         ship_row['shipping_method'], ship_row['shipping_description'], d['date'], d['slot'] or None,
                          d['partner']['id'] if d['mode'] == 'outlet' else None,
                          json.dumps(d['partner']) if d['partner'] else None, json.dumps(billing), json.dumps(shipping),
                          json.dumps(d['vehicle']) if d['vehicle'] else None, d['notes'] or None, (ip or '')[:45] or None])
@@ -444,6 +465,11 @@ def _serialize(o, items, history):
         'tax_ex_shipping': float(tax - (money(o.get('shipping_amount') or 0) - shipping_ex_tax)),
         'shipping_fee_label': FITTING_LABELS.get(o.get('fitting_type'), 'Delivery'),
         'fitting_type': o.get('fitting_type') or '', 'fitting_label': FITTING_LABELS.get(o.get('fitting_type'), ''),
+        'shipping_method': o.get('shipping_method') or '', 'shipping_description': o.get('shipping_description') or '',
+        # sent to Tyrescart (services/tyrescart_orders.py): sending / sent / failed, its order number, why it failed
+        'tyrescart_status': o.get('tyrescart_status') or '', 'tyrescart_order_number': o.get('tyrescart_order_number') or '',
+        'tyrescart_error': o.get('tyrescart_error') or '',
+        'tyrescart_synced_at': o['tyrescart_synced_at'].strftime('%d %b %Y, %I:%M %p') if o.get('tyrescart_synced_at') else '',
         'partner': _json(o.get('fitting_partner_json')) or None,
         'date': o['delivery_date'].strftime('%a %d %b %Y') if o.get('delivery_date') else '',
         'slot': o.get('time_slot') or '',

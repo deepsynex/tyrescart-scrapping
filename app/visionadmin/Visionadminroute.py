@@ -534,6 +534,16 @@ def register_visionadmin_routes(app):
             section='klever_settings'
         )
 
+    @app.route('/visionadmin/settings/shipping', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_shipping_settings():
+        # Klever Settings > Shipping Config: each fitting choice's Magento shipping code / title (as on Tyrescart).
+        return render_template(
+            'visionadmin/shipping_settings.html',
+            page='shipping_config',
+            section='klever_settings'
+        )
+
     @app.route('/visionadmin/settings/payments', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_payment_settings():
@@ -564,6 +574,12 @@ def register_visionadmin_routes(app):
             page='auto_sync_config',
             section='klever_settings'
         )
+
+    @app.route('/visionadmin/settings/installer-sync', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_installer_sync_settings():
+        # Klever Settings > Auto Installer Sync: is the cron running, schedule, Run now, run history
+        return render_template('visionadmin/installer_sync.html', page='installer_sync_config', section='klever_settings')
 
     @app.route('/visionadmin/enquiries', methods=['GET'])
     @app.route('/visionadmin/enquiry', methods=['GET'])

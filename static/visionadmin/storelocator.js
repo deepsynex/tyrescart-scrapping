@@ -15,14 +15,90 @@ function visionStoreLocatorApp() {
     searchQuery: '',
     selectedCity: 'all',
     statusFilter: 'all',
+    sourceFilter: 'all',   // all | tyrescart (Installer Sync) | own
 
     currentPage: 1,
     perPage: 20,
     totalItems: 0,
     totalPages: 1,
 
+    // Installer Sync (Sync from Tyrescart): pick = Tyrescart ids to create / update, disable = our ids to disable
+    sync: { open: false, loading: false, importing: false, error: '', data: null, pick: [], disable: [] },
+
     initData() {
       this.loadData(1);
+    },
+
+    openSync() {
+      this.sync.open = true;
+      this.fetchSync();
+    },
+
+    async fetchSync() {
+      Object.assign(this.sync, { loading: true, error: '', data: null, pick: [], disable: [] });
+      try {
+        const res = await fetch('/visionadmin/api/storelocator/sync/preview');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Could not fetch from Tyrescart.');
+        this.sync.data = data;
+        // everything ticked by default, like Product Sync
+        this.sync.pick = [...data.new, ...data.update].map(r => r.tyrescart_id);
+        this.sync.disable = data.missing.map(r => r.id);
+      } catch (e) {
+        this.sync.error = e.message || 'Network error while fetching from Tyrescart.';
+      } finally {
+        this.sync.loading = false;
+      }
+    },
+
+    _syncIds(group) {
+      const rows = (this.sync.data && this.sync.data[group]) || [];
+      return rows.map(r => group === 'missing' ? r.id : r.tyrescart_id);
+    },
+
+    allTicked(group) {
+      const ids = this._syncIds(group), list = group === 'missing' ? this.sync.disable : this.sync.pick;
+      return ids.length > 0 && ids.every(id => list.includes(id));
+    },
+
+    tickAll(group, on) {
+      const ids = this._syncIds(group), key = group === 'missing' ? 'disable' : 'pick';
+      const rest = this.sync[key].filter(id => !ids.includes(id));
+      this.sync[key] = on ? rest.concat(ids) : rest;
+    },
+
+    syncedAgo(s) {
+      if (s === null || s === undefined) return 'never';
+      if (s < 60) return 'just now';
+      if (s < 3600) return Math.floor(s / 60) + ' min ago';
+      if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+      return Math.floor(s / 86400) + ' days ago';
+    },
+
+    short(text) {
+      text = String(text ?? '');
+      return text.length > 140 ? text.slice(0, 140) + '…' : text;
+    },
+
+    async importSync() {
+      this.sync.importing = true;
+      try {
+        const res = await fetch('/visionadmin/api/storelocator/sync/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json',
+                     'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '' },
+          body: JSON.stringify({ tyrescart_ids: this.sync.pick, disable_ids: this.sync.disable })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Import failed.');
+        this.showToast(data.message, 'success');
+        this.loadData(1);
+        await this.fetchSync();
+      } catch (e) {
+        this.showToast(e.message || 'Network error during import.', 'error');
+      } finally {
+        this.sync.importing = false;
+      }
     },
 
     async loadData(page = 1) {
@@ -44,6 +120,9 @@ function visionStoreLocatorApp() {
         }
         if (this.statusFilter !== 'all') {
           params.append('status', this.statusFilter);
+        }
+        if (this.sourceFilter !== 'all') {
+          params.append('source', this.sourceFilter);
         }
 
         const res = await fetch(`/visionadmin/api/storelocator?${params.toString()}`);
