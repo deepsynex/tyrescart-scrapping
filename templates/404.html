@@ -3,183 +3,134 @@
 {% block title %}404 - Page Not Found | TyresVision UAE{% endblock %}
 {% block meta_description %}Oops! Looks like you've taken a wrong turn. The page you're looking for might have been moved, deleted, or never existed.{% endblock %}
 
-{% block extra_head %}
-<!-- Google Fonts for Hand-drawn Accent & Headline -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-{% endblock %}
+{#- One centered block on white (no banner): big 4 · tyre · 4, headline, text, "Explore Offers" style buttons,
+    then the home page style quick-link cards. Theme colours.
+    Tailwind only; the tyre "0" floats with animate-tyre-float (tailwind.config.js), off for reduced motion. -#}
+{% set ptxt = 'text-[0.875rem] md:text-[0.938rem]' %}
+{% set focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-secondary' %}
+{% set btn_primary = 'group inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-theme-secondary px-5 text-[0.8125rem] font-semibold !text-white no-underline shadow-md shadow-black/20 transition-colors hover:bg-black md:h-11 md:text-[0.875rem] ' ~ focus %}
+{% set btn_outline = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-5 text-[0.8125rem] font-semibold text-theme-primary no-underline transition-colors hover:border-theme-secondary hover:text-theme-secondary md:h-11 md:text-[0.875rem] ' ~ focus %}
+{% set arrow = '<svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' %}
+{% set digit_404 = 'text-[5.5rem] font-black leading-[0.9] tracking-[-0.04em] text-theme-primary sm:text-[7.5rem] lg:text-[9rem]' %}
+{#- Quick links: same bordered card + icon as the home / sample page feature cards. -#}
+{% set quick_card = 'group/qc flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 no-underline shadow-sm transition-colors hover:border-theme-secondary md:p-4 ' ~ focus %}
+{% set quick_icon = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-theme-primary transition-colors group-hover/qc:bg-theme-secondary group-hover/qc:text-white' %}
+{% set quick_label = 'block font-bold leading-tight text-brand-deep transition-colors group-hover/qc:text-theme-secondary ' ~ ptxt %}
+{% set quick_sub = 'mt-0.5 block text-[0.75rem] leading-snug text-slate-500 md:text-[0.8125rem]' %}
 
 {% block content %}
-{% set btn_404 = 'inline-flex items-center gap-2.5 rounded-xl py-[13px] text-[.95rem] font-bold !text-white no-underline max-[600px]:w-full max-[600px]:justify-center' %}
-{% set digit_404 = 'bg-[linear-gradient(180deg,#ffffff_0%,#e9d5ff_35%,#c084fc_70%,#9333ea_100%)] text-[clamp(5.5rem,10vw,8.5rem)] font-black leading-[0.9] tracking-[-0.04em] text-white [-webkit-background-clip:text] [-webkit-text-fill-color:transparent] [filter:drop-shadow(0_6px_16px_rgba(147,51,234,0.45))_drop-shadow(0_12px_28px_rgba(20,4,34,0.8))]' %}
-{% set quick_card = 'group/qc flex flex-col items-center justify-center gap-2 rounded-[14px] border border-white/80 bg-white/95 px-3 py-3.5 text-center !text-ink no-underline shadow-[0_8px_20px_rgba(0,0,0,0.15),0_2px_6px_rgba(0,0,0,0.08)] backdrop-blur-[14px] [transition:transform_0.25s_cubic-bezier(0.16,1,0.3,1),background_0.25s_ease,border-color_0.25s_ease,box-shadow_0.25s_ease] hover:-translate-y-1 hover:border-brand-500 hover:bg-white hover:shadow-[0_14px_30px_rgba(75,35,123,0.25)]' %}
-{% set quick_icon = 'flex h-10 w-10 items-center justify-center rounded-[10px] bg-soft text-brand-500 [transition:transform_0.25s_ease,background_0.25s_ease,color_0.25s_ease] group-hover/qc:scale-110 group-hover/qc:bg-brand-500 group-hover/qc:text-white' %}
-{% set quick_label = 'whitespace-nowrap text-[.84rem] font-extrabold text-ink' %}
-<section class="relative flex min-h-[calc(100vh-80px)] items-center overflow-hidden bg-[#1a082c] bg-[linear-gradient(90deg,rgba(20,6,36,0.94)_0%,rgba(26,8,44,0.88)_35%,rgba(35,12,60,0.65)_55%,rgba(45,16,75,0.25)_75%,transparent_100%),url('/static/assets/images/404-bg.png')] bg-cover bg-right bg-no-repeat px-0 py-[clamp(48px,6vw,90px)] text-white before:pointer-events-none before:absolute before:left-[10%] before:top-[15%] before:z-[1] before:h-[500px] before:w-[500px] before:bg-[radial-gradient(circle,rgba(168,85,247,0.22)_0%,rgba(75,35,123,0)_70%)] before:blur-[60px] before:content-[''] max-[991px]:bg-[linear-gradient(180deg,rgba(20,6,36,0.95)_0%,rgba(26,8,44,0.9)_60%,rgba(35,12,60,0.75)_100%),url('/static/assets/images/404-bg.png')] max-[991px]:bg-[position:70%_center] max-[991px]:pb-[clamp(80px,15vw,110px)] max-[991px]:pt-10">
-  <div class="relative z-[2] mx-auto w-full max-w-[1280px] px-6">
-    <div class="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)] items-center gap-[clamp(24px,4vw,60px)] max-[991px]:grid-cols-[1fr] max-[991px]:gap-9">
+<section class="relative overflow-hidden bg-white py-10 md:py-16 lg:py-20">
+  {#- Soft theme glow behind the 404 -#}
+  <div class="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] max-w-full -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(159,19,251,0.10),transparent)]" aria-hidden="true"></div>
+  <div class="container-theme relative">
+    <div class="mx-auto flex max-w-[1000px] flex-col items-center gap-10 md:gap-14">
 
-      <!-- Left Column: 404 Headline & Actions -->
-      <div class="max-w-[620px]">
-        <!-- Eyebrow -->
-        <span class="mb-2 inline-block text-[.86rem] font-extrabold uppercase tracking-[.2em] text-[#c0a8ed] [text-shadow:0_0_16px_rgba(192,132,252,0.4)]">{{ _("OOPS! PAGE NOT FOUND") }}</span>
+      <!-- 404 visual + message + actions -->
+      <div class="flex max-w-[670px] flex-col items-center text-center">
+        <!-- Giant 404 with the tyre as the "0" -->
+        <div class="mb-6 flex select-none items-center justify-center gap-2 sm:gap-3 md:mb-8" role="img" aria-label="404">
+          <span class="{{ digit_404 }}" aria-hidden="true">4</span>
+        <!-- Exact Stylized 3D Tyre with Perspective Road Center -->
+        <svg class="h-[88px] w-[88px] shrink-0 animate-tyre-float drop-shadow-[0_10px_18px_rgba(23,1,71,0.35)] will-change-transform motion-reduce:animate-none sm:h-[120px] sm:w-[120px] lg:h-[144px] lg:w-[144px]" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="0">
+          <defs>
+            <!-- Tyre rubber gradient -->
+            <linearGradient id="tvTyreGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6e2bb7"/>
+              <stop offset="45%" stop-color="#4B237B"/>
+              <stop offset="85%" stop-color="#2c104e"/>
+              <stop offset="100%" stop-color="#19062e"/>
+            </linearGradient>
 
-        <!-- Giant 404 Visual with Tyre-Road Center -->
-        <div class="mb-3 flex select-none items-center gap-[clamp(6px,1.2vw,16px)]">
-          <span class="{{ digit_404 }}">4</span>
+            <!-- Road asphalt gradient -->
+            <linearGradient id="tvRoadGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#551e8e"/>
+              <stop offset="35%" stop-color="#2f0d52"/>
+              <stop offset="100%" stop-color="#120320"/>
+            </linearGradient>
 
-          <!-- Exact Stylized 3D Tyre with Perspective Road Center -->
-          <svg class="h-[clamp(90px,11vw,135px)] w-[clamp(90px,11vw,135px)] shrink-0 animate-[tvTireHover_4s_ease-in-out_infinite_alternate] will-change-transform [filter:drop-shadow(0_0_20px_rgba(192,132,252,0.4))_drop-shadow(0_14px_28px_rgba(20,4,34,0.8))]" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="0">
-            <defs>
-              <!-- Tyre rubber gradient -->
-              <linearGradient id="tvTyreGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#6e2bb7"/>
-                <stop offset="45%" stop-color="#4B237B"/>
-                <stop offset="85%" stop-color="#2c104e"/>
-                <stop offset="100%" stop-color="#19062e"/>
-              </linearGradient>
+            <!-- Neon purple rim glow -->
+            <linearGradient id="tvNeonGlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d8b4fe"/>
+              <stop offset="100%" stop-color="#8b3cd4"/>
+            </linearGradient>
+          </defs>
 
-              <!-- Road asphalt gradient -->
-              <linearGradient id="tvRoadGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#551e8e"/>
-                <stop offset="35%" stop-color="#2f0d52"/>
-                <stop offset="100%" stop-color="#120320"/>
-              </linearGradient>
+          <!-- Outer drop shadow -->
+          <circle cx="80" cy="80" r="74" fill="rgba(15, 3, 26, 0.6)"/>
 
-              <!-- Neon purple rim glow -->
-              <linearGradient id="tvNeonGlow" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#d8b4fe"/>
-                <stop offset="100%" stop-color="#8b3cd4"/>
-              </linearGradient>
-            </defs>
+          <!-- Main Tyre Body (Rubber Outer Ring) -->
+          <circle cx="80" cy="80" r="70" fill="url(#tvTyreGrad)" stroke="#8b3cd4" stroke-width="3"/>
 
-            <!-- Outer drop shadow -->
-            <circle cx="80" cy="80" r="74" fill="rgba(15, 3, 26, 0.6)"/>
+          <!-- Outer Tread Blocks (Chunky tire lugs around circumference) -->
+          <circle cx="80" cy="80" r="66.5" fill="none" stroke="#220738" stroke-width="7" stroke-dasharray="6.5 7.5"/>
+          <!-- Inner groove accent line -->
+          <circle cx="80" cy="80" r="59.5" fill="none" stroke="#a855f7" stroke-width="1.8" opacity="0.75"/>
 
-            <!-- Main Tyre Body (Rubber Outer Ring) -->
-            <circle cx="80" cy="80" r="70" fill="url(#tvTyreGrad)" stroke="#8b3cd4" stroke-width="3"/>
+          <!-- Sidewall Inner Depth Shadow -->
+          <circle cx="80" cy="80" r="51.5" fill="#1e0734" stroke="#120320" stroke-width="3"/>
 
-            <!-- Outer Tread Blocks (Chunky tire lugs around circumference) -->
-            <circle cx="80" cy="80" r="66.5" fill="none" stroke="#220738" stroke-width="7" stroke-dasharray="6.5 7.5"/>
-            <!-- Inner groove accent line -->
-            <circle cx="80" cy="80" r="59.5" fill="none" stroke="#a855f7" stroke-width="1.8" opacity="0.75"/>
+          <!-- Horizon Center Hole (Tunnel into distance) -->
+          <ellipse cx="80" cy="67" rx="35" ry="22" fill="#0c0214"/>
 
-            <!-- Sidewall Inner Depth Shadow -->
-            <circle cx="80" cy="80" r="51.5" fill="#1e0734" stroke="#120320" stroke-width="3"/>
+          <!-- Perspective Asphalt Road stretching forward through tire -->
+          <polygon points="72,65 88,65 125,149 35,149" fill="url(#tvRoadGrad)"/>
 
-            <!-- Horizon Center Hole (Tunnel into distance) -->
-            <ellipse cx="80" cy="67" rx="35" ry="22" fill="#0c0214"/>
+          <!-- Glowing Road Edges / Curbs -->
+          <line x1="72" y1="65" x2="35" y2="149" stroke="#c084fc" stroke-width="3" opacity="0.95"/>
+          <line x1="88" y1="65" x2="125" y2="149" stroke="#c084fc" stroke-width="3" opacity="0.95"/>
 
-            <!-- Perspective Asphalt Road stretching forward through tire -->
-            <polygon points="72,65 88,65 125,149 35,149" fill="url(#tvRoadGrad)"/>
+          <!-- Road Center Divider Markings (perspective dashes) -->
+          <line x1="80" y1="71" x2="80" y2="80" stroke="#ffffff" stroke-width="2.5" opacity="0.7"/>
+          <line x1="80" y1="86" x2="80" y2="100" stroke="#ffffff" stroke-width="3.5" opacity="0.85"/>
+          <line x1="80" y1="108" x2="80" y2="128" stroke="#ffffff" stroke-width="4.5"/>
+          <line x1="80" y1="136" x2="80" y2="149" stroke="#ffffff" stroke-width="5.5"/>
 
-            <!-- Glowing Road Edges / Curbs -->
-            <line x1="72" y1="65" x2="35" y2="149" stroke="#c084fc" stroke-width="3" opacity="0.95"/>
-            <line x1="88" y1="65" x2="125" y2="149" stroke="#c084fc" stroke-width="3" opacity="0.95"/>
-
-            <!-- Road Center Divider Markings (perspective dashes) -->
-            <line x1="80" y1="71" x2="80" y2="80" stroke="#ffffff" stroke-width="2.5" opacity="0.7"/>
-            <line x1="80" y1="86" x2="80" y2="100" stroke="#ffffff" stroke-width="3.5" opacity="0.85"/>
-            <line x1="80" y1="108" x2="80" y2="128" stroke="#ffffff" stroke-width="4.5"/>
-            <line x1="80" y1="136" x2="80" y2="149" stroke="#ffffff" stroke-width="5.5"/>
-
-            <!-- Curved Top Tread Glint Highlight -->
-            <path d="M42 38 Q80 18 118 38" stroke="rgba(255,255,255,0.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
-          </svg>
-
-          <span class="{{ digit_404 }}">4</span>
+          <!-- Curved Top Tread Glint Highlight -->
+          <path d="M42 38 Q80 18 118 38" stroke="rgba(255,255,255,0.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+          <span class="{{ digit_404 }}" aria-hidden="true">4</span>
         </div>
 
-        <!-- Headline -->
-        <h1 class="mb-3.5 mt-0 !flex !flex-col text-[clamp(1.85rem,3.4vw,2.75rem)] font-black leading-[1.18] tracking-[-0.025em] !text-white ![-webkit-text-fill-color:#fff] [text-shadow:0_2px_14px_rgba(0,0,0,0.6)]">{{ _("Looks like you’ve taken a wrong turn!") }}</h1>
-
-        <!-- Subtitle -->
-        <p class="mb-7 mt-0 max-w-[500px] text-[clamp(0.95rem,1.5vw,1.08rem)] leading-[1.65] text-white/90">{{ _("The page you’re looking for might have been moved, deleted, or never existed.") }}</p>
-
-        <!-- CTA Action Buttons -->
-        <div class="mb-[34px] flex flex-wrap items-center gap-3.5 max-[600px]:flex-col max-[600px]:items-stretch">
-          <a href="/" class="{{ btn_404 }} border border-[rgba(216,180,254,0.4)] bg-[linear-gradient(135deg,#7e22ce_0%,#4B237B_60%,#3a1960_100%)] px-[26px] shadow-[0_8px_24px_-4px_rgba(126,34,206,0.6),inset_0_1px_0_rgba(255,255,255,0.3)] [transition:transform_0.25s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.25s_ease,background_0.25s_ease] hover:-translate-y-0.5 hover:bg-[linear-gradient(135deg,#9333ea_0%,#582490_60%,#431a70_100%)] hover:shadow-[0_14px_32px_-4px_rgba(147,51,234,0.75),0_0_24px_rgba(192,132,252,0.45)]">
-            <!-- Home Icon -->
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-              <polyline points="9 22 9 12 15 12 15 22"/>
-            </svg>
-            <span>{{ _("Go to Homepage") }} &rarr;</span>
-          </a>
-
-          <a href="/tyres" class="{{ btn_404 }} border-[1.5px] border-white/40 bg-white/[.12] px-6 shadow-[0_4px_16px_rgba(0,0,0,0.2)] backdrop-blur-[12px] [transition:transform_0.25s_cubic-bezier(0.16,1,0.3,1),background_0.25s_ease,border-color_0.25s_ease,box-shadow_0.25s_ease] hover:-translate-y-0.5 hover:border-white hover:bg-white/[.22] hover:shadow-[0_8px_24px_rgba(126,34,206,0.35)]">
-            <!-- Search Icon -->
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <span>{{ _("Search Tyres") }}</span>
-          </a>
-        </div>
-
-        <!-- 4 Quick Links Glass Cards -->
-        <div class="grid max-w-[580px] grid-cols-[repeat(4,1fr)] gap-3 max-[600px]:grid-cols-[repeat(2,1fr)]">
-          <!-- Card 1: Shop Tyres -->
-          <a href="/tyres" class="{{ quick_card }}">
-            <div class="{{ quick_icon }}">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 3v2"/>
-                <path d="M12 19v2"/>
-                <path d="M3 12h2"/>
-                <path d="M19 12h2"/>
-              </svg>
-            </div>
-            <span class="{{ quick_label }}">{{ _("Shop Tyres") }}</span>
-          </a>
-
-          <!-- Card 2: Latest Offers -->
-          <a href="/tyres" class="{{ quick_card }}">
-            <div class="{{ quick_icon }}">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-                <line x1="7" y1="7" x2="7.01" y2="7"/>
-              </svg>
-            </div>
-            <span class="{{ quick_label }}">{{ _("Latest Offers") }}</span>
-          </a>
-
-          <!-- Card 3: By Vehicle -->
-          <a href="/tyres/cars" class="{{ quick_card }}">
-            <div class="{{ quick_icon }}">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.9C2.1 11 2 11.2 2 11.5V16c0 .6.4 1 1 1h2"/>
-                <circle cx="7" cy="17" r="2"/>
-                <path d="M9 17h6"/>
-                <circle cx="17" cy="17" r="2"/>
-              </svg>
-            </div>
-            <span class="{{ quick_label }}">{{ _("By Vehicle") }}</span>
-          </a>
-
-          <!-- Card 4: Help Center -->
-          <a href="{{ compyinfo.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="{{ quick_card }}">
-            <div class="{{ quick_icon }}">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-            </div>
-            <span class="{{ quick_label }}">{{ _("Help Center") }}</span>
-          </a>
+        <div class="min-w-0">
+          <p class="!mb-2 mt-0 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-secondary md:text-[0.8125rem]">{{ _("OOPS! PAGE NOT FOUND") }}</p>
+          <h1 class="!m-0 !text-[1.5rem] font-extrabold leading-[1.15] tracking-[-0.02em] text-theme-primary sm:!text-[1.875rem] lg:!text-[2.25rem]">{{ _("Looks like you’ve taken a wrong turn!") }}</h1>
+          <p class="!mb-0 mt-3 leading-relaxed text-slate-600 {{ ptxt }}">{{ _("The page you’re looking for might have been moved, deleted, or never existed.") }}</p>
+          {% if requested_path %}<p class="!mb-0 mt-2 text-slate-500 {{ ptxt }}">{{ _("Address:") }} <code class="rounded bg-soft px-1.5 py-0.5 text-[0.8125rem] font-semibold text-theme-primary [overflow-wrap:anywhere]">{{ requested_path }}</code></p>{% endif %}
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <a href="/" class="{{ btn_primary }}">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>{{ _("Go to Homepage") }}</span>{{ arrow|safe }}
+            </a>
+            <a href="/tyres" class="{{ btn_outline }}">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>{{ _("Search Tyres") }}</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      <!-- Right Column: Floating Handwritten Accent Badge -->
-      <div class="relative flex min-h-[280px] items-start justify-end max-[991px]:order-[-1] max-[991px]:min-h-[auto] max-[991px]:justify-start">
-        <div class="select-none text-right [font-family:'Caveat',cursive,sans-serif] animate-[tvBadgeSway_5s_ease-in-out_infinite_alternate] [transform:rotate(-6deg)] max-[991px]:text-left max-[991px]:[transform:rotate(-3deg)]">
-          <div class="text-[clamp(2rem,3.5vw,3rem)] font-bold leading-none text-soft [text-shadow:0_3px_12px_rgba(28,11,48,0.8),0_0_20px_rgba(192,132,252,0.4)]">Wrong Turn?</div>
-          <div class="text-[clamp(1.8rem,3.2vw,2.7rem)] font-bold leading-[1.1] text-[#e9d5ff] [text-shadow:0_3px_12px_rgba(28,11,48,0.8)]">Find Your Way Again!</div>
-          <svg class="mt-1 stroke-[#c0a8ed] [filter:drop-shadow(0_2px_8px_rgba(168,85,247,0.5))]" width="160" height="18" viewBox="0 0 160 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M3 12 C35 3, 75 16, 115 6 C135 1, 150 14, 157 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </div>
+      <!-- Quick links -->
+      <div class="w-full">
+      <p class="!mb-3 mt-0 text-center text-[0.75rem] font-bold uppercase tracking-[0.12em] text-slate-500 md:text-[0.8125rem]">{{ _("Or try one of these") }}</p>
+      <ul class="m-0 grid w-full list-none grid-cols-1 gap-3 p-0 min-[420px]:grid-cols-2 lg:grid-cols-4 md:gap-4">
+        <li><a href="/tyres" class="{{ quick_card }}">
+          <span class="{{ quick_icon }}" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M3 12h2"/><path d="M19 12h2"/></svg></span>
+          <span class="min-w-0"><span class="{{ quick_label }}">{{ _("Shop Tyres") }}</span><span class="{{ quick_sub }}">{{ _("60+ genuine brands") }}</span></span>
+        </a></li>
+        <li><a href="/tyres" class="{{ quick_card }}">
+          <span class="{{ quick_icon }}" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+          <span class="min-w-0"><span class="{{ quick_label }}">{{ _("Latest Offers") }}</span><span class="{{ quick_sub }}">{{ _("Deals on top brands") }}</span></span>
+        </a></li>
+        <li><a href="/tyres/cars" class="{{ quick_card }}">
+          <span class="{{ quick_icon }}" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.9C2.1 11 2 11.2 2 11.5V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></span>
+          <span class="min-w-0"><span class="{{ quick_label }}">{{ _("By Vehicle") }}</span><span class="{{ quick_sub }}">{{ _("Find tyres for your car") }}</span></span>
+        </a></li>
+        <li><a href="{{ compyinfo.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="{{ quick_card }}">
+          <span class="{{ quick_icon }}" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg></span>
+          <span class="min-w-0"><span class="{{ quick_label }}">{{ _("Help Center") }}</span><span class="{{ quick_sub }}">{{ _("Chat on WhatsApp") }}</span></span>
+        </a></li>
+      </ul>
       </div>
-
     </div>
   </div>
 </section>

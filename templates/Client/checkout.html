@@ -11,22 +11,21 @@
    stays at step 4 (cart.js firstStep()), so Place order checks both columns at once and scrolls to the first
    field marked in red (cart.js showProblem()).
 
-   Layout (fills the screen under the site header; the page itself never scrolls):
+   Layout (fills the screen under the site header; the page itself never scrolls). From lg the row takes its
+   content's height, at most the screen's, and is centred vertically (same space above and below):
      xl+   : Fitting card | Contact card | order summary, each scrolling on its own; full screen width.
      lg    : Fitting and Contact stacked in one scrolling column | order summary
      < lg  : Fitting and Contact stacked, with the order summary as a bar pinned at the bottom (total + button;
              the tyres and the breakdown open from it)
 
-   No page scroll: <html> is overflow:hidden here, there is no site footer, and #tvCheckoutPage takes its height
+   No page scroll: <body> is [overflow:hidden] here (body_class), there is no site footer, and #tvCheckoutPage takes its height
    from --tv-co-top (where it starts, measured by the script at the end), so it ends exactly at the bottom of
    the screen whatever the header's height. layout.html leaves the drawer out here (checkout_page), so
    client.js's drawer scroll-lock observer never sees a #tvCartPanel. #}
 
-{% block extra_head %}
-<style>
-  html#tv, html#tv body { overflow: hidden; overscroll-behavior: none; }
-</style>
-{% endblock %}
+{#- No page scroll: set on <body> with Tailwind (arbitrary properties, so the body's Alpine
+    :class toggle of 'overflow-hidden' for the mobile nav cannot remove it). -#}
+{% block body_class %}[overflow:hidden] [overscroll-behavior:none]{% endblock %}
 
 {# No footer (it could only be reached by scrolling) and no fixed Call / WhatsApp bar (on phones it would sit
    over the order bar). #}
@@ -34,42 +33,31 @@
 {% block mobile_cta %}{% endblock %}
 
 {% set dirham = '<span class="[font-family:UAEDirham,sans-serif]">&#xe900;</span>' %}
-{% set card = 'rounded-[22px] border border-[#ECE7F6] bg-white shadow-[0_24px_48px_-32px_rgba(75,35,123,0.45)]' %}
-{% set qty_btn = 'flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[16px] font-bold leading-none text-ink [transition:all_0.15s_ease] hover:bg-white hover:text-brand-500 disabled:cursor-not-allowed disabled:text-[#C4C9D4] disabled:hover:bg-transparent' %}
+{#- Look follows the login / my account cards and the cart drawer (theme-primary headers, theme-secondary main
+    button with a black Back button). Paragraph text: text-[0.875rem] md:text-[0.938rem].
+    Only one level of boxes: the Fitting / Contact columns are plain headings over the component's cards. -#}
+{% set card = 'rounded-xl border border-line bg-white shadow-[0_8px_30px_-12px_rgba(23,1,71,0.18)]' %}
+{% set ptxt = 'text-[0.875rem] md:text-[0.938rem]' %}
+{% set qty_btn = 'flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[16px] font-bold leading-none text-theme-primary transition-colors hover:bg-white hover:text-theme-secondary disabled:cursor-not-allowed disabled:text-[#C4C9D4] disabled:hover:bg-transparent' %}
 
 {% block content %}
 <script>window.TV_CHECKOUT_PAGE = true;</script>
 <div id="tvCheckoutPage"
-     class="box-border h-[calc(100dvh-var(--tv-co-top,0px))] overflow-hidden bg-[radial-gradient(1000px_420px_at_0%_0%,#F1EAFE_0%,rgba(241,234,254,0)_65%),radial-gradient(900px_420px_at_100%_100%,#F3EEFC_0%,rgba(243,238,252,0)_60%),#F7F6FB]">
+     class="box-border h-[calc(100dvh-var(--tv-co-top,0px))] overflow-hidden bg-soft">
   <div x-data="{ details: false }" x-cloak
        x-effect="if ($store.cart.stepError && $store.cart.errorStep && !$store.cart.stepProblem($store.cart.errorStep)) { $store.cart.stepError = ''; $store.cart.errorStep = 0 }"
-       class="mx-auto box-border grid h-full w-full max-w-[2200px] grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-3 p-3 sm:px-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:grid-rows-[minmax(0,1fr)] lg:gap-5 lg:px-6 lg:py-5 xl:grid-cols-[minmax(0,1fr)_370px] xl:gap-6 min-[1480px]:grid-cols-[minmax(0,1fr)_390px] min-[1480px]:px-8">
+       class="container-theme box-border grid h-full w-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-3 py-3 lg:grid-cols-[minmax(0,1fr)_350px] lg:grid-rows-[minmax(0,max-content)] lg:content-center lg:gap-5 lg:py-4 xl:grid-cols-[minmax(0,1fr)_370px] xl:gap-6 min-[1480px]:grid-cols-[minmax(0,1fr)_390px]">
 
     {# ================= Fitting & Delivery | Contact & Delivery Details =================
        xl+: two cards side by side, each scrolling on its own. Below xl: stacked in one scrolling column. #}
-    <div class="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain [scrollbar-width:thin] lg:gap-5 xl:grid xl:grid-cols-2 xl:gap-6 xl:overflow-hidden"
+    <div class="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-5 xl:grid xl:grid-cols-2 xl:gap-6 xl:overflow-hidden"
          :class="$store.cart.items.length ? '' : 'lg:col-span-2'">
       {% for part, icon, title, sub in [
            ('fitting', 'pin', 'Fitting & Delivery', 'Fit at a partner outlet, by a mobile van at your place, or have them delivered.'),
            ('contact', 'user', 'Contact & Delivery Details', 'Your contact details, vehicle and how you want to pay.')] %}
-      <section aria-labelledby="tvCo{{ part|capitalize }}Title" x-show="{{ 'true' if part == 'fitting' else '$store.cart.items.length' }}"
-               class="{{ card }} flex shrink-0 min-w-0 flex-col py-0 xl:min-h-0 xl:overflow-hidden">
-        <div class="flex shrink-0 items-start justify-between gap-4 px-6 pb-2 pt-3 max-sm:px-4 max-sm:pb-3 max-sm:pt-4">
-          <div class="flex min-w-0 items-start gap-3">
-            <span x-show="$store.cart.items.length" class="mt-[2px] flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-brand-500 text-white shadow-[0_8px_18px_-8px_rgba(124,58,237,0.8)] max-sm:hidden">{{ ci.ico(icon, 'h-[19px] w-[19px]') }}</span>
-            <div class="min-w-0">
-              <h2 id="tvCo{{ part|capitalize }}Title" class="m-0 text-[1.25rem] font-extrabold leading-[1.25] tracking-[-0.015em] text-ink max-sm:text-[1.1rem]"
-                  {% if part == 'fitting' %}x-text="$store.cart.items.length ? '{{ title }}' : 'Checkout'"{% endif %}>{{ title }}</h2>
-              <p class="m-0 mt-[3px] text-[13px] text-muted max-sm:hidden" x-show="$store.cart.items.length">{{ sub }}</p>
-            </div>
-          </div>
-          {% if part == 'fitting' %}
-          <a href="/tyres" class="mt-1 inline-flex shrink-0 items-center gap-1 text-[12.5px] font-bold text-brand-500 no-underline hover:underline">
-            {{ ci.ico('back', 'h-[14px] w-[14px] [stroke-width:2.5]') }}<span class="max-[420px]:hidden">Continue shopping</span><span class="hidden max-[420px]:inline">Shop</span>
-          </a>
-          {% endif %}
-        </div>
-        <div class="px-6 pb-4 pt-1 max-sm:px-4 max-sm:pb-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain xl:[scrollbar-width:thin]">
+      <section aria-label="{{ title }}" x-show="{{ 'true' if part == 'fitting' else '$store.cart.items.length' }}"
+               class="flex shrink-0 min-w-0 flex-col xl:min-h-0 xl:overflow-hidden">
+        <div class="pb-1 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {% with page = True %}{% include 'Client/components/cart_checkout.html' %}{% endwith %}
         </div>
       </section>
@@ -85,60 +73,61 @@
 
       {# Tyres + breakdown: always shown from lg; below lg they open from the bar's "Details" button #}
       <div class="flex min-h-0 shrink flex-col" :class="details ? '' : 'max-lg:hidden'">
-        <div class="flex shrink-0 items-center justify-between gap-3 bg-[linear-gradient(120deg,#7C3AED_0%,#5B21B6_55%,#4B237B_100%)] px-6 py-[18px] text-white max-sm:px-4">
-          <h2 id="tvCheckoutSummaryTitle" class="m-0 text-[1.2rem] font-extrabold tracking-[-0.01em] text-white">Order Summary</h2>
+        <div class="flex shrink-0 items-center justify-between gap-3 bg-theme-primary px-5 py-2.5 text-white">
+          <h2 id="tvCheckoutSummaryTitle" class="!m-0 !text-[0.938rem] font-semibold text-white">Order Summary</h2>
+          <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[12px] font-medium text-white" x-text="$store.cart.items.reduce((n, i) => n + i.qty, 0) + ' tyres'"></span>
         </div>
 
         {# Tyres, breakdown and the Tabby / Tamara box scroll together when the screen is short. #}
-        <div class="min-h-0 shrink overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+        <div class="min-h-0 shrink overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <ul class="m-0 list-none px-6 py-0 max-sm:px-4">
           <template x-for="item in $store.cart.items" :key="item.key">
-            <li class="flex items-center gap-3 border-b border-[#EEEAF6] py-4">
+            <li class="flex items-center gap-3 border-b border-line py-4">
               <span class="flex h-[84px] w-[76px] shrink-0 items-center justify-center">
                 <img :src="item.image" :alt="item.name" class="max-h-full max-w-full object-contain" loading="lazy"
                      @error="$el.src = '/static/assets/images/no-image-available.svg'">
               </span>
               <span class="min-w-0 flex-1">
                 <span class="flex items-start gap-2">
-                  <span class="line-clamp-2 min-w-0 flex-1 text-[14px] font-extrabold leading-[1.3] text-ink" x-text="item.name"></span>
+                  <span class="line-clamp-2 min-w-0 flex-1 font-bold leading-[1.3] text-theme-primary {{ ptxt }}" x-text="item.name"></span>
                   <button type="button" @click="$store.cart.remove(item.key)" :aria-label="'Remove ' + item.name" title="Remove"
-                          class="-mr-1 -mt-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#A8A3B8] [transition:all_0.15s_ease] hover:bg-[#FEF2F2] hover:text-[#DC2626]">
+                          class="-mr-1 -mt-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-slate-400 transition-colors hover:bg-[#FEF2F2] hover:text-[#DC2626]">
                     {{ ci.ico('trash', 'h-[15px] w-[15px]') }}
                   </button>
                 </span>
-                <span class="mt-[2px] block truncate text-[12.5px] font-semibold text-body" x-text="[item.size, item.year].filter(Boolean).join(' · ')"></span>
+                <span class="mt-0.5 block truncate text-[12.5px] font-semibold text-slate-500" x-text="[item.size, item.year].filter(Boolean).join(' · ')"></span>
                 <span class="mt-2 flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center rounded-full bg-[#F3F1F8] p-[2px]">
+                  <span class="inline-flex items-center rounded-full border border-line bg-soft p-[2px]">
                     <button type="button" class="{{ qty_btn }}" @click="$store.cart.stepQty(item.key, -1)" :disabled="item.qty <= 1" aria-label="Decrease quantity">&minus;</button>
-                    <span class="min-w-[26px] text-center text-[13.5px] font-extrabold text-ink" x-text="item.qty"></span>
+                    <span class="min-w-[26px] text-center text-[13.5px] font-bold text-theme-primary" x-text="item.qty"></span>
                     <button type="button" class="{{ qty_btn }}" @click="$store.cart.stepQty(item.key, 1)" :disabled="item.qty >= 20" aria-label="Increase quantity">&plus;</button>
                   </span>
-                  <span class="flex shrink-0 items-baseline gap-[3px] text-[14.5px] font-black text-ink">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.linePrice(item))"></span></span>
+                  <span class="flex shrink-0 items-baseline gap-[3px] font-bold text-theme-primary {{ ptxt }}">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.linePrice(item))"></span></span>
                 </span>
               </span>
             </li>
           </template>
         </ul>
 
-        <dl class="m-0 flex shrink-0 flex-col gap-[9px] px-6 pt-4 text-[13px] max-sm:px-4">
+        <dl class="m-0 flex shrink-0 flex-col gap-2.5 px-6 pt-4 max-sm:px-4 {{ ptxt }}">
           <div class="flex items-baseline justify-between font-semibold text-body">
-            <dt>Subtotal <span class="font-medium text-muted">(excl. tax)</span></dt>
+            <dt>Subtotal <span class="font-medium text-slate-500">(excl. tax)</span></dt>
             <dd class="m-0 flex items-baseline gap-1">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.subtotalExTax)"></span></dd>
           </div>
           <div x-show="$store.cart.fitting" class="flex items-start justify-between gap-3 font-semibold text-body">
-            <dt>Shipping Fee <span x-show="$store.cart.shippingFee > 0" class="font-medium text-muted">(incl. VAT)</span>
-              <span class="block text-[11.5px] font-medium text-muted" x-text="$store.cart.shippingFeeLabel"></span></dt>
+            <dt>Shipping Fee <span x-show="$store.cart.shippingFee > 0" class="font-medium text-slate-500">(incl. VAT)</span>
+              <span class="block text-[12px] font-medium text-slate-500" x-text="$store.cart.shippingFeeLabel"></span></dt>
             <dd class="m-0"><span x-show="$store.cart.shippingFee > 0" class="flex items-baseline gap-1">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.shippingFee)"></span></span><span x-show="!$store.cart.shippingFee" class="font-bold text-[#15803D]">Free</span></dd>
           </div>
           <div x-show="$store.cart.fee > 0" class="flex items-baseline justify-between font-semibold text-body">
-            <dt><span x-text="$store.cart.feeLabel"></span> <span class="font-medium text-muted">(excl. tax)</span></dt>
+            <dt><span x-text="$store.cart.feeLabel"></span> <span class="font-medium text-slate-500">(excl. tax)</span></dt>
             <dd class="m-0 flex items-baseline gap-1">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.feeExTax)"></span></dd>
           </div>
           <div class="flex items-baseline justify-between font-semibold text-body">
-            <dt>VAT <span class="font-medium text-muted">(5%)</span></dt>
+            <dt>VAT <span class="font-medium text-slate-500">(5%)</span></dt>
             <dd class="m-0 flex items-baseline gap-1">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.vatShown)"></span></dd>
           </div>
-          <div x-show="$store.cart.savings > 0" class="-mx-2 flex items-center justify-between gap-3 rounded-[12px] bg-[#F1EBFD] px-3 py-[10px] font-bold text-brand-600">
+          <div x-show="$store.cart.savings > 0" class="-mx-2 flex items-center justify-between gap-3 rounded-lg bg-brand-50 px-3 py-2.5 font-bold text-theme-secondary">
             <dt class="flex min-w-0 items-center gap-2">{{ ci.ico('tag', 'h-4 w-4 shrink-0') }}<span class="truncate">Discount<span x-show="$store.cart.discountLabels" x-text="' (' + $store.cart.discountLabels + ')'"></span></span></dt>
             <dd class="m-0 flex shrink-0 items-baseline gap-1">&minus;&nbsp;{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.savings)"></span></dd>
           </div>
@@ -151,54 +140,54 @@
       <div class="shrink-0 px-6 pb-5 pt-4 max-sm:px-4 max-sm:pb-4 max-sm:pt-3">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <span class="text-[1.15rem] font-extrabold text-ink max-sm:text-[1rem]">Grand Total</span>
+            <span class="text-[1rem] font-bold text-theme-primary md:text-[1.125rem]">Grand Total</span>
             <button type="button" @click="details = !details" :aria-expanded="details.toString()"
-                    class="inline-flex cursor-pointer items-center gap-[3px] rounded-full border border-[#E2D8F4] bg-white px-[9px] py-[3px] text-[11.5px] font-extrabold text-brand-500 lg:hidden">
+                    class="inline-flex cursor-pointer items-center gap-[3px] rounded-full border border-theme-primary bg-theme-primary px-[9px] py-[3px] text-[11.5px] font-bold text-white transition-colors hover:border-theme-secondary hover:bg-theme-secondary lg:hidden">
               <span x-text="details ? 'Hide' : 'Details'"></span>
               {{ ci.ico('chevron-up', 'h-3 w-3 [stroke-width:3] [transition:transform_0.2s_ease]') }}
             </button>
           </div>
-          <span class="flex items-baseline gap-1 text-[1.5rem] font-black tracking-[-0.02em] text-brand-500 max-sm:text-[1.25rem]">
+          <span class="flex items-baseline gap-1 text-[1.25rem] font-extrabold tracking-[-0.02em] text-theme-primary md:text-[1.5rem]">
             <span class="[font-family:UAEDirham,sans-serif] relative top-px text-[1.15rem]">&#xe900;</span>
             <strong x-text="$store.cart.fmt($store.cart.grandTotal)"></strong>
           </span>
         </div>
 
         <div x-show="$store.cart.notice" x-text="$store.cart.notice" role="status"
-             class="mt-3 rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-[9px] text-[12.5px] font-semibold text-[#92400E]"></div>
+             class="mt-3 rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-[13px] font-semibold text-[#92400E]"></div>
 
-        <label x-show="$store.cart.step === 4" class="mt-3 flex cursor-pointer items-start gap-[10px] text-[13px] text-body">
-          <input type="checkbox" x-model="$store.cart.contact.terms" @change="$store.cart.stepError = ''" class="mt-px h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#6C2BD9]">
+        <label x-show="$store.cart.step === 4" class="mt-3 flex cursor-pointer items-center gap-2 whitespace-nowrap text-[0.8125rem] text-body max-[360px]:items-start max-[360px]:whitespace-normal">
+          <input type="checkbox" x-model="$store.cart.contact.terms" @change="$store.cart.stepError = ''" class="h-4 w-4 shrink-0 cursor-pointer accent-theme-primary max-[360px]:mt-0.5">
           <span>I have read and agree to the Terms &amp; Conditions</span>
         </label>
 
-        <div x-show="$store.cart.stepError" role="alert" class="mt-3 flex items-start gap-2 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-[9px] text-[12.5px] font-semibold text-[#B91C1C]">
+        <div x-show="$store.cart.stepError" role="alert" class="mt-3 flex items-start gap-2 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-[13px] font-semibold text-[#B91C1C]">
           <svg class="mt-px shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
           <span x-text="$store.cart.stepError"></span>
         </div>
 
         <div class="mt-4 flex gap-2 max-sm:mt-3">
           <button type="button" x-show="$store.cart.step > $store.cart.firstStep()" @click="$store.cart.back()" aria-label="Back"
-                  class="flex h-[54px] w-[54px] shrink-0 cursor-pointer items-center justify-center rounded-[14px] border-[1.5px] border-[#E2D8F4] bg-white text-ink [transition:all_0.2s_ease] hover:border-brand-500 hover:text-brand-500 max-sm:h-12 max-sm:w-12">
+                  class="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-black text-white shadow-md shadow-black/20 transition-colors hover:bg-theme-primary md:h-[52px] md:w-[52px]">
             {{ ci.ico('back', 'h-[18px] w-[18px] [stroke-width:2.5]') }}
           </button>
           <button type="button" @click="$store.cart.step === 4 ? $store.cart.checkout() : $store.cart.next()" :disabled="$store.cart.placing"
-                  class="flex h-[54px] min-w-0 flex-1 cursor-pointer items-center justify-center gap-[10px] rounded-[14px] border-0 bg-[linear-gradient(120deg,#7C3AED_0%,#5B21B6_100%)] px-5 text-[15px] font-extrabold text-white shadow-[0_14px_28px_-12px_rgba(108,43,217,0.75)] [transition:all_0.2s_ease] hover:brightness-110 disabled:cursor-wait disabled:opacity-75 max-sm:h-12 max-sm:text-[14px]">
+                  class="group flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-lg border-0 bg-theme-secondary px-5 text-[0.875rem] font-bold uppercase tracking-wide text-white shadow-md shadow-black/20 transition-colors hover:bg-black disabled:cursor-wait disabled:opacity-75 disabled:hover:bg-theme-secondary md:h-[52px] md:text-[0.938rem]">
             <span x-show="$store.cart.step === 4">{{ ci.ico('lock', 'h-[18px] w-[18px]') }}</span>
             <span class="truncate" x-text="$store.cart.placing ? 'Placing order…' : ['Continue to Fitting', 'Continue to Details', 'Review Order', 'Place Order'][$store.cart.step - 1]"></span>
-            {{ ci.ico('arrow', 'h-[18px] w-[18px] shrink-0 [stroke-width:2.5]') }}
+            {{ ci.ico('arrow', 'h-[18px] w-[18px] shrink-0 [stroke-width:2.5] transition-transform group-hover:translate-x-0.5 rtl:rotate-180') }}
           </button>
         </div>
 
-        <p class="m-0 mt-3 flex items-center justify-center gap-[7px] text-[13px] font-semibold text-body max-lg:hidden [@media(max-height:800px)]:hidden">
-          <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#16A34A] text-white">{{ ci.ico('check', 'h-3 w-3 [stroke-width:3.5]') }}</span>
+        <p class="!mb-0 mt-2.5 flex items-center justify-center gap-1.5 text-[0.8125rem] font-medium text-body max-lg:hidden [@media(max-height:800px)]:hidden">
+          <span class="flex h-4 w-4 items-center justify-center rounded-full bg-[#16A34A] text-white">{{ ci.ico('check', 'h-2.5 w-2.5 [stroke-width:3.5]') }}</span>
           100% Secure Checkout
         </p>
 
-        <ul class="m-0 mt-4 grid list-none grid-cols-3 rounded-[16px] bg-[#F5F2FC] p-0 py-3 text-center max-lg:hidden [@media(max-height:940px)]:hidden">
+        <ul class="m-0 mt-4 grid list-none grid-cols-3 rounded-xl border border-line bg-soft p-0 py-3 text-center max-lg:hidden [@media(max-height:940px)]:hidden">
           {% for ic, label in [('truck', 'Fast<br>Delivery'), ('headset', 'Dedicated<br>Support'), ('shield', 'Secure<br>Payments')] %}
-          <li class="flex flex-col items-center gap-[6px] px-1 text-[12px] font-semibold leading-[1.3] text-body {{ 'border-l border-[#E2DAF1]' if not loop.first }}">
-            <span class="text-ink">{{ ci.ico(ic, 'h-[20px] w-[20px]') }}</span>
+          <li class="flex flex-col items-center gap-1.5 px-1 text-[12px] font-semibold leading-[1.3] text-body {{ 'border-l border-line' if not loop.first }}">
+            <span class="text-theme-secondary">{{ ci.ico(ic, 'h-[20px] w-[20px]') }}</span>
             <span>{{ label|safe }}</span>
           </li>
           {% endfor %}
@@ -207,17 +196,45 @@
     </aside>
 
     <div class="{{ card }} hidden shrink-0 overflow-hidden lg:block">
-      <h2 class="m-0 bg-[linear-gradient(120deg,#7C3AED_0%,#5B21B6_55%,#4B237B_100%)] px-6 py-[11px] text-[15px] font-extrabold tracking-[-0.005em] text-white">
+      <h2 class="!m-0 bg-theme-primary px-6 py-3 !text-[0.938rem] font-semibold text-white">
         <label for="tvCoNotesSide">Order Comment <span class="font-medium opacity-80">(optional)</span></label></h2>
       <div class="px-6 pb-5 pt-4">
-        <textarea id="tvCoNotesSide" rows="2" placeholder="Anything we should know?" x-model="$store.cart.contact.notes"
-                  class="box-border block w-full resize-y rounded-[12px] border border-[#DFE3EC] bg-white px-3 py-[8px] text-[12px] leading-[1.45] text-ink placeholder:text-[#9AA3B5] [outline:none] [transition:border-color_0.15s_ease,box-shadow_0.15s_ease] focus:border-brand-500 focus:shadow-[0_0_0_3px_rgba(124,58,237,0.12)]"></textarea>
+        <textarea id="tvCoNotesSide" rows="4" placeholder="Anything we should know?" x-model="$store.cart.contact.notes"
+                  class="box-border block w-full resize-y rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] leading-[1.45] text-ink placeholder:text-[#9AA3B5] [outline:none] transition-colors focus:border-brand-500"></textarea>
       </div>
     </div>
     </div>
   </div>
 </div>
 <script>
+  /* Mobile card dropdowns (cart_checkout.html co_toggle): slide a card's body closed / open. Animates height,
+     vertical padding and opacity of every visible child under the header, then sets / clears .is-collapsed
+     (which keeps it hidden). Instant for users who prefer reduced motion. */
+  window.tvToggleCard = function (header) {
+    var card = header.parentElement;
+    var closing = !card.classList.contains('is-collapsed');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (card._tvAnim) { card._tvAnim.forEach(function (a) { a.cancel(); }); }
+    if (!closing) card.classList.remove('is-collapsed');
+    var kids = Array.prototype.slice.call(card.children, 1).filter(function (k) { return getComputedStyle(k).display !== 'none'; });
+    if (reduce || !kids.length || !kids[0].animate) { if (closing) card.classList.add('is-collapsed'); return; }
+    var opts = { duration: 280, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+    card._tvAnim = kids.map(function (k) {
+      var cs = getComputedStyle(k);
+      var open = { height: k.offsetHeight + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 };
+      var shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+      k.style.overflow = 'hidden';
+      var anim = k.animate(closing ? [open, shut] : [shut, open], opts);
+      anim.onfinish = anim.oncancel = function () { k.style.overflow = ''; };
+      return anim;
+    });
+    card._tvAnim[0].onfinish = function () {
+      card._tvAnim.forEach(function (a) { a.cancel(); });
+      card._tvAnim = null;
+      if (closing) card.classList.add('is-collapsed');
+    };
+  };
+
   /* Height of the checkout = the screen below the site header. Measured again when the header can change
      height (resize, fonts / logo loaded). Scroll position is pinned to the top: the page never scrolls. */
   (function () {
