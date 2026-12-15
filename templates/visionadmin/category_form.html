@@ -386,15 +386,33 @@
               </div>
             </div>
 
-            <!-- Description Field -->
+            <!-- Short Description Field -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Description</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="catShortDescription" class="block text-xs font-bold text-slate-700">Short Description</label>
+                <span class="text-[10px] font-semibold text-slate-400" x-text="(form.short_description_en || '').length + ' / 300'"></span>
+              </div>
               <textarea 
-                rows="4" 
-                x-model="form.description_en" 
-                placeholder="Detailed description of tyres and products under this category..." 
+                id="catShortDescription"
+                rows="2" 
+                maxlength="300"
+                x-model="form.short_description_en" 
+                placeholder="One or two lines shown on the storefront (e.g. the intro on Tyres by Size)..." 
                 class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#4B237B]"
               ></textarea>
+            </div>
+
+            <!-- Description Field (CKEditor, HTML; kept in sync with form.description_en by initDescriptionEditor) -->
+            <div>
+              <label for="catDescriptionEditor" class="block text-xs font-bold text-slate-700 mb-1.5">Description</label>
+              <div x-ignore>
+                <textarea 
+                  id="catDescriptionEditor"
+                  rows="6" 
+                  placeholder="Detailed description of tyres and products under this category..." 
+                  class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#4B237B]"
+                ></textarea>
+              </div>
             </div>
           </div>
         </div>
@@ -992,6 +1010,9 @@
 {% endblock %}
 
 {% block scripts %}
+<!-- Flask-CKEditor JS (Description field) -->
+{{ ckeditor.load() }}
+<script src="/static/visionadmin/ckeditor_alpine.js?v=20261214b"></script>
 <script>
 function visionCategoryFormApp(initialMode, initialCatId) {
   return {
@@ -1038,6 +1059,7 @@ function visionCategoryFormApp(initialMode, initialCatId) {
       is_anchor: true,
       use_in_search: true,
       display_in_autocomplete: true,
+      short_description_en: '',
       description_en: '',
       meta_title_en: '',
       meta_desc_en: '',
@@ -1046,6 +1068,8 @@ function visionCategoryFormApp(initialMode, initialCatId) {
       product_count: 0
     },
     originalForm: null,
+    _descBaseline: null,          // editor HTML right after a category loads, to spot unsaved Description edits
+    _descBaselinePending: false,
 
     // Attribute sets & schema preview
     attributeSets: [],
@@ -1123,7 +1147,88 @@ function visionCategoryFormApp(initialMode, initialCatId) {
       return this.products.filter(p => this.isProductAssigned(p));
     },
 
+    // CKEditor on the Description field. The CDN script can still be loading, so poll for CKEDITOR.
+    // form.description_en stays the source of truth: loading / resetting a category sets it and the
+    // $watch pushes it into the editor; typing in the editor writes back to it.
+    initDescriptionEditor() {
+      const el = document.getElementById('catDescriptionEditor');
+      if (!el || this._descEditor) return;
+      if (!window.CKEDITOR) {
+        this._descEditorTries = (this._descEditorTries || 0) + 1;
+        if (this._descEditorTries < 400) setTimeout(() => this.initDescriptionEditor(), 25);
+        return;
+      }
+      if (window.tvHookCkeditorAlpine) window.tvHookCkeditorAlpine(); // keep Alpine @attributes (ckeditor_alpine.js)
+      if (CKEDITOR.instances.catDescriptionEditor) CKEDITOR.instances.catDescriptionEditor.destroy(true);
+      const editor = CKEDITOR.replace('catDescriptionEditor', {
+        height: 260,
+        allowedContent: true,
+        extraAllowedContent: '*(*);*{*};*[*];*<*>',
+        autoParagraph: false,
+        fillEmptyBlocks: false,
+        basicEntities: false,
+        entities: false,
+        contentsCss: ['/static/css/tailwind.css', '/static/css/client.css'],
+        removePlugins: 'exportpdf,cloudservices,easyimage',
+        removeButtons: 'About',
+        versionCheck: false
+      });
+      this._descEditor = editor;
+      // push: form -> editor. setData fires 'change' itself, so pull ignores changes while a push is running,
+      // and a push that finishes after the form changed again pushes the newer value.
+      let pushing = false;
+      const push = () => {
+        if (editor.status !== 'ready') return;            // instanceReady pushes once the editor is up
+        const want = this.form.description_en || '';
+        const settled = () => {               // a category just loaded: remember the editor's HTML as "saved"
+          if (this._descBaselinePending) { this._descBaseline = editor.getData(); this._descBaselinePending = false; }
+        };
+        if (want === editor.getData()) { settled(); return; }
+        pushing = true;
+        editor.setData(want, { callback: () => {
+          pushing = false;
+          if ((this.form.description_en || '') !== want) push(); else settled();
+        } });
+      };
+      // pull: editor -> form, when the admin types (WYSIWYG or Source view)
+      const pull = () => {
+        if (pushing) return;
+        const html = editor.getData();
+        if (html !== (this.form.description_en || '')) this.form.description_en = html;
+      };
+      editor.on('change', pull);
+      editor.on('mode', () => {
+        if (editor.mode === 'source' && editor.editable()) editor.editable().on('input', pull);
+      });
+      editor.on('instanceReady', push);
+      this.$watch('form.description_en', push);
+    },
+
+    // ── Unsaved changes: warn before they are lost ──
+    isDirty(opts = {}) {
+      if (!this.originalForm || this.saving) return false;
+      if (!opts.ignoreProducts && Object.keys(this.productChanges || {}).length) return true;
+      const skip = ['description_en', 'created_at', 'updated_at', 'product_count'];
+      for (const k of Object.keys(this.form)) {
+        if (skip.includes(k)) continue;
+        if (String(this.form[k] ?? '') !== String(this.originalForm[k] ?? '')) return true;
+      }
+      const ed = this._descEditor;
+      if (ed && ed.status === 'ready' && !this._descBaselinePending && this._descBaseline !== null) {
+        return ed.getData() !== this._descBaseline;
+      }
+      return false;
+    },
+
+    confirmDiscard() {
+      return !this.isDirty() || confirm('You have unsaved changes on this category. Leave without saving them?');
+    },
+
     async initData() {
+      window.addEventListener('beforeunload', (e) => {
+        if (this.isDirty()) { e.preventDefault(); e.returnValue = ''; }
+      });
+      this.initDescriptionEditor();
       await Promise.all([
         this.loadTree(),
         this.loadParentOptions(),
@@ -1210,6 +1315,7 @@ function visionCategoryFormApp(initialMode, initialCatId) {
         const data = await res.json();
         if (data.success && data.category) {
           const c = data.category;
+          this._descBaselinePending = true;
           this.form = {
             id: c.id,
             name_en: c.name_en || '',
@@ -1224,6 +1330,7 @@ function visionCategoryFormApp(initialMode, initialCatId) {
             is_anchor: c.is_anchor !== false && c.is_anchor !== 0,
             use_in_search: c.use_in_search !== false && c.use_in_search !== 0,
             display_in_autocomplete: c.display_in_autocomplete !== false && c.display_in_autocomplete !== 0,
+            short_description_en: c.short_description_en || '',
             description_en: c.description_en || '',
             meta_title_en: c.meta_title_en || '',
             meta_desc_en: c.meta_desc_en || '',
@@ -1249,11 +1356,14 @@ function visionCategoryFormApp(initialMode, initialCatId) {
 
     async selectCategory(id) {
       if (this.form.id === id) return;
+      if (!this.confirmDiscard()) return;
       history.pushState(null, '', `/visionadmin/categories?id=${id}`);
       await this.loadCategory(id);
     },
 
-    addRootCategory() {
+    addRootCategory(force = false) {
+      if (!force && !this.confirmDiscard()) return false;
+      this._descBaselinePending = true;
       this.form = {
         id: null,
         name_en: '',
@@ -1268,6 +1378,7 @@ function visionCategoryFormApp(initialMode, initialCatId) {
         is_anchor: true,
         use_in_search: true,
         display_in_autocomplete: true,
+        short_description_en: '',
         description_en: '',
         meta_title_en: '',
         meta_desc_en: '',
@@ -1281,12 +1392,15 @@ function visionCategoryFormApp(initialMode, initialCatId) {
       this.productChanges = {};
       history.pushState(null, '', '/visionadmin/categories/create');
       this.loadAttributeSetSchema(1);
+      this.originalForm = JSON.parse(JSON.stringify(this.form));
+      return true;
     },
 
     addSubcategory() {
       const parentId = this.form.id;
-      this.addRootCategory();
+      if (!this.addRootCategory()) return;
       this.form.parent_id = parentId;
+      this.originalForm.parent_id = parentId;
     },
 
     async loadProducts(page = 1) {
@@ -1360,6 +1474,9 @@ function visionCategoryFormApp(initialMode, initialCatId) {
 
     async saveProductAssignments() {
       if (!this.form.id) return;
+      // Unsaved category edits (description, name...): save the whole category, which also saves product changes,
+      // so this button never leaves those edits unsaved.
+      if (this.isDirty({ ignoreProducts: true })) { await this.saveCategory(false); return; }
       this.savingProducts = true;
       try {
         const assignments = [];
@@ -1407,10 +1524,11 @@ function visionCategoryFormApp(initialMode, initialCatId) {
 
     resetForm() {
       if (this.originalForm) {
+        this._descBaselinePending = true;
         this.form = JSON.parse(JSON.stringify(this.originalForm));
         this.productChanges = {};
       } else {
-        this.addRootCategory();
+        this.addRootCategory(true);
       }
     },
 
@@ -1444,6 +1562,7 @@ function visionCategoryFormApp(initialMode, initialCatId) {
         return;
       }
 
+      if (this._descEditor && this._descEditor.status === 'ready') this.form.description_en = this._descEditor.getData();
       this.saving = true;
       try {
         const isEdit = !!this.form.id;
@@ -1463,18 +1582,29 @@ function visionCategoryFormApp(initialMode, initialCatId) {
           use_in_search: this.form.use_in_search ? 1 : 0,
           display_in_autocomplete: this.form.display_in_autocomplete ? 1 : 0,
           default_attribute_set_id: this.form.default_attribute_set_id ? parseInt(this.form.default_attribute_set_id, 10) : 1,
-          description_en: this.form.description_en ? this.form.description_en.trim() : null,
+          short_description_en: (this.form.short_description_en || '').trim(),
+          description_en: (this.form.description_en || '').trim(),
           meta_title_en: this.form.meta_title_en ? this.form.meta_title_en.trim() : null,
           meta_desc_en: this.form.meta_desc_en ? this.form.meta_desc_en.trim() : null
         };
+        // The server refuses the save if someone saved this category after we loaded it (e.g. another tab).
+        if (isEdit) payload.expected_updated_at = this.form.updated_at || '';
 
-        const res = await fetch(url, {
+        const send = () => fetch(url, {
           method: method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        let res = await send();
+        // Changed elsewhere since this page loaded: let the admin choose instead of blocking the save.
+        if (res.status === 409 && confirm('This category was saved somewhere else (another tab or person) after you opened it.\n\n'
+            + 'OK = save your version anyway (replaces the other changes)\nCancel = don\'t save; reload the page to see the other changes')) {
+          delete payload.expected_updated_at;
+          res = await send();
+        }
 
-        const data = await res.json();
+        let data;
+        try { data = await res.json(); } catch (e) { data = { success: false, error: `Save failed (server error ${res.status}).` }; }
         if (data.success) {
           const savedCatId = this.form.id || data.category_id;
           this.form.id = savedCatId;

@@ -34,6 +34,7 @@ from flask import Response, jsonify, render_template, request, send_file, send_f
 from openpyxl import Workbook, load_workbook
 import pymysql
 from werkzeug.utils import secure_filename
+from werkzeug.http import http_date
 
 from auth import (
     VALID_ROLES,
@@ -4855,6 +4856,19 @@ def register_visionadmin_api_routes(app):
             has_name = bool(localize_value(name_input)) if isinstance(name_input, dict) else bool(str(name_input or '').strip())
             if not has_name:
                 return jsonify({'success': False, 'error': 'Category name is required'}), 400
+
+            # Stale-save guard: the admin form sends the updated_at it loaded; if the category was saved
+            # since (another tab or person), refuse instead of silently overwriting the newer content.
+            if 'expected_updated_at' in data:
+                expected = str(data.pop('expected_updated_at') or '')
+                current = Category.find_by_id(cat_id)
+                if not current:
+                    return jsonify({'success': False, 'error': 'Category not found'}), 404
+                cur_ts = current.get('updated_at')
+                cur_ts = http_date(cur_ts) if isinstance(cur_ts, datetime) else str(cur_ts or '')
+                if cur_ts != expected:
+                    return jsonify({'success': False, 'error': 'Not saved: this category was changed after you opened it '
+                                    '(in another tab or by someone else). Copy your changes, reload the page, then save again.'}), 409
 
             user_id = session.get('user_id')
             success = Category.update(cat_id, data, user_id=user_id)

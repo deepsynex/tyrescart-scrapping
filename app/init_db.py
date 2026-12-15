@@ -288,6 +288,11 @@ NEW_PAGE_SECTION_COLUMNS = {
     "deleted_by": "ALTER TABLE page_sections ADD COLUMN deleted_by BIGINT UNSIGNED NULL AFTER deleted_at",
 }
 
+NEW_CATEGORY_COLUMNS = {
+    # {"en": ..., "ar": ...} like description: a one or two line summary shown on the storefront
+    "short_description": "ALTER TABLE categories ADD COLUMN short_description TEXT NULL AFTER description",
+}
+
 NEW_PAGE_COLUMNS = {
     "deleted_by": "ALTER TABLE pages ADD COLUMN deleted_by BIGINT UNSIGNED NULL AFTER deleted_at",
     "website_id": "ALTER TABLE pages ADD COLUMN website_id BIGINT UNSIGNED NULL AFTER id",
@@ -513,6 +518,19 @@ def add_missing_columns(cursor):
                 cursor.execute(statement)
             except Exception:
                 pass
+
+    cursor.execute(
+        "SELECT COLUMN_NAME FROM information_schema.COLUMNS "
+        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'categories'"
+    )
+    existing_categories = {row["COLUMN_NAME"] for row in cursor.fetchall()}
+    if existing_categories:          # only once the categories table exists
+        for column, statement in NEW_CATEGORY_COLUMNS.items():
+            if column not in existing_categories:
+                try:
+                    cursor.execute(statement)
+                except Exception:
+                    pass
 
 
 def add_missing_indexes(cursor):

@@ -3348,8 +3348,13 @@ def _render_product_listing(locale, filter_path=None):
         canonical_url, listing_title, listing_desc, breadcrumb_items, listing_items,
     )
 
+    # The main /tyres page (no brand / size / EV ... path) shows the 'Tyres' category's admin texts:
+    # Short Description under the heading, Description (HTML) below the products.
+    category_texts = _category_texts('tyres', locale) if not filter_path else {'short': '', 'description': ''}
+
     resp = make_response(render_template(
         'Client/ProductListing.html',
+        category_texts=category_texts,
         products=products,
         listing_title=listing_title,
         listing_desc=listing_desc,
@@ -4998,6 +5003,110 @@ def legacy_off_road_tyres_redirect_locale(lang_code):
     code = lang_code.lower()
     qs = f"?{request.query_string.decode('utf-8')}" if request.query_string else ""
     return redirect(f"/{code}/tyres/off-road-4x4{qs}", code=301)
+
+
+# ============================================================================
+# TYRES BY SIZE DIRECTORY (/tyres/size): every size we sell, from the products table
+# ============================================================================
+_SIZE_LABEL_RE = re.compile(r'^(\d{2,4})(X)?(?:\s*/\s*(\d{1,2}(?:\.\d+)?))?\s*R\s*(\d{2}(?:\.\d+)?)(C)?$', re.IGNORECASE)
+
+
+def size_slug(label):
+    """'205/55 R16' -> '205-55-16' (the canonical /tyres/size/<slug>); other sizes keep their letters:
+    '195 R15C' -> '195-r15c', '215/60 R16C' -> '215-60-r16c', '33X/12.5 R17' -> '33x-12.5-r17'."""
+    s = re.sub(r'\s*/\s*', '/', (label or '').strip().lower())
+    m = re.fullmatch(r'(\d{3})/(\d{2}) r(\d{2})', s)
+    if m:
+        return '-'.join(m.groups())
+    return re.sub(r'-+', '-', s.replace('/', '-').replace(' ', '-')).strip('-')
+
+
+def _load_size_directory():
+    """[{'label', 'display', 'slug', 'rim', 'key', 'count'}] for every active product size, sorted by width, profile,
+    rim (off-road sizes such as 33X12.5 R17 last)."""
+    import db
+    conn = db.get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT TRIM(tire_size_label) AS label, COUNT(*) AS n FROM products
+                           WHERE deleted_at IS NULL AND status = 'active'
+                             AND tire_size_label IS NOT NULL AND TRIM(tire_size_label) <> ''
+                           GROUP BY TRIM(tire_size_label)""")
+            rows = cur.fetchall()
+    finally:
+        conn.close()
+    sizes = []
+    for r in rows:
+        m = _SIZE_LABEL_RE.match(r['label'])
+        if not m:
+            continue                     # not a tyre size we can link to
+        width, is_x, profile, rim, c = m.groups()
+        display = (f"{width}X{profile}" if is_x else f"{width}/{profile}" if profile else width) + f" R{rim}{(c or '').upper()}"
+        sizes.append({'label': r['label'], 'display': display, 'slug': size_slug(r['label']), 'rim': rim,
+                      'key': re.sub(r'[^0-9a-z.]', '', display.lower().replace('r', '')),   # for the search box
+                      'count': int(r['n']), '_key': (bool(is_x), float(width), float(profile or 0), float(rim), bool(c))})
+    sizes.sort(key=lambda s: s.pop('_key'))
+    return sizes
+
+
+def _category_texts(slug, locale):
+    """A category's admin texts (Catalog > Categories) in the page language:
+    {'short': Short Description (plain text), 'description': Description (HTML from CKEditor)}, '' when empty."""
+    import db
+    from i18n import get_translated_value, parse_json_dict
+    out = {'short': '', 'description': ''}
+    try:
+        conn = db.get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("""SELECT short_description, description FROM categories
+                               WHERE slug = %s AND deleted_at IS NULL LIMIT 1""", [slug])
+                row = cur.fetchone()
+        finally:
+            conn.close()
+        for key, col in (('short', 'short_description'), ('description', 'description')):
+            value = parse_json_dict(row[col]) if row and row.get(col) else {}
+            if isinstance(value, dict) and value:
+                out[key] = (get_translated_value(value, locale) or get_translated_value(value, 'en') or '').strip()
+    except Exception:
+        logger.exception('Texts of category %s could not be read', slug)
+    return out
+
+
+def _render_size_page(locale):
+    sizes = _load_size_directory()
+    rim_counts = {}
+    for s in sizes:
+        rim_counts[s['rim']] = rim_counts.get(s['rim'], 0) + 1
+    rims = [{'rim': r, 'count': rim_counts[r]} for r in sorted(rim_counts, key=float)]
+    prefix = f"/{locale}" if locale and locale != 'en' else ''
+    canonical_url = f"{seo_builder.SITE_URL}{prefix}/tyres/size"
+    title = 'Buy Tyres by Size Online in UAE | TyresVision'
+    description = ('Find your tyre size and see every brand we stock in it, with prices. Genuine tyres with free fitting '
+                   'in Dubai, Abu Dhabi and across the UAE, or mobile van fitting at your door.')
+    seo = seo_builder.build_collection_page_seo(
+        canonical_url, title, description,
+        breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Tyres", "url": "/tyres"}, {"label": "Tyre Size"}],
+        list_items=[{'name': s['display'], 'url': f"{prefix}/tyres/size/{s['slug']}"} for s in sizes],
+    )
+    resp = make_response(render_template('Client/TyreSize.html', sizes=sizes, rims=rims, size_prefix=f"{prefix}/tyres/size",
+                                         total_tyres=sum(s['count'] for s in sizes), locale=locale,
+                                         page_title=title, page_description=description,
+                                         category_texts=_category_texts('tyre-size', locale), **seo))
+    resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
+    return resp
+
+
+@site_bp.route('/tyres/size', strict_slashes=False)
+def tyre_size_directory():
+    return _render_size_page(_get_locale())
+
+
+@site_bp.route('/<string(length=2):lang_code>/tyres/size', strict_slashes=False)
+def tyre_size_directory_locale(lang_code):
+    code = lang_code.lower()
+    session['site_locale'] = code
+    return _render_size_page(code)
 
 
 # ============================================================================

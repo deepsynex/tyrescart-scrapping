@@ -1,0 +1,201 @@
+{% extends 'Client/layout.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+{% block canonical_url %}{{ canonical_url }}{% endblock %}
+
+{#- Tyres by Size directory (/tyres/size), laid out like the Brands page (Client/brand.html): hero, search + rim
+    filter toolbar, card grid. The hero intro is the 'Tyre Size' category's Short Description from admin, if set, and its Description (HTML) shows below the sizes. Sizes, rims and counts come from the products table (clientroute._render_size_page);
+    each card links to that size's listing, /tyres/size/<slug>. Tailwind classes only, no inline CSS. -#}
+
+{% block content %}
+<main class="min-h-screen bg-white">
+
+  {# ── 1. HERO ── #}
+  <div class="relative py-8 lg:py-12 overflow-hidden bg-cover bg-no-repeat bg-[position:center_left_62%] lg:bg-center bg-[url('/static/assets/images/brandpage-bg.webp')]">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
+        <span class="text-theme-primary/40">/</span>
+        <a href="/tyres" class="transition-colors hover:text-theme-secondary">Tyres</a>
+        <span class="text-theme-primary/40">/</span>
+        <span class="text-theme-secondary">Tyre Size</span>
+      </nav>
+      <div class="max-w-full xl:max-w-[55%] text-center lg:text-left">
+        <p class="mb-3 md:mb-4 text-[0.75rem] md:text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-theme-primary">Shop by tyre size • {{ sizes|length }} sizes in the UAE</p>
+        <h1 class="mb-2 md:mb-5 !text-[1.75rem] sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary">
+          <span class="block capitalize">Tyre sizes.</span><span class="block text-theme-primary">Buy tyres by size online in the UAE.</span>
+        </h1>
+      </div>
+      {% if category_texts.short %}
+      <p class="!mb-0 mx-auto lg:mx-0 max-w-[48rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-black">{{ category_texts.short }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── 2. SEARCH & RIM FILTER TOOLBAR ── #}
+  <div class="bg-white py-5 md:py-10">
+  <div class="container-theme">
+
+    <div class="pb-6">
+      <div class="flex justify-center mb-3">
+        <div role="search" class="flex items-center w-full max-w-xl h-11 rounded-full bg-white ps-5 pe-1.5 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-[#ccc] focus-within:ring-1 focus-within:ring-theme-primary transition">
+          <label for="tvSizeSearchInput" class="sr-only">Search tyre sizes</label>
+          <input
+            type="search"
+            id="tvSizeSearchInput"
+            placeholder="Search tyre sizes (e.g. 205/55 R16, 265/65 R17)..."
+            class="flex-1 min-w-0 bg-transparent border-0 p-0 text-[0.8125rem] text-slate-800 placeholder:text-slate-800 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
+            autocomplete="off"
+          >
+          <button type="button" id="tvSizeClearBtn" aria-label="Clear Search"
+                  class="hidden items-center justify-center w-9 h-9 rounded-full text-slate-500 hover:bg-brand-50 hover:text-theme-primary transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          <span class="flex items-center justify-center w-9 h-9 rounded-full text-slate-700" aria-hidden="true">
+            <svg class="w-[1.125rem] h-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+        </div>
+      </div>
+
+      {# Rim filter #}
+      <div class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-2 pt-0 overflow-x-auto sm:overflow-visible scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button type="button" class="tv-size-rim-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="true" data-rim="all">
+          All Sizes ({{ sizes|length }})
+        </button>
+        {% for r in rims %}
+        <button type="button" class="tv-size-rim-btn shrink-0 whitespace-nowrap h-8 sm:h-9 inline-flex items-center px-3.5 rounded-lg text-xs sm:text-[0.8125rem] font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 hover:text-theme-primary hover:border-purple-200 aria-pressed:bg-theme-primary aria-pressed:text-white aria-pressed:border-theme-primary aria-pressed:shadow-md" aria-pressed="false" data-rim="{{ r.rim }}">
+          R{{ r.rim }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# ── 3. SIZES GRID ── #}
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4" id="tvSizeGridContainer">
+      {% for s in sizes %}
+      <a
+        href="{{ size_prefix }}/{{ s.slug }}"
+        title="{{ s.display }} tyres ({{ s.count }} in stock)"
+        class="tv-size-card flex h-12 sm:h-[3.25rem] items-center justify-center rounded-xl border border-slate-200 bg-white px-2 text-center text-[0.875rem] sm:text-[0.9375rem] font-medium text-slate-800 shadow-[0_0.125rem_0.5rem_rgba(15,23,42,0.08)] transition hover:border-theme-primary hover:text-theme-primary hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary"
+        data-key="{{ s.key }}"
+        data-rim="{{ s.rim }}"
+      >{{ s.display }}</a>
+      {% endfor %}
+    </div>
+
+    {# No Results State #}
+    <div id="tvSizeNoResults" class="hidden py-16 px-4 text-center bg-white rounded-3xl border border-slate-200 mt-6 shadow-sm">
+      <div class="w-16 h-16 rounded-2xl bg-purple-50 text-[#7C3AED] flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mb-1">No tyre sizes matching your search</h3>
+      <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
+        We couldn't find the size "<span id="tvSizeNoResultsQuery" class="font-semibold text-slate-800"></span>". Check the size on your tyre sidewall, or find tyres by your vehicle.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" id="tvSizeResetFilterBtn"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-theme-primary hover:bg-theme-secondary text-white font-bold text-sm transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          Reset Filters
+        </button>
+        <a href="/tyres/cars" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 bg-white text-theme-secondary font-bold text-sm transition-colors hover:border-purple-200 hover:bg-purple-50">Tyres by Vehicle</a>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+  {#- The 'Tyre Size' category's Description (admin, CKEditor HTML), styled like a blog article. -#}
+  {% if category_texts.description %}
+  <section class="pb-8 md:pb-12" aria-label="About tyre sizes">
+    <div class="container-theme">
+      <div class="overflow-x-auto break-words rounded-xl border border-slate-200 bg-white p-4 text-[0.875rem] leading-relaxed text-black shadow-sm md:p-6 md:text-[0.938rem] [&_h2]:!mb-3 [&_h2]:!mt-6 [&_h2]:!text-[1.25rem] md:[&_h2]:!text-[1.5rem] [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:tracking-[-0.01em] [&_h2]:text-brand-deep [&_h2:first-child]:!mt-0 [&_h3]:!mb-2 [&_h3]:!mt-5 [&_h3]:!text-[1.0625rem] md:[&_h3]:!text-[1.1875rem] [&_h3]:font-bold [&_h3]:leading-tight [&_h3]:text-brand-deep [&_p]:!mb-3 [&_p]:!mt-0 [&_p]:!text-[0.875rem] md:[&_p]:!text-[0.938rem] [&_p]:leading-relaxed [&_strong]:font-semibold [&_strong]:text-brand-deep [&_b]:font-semibold [&_b]:text-brand-deep [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:transition-colors hover:[&_a]:text-theme-secondary [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:ps-5 [&_li]:mb-1 [&_li]:!text-[0.875rem] md:[&_li]:!text-[0.938rem] [&_img]:my-4 [&_img]:block [&_img]:!h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_figure]:my-4 [&_figure]:max-w-full [&_figcaption]:mt-1.5 [&_figcaption]:text-center [&_figcaption]:text-[0.8125rem] [&_figcaption]:text-slate-500 [&_iframe]:max-w-full [&_iframe]:rounded-xl [&_video]:max-w-full [&_video]:rounded-xl [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-slate-50 [&_pre]:p-3 [&_code]:max-w-full [&_code]:overflow-x-auto [&_code]:font-mono [&_blockquote]:my-4 [&_blockquote]:rounded-r-xl [&_blockquote]:border-s-4 [&_blockquote]:border-theme-secondary [&_blockquote]:bg-theme-primary/5 [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:italic [&_blockquote]:text-slate-600 [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_table]:border [&_table]:border-slate-200 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-bold [&_th]:text-brand-deep [&_td]:border [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-2 [&_td]:text-[0.875rem]">
+        {{ category_texts.description | safe }}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+</main>
+
+<script>
+(function() {
+  var searchInput = document.getElementById('tvSizeSearchInput');
+  var clearBtn    = document.getElementById('tvSizeClearBtn');
+  var cards       = document.querySelectorAll('.tv-size-card');
+  var noResults   = document.getElementById('tvSizeNoResults');
+  var noResQuery  = document.getElementById('tvSizeNoResultsQuery');
+  var resetBtn    = document.getElementById('tvSizeResetFilterBtn');
+  var rimBtns     = document.querySelectorAll('.tv-size-rim-btn');
+  var currentRim  = 'all';
+
+  // "205/55 R16", "205 55 16" and "2055516" all find 205/55 R16 (the card's data-key is "2055516").
+  function norm(v) { return String(v || '').toLowerCase().replace(/r/g, '').replace(/[^0-9a-z.]/g, ''); }
+
+  function applyFilters() {
+    var raw = (searchInput.value || '').trim();
+    var query = norm(raw);
+    var visible = 0;
+
+    clearBtn.classList.toggle('hidden', !raw);
+    clearBtn.classList.toggle('flex', !!raw);
+
+    cards.forEach(function(card) {
+      var show = (!query || (card.getAttribute('data-key') || '').indexOf(query) !== -1)
+              && (currentRim === 'all' || card.getAttribute('data-rim') === currentRim);
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    noResults.classList.toggle('hidden', visible > 0);
+    if (!visible && noResQuery) noResQuery.textContent = raw || 'selected filters';
+  }
+
+  // Keep the active rim button centred in the horizontally scrolling row (mobile)
+  function centerRimBtn(btn) {
+    if (btn && btn.scrollIntoView) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  function selectRim(rim) {
+    currentRim = rim;
+    rimBtns.forEach(function(b) {
+      var on = b.getAttribute('data-rim') === rim;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) centerRimBtn(b);
+    });
+    applyFilters();
+  }
+
+  if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function() {
+      searchInput.value = '';
+      applyFilters();
+      searchInput.focus();
+    });
+  }
+
+  rimBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() { selectRim(btn.getAttribute('data-rim') || 'all'); });
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function() {
+      if (searchInput) searchInput.value = '';
+      selectRim('all');
+    });
+  }
+})();
+</script>
+{% endblock %}
