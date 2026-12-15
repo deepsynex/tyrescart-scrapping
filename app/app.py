@@ -120,6 +120,13 @@ def inject_i18n():
 
 
 @app.context_processor
+def inject_current_year():
+    """{{ current_year }} for the copyright lines: this year in UAE time, so footers roll over on 1 January by themselves."""
+    from datetime import datetime, timedelta, timezone
+    return {'current_year': datetime.now(timezone(timedelta(hours=4))).year}
+
+
+@app.context_processor
 def inject_page_seo():
     """Injects per-page OG tags and Schema.org JSON-LD into client templates from the pages table."""
     import json as _json

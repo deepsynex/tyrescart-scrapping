@@ -76,6 +76,8 @@ keyframes: {
         'ag-spark': { '0%': { opacity: '1', transform: 'translate(0,0) scale(0.4)' }, '100%': { opacity: '0', transform: 'translate(var(--sx),var(--sy)) scale(1)' } },
         'ag-rise': { from: { opacity: '0', transform: 'perspective(1000px) translate3d(0,48px,-80px) rotateX(12deg)' } },
         'ag-fade': { from: { opacity: '0', transform: 'translateY(16px)' } },
+        // 404 page (templates/404.html): the tyre that stands in for the "0" floats up and down
+        'tyre-float': { '0%': { transform: 'translateY(0) rotate(0deg)' }, '100%': { transform: 'translateY(-6px) rotate(1.5deg)' } },
       },
       animation: {
         'ag-drift': 'ag-drift 16s ease-in-out infinite alternate',
@@ -89,6 +91,7 @@ keyframes: {
         'ag-spark': 'ag-spark 1.1s ease-out 0.75s backwards',
         'ag-rise': 'ag-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards',
         'ag-fade': 'ag-fade 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards',
+        'tyre-float': 'tyre-float 4s ease-in-out infinite alternate',
       },
 
       dropShadow: {
