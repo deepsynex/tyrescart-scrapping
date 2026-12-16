@@ -1,0 +1,100 @@
+{% extends "Client/layout.html" %}
+{% block title %}Special Offers | TyresVision UAE{% endblock %}
+{% block meta_description %}TyresVision special offers: tyre deals, free fitting extras, mobile van fitting, buy now pay later and tyre protection across Dubai, Abu Dhabi and all Emirates.{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/special-offers{% endblock %}
+{% block content %}
+{#- Offer banners: static images in static/assets/images/. Each box is written out below. -#}
+{%- set img = '/static/assets/images/' -%}
+
+<div class="bg-white">
+  {# ── 1. PAGE BANNER (same style as About Us) ── #}
+  <section class="relative overflow-hidden bg-cover bg-no-repeat py-8 bg-[position:center_right_30%] lg:bg-center lg:py-12"
+           style="background-image: url('{{ img }}list-page-banner.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] font-semibold text-theme-primary/80 md:text-[0.938rem] lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
+        <span class="text-theme-primary/40">/</span>
+        <span class="text-theme-secondary">Special Offers</span>
+      </nav>
+      <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
+        <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary md:text-[0.8125rem]">TyresVision Deals</p>
+        <h1 class="mb-2 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+          <span class="block">Special Offers.</span><span class="block text-theme-primary">More tyre for your money.</span>
+        </h1>
+        <p class="!mb-0 mx-auto max-w-[48rem] text-[0.875rem] font-medium leading-relaxed text-black md:text-[1.0625rem] lg:mx-0">Seasonal tyre deals, free fitting extras, doorstep van fitting and easy payments. Tap any offer to claim it on WhatsApp or shop the range.</p>
+      </div>
+    </div>
+  </section>
+
+  {# ── 2. OFFER BANNERS ── #}
+  <section class="container-theme py-5 md:py-10">
+    <ul class="m-0 grid list-none grid-cols-1 gap-4 !p-0 sm:grid-cols-2 lg:grid-cols-3 xl:gap-5">
+      {# Offer 1 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/new-arrival-2026-tyres-uae-new.webp" alt="New arrival 2026 tyres in the UAE, best product for best price" width="750" height="512" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 2 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/buy-tyres-uae-pay-in-installment-tabby.webp" alt="Buy tyres now, pay later with tabby: 0% interest, pay in 4 months" width="750" height="512" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 3 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/new-arrival-2026-tyres-uae-new.webp" alt="New arrival 2026 tyres in the UAE, best product for best price" width="750" height="512" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 4 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/buy-tyres-uae-pay-in-installment-tabby.webp" alt="Buy tyres now, pay later with tabby: 0% interest, pay in 4 months" width="750" height="512" loading="lazy" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 5 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/new-arrival-2026-tyres-uae-new.webp" alt="New arrival 2026 tyres in the UAE, best product for best price" width="750" height="512" loading="lazy" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 6 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/buy-tyres-uae-pay-in-installment-tabby.webp" alt="Buy tyres now, pay later with tabby: 0% interest, pay in 4 months" width="750" height="512" loading="lazy" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 7 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/new-arrival-2026-tyres-uae-new.webp" alt="New arrival 2026 tyres in the UAE, best product for best price" width="750" height="512" loading="lazy" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 8 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/buy-tyres-uae-pay-in-installment-tabby.webp" alt="Buy tyres now, pay later with tabby: 0% interest, pay in 4 months" width="750" height="512" loading="lazy" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+      {# Offer 9 #}
+      <li>
+        <a href="/tyres" class="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-[0_1rem_2rem_rgba(23,1,71,0.18)]">
+          <img src="/static/assets/images/new-arrival-2026-tyres-uae-new.webp" alt="New arrival 2026 tyres in the UAE, best product for best price" width="750" height="512" loading="lazy" decoding="async"
+               class="block aspect-[750/512] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]">
+        </a>
+      </li>
+    </ul>
+    <p class="!mb-0 mt-5 text-center text-[0.8125rem] text-slate-500">Offers are subject to availability and may change without notice. T&amp;Cs apply. Ask us on WhatsApp for the latest prices.</p>
+  </section>
+</div>
+{% endblock %}

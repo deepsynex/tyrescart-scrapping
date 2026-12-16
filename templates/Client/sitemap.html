@@ -1,0 +1,77 @@
+{% extends "Client/layout.html" %}
+{% block title %}Sitemap | TyresVision UAE{% endblock %}
+{% block meta_description %}TyresVision sitemap: every page on our site in one place. Shop tyres by brand or vehicle, book car services, find a tyre shop in your Emirate and get in touch.{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/sitemap{% endblock %}
+{% block content %}
+{#- HTML sitemap: static link groups. Add a page here when it is added to the header or footer. -#}
+{%- set groups = [
+  ('Main Pages', 'Start here', '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>', [
+    ('Home', '/'), ('About Us', '/about-us'), ('Special Offers', '/special-offers'), ('Store Locator', '/storelocator'),
+    ('Blogs', '/blog'), ('Contact Us', '/contact')]),
+  ('Shop Tyres', 'Find the right fit', '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>', [
+    ('All Tyres', '/tyres'), ('Tyre by Brands', '/tyres/brands'), ('Tyres by Vehicle', '/tyres/cars'),
+    ('EV Tyres', '/tyres/ev'), ('Off-Road & 4x4 Tyres', '/tyres/off-road-4x4')]),
+  ('Car Services', 'Fitting and care', '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>', [
+    ('Mobile Tyre Fitting', '/mobile-tyre-fitting'), ('Wheel Alignment', '/wheel-alignment'), ('Wheel Balancing', '/wheel-balancing'),
+    ('Car Battery Replacement', '/car-battery-replacement'), ('Oil Change', '/oil-change'), ('Fleet Tyre Services', '/fleet-tyre-services')]),
+  ('Tyre Shops by Emirate', 'Across the UAE', '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', [
+    ('Tyre Shop Dubai', '/tyre-shop-dubai'), ('Tyre Shop Abu Dhabi', '/tyre-shop-abu-dhabi'), ('Tyre Shop Sharjah', '/tyre-shop-sharjah'),
+    ('Tyre Shop Ajman', '/tyre-shop-ajman'), ('Tyre Shop Ras Al Khaimah', '/tyre-shop-ras-al-khaimah'),
+    ('Tyre Shop Fujairah', '/tyre-shop-fujairah'), ('Tyre Shop Umm Al Quwain', '/tyre-shop-umm-al-quwain')]),
+  ('Help & Legal', 'Good to know', '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>', [
+    ('Ownership Notice', '/#notice'), ('Terms & Conditions', '/terms-conditions'), ('Privacy Policy', '/privacy-policy'),
+    ('Returns & Exchanges', '/returns-exchanges'), ('Warranty', '/warranty'), ('Shipping Policy', '/shipping-and-delivery-policy'),
+    ('Contact Us', '/contact'), ('XML Sitemap', '/sitemap.xml')])
+] -%}
+
+<div class="bg-white">
+  {# ── 1. PAGE BANNER (same style as About Us) ── #}
+  <section class="relative overflow-hidden bg-cover bg-no-repeat py-8 bg-[position:center_right_30%] lg:bg-center lg:py-12"
+           style="background-image: url('/static/assets/images/brandpage-bg.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] font-semibold text-theme-primary/80 md:text-[0.938rem] lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
+        <span class="text-theme-primary/40">/</span>
+        <span class="text-theme-secondary">Sitemap</span>
+      </nav>
+      <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
+        <h1 class="mb-2 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+          <span class="block">Sitemap.</span><span class="block text-theme-primary">Every page in one place.</span>
+        </h1>
+        <p class="!mb-0 mx-auto max-w-[48rem] text-[0.875rem] font-medium leading-relaxed text-black md:text-[1.0625rem] lg:mx-0">Shop tyres by brand or vehicle, book a car service, find a tyre shop in your Emirate or get in touch with our team.</p>
+      </div>
+    </div>
+  </section>
+
+  {# ── 2. LINK GROUPS ── #}
+  <section class="container-theme py-5 md:py-10">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      {% for title, sub, icon, links in groups %}
+      <div class="min-w-0">
+        <div class="flex items-center gap-3 border-b border-slate-200 pb-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-theme-primary border">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icon|safe }}</svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="!m-0 !text-[1.0625rem] font-bold leading-tight text-brand-deep">{{ title }}</h3>
+            <p class="!m-0 mt-0.5 text-[0.8125rem] text-slate-500">{{ sub }} &middot; {{ links|length }} pages</p>
+          </div>
+        </div>
+        <ul class="m-0 mt-3 grid list-none gap-2.5 !p-0">
+          {% for label, href in links %}
+          <li>
+            <a href="{{ href }}" {% if href == '/#notice' %}data-notice{% endif %}
+               class="group inline-flex items-center gap-2.5 text-[0.875rem] font-medium text-theme-primary transition-colors hover:text-theme-secondary md:text-[0.938rem]">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-theme-secondary/40 transition-colors group-hover:bg-theme-secondary" aria-hidden="true"></span>
+              <span class="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">{{ label }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

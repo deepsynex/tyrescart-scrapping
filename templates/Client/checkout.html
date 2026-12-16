@@ -38,7 +38,7 @@
     Only one level of boxes: the Fitting / Contact columns are plain headings over the component's cards. -#}
 {% set card = 'rounded-xl border border-line bg-white shadow-[0_8px_30px_-12px_rgba(23,1,71,0.18)]' %}
 {% set ptxt = 'text-[0.875rem] md:text-[0.938rem]' %}
-{% set qty_btn = 'flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[16px] font-bold leading-none text-theme-primary transition-colors hover:bg-white hover:text-theme-secondary disabled:cursor-not-allowed disabled:text-[#C4C9D4] disabled:hover:bg-transparent' %}
+{% set qty_btn = 'flex h-8 w-8 cursor-pointer items-center justify-center border-0 bg-transparent text-[17px] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-brand-500 disabled:cursor-not-allowed disabled:text-[#CBD5E1] disabled:hover:bg-transparent' %}
 
 {% block content %}
 <script>window.TV_CHECKOUT_PAGE = true;</script>
@@ -65,8 +65,8 @@
     </div>
 
     {# ================= Order summary: a column from lg, a bar pinned at the bottom below lg ================= #}
-    {# From lg the column also holds the Order Comment under the summary; below lg the wrapper is display:contents,
-       so the summary stays the bottom bar and the comment stays in the Contact column (cart_checkout.html). #}
+    {# Below lg the wrapper is display:contents, so the summary stays the bottom bar. The Order Comment sits inside
+       the summary from lg; below lg it stays in the Contact column (cart_checkout.html). #}
     <div x-show="$store.cart.items.length" class="contents lg:flex lg:max-h-full lg:min-h-0 lg:flex-col lg:gap-4 lg:self-start">
     <aside x-show="$store.cart.items.length" aria-labelledby="tvCheckoutSummaryTitle"
            class="{{ card }} flex min-h-0 flex-col overflow-hidden lg:max-h-full lg:shrink max-lg:max-h-[74dvh] max-lg:shadow-[0_-14px_34px_-20px_rgba(75,35,123,0.45)]">
@@ -97,9 +97,9 @@
                 </span>
                 <span class="mt-0.5 block truncate text-[12.5px] font-semibold text-slate-500" x-text="[item.size, item.year].filter(Boolean).join(' · ')"></span>
                 <span class="mt-2 flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center rounded-full border border-line bg-soft p-[2px]">
+                  <span class="inline-flex items-center overflow-hidden rounded-[10px] border-[1.5px] border-line bg-white">
                     <button type="button" class="{{ qty_btn }}" @click="$store.cart.stepQty(item.key, -1)" :disabled="item.qty <= 1" aria-label="Decrease quantity">&minus;</button>
-                    <span class="min-w-[26px] text-center text-[13.5px] font-bold text-theme-primary" x-text="item.qty"></span>
+                    <span class="min-w-[30px] text-center text-[14px] font-extrabold text-ink" x-text="item.qty"></span>
                     <button type="button" class="{{ qty_btn }}" @click="$store.cart.stepQty(item.key, 1)" :disabled="item.qty >= 20" aria-label="Increase quantity">&plus;</button>
                   </span>
                   <span class="flex shrink-0 items-baseline gap-[3px] font-bold text-theme-primary {{ ptxt }}">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.linePrice(item))"></span></span>
@@ -156,6 +156,12 @@
         <div x-show="$store.cart.notice" x-text="$store.cart.notice" role="status"
              class="mt-3 rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-[13px] font-semibold text-[#92400E]"></div>
 
+        {# Order Comment (from lg; below lg it lives in the Contact column, cart_checkout.html) #}
+        <div class="mt-4 border-t border-line pt-3 max-lg:hidden">
+          <label for="tvCoNotesSide" class="mb-1.5 block text-[0.8125rem] font-bold text-theme-primary">Order Comment <span class="font-medium text-slate-500">(optional)</span></label>
+          <textarea id="tvCoNotesSide" rows="3" placeholder="Anything we should know?" x-model="$store.cart.contact.notes"
+                    class="box-border block w-full resize-y rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] leading-[1.45] text-ink placeholder:text-[#9AA3B5] [outline:none] transition-colors focus:border-brand-500"></textarea>
+        </div>
         <label x-show="$store.cart.step === 4" class="mt-3 flex cursor-pointer items-center gap-2 whitespace-nowrap text-[0.8125rem] text-body max-[360px]:items-start max-[360px]:whitespace-normal">
           <input type="checkbox" x-model="$store.cart.contact.terms" @change="$store.cart.stepError = ''" class="h-4 w-4 shrink-0 cursor-pointer accent-theme-primary max-[360px]:mt-0.5">
           <span>I have read and agree to the Terms &amp; Conditions</span>
@@ -195,14 +201,6 @@
       </div>
     </aside>
 
-    <div class="{{ card }} hidden shrink-0 overflow-hidden lg:block">
-      <h2 class="!m-0 bg-theme-primary px-6 py-3 !text-[0.938rem] font-semibold text-white">
-        <label for="tvCoNotesSide">Order Comment <span class="font-medium opacity-80">(optional)</span></label></h2>
-      <div class="px-6 pb-5 pt-4">
-        <textarea id="tvCoNotesSide" rows="4" placeholder="Anything we should know?" x-model="$store.cart.contact.notes"
-                  class="box-border block w-full resize-y rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] leading-[1.45] text-ink placeholder:text-[#9AA3B5] [outline:none] transition-colors focus:border-brand-500"></textarea>
-      </div>
-    </div>
     </div>
   </div>
 </div>

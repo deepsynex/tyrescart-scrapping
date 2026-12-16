@@ -132,6 +132,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
   ('/wheel-balancing', _('Wheel Balancing'), '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>'),
   ('/car-battery-replacement', _('Car Battery Replacement'), '<rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/><line x1="10" y1="12" x2="14" y2="12"/>'),
   ('/oil-change', _('Oil Change'), '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+  ('/fleet-tyre-services', _('Fleet Tyre Services'), '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'),
 ] %}
 {% set coverage_links = [
   ('/tyre-shop-dubai', _('Tyre Shop Dubai')),
@@ -175,14 +176,19 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
       <div class="flex items-center gap-4 md:gap-6 shrink-0">
         <!-- Account: My Account when signed in (green dot), otherwise the login page. Customer state comes
              from Alpine.store('cart').customer (static/js/cart.js -> /api/account/me). -->
-        <a href="/login" :href="$store.cart.customer ? '/account' : '/login'"
-           :aria-label="$store.cart.customer ? 'My account (' + ($store.cart.customer.first_name || $store.cart.customer.email) + ')' : 'Sign in'"
-           aria-label="{{ _('Sign in') }}" class="flex items-center gap-1.5 hover:text-white/80 transition-colors">
+        {# First paint comes from the Flask session, so a hard refresh shows the right label at once; Alpine only
+           takes over once /api/account/me has answered ($store.cart.accountLoaded). #}
+        {%- set ssr_signed = session.get('customer_id') is not none -%}
+        <a href="{{ '/account' if ssr_signed else '/login' }}"
+           x-data="{ get signed() { return $store.cart.accountLoaded ? !!$store.cart.customer : {{ 'true' if ssr_signed else 'false' }}; } }"
+           :href="signed ? '/account' : '/login'"
+           :aria-label="signed ? '{{ _('My Account') }}' : '{{ _('Sign in') }}'"
+           aria-label="{{ _('My Account') if ssr_signed else _('Sign in') }}" class="flex items-center gap-1.5 hover:text-white/80 transition-colors">
           <span class="relative">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
-            <span x-show="$store.cart.customer" x-cloak class="absolute -top-1 -end-1 h-2 w-2 rounded-full bg-[#16A34A] ring-2 ring-theme-primary" aria-hidden="true"></span>
+            <span x-show="signed" {% if not ssr_signed %}style="display:none"{% endif %} class="absolute -top-1 -end-1 h-2 w-2 rounded-full bg-[#16A34A] ring-2 ring-theme-primary" aria-hidden="true"></span>
           </span>
-          <span class="hidden sm:inline" x-text="$store.cart.customer ? '{{ _('My Account') }}' : '{{ _('Sign in') }}'">{{ _('My Account') }}</span>
+          <span class="hidden sm:inline" x-text="signed ? '{{ _('My Account') }}' : '{{ _('Sign in') }}'">{{ _('My Account') if ssr_signed else _('Sign in') }}</span>
         </a>
         <span class="w-px h-4 bg-white/30" aria-hidden="true"></span>
         <!-- Cart button: opens the cart drawer (Alpine.store('cart'), static/js/cart.js) -->
@@ -201,7 +207,14 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 
   <!-- ================= MAIN NAV ================= -->
   {% set _dd_item = 'flex items-center justify-between gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-theme-primary hover:bg-brand-50 hover:text-theme-secondary transition-colors' %}
-  <nav class="bg-gradient-to-b from-white to-slate-50 border-b" aria-label="Main" x-data="{ searchOpen: false }">
+  {#- Active menu item: the link for the page being viewed is shown in the secondary colour. -#}
+  {%- set _path = (request.path.rstrip('/') or '/') if request else '' -%}
+  {%- set _svc_paths = ['/mobile-tyre-fitting', '/wheel-alignment', '/wheel-balancing', '/car-battery-replacement', '/oil-change', '/fleet-tyre-services'] -%}
+  {%- set _shop_on = _path == '/tyres' or _path.startswith('/tyres/') -%}
+  {%- set _svc_on = _path in _svc_paths -%}
+  {%- macro _on(href) -%}{{ ' !text-theme-secondary' if _path == href }}{%- endmacro -%}
+  {%- macro _dd_on(href) -%}{{ ' !bg-brand-50 !text-theme-secondary' if _path == href }}{%- endmacro -%}
+  <nav class="bg-gradient-to-b from-white to-slate-50 border-b" aria-label="Main">
     <div class="container-theme flex items-center gap-6 lg:gap-6 xl:gap-8 h-[3rem] md:h-[3.5rem] lg:h-18 xl:h-20">
       <!-- Logo -->
       <a href="/" class="shrink-0 flex items-center" aria-label="TyresVision home">
@@ -210,10 +223,10 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
              class="w-auto h-5 md:h-6"
              loading="eager" />
       </a>
-      <div class="hidden lg:flex lg:ms-4 xl:ms-8 xl2:ms-12 items-center gap-7 whitespace-nowrap text-[0.8125rem] xl:text-[1rem] font-bold text-theme-primary" data-desktop-nav>
+      <div class="hidden lg:flex lg:ms-8 xl:ms-16 xl2:ms-24 items-center gap-7 whitespace-nowrap text-[0.8125rem] xl:text-[1rem] font-bold text-theme-primary" data-desktop-nav>
         <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
           <button type="button" @click="open = !open" class="flex items-center gap-1 py-2 hover:text-theme-secondary transition-colors" :class="{ 'text-theme-secondary': open }" aria-haspopup="true" :aria-expanded="open.toString()">
-            <span>{{ _('Shop Tyres') }}</span>
+            <span class="{{ '!text-theme-secondary' if _shop_on }}">{{ _('Shop Tyres') }}</span>
             <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div x-show="open" x-cloak
@@ -221,17 +234,17 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
                x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
                class="absolute start-0 top-full pt-3 z-50">
             <div class="w-max min-w-[10rem] rounded-xl bg-white p-2 shadow-xl ring-1 ring-black/5" role="menu">
-              <a href="/tyres" class="{{ _dd_item }}" role="menuitem">{{ _('All Tyres') }}</a>
-              <a href="/tyres/brands" class="{{ _dd_item }}" role="menuitem">{{ _('Tyre by Brands') }}</a>
-              <a href="/tyres/cars" class="{{ _dd_item }}" role="menuitem">{{ _('Tyres by Vehicle') }}</a>
-              <a href="/tyres/ev" class="{{ _dd_item }}" role="menuitem">{{ _('EV Tyres') }}</a>
-              <a href="/tyres/off-road-4x4" class="{{ _dd_item }}" role="menuitem">{{ _('Off-Road & 4x4 Tyres') }}</a>
+              <a href="/tyres" class="{{ _dd_item }}{{ _dd_on('/tyres') }}" role="menuitem">{{ _('All Tyres') }}</a>
+              <a href="/tyres/brands" class="{{ _dd_item }}{{ _dd_on('/tyres/brands') }}" role="menuitem">{{ _('Tyre by Brands') }}</a>
+              <a href="/tyres/cars" class="{{ _dd_item }}{{ _dd_on('/tyres/cars') }}" role="menuitem">{{ _('Tyres by Vehicle') }}</a>
+              <a href="/tyres/ev" class="{{ _dd_item }}{{ _dd_on('/tyres/ev') }}" role="menuitem">{{ _('EV Tyres') }}</a>
+              <a href="/tyres/off-road-4x4" class="{{ _dd_item }}{{ _dd_on('/tyres/off-road-4x4') }}" role="menuitem">{{ _('Off-Road & 4x4 Tyres') }}</a>
             </div>
           </div>
         </div>
         <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
           <button type="button" @click="open = !open" class="flex items-center gap-1 py-2 hover:text-theme-secondary transition-colors" :class="{ 'text-theme-secondary': open }" aria-haspopup="true" :aria-expanded="open.toString()">
-            <span>{{ _('Car Services') }}</span>
+            <span class="{{ '!text-theme-secondary' if _svc_on }}">{{ _('Car Services') }}</span>
             <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': open }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div x-show="open" x-cloak
@@ -239,64 +252,39 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
                x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
                class="absolute start-0 top-full pt-3 z-50">
             <div class="w-max min-w-[10rem] rounded-xl bg-white p-2 shadow-xl ring-1 ring-black/5" role="menu">
-              <a href="/mobile-tyre-fitting" class="{{ _dd_item }}" role="menuitem">
+              <a href="/mobile-tyre-fitting" class="{{ _dd_item }}{{ _dd_on('/mobile-tyre-fitting') }}" role="menuitem">
                 {{ _('Mobile Tyre Fitting') }}
               </a>
-              <a href="/wheel-alignment" class="{{ _dd_item }}" role="menuitem">
+              <a href="/wheel-alignment" class="{{ _dd_item }}{{ _dd_on('/wheel-alignment') }}" role="menuitem">
                 {{ _('Wheel Alignment') }}
               </a>
-              <a href="/wheel-balancing" class="{{ _dd_item }}" role="menuitem">
+              <a href="/wheel-balancing" class="{{ _dd_item }}{{ _dd_on('/wheel-balancing') }}" role="menuitem">
                 {{ _('Wheel Balancing') }}
               </a>
-              <a href="/car-battery-replacement" class="{{ _dd_item }}" role="menuitem">
+              <a href="/car-battery-replacement" class="{{ _dd_item }}{{ _dd_on('/car-battery-replacement') }}" role="menuitem">
                 {{ _('Car Battery Replacement') }}
               </a>
-              <a href="/oil-change" class="{{ _dd_item }}" role="menuitem">
+              <a href="/oil-change" class="{{ _dd_item }}{{ _dd_on('/oil-change') }}" role="menuitem">
                 {{ _('Oil Change') }}
+              </a>
+              <a href="/fleet-tyre-services" class="{{ _dd_item }}{{ _dd_on('/fleet-tyre-services') }}" role="menuitem">
+                {{ _('Fleet Tyre Services') }}
               </a>
             </div>
           </div>
         </div>
-        <a href="/#why-choose" data-nav-target="#why-choose" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Why us') }}</a>
-        <a href="/#popular-tyres" data-nav-target="#popular-tyres" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Prices') }}</a>
-        <a href="/#special-offers" data-nav-target="#special-offers" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Tyre Brands') }}</a>
-        <a href="/blog" class="py-2 hover:text-theme-secondary transition-colors">{{ _('Blogs') }}</a>
-        <a href="/#faq" data-nav-target="#faq" class="hidden xl:block py-2 hover:text-theme-secondary transition-colors">{{ _('FAQ') }}</a>
+        <a href="/storelocator" class="py-2 hover:text-theme-secondary transition-colors{{ _on('/storelocator') }}">{{ _('Store Locator') }}</a>
+        <a href="/special-offers" class="py-2 hover:text-theme-secondary transition-colors{{ _on('/special-offers') }}">{{ _('Offers') }}</a>
+        <a href="/blog" class="py-2 hover:text-theme-secondary transition-colors{{ ' !text-theme-secondary' if _path == '/blog' or _path.startswith('/blog/') }}">{{ _('Blogs') }}</a>
+        <a href="/about-us" class="py-2 hover:text-theme-secondary transition-colors{{ _on('/about-us') }}">{{ _('About Us') }}</a>
+        <a href="/contact" class="py-2 hover:text-theme-secondary transition-colors{{ _on('/contact') }}">{{ _('Contact') }}</a>
       </div>
       <div class="ms-auto flex items-center gap-2">
-        <form action="/tyres" method="get" role="search" class="hidden xl2:flex items-center w-80 2xl:w-96 h-11 rounded-full bg-white ps-5 pe-1.5 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-[#ccc] focus-within:ring-1 focus-within:ring-theme-primary transition">
-          <label for="header-search" class="sr-only">{{ _('Search tyres') }}</label>
-          <input id="header-search" type="search" name="q" autocomplete="off"
-                 placeholder="{{ _('Search by brand, model, size, vehicle...') }}"
-                 class="flex-1 min-w-0 bg-transparent border-0 p-0 text-[0.8125rem] text-slate-800 placeholder:text-slate-800 focus:outline-none focus:ring-0">
-          <button type="submit" class="flex items-center justify-center w-9 h-9 rounded-full text-slate-700 hover:bg-brand-50 hover:text-theme-primary transition-colors" aria-label="{{ _('Search') }}">
-            <svg class="w-[1.125rem] h-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </button>
-        </form>
-        <button type="button" @click="searchOpen = !searchOpen; if (searchOpen) $nextTick(() => $refs.mobileSearch.focus())"
-                class="xl2:hidden flex items-center justify-center w-8 lg:w-10 h-8 lg:h-10 rounded-full bg-white text-slate-800 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70 hover:text-theme-primary transition-colors"
-                :aria-expanded="searchOpen.toString()" aria-controls="header-search-panel" aria-label="{{ _('Search') }}">
-          <svg x-show="!searchOpen" class="w-[1.125rem] h-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <svg x-show="searchOpen" x-cloak class="w-[1.125rem] h-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
         <button type="button" id="mobileMenuBtn" @click="mobileNavOpen = true"
                 class="lg:hidden flex items-center justify-center w-10 h-10 rounded-full text-slate-800 hover:bg-brand-50 hover:text-theme-primary transition-colors"
                 aria-label="{{ _('Open menu') }}" :aria-expanded="mobileNavOpen.toString()" aria-controls="mobileNavDrawer">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
         </button>
-      </div>
-    </div>
-    <div id="header-search-panel" x-show="searchOpen" x-collapse x-cloak class="xl2:hidden" @keydown.escape="searchOpen = false">
-      <div class="container-theme pb-3">
-        <form action="/tyres" method="get" role="search" class="flex items-center h-11 rounded-full bg-white ps-5 pe-1.5 shadow-[0_0.125rem_0.625rem_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70 focus-within:ring-2 focus-within:ring-theme-primary/40 transition">
-          <label for="header-search-mobile" class="sr-only">{{ _('Search tyres') }}</label>
-          <input id="header-search-mobile" x-ref="mobileSearch" type="search" name="q" autocomplete="off"
-                 placeholder="{{ _('Search by brand, model, size, vehicle...') }}"
-                 class="flex-1 min-w-0 bg-transparent border-0 p-0 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-0">
-          <button type="submit" class="flex items-center justify-center w-9 h-9 rounded-full bg-theme-primary text-white hover:opacity-90 transition" aria-label="{{ _('Search') }}">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </button>
-        </form>
       </div>
     </div>
   </nav>
@@ -354,10 +342,10 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 {% block site_footer %}
 <footer class="bg-theme-primary text-white/80">
   <div class="container-theme">
-    <div x-data="{ openCol: null }" class="grid grid-cols-1 gap-0 pt-6 md:grid-cols-2 md:gap-8 md:pt-8 md:pb-8 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))] lg:gap-8 xl:gap-10">
+    <div x-data="{ openCol: null }" class="grid grid-cols-1 gap-0 pt-6 md:grid-cols-2 md:gap-8 md:pt-8 md:pb-5 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))] lg:gap-8 xl:gap-10">
 
       <!-- Brand -->
-      <div class="min-w-0 pb-2 lg:pb-6 md:col-span-2 md:pb-0 lg:col-span-1 text-center lg:text-left">
+      <div class="min-w-0 pb-2 lg:pb-0 md:col-span-2 md:pb-0 lg:col-span-1 text-center lg:text-left">
         <a href="#top" aria-label="TyresVision home" class="inline-block transition-opacity hover:opacity-90">
           <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-white.webp') }}"
                alt="TyresVision"
@@ -365,6 +353,11 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
                loading="lazy" />
         </a>
         <p class="!m-0 mt-4 max-w-full lg:max-w-[34ch] text-[0.9375rem] leading-relaxed text-white">{{ _("Buy genuine tyres online in Dubai, Abu Dhabi and across the UAE. Top global brands with free fitting at partner outlets, plus mobile van fitting.") }}</p>
+        <ul class="m-0 mt-5 flex list-none flex-wrap justify-center gap-x-6 gap-y-3 p-0 text-[0.9375rem] lg:flex-col lg:items-start" aria-label="{{ _('Contact') }}">
+          <li><a href="{{ compyinfo.phone_url }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>{{ compyinfo.phone_number }}</span></a></li>
+          <li><a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg><span>{{ _('WhatsApp us') }}</span></a></li>
+          <li class="w-full md:w-auto"><a href="mailto:{{ compyinfo.email }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>{{ compyinfo.email }}</span></a></li>
+        </ul>
       </div>
 
       <!-- Column 2: Tyres -->
@@ -432,25 +425,10 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
         </div>
       </div>
 
-      <!-- Column 5: Contact & Legal -->
+      <!-- Column 5: Legal -->
       <div class="min-w-0">
-        <div x-data="{ id: 'contact', md: window.matchMedia('(min-width: 768px)').matches }" @resize.window="md = window.matchMedia('(min-width: 768px)').matches" class="border-b border-white/15 md:border-0">
+        <div x-data="{ id: 'legal', md: window.matchMedia('(min-width: 768px)').matches }" @resize.window="md = window.matchMedia('(min-width: 768px)').matches">
           <h4 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug text-white md:text-[1.1rem]">
-            <button type="button" @click="openCol = (openCol === id) ? null : id" :aria-expanded="openCol === id || md" class="flex w-full items-center justify-between py-3.5 text-start md:pointer-events-none md:cursor-default md:py-0">
-              <span>{{ _('Contact') }}</span>
-              <svg class="h-5 w-5 shrink-0 text-white/70 transition-transform duration-300 md:hidden" :class="openCol === id ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-          </h4>
-          <div x-show="openCol === id || md" x-collapse.duration.350ms x-cloak>
-            <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
-          <li><a href="{{ compyinfo.phone_url }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>{{ compyinfo.phone_number }}</span></a></li>
-          <li><a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg><span>{{ _('WhatsApp us') }}</span></a></li>
-          <li><a href="mailto:{{ compyinfo.email }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>{{ compyinfo.email }}</span></a></li>
-        </ul>
-          </div>
-        </div>
-        <div x-data="{ id: 'legal', md: window.matchMedia('(min-width: 768px)').matches }" @resize.window="md = window.matchMedia('(min-width: 768px)').matches" class="md:mt-7">
-          <h4 class="!m-0 md:!mb-3 !text-[1rem] font-semibold leading-snug text-white md:!text-[1.0625rem]">
             <button type="button" @click="openCol = (openCol === id) ? null : id" :aria-expanded="openCol === id || md" class="flex w-full items-center justify-between py-3.5 text-start md:pointer-events-none md:cursor-default md:py-0">
               <span>{{ _('Legal') }}</span>
               <svg class="h-5 w-5 shrink-0 text-white/70 transition-transform duration-300 md:hidden" :class="openCol === id ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
@@ -458,15 +436,20 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
           </h4>
           <div x-show="openCol === id || md" x-collapse.duration.350ms x-cloak>
             <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
-          <li><a href="/#notice" data-notice class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>{{ _('Ownership notice') }}</span></a></li>
-          <li><a href="/about-us" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>{{ _('About Us') }}</span></a></li>
-        </ul>
+            <li><a href="/#notice" data-notice class="text-slate-300 transition-colors hover:text-white">{{ _('Ownership notice') }}</a></li>
+            <li><a href="/terms-conditions" class="text-slate-300 transition-colors hover:text-white">{{ _('Terms & Conditions') }}</a></li>
+            <li><a href="/privacy-policy" class="text-slate-300 transition-colors hover:text-white">{{ _('Privacy Policy') }}</a></li>
+            <li><a href="/returns-exchanges" class="text-slate-300 transition-colors hover:text-white">{{ _('Returns & Exchanges') }}</a></li>
+            <li><a href="/warranty" class="text-slate-300 transition-colors hover:text-white">{{ _('Warranty') }}</a></li>
+            <li><a href="/shipping-and-delivery-policy" class="text-slate-300 transition-colors hover:text-white">{{ _('Shipping Policy') }}</a></li>
+            <li><a href="/sitemap" class="text-slate-300 transition-colors hover:text-white">{{ _('Sitemap') }}</a></li>
+            </ul>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="border-t border-white/15 py-5 text-center">
+    <div class="copyright-content border-t border-white/15 py-5 text-center">
       <p class="!m-0 text-[0.8125rem] leading-relaxed text-white md:text-[0.875rem]">&copy; <span id="yr">{{ current_year }}</span> TyresVision &mdash; {{ _('Operated by DSP Trade Hub FZ-LLC. All rights reserved.') }}</p>
     </div>
   </div>
@@ -508,13 +491,18 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
     </button>
   </div>
 
+  {#- Active page in the drawer (same rule as the desktop menu; that one lives inside the site_header block). -#}
+  {%- set _m_path = (request.path.rstrip('/') or '/') if request else '' -%}
+  {%- macro _m_on(href) -%}{{ ' !text-theme-secondary' if _m_path == href }}{%- endmacro -%}
+  {%- macro _m_sub_on(href) -%}{{ ' !bg-brand-50 !text-theme-secondary' if _m_path == href }}{%- endmacro -%}
+
   {% set m_link = 'flex items-center gap-2.5 border-b border-b-slate-200 py-3 text-[0.938rem] font-bold leading-tight text-brand-deep no-underline transition-colors hover:text-theme-secondary [&.active]:text-theme-secondary' %}
   {% set m_acc_btn = 'group/acc flex w-full cursor-pointer select-none items-center justify-between gap-2 border-0 bg-transparent px-0 py-3 text-left font-[inherit] text-[0.938rem] font-bold leading-tight text-brand-deep transition-colors hover:text-theme-secondary [&.is-open]:text-theme-secondary' %}
   {% set m_chevron = 'shrink-0 text-slate-400 [transition:transform_0.2s_ease,color_0.15s_ease] group-hover/acc:text-theme-secondary group-[.is-open]/acc:rotate-180 group-[.is-open]/acc:text-theme-secondary' %}
   {% set m_sublink = 'group/sl flex items-center justify-between gap-2 rounded-md px-1.5 py-1.5 text-[0.875rem] font-medium text-black no-underline transition-colors hover:bg-slate-50 hover:text-theme-secondary' %}
   <div class="flex-1 overflow-y-auto px-4 py-1 [overscroll-behavior:contain] [scrollbar-width:thin]">
     <nav class="mobile-nav-links flex flex-col">
-      <a href="/" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="/">
+      <a href="/" @click="mobileNavOpen = false" class="{{ m_link }}{{ _m_on('/') }}" data-nav-target="/">
         <span>{{ _('Home') }}</span>
       </a>
 
@@ -525,13 +513,13 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
                 :class="{ 'is-open': mobileTyresOpen }"
                 @click="mobileTyresOpen = !mobileTyresOpen; mobileServicesOpen = false; mobileCoverageOpen = false;">
           <div class="flex items-center">
-            <span>{{ _('Tyres') }}</span>
+            <span class="{{ '!text-theme-secondary' if _m_path == '/tyres' or _m_path.startswith('/tyres/') }}">{{ _('Tyres') }}</span>
           </div>
           <svg class="{{ m_chevron }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="flex flex-col gap-0.5 pb-3 ps-3 pe-0 pt-0" x-show="mobileTyresOpen" x-collapse x-cloak>
           {% for href, label in tyre_links %}
-          <a href="{{ href }}" @click="mobileNavOpen = false" class="{{ m_sublink }}">
+          <a href="{{ href }}" @click="mobileNavOpen = false" class="{{ m_sublink }}{{ _m_sub_on(href) }}">
             <span>{{ label }}</span>
             {{ arrow_right('ml-auto shrink-0 text-current opacity-[0.45] [transition:transform_0.18s_ease,opacity_0.18s_ease] group-hover/sl:translate-x-[3px] group-hover/sl:text-brand-500 group-hover/sl:opacity-100') }}
           </a>
@@ -539,11 +527,11 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
         </div>
       </div>
 
-      <a href="/#why" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#why">
-        <span>{{ _('Why Us') }}</span>
+      <a href="/storelocator" @click="mobileNavOpen = false" class="{{ m_link }}{{ _m_on('/storelocator') }}">
+        <span>{{ _('Store Locator') }}</span>
       </a>
-      <a href="/#prices" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#prices">
-        <span>{{ _('Prices') }}</span>
+      <a href="/special-offers" @click="mobileNavOpen = false" class="{{ m_link }}{{ _m_on('/special-offers') }}">
+        <span>{{ _('Special Offers') }}</span>
       </a>
 
       {% for acc_label, acc_state, acc_others, acc_links in [
@@ -551,30 +539,34 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
         (_('Coverage'), 'mobileCoverageOpen', 'mobileTyresOpen = false; mobileServicesOpen = false;', coverage_links),
       ] %}
       <!-- Mobile Accordion: {{ acc_label }} -->
+      {%- set acc_on = namespace(v=false) -%}{%- for l in acc_links %}{% if l[0] == _m_path %}{% set acc_on.v = true %}{% endif %}{% endfor %}
       <div class="border-b border-b-slate-200">
         <button type="button"
                 class="{{ m_acc_btn }}"
                 :class="{ 'is-open': {{ acc_state }} }"
                 @click="{{ acc_state }} = !{{ acc_state }}; {{ acc_others }}">
           <div class="flex items-center">
-            <span>{{ acc_label }}</span>
+            <span class="{{ '!text-theme-secondary' if acc_on.v }}">{{ acc_label }}</span>
           </div>
           <svg class="{{ m_chevron }}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="flex flex-col gap-0.5 pb-3 ps-3 pe-0 pt-0" x-show="{{ acc_state }}" x-collapse x-cloak>
           {% for link in acc_links %}
-          <a href="{{ link[0] }}" @click="mobileNavOpen = false" class="{{ m_sublink }}">
+          <a href="{{ link[0] }}" @click="mobileNavOpen = false" class="{{ m_sublink }}{{ _m_sub_on(link[0]) }}">
             <span>{{ link[1] }}</span>
           </a>
           {% endfor %}
         </div>
       </div>
       {% endfor %}
-      <a href="/#brands" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#brands">
-        <span>{{ _('Brands') }}</span>
+      <a href="/blog" @click="mobileNavOpen = false" class="{{ m_link }}{{ ' !text-theme-secondary' if _m_path == '/blog' or _m_path.startswith('/blog/') }}">
+        <span>{{ _('Blogs') }}</span>
       </a>
-      <a href="/#faq" @click="mobileNavOpen = false" class="{{ m_link }}" data-nav-target="#faq">
-        <span>{{ _('FAQ') }}</span>
+      <a href="/about-us" @click="mobileNavOpen = false" class="{{ m_link }}{{ _m_on('/about-us') }}">
+        <span>{{ _('About Us') }}</span>
+      </a>
+      <a href="/contact" @click="mobileNavOpen = false" class="{{ m_link }}{{ _m_on('/contact') }}">
+        <span>{{ _('Contact') }}</span>
       </a>
       <a href="#notice" data-notice @click="mobileNavOpen = false" class="{{ m_link }} !border-b-0 !font-semibold !text-slate-600">
         <span>{{ _('Ownership Notice') }}</span>

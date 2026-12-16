@@ -6707,3 +6707,27 @@ def page_detail(slug):
 @site_bp.route('/sample-shop-page')
 def sample_shop_page():
     return render_template('Client/sample-shop-page.html')
+
+
+@site_bp.route('/sample-page')
+def sample_page():
+    return render_template('Client/sample-page.html')
+
+
+@site_bp.route('/storelocator')
+def storelocator():
+    return render_template('Client/storelocator.html')
+
+@site_bp.route('/contact')
+def contact():
+    return render_template('Client/contact.html')
+
+@site_bp.route('/special-offers')
+def special_offers():
+    return render_template('Client/special-offers.html')
+
+@site_bp.route('/sitemap')
+def sitemap_page():
+    return render_template('Client/sitemap.html')
+
+

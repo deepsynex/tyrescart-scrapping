@@ -1349,3 +1349,119 @@ body.overflow-hidden {
 #tv-overview-panel {
   overscroll-behavior: contain !important;
 }
+
+
+
+
+
+
+.contant-block {
+    max-width: min(100vw, 1620px);
+    margin: 0 auto;
+    padding: 2.5rem 0.75rem;
+    font-size: 0.938rem;
+    color: #000;
+}
+.contant-block h2,
+.contant-block h3,
+.contant-block h4,
+.contant-block h5 {
+  color: #000;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.contant-block h2 {
+  margin: 0;
+  color: #000;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.contant-block h3 {
+  margin: 2rem 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 1.0625rem;
+}
+.contant-block h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.9375rem;
+}
+.contant-block h5 {
+  margin: 1.25rem 0 0.375rem;
+  color: #000;
+  font-size: 1rem;
+}
+.contant-block p {
+  margin: 0 0 1rem;
+}
+.contant-block .contant-block-updated {
+  margin: 0.25rem 0 1rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.contant-block strong {
+  font-weight: 600;
+}
+.contant-block a {
+  color: #170147;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+.contant-block a:hover {
+  color: #9f13fb;
+}
+.contant-block ol,
+.contant-block ul {
+  margin: 0 0 1.25rem;
+  padding-left: 1.5rem;
+}
+.contant-block ol {
+  list-style: decimal;
+}
+.contant-block ul {
+  list-style: disc;
+}
+.contant-block li {
+  margin-bottom: 0.5rem;
+  padding-left: 0.25rem;
+}
+.contant-block li::marker {
+  color: #000;
+  font-weight: 700;
+}
+[dir="rtl"] .contant-block ol,
+[dir="rtl"] .contant-block ul {
+  padding-left: 0;
+  padding-right: 1.5rem;
+}
+@media (min-width: 768px) {
+  .contant-block {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+  .contant-block h2 {
+    font-size: 1.5rem;
+  }
+  .contant-block .contant-block-updated {
+    margin-bottom: 1.25rem;
+    font-size: 0.938rem;
+  }
+  .contant-block h3 {
+    font-size: 1.1875rem;
+  }
+  .contant-block h4 {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .contant-block {
+    font-size: 0.875rem;
+  }
+}

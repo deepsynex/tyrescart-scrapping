@@ -1,0 +1,213 @@
+{% extends 'Client/layout.html' %}
+{% block title %}Contact Us | TyresVision UAE{% endblock %}
+{% block meta_description %}Contact TyresVision UAE: call, WhatsApp or email our tyre advisors, or send us a message. Tyre prices, fitting bookings and order help across Dubai, Abu Dhabi and all Emirates.{% endblock %}
+{% block canonical_url %}https://www.tyresvision.com/contact{% endblock %}
+{% block content %}
+{#- Contact page. Details come from Company Info settings (compyinfo); the form posts to /api/contact
+    (siteapp/clientroute.py handle_contact_submission), which saves the enquiry and emails the team. -#}
+{%- set wa_icon = '<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>' -%}
+{%- set details = [
+  ('Address', compyinfo.address, '', False, '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'),
+  ('Phone', compyinfo.phone_number, compyinfo.phone_url, False, '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'),
+  ('WhatsApp', compyinfo.whatsapp_display_number, compyinfo.whatsapp_url, True, wa_icon),
+  ('Email', compyinfo.email, 'mailto:' ~ compyinfo.email, False, '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
+  ('Hours of Operation', compyinfo.working_hours, '', False, '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>')] -%}
+{%- set input_cls = 'block h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-[0.875rem] text-slate-800 placeholder:text-slate-400 transition-colors focus:border-theme-primary focus:outline-none focus:!ring-0 focus:!shadow-none' -%}
+{%- set label_cls = 'mb-1.5 block text-[0.8125rem] font-bold text-brand-deep' -%}
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('contactForm', () => ({
+      codes: ['971', '966', '968', '974', '965', '973'],
+      f: { name: '', email: '', code: '971', phone: '', message: '' },
+      sending: false, sent: false, error: '',
+      submit() {
+        this.error = '';
+        const f = this.f;
+        if (!f.name.trim()) { this.error = 'Please enter your name.'; return; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) { this.error = 'Please enter a valid email address.'; return; }
+        if (!f.message.trim()) { this.error = 'Please tell us what’s on your mind.'; return; }
+        this.sending = true;
+        const digits = f.phone.replace(/\D/g, '');
+        fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), phone: digits ? '+' + f.code + digits : '',
+                                 message: f.message.trim(), subject: 'Contact Page Enquiry', form_type: 'contact_page' }),
+        })
+          .then(r => r.json().then(d => ({ ok: r.ok, d })))
+          .then(({ ok, d }) => {
+            if (!ok || d.success === false) throw new Error(d.error || 'Something went wrong. Please try again.');
+            this.sent = true;
+            this.f = { name: '', email: '', code: this.f.code, phone: '', message: '' };
+          })
+          .catch(e => { this.error = e.message || 'Something went wrong. Please try again.'; })
+          .finally(() => { this.sending = false; });
+      },
+    }));
+  });
+</script>
+
+<div class="bg-white">
+  {# ── 1. PAGE BANNER (same style as About Us) ── #}
+  <section class="relative overflow-hidden bg-cover bg-no-repeat py-8 bg-[position:center_right_30%] lg:bg-center lg:py-12"
+           style="background-image: url('/static/assets/images/contact-banner.webp');">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
+    <div class="container-theme relative">
+      <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] font-semibold text-theme-primary/80 md:text-[0.938rem] lg:justify-start" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
+        <span class="text-theme-primary/40">/</span>
+        <span class="text-theme-secondary">Contact Us</span>
+      </nav>
+      <div class="max-w-full text-center lg:text-left xl:max-w-[64%]">
+        <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary md:text-[0.8125rem]">Contact TyresVision UAE</p>
+        <h1 class="mb-2 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
+          <span class="block">Contact Us.</span><span class="block text-theme-primary">We&rsquo;re here to help.</span>
+        </h1>
+        <p class="!mb-0 mx-auto max-w-[48rem] text-[0.875rem] font-medium leading-relaxed text-black md:text-[1.0625rem] lg:mx-0">Questions about tyre prices, fitting bookings or an order? Call, WhatsApp or email our tyre advisors, or send us a message and we&rsquo;ll get back to you shortly.</p>
+      </div>
+    </div>
+  </section>
+
+  {# ── 2. CONTACT CARD: details (dark panel) + message form ── #}
+  <section class="container-theme py-5 md:py-10">
+    <div class="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1rem_2.5rem_rgba(15,23,42,0.08)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      {# Details #}
+      <div class="relative overflow-hidden bg-[radial-gradient(rgba(159,19,251,0.25)_1px,transparent_1.5px),linear-gradient(150deg,#170147_0%,#2a0a6b_60%,#3b0f8f_100%)] bg-[length:18px_18px,auto] p-6 text-white sm:p-8 lg:p-10">
+        <div class="pointer-events-none absolute -bottom-24 -end-24 h-64 w-64 rounded-full bg-theme-secondary/30 blur-3xl" aria-hidden="true"></div>
+        <div class="relative">
+          <h2 class="!m-0 !text-[1.375rem] font-bold leading-tight text-white md:!text-[1.625rem]">Get in touch with us</h2>
+          <p class="!m-0 !mt-2 text-[0.875rem] md:text-[0.938rem] leading-relaxed text-white/75">TyresVision is an online tyre store operated by DSP Trade Hub FZ-LLC. We do not keep tyres at our office, so please contact us before visiting.</p>
+          <ul class="m-0 mt-7 flex list-none flex-col gap-5 !p-0">
+            {% for title, value, href, wa, icon in details if value %}
+            <li class="flex items-start gap-3.5">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ 'bg-[#25D366] text-white' if wa else 'bg-white/10 text-[#d9a8ff] ring-1 ring-white/15' }}">
+                {% if wa %}
+                <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ icon|safe }}</svg>
+                {% else %}
+                <svg class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icon|safe }}</svg>
+                {% endif %}
+              </span>
+              <div class="min-w-0">
+                <h3 class="!m-0 text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-white/60">{{ title }}</h3>
+                {% if href %}
+                <a href="{{ href }}" {% if wa %}target="_blank" rel="noopener"{% endif %} class="mt-0.5 inline-block break-words text-[0.9375rem] font-semibold leading-snug text-white transition-colors hover:text-[#d9a8ff]">{{ value }}</a>
+                {% else %}
+                <p class="!m-0 mt-0.5 text-[0.9375rem] font-semibold leading-snug text-white">{{ value }}</p>
+                {% endif %}
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      {# Form #}
+      <div class="min-w-0 p-6 sm:p-8 lg:px-10 lg:py-6" x-data="contactForm">
+        <h2 class="!m-0 !text-[1.375rem] font-bold leading-tight text-brand-deep md:!text-[1.625rem]">Send us a message</h2>
+        <p class="!m-0 !mt-1 text-[0.875rem] md:text-[0.938rem] text-slate-500">We usually reply within a few hours.</p>
+
+        <div x-show="sent" x-cloak class="mt-6 rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-6 text-center" role="status">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#16A34A] text-white">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <p class="!m-0 mt-3 text-[1rem] font-bold text-brand-deep">Thank you! Your message has been sent.</p>
+          <p class="!m-0 mt-1 text-[0.875rem] text-slate-600">Our team will get back to you shortly.</p>
+          <button type="button" @click="sent = false" class="mt-4 text-[0.8125rem] !font-[700] text-theme-primary underline-offset-2 hover:text-theme-secondary hover:underline">Send another message</button>
+        </div>
+
+        <form x-show="!sent" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="submit()" novalidate>
+          <div class="sm:col-span-2">
+            <label for="ctName" class="{{ label_cls }}">Name <span class="text-red-600">*</span></label>
+            <input id="ctName" type="text" x-model="f.name" autocomplete="name" placeholder="Your name" class="{{ input_cls }}">
+          </div>
+          <div>
+            <label for="ctEmail" class="{{ label_cls }}">Email <span class="text-red-600">*</span></label>
+            <input id="ctEmail" type="email" x-model="f.email" autocomplete="email" placeholder="you@example.com" class="{{ input_cls }}">
+          </div>
+          <div>
+            <label for="ctPhone" class="{{ label_cls }}">Phone Number</label>
+            <div class="flex h-11 overflow-hidden rounded-lg border border-slate-300 bg-white transition-colors focus-within:border-theme-primary">
+              <span class="relative flex shrink-0 items-center border-e border-slate-200 bg-slate-50">
+                <select aria-label="Country code" x-model="f.code"
+                        class="h-full cursor-pointer appearance-none border-0 bg-transparent !ps-3 !pe-7 text-[0.875rem] font-bold text-brand-deep focus:outline-none focus:!ring-0 focus:!shadow-none">
+                  <template x-for="c in codes" :key="c"><option :value="c" x-text="'+' + c" :selected="c === f.code"></option></template>
+                </select>
+                <svg class="pointer-events-none absolute end-2 h-3.5 w-3.5 text-brand-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+              <input id="ctPhone" type="tel" inputmode="numeric" x-model="f.phone" autocomplete="tel-national" placeholder="5XXXXXXXX" maxlength="12"
+                     class="min-w-0 flex-1 border-0 bg-transparent px-3 text-[0.875rem] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:!ring-0 focus:!shadow-none">
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="ctMessage" class="{{ label_cls }}">What&rsquo;s on your mind? <span class="text-red-600">*</span></label>
+            <textarea id="ctMessage" rows="5" x-model="f.message" placeholder="Your tyre size, vehicle or question…"
+                      class="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[0.875rem] leading-relaxed text-slate-800 placeholder:text-slate-400 transition-colors focus:border-theme-primary focus:outline-none focus:!ring-0 focus:!shadow-none"></textarea>
+          </div>
+          <p x-show="error" x-cloak x-text="error" role="alert" class="!m-0 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[0.8125rem] font-semibold text-[#B91C1C] sm:col-span-2"></p>
+          <div class="flex flex-col-reverse items-stretch gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+            <span class="text-center text-[0.75rem] text-slate-500 sm:text-start">Fields marked <span class="text-red-600">*</span> are required.</span>
+            <button type="submit" :disabled="sending"
+                    class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-theme-primary px-7 text-[0.875rem] !font-[700] text-white transition-colors hover:bg-theme-secondary disabled:cursor-wait disabled:opacity-70">
+              <svg x-show="sending" x-cloak class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56" stroke-linecap="round"/></svg>
+              <span x-text="sending ? 'Sending…' : 'Send Message'">Send Message</span>
+              <svg x-show="!sending" class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {# ── 3. READY TO BUY (same banner as the home page) ── #}
+  {%- set wa_url = compyinfo.whatsapp_url ~ '?text=' ~ ('Hi TyresVision, I would like a tyre price.'|urlencode) -%}
+  {%- set wa_text = 'WhatsApp tyre prices' -%}
+  {%- set phone_url = compyinfo.phone_url -%}
+  {%- set phone_text = compyinfo.phone_number -%}
+  {% set _loc_perks = [
+    {'label': 'Send Your|Tyre Size',  'icon': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>'},
+    {'label': 'Get Prices|In Minutes', 'icon': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/>'},
+    {'label': 'Or Call,|We Sort It',   'icon': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'}
+  ] %}
+  <div id="ready-to-buy" class="bg-white pb-5 md:pb-10">
+    <div class="container-theme">
+      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp')">
+        <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]" aria-hidden="true"></div>
+        {# Left: navy panel with a rounded right edge #}
+        <div class="relative z-[1] flex items-center gap-3 p-5 text-white md:gap-4 md:p-7 lg:w-[47%] lg:shrink-0 lg:py-6 lg:ps-9 lg:pe-12">
+          <svg class="hidden h-10 w-10 shrink-0 self-start text-theme-secondary md:block md:h-12 md:w-12 lg:mt-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <div class="min-w-0">
+            <h2 class="!m-0 !text-[1.325rem] font-bold leading-tight text-white md:!text-[1.25rem]">{{ _('Ready to buy tyres online?') }}</h2>
+            <p class="!m-0 pt-1.5 leading-snug text-white/85 text-[0.875rem] md:text-[0.938rem]">{{ _('Send your tyre size on WhatsApp for tyre prices in minutes — or call and we’ll sort it on the phone') }}</p>
+            <div class="mt-3 flex flex-nowrap items-center gap-2 sm:flex-wrap sm:gap-3">
+              {% set _wa_short = (wa_text | replace('tyre prices', '') | replace('Tyre prices', '') | replace('Tyre Prices', '') | trim) or wa_text %}
+              <a href="{{ wa_url }}" target="_blank" rel="noopener" class="group inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-theme-secondary px-3 sm:flex-none sm:justify-start sm:px-4 text-[0.8125rem] font-bold text-white shadow-lg shadow-black/20 transition-colors hover:bg-black md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+                <span class="sm:hidden">{{ _wa_short }}</span><span class="hidden sm:inline">{{ wa_text }}</span>
+                <svg class="hidden h-4 w-4 transition-transform sm:block group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="{{ phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 sm:flex-none sm:justify-start sm:px-4 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary md:h-11 md:px-5 md:text-[0.875rem]">
+                <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span>{{ phone_text }}</span>
+              </a>
+            </div>
+            <p class="!m-0 mt-2.5 flex items-center gap-1.5 leading-snug text-white/80 text-[0.875rem] md:text-[0.938rem] pt-1.5">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true"></span>
+              {{ _('Open daily — call or message any time and we’ll come back to you fast') }}
+            </p>
+          </div>
+        </div>
+        {# Right: photo with three perks #}
+        <ul class="relative grid flex-1 grid-cols-3 items-center gap-2 bg-[linear-gradient(90deg,rgba(0,0,0,0)_0%,rgb(0_0_0/35%)_100%)] px-3 py-5 sm:px-6 lg:flex lg:justify-end lg:gap-8 lg:px-9 lg:py-0">
+          {% for k in _loc_perks %}
+          <li class="flex flex-col items-center gap-2 text-center">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/50 backdrop-blur-sm lg:h-[52px] lg:w-[52px]">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ k.icon | safe }}</svg>
+            </span>
+            <span class="text-[0.8125rem] font-semibold leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_2px_10px_rgba(0,0,0,0.8)]">{{ _(k.label) | replace('|', '<br>') | safe }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>{% endblock %}

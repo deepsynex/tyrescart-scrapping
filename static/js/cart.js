@@ -150,6 +150,8 @@
       contact: emptyContact(),
       /* Signed-in storefront customer (siteapp/account.py), or null for a guest. */
       customer: null,
+      /* false until /api/account/me answers: until then the header keeps the server-rendered Sign in / My Account. */
+      accountLoaded: false,
       accountCsrf: '',
       googleEnabled: false,
       accountError: '',
@@ -624,8 +626,9 @@
             self.accountCsrf = d.csrf || '';
             self.googleEnabled = !!d.google;
             self.setCustomer(d.customer);
+            self.accountLoaded = true;
           })
-          .catch(function () { /* the cart still works as a guest */ });
+          .catch(function () { self.accountLoaded = true; /* the cart still works as a guest */ });
       },
       /* Signed in: remember the customer and fill any empty checkout fields from the account. */
       setCustomer: function (c) {
