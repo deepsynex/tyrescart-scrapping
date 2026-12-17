@@ -560,7 +560,6 @@ def _build_about_us_context(page, locale=None):
     loc = locale or _get_locale()
     page_title = page.get_title(loc) if page else None
     page_meta = page.get_meta_desc(loc) if page else None
-    page_banner = page.banner_image if (page and page.banner_image) else None
     page_content = page.get_content(loc) if page else None
 
     parsed_json = {}
@@ -586,7 +585,7 @@ def _build_about_us_context(page, locale=None):
         ),
         'cta_text': localize_value(parsed_json.get('hero_cta_text'), loc) or translate('Our Journey & Story', loc),
         'cta_link': parsed_json.get('hero_cta_link') or '#our-story',
-        'image': page_banner or parsed_json.get('hero_image') or '/static/assets/images/online-tyres-shop-dubai.webp'
+        'image': parsed_json.get('hero_image') or '/static/assets/images/online-tyres-shop-dubai.webp'
     }
 
     # STORY SECTION
@@ -5012,12 +5011,10 @@ _SIZE_LABEL_RE = re.compile(r'^(\d{2,4})(X)?(?:\s*/\s*(\d{1,2}(?:\.\d+)?))?\s*R\
 
 
 def size_slug(label):
-    """'205/55 R16' -> '205-55-16' (the canonical /tyres/size/<slug>); other sizes keep their letters:
+    """The /tyres/size/<slug> for a size label, keeping the R: '185/70 R13' -> '185-70-r13',
     '195 R15C' -> '195-r15c', '215/60 R16C' -> '215-60-r16c', '33X/12.5 R17' -> '33x-12.5-r17'."""
     s = re.sub(r'\s*/\s*', '/', (label or '').strip().lower())
-    m = re.fullmatch(r'(\d{3})/(\d{2}) r(\d{2})', s)
-    if m:
-        return '-'.join(m.groups())
+    s = re.sub(r'(?<=\d)r(?=\d)', ' r', s)            # '185/70r13' -> '185/70 r13'
     return re.sub(r'-+', '-', s.replace('/', '-').replace(' ', '-')).strip('-')
 
 

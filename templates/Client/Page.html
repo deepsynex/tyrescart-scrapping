@@ -6,15 +6,10 @@
 {% set page_h1 = (page.get_title(locale) if page else '') or (slug | replace('-', ' ') | title) %}
 {% set page_body = page.get_content(locale) if page else '' %}
 {#- Pages whose admin content is plain Tailwind markup: no page.css, a plain block wrapper (not the flex
-    column, so centred containers (mx-auto, no width) keep their full width), and no inline CSS: no banner
-    style var or banner script (they painted the first <section>); the admin banner comes in through
-    [page_banner] below. -#}
+    column, so centred containers (mx-auto, no width) keep their full width). -#}
 {% set tw_only_page = (slug or (page.slug if page else '')) in ('mobile-tyre-fitting',) %}
-{#- [page_banner] in the content (e.g. the hero <img src="[page_banner]">) becomes the banner image uploaded
-    in admin (Pages > Banner), so changing the banner there changes the hero, without inline CSS. -#}
-{% if '[page_banner]' in page_body %}
-{% set page_body = (page_body | safe) | replace('[page_banner]', (page.banner_image if page and page.banner_image else '/static/assets/images/no-image-available.svg') | e) %}
-{% endif %}
+{#- Hero images are set in each page's content with a Tailwind class on the hero section,
+    e.g. bg-[url('/static/assets/images/about-page-banner.webp')]; the admin no longer has a banner field. -#}
 
 {% block title %}{{ page_title }}{% endblock %}
 
@@ -50,7 +45,7 @@
 <span id="top"></span>
 
 <!-- Full CKEditor Super-Design Section Renderer -->
-<div class="{{ 'w-full overflow-x-hidden' if tw_only_page else 'flex w-full flex-col overflow-x-hidden' }}" id="tv-page-content-root" {% if page and page.banner_image and not tw_only_page %}style="--tv-hero-custom-bg: url('{{ page.banner_image }}');"{% endif %}>
+<div class="{{ 'w-full overflow-x-hidden' if tw_only_page else 'flex w-full flex-col overflow-x-hidden' }}" id="tv-page-content-root">
   {% if page_body %}
     {{ page_body | safe }}
   {% else %}
@@ -74,27 +69,8 @@
 
 {% block extra_scripts %}
 <script>
-// Auto-initialize FAQ accordions, quote triggers, interactive widgets, and dynamic hero banner on Page.html
+// Auto-initialize FAQ accordions, quote triggers and interactive widgets on Page.html
 document.addEventListener('DOMContentLoaded', function() {
-  {% if page and page.banner_image and not tw_only_page %}
-  try {
-    var bannerUrl = {{ page.banner_image | tojson }};
-    if (bannerUrl) {
-      var root = document.getElementById('tv-page-content-root');
-      var hero = root ? root.querySelector('.tv-page-hero, .tv-ev-hero, .tv-4x4-hero, .tvb-hero, section[class*="hero"], section:first-of-type') : null;
-      if (hero) {
-        var grad = 'linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%)';
-        hero.style.setProperty('background-image', grad + ', url(' + JSON.stringify(bannerUrl) + ')', 'important');
-        hero.style.setProperty('background-size', 'cover', 'important');
-        hero.style.setProperty('background-position', 'center right', 'important');
-        hero.style.setProperty('background-repeat', 'no-repeat', 'important');
-      }
-    }
-  } catch (err) {
-    console.warn('Hero banner init error:', err);
-  }
-  {% endif %}
-
   if (typeof window.initTvPageComponents === 'function') {
     window.initTvPageComponents();
   }

@@ -3374,7 +3374,7 @@
 }
 
 /* Hero Section */
-.wheel-alignment-page .wheel-alignment-hero {
+.wheel-alignment-page .wheel-alignment-hero:not([class*="bg-[url"]) {
   position: relative;
   background-color: #300259;
   background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('/static/assets/images/services/wheel-alignment-dubai.jpg');
@@ -4186,7 +4186,7 @@
 }
 
 @media (max-width: 768px) {
-  .wheel-alignment-page .wheel-alignment-hero {
+  .wheel-alignment-page .wheel-alignment-hero:not([class*="bg-[url"]) {
     background-image: linear-gradient(rgba(28, 5, 48, 0.92), rgba(28, 5, 48, 0.92)), url('/static/assets/images/services/wheel-alignment-dubai.jpg');
     background-position: center;
   }
@@ -4226,7 +4226,7 @@
 }
 
 /* Hero Section */
-.wheel-balancing-page .wheel-balancing-hero {
+.wheel-balancing-page .wheel-balancing-hero:not([class*="bg-[url"]) {
   position: relative;
   background-color: #300259;
   background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('/static/assets/images/services/wheel-balancing-dubai.jpg');
@@ -5038,7 +5038,7 @@
 }
 
 @media (max-width: 768px) {
-  .wheel-balancing-page .wheel-balancing-hero {
+  .wheel-balancing-page .wheel-balancing-hero:not([class*="bg-[url"]) {
     background-image: linear-gradient(rgba(28, 5, 48, 0.92), rgba(28, 5, 48, 0.92)), url('/static/assets/images/services/wheel-balancing-dubai.jpg');
     background-position: center;
   }
@@ -5078,7 +5078,7 @@
 }
 
 /* Hero Section */
-.car-battery-replacement-page .car-battery-replacement-hero {
+.car-battery-replacement-page .car-battery-replacement-hero:not([class*="bg-[url"]) {
   position: relative;
   background-color: #300259;
   background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('/static/assets/images/services/car-battery-replacement-dubai.jpg');
@@ -5890,7 +5890,7 @@
 }
 
 @media (max-width: 768px) {
-  .car-battery-replacement-page .car-battery-replacement-hero {
+  .car-battery-replacement-page .car-battery-replacement-hero:not([class*="bg-[url"]) {
     background-image: linear-gradient(rgba(28, 5, 48, 0.92), rgba(28, 5, 48, 0.92)), url('/static/assets/images/services/car-battery-replacement-dubai.jpg');
     background-position: center;
   }
@@ -5930,7 +5930,7 @@
 }
 
 /* Hero Section */
-.oil-change-page .oil-change-hero {
+.oil-change-page .oil-change-hero:not([class*="bg-[url"]) {
   position: relative;
   background-color: #300259;
   background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('/static/assets/images/services/car-oil-change-dubai.jpg');
@@ -6742,7 +6742,7 @@
 }
 
 @media (max-width: 768px) {
-  .oil-change-page .oil-change-hero {
+  .oil-change-page .oil-change-hero:not([class*="bg-[url"]) {
     background-image: linear-gradient(rgba(28, 5, 48, 0.92), rgba(28, 5, 48, 0.92)), url('/static/assets/images/services/car-oil-change-dubai.jpg');
     background-position: center;
   }
@@ -6782,7 +6782,7 @@
 }
 
 /* Hero Section */
-.fleet-tyre-services-page .fleet-tyre-services-hero {
+.fleet-tyre-services-page .fleet-tyre-services-hero:not([class*="bg-[url"]) {
   position: relative;
   background-color: #300259;
   background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%), url('/static/assets/images/services/fleet-tyre-services-dubai.jpg');
@@ -7593,7 +7593,7 @@
 }
 
 @media (max-width: 768px) {
-  .fleet-tyre-services-page .fleet-tyre-services-hero {
+  .fleet-tyre-services-page .fleet-tyre-services-hero:not([class*="bg-[url"]) {
     background-image: linear-gradient(rgba(28, 5, 48, 0.92), rgba(28, 5, 48, 0.92)), url('/static/assets/images/services/fleet-tyre-services-dubai.jpg');
     background-position: center;
   }
@@ -7683,27 +7683,15 @@
   background-color: #300259 !important;
 }
 
-#tv-page-content-root .tv-page-hero,
-#tv-page-content-root .tv-ev-hero,
-#tv-page-content-root .tv-4x4-hero,
-#tv-page-content-root .tvb-hero,
-#tv-page-content-root section[class*="hero"] {
+/* Default hero image. A hero section that sets its own image with a Tailwind class in the page content,
+   e.g. bg-[url('/static/assets/images/about-page-banner.webp')], is left alone (:not(...)). */
+#tv-page-content-root .tv-page-hero:not([class*="bg-[url"]),
+#tv-page-content-root .tv-ev-hero:not([class*="bg-[url"]),
+#tv-page-content-root .tv-4x4-hero:not([class*="bg-[url"]),
+#tv-page-content-root .tvb-hero:not([class*="bg-[url"]),
+#tv-page-content-root section[class*="hero"]:not([class*="bg-[url"]) {
   background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%),
-    var(--tv-hero-custom-bg, url('/static/uploads/pages/banner_1788954653_64dd43ed.webp')) !important;
-  background-size: cover !important;
-  background-position: center right !important;
-  background-repeat: no-repeat !important;
-}
-
-#tv-page-content-root[style*="--tv-hero-custom-bg"] .tv-page-hero,
-#tv-page-content-root[style*="--tv-hero-custom-bg"] .tv-ev-hero,
-#tv-page-content-root[style*="--tv-hero-custom-bg"] .tv-4x4-hero,
-#tv-page-content-root[style*="--tv-hero-custom-bg"] .tvb-hero,
-#tv-page-content-root[style*="--tv-hero-custom-bg"] section[class*="hero"],
-#tv-page-content-root[style*="--tv-hero-custom-bg"] section:first-of-type,
-#tv-page-content-root[style*="--tv-hero-custom-bg"] > div > section:first-of-type {
-  background-image: linear-gradient(to right, #2C0054 0%, #42017D 28%, rgba(66, 1, 125, 0.92) 42%, rgba(66, 1, 125, 0.25) 58%, transparent 72%),
-    var(--tv-hero-custom-bg) !important;
+    url('/static/uploads/pages/banner_1788954653_64dd43ed.webp') !important;
   background-size: cover !important;
   background-position: center right !important;
   background-repeat: no-repeat !important;
