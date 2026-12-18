@@ -3,7 +3,8 @@ app/siteapp/account.py - Storefront customer accounts: sign up, sign in, sign ou
 password, and Sign in with Google. Used by the cart drawer's checkout (static/js/cart.js).
 
   GET  /api/account/me                 signed-in customer (or null), a CSRF token, whether Google is on
-  POST /api/account/register           {email, password, first_name, last_name}
+  POST /api/account/register           {email, password, first_name, last_name} -> also emails a welcome
+                                       (customer_welcome template; Google sign-ups get it too)
   POST /api/account/login              {email, password}
   POST /api/account/logout
   POST /api/account/forgot-password    {email}  -> emails a reset link (customer_password_reset template)
@@ -25,6 +26,7 @@ import logging
 import os
 import re
 import secrets
+import threading
 import time
 from urllib.parse import urlencode, urlparse
 
@@ -147,6 +149,39 @@ def _profile_details(d):
     return None, {'phone': phone, **address, 'newsletter': bool(d.get('newsletter'))}
 
 
+WELCOME_EMAIL_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                  'templates', 'Client', 'email-desing', 'welcome-email.html')
+WELCOME_SUBJECT = 'Welcome to TyresVision! Your account is ready'
+
+
+def _send_welcome_email(row):
+    """Welcome email for a new account: email template `customer_welcome` (Settings > Email Templates,
+    added by init_db). Where the database has no such template yet, the design file
+    templates/Client/email-desing/welcome-email.html is used. Sent in the background so a slow or failing
+    mail server never delays or breaks the sign-up; a failure is only logged."""
+    base = request.host_url.rstrip('/')
+    name = ' '.join(x for x in (row.get('first_name'), row.get('last_name')) if x) or 'there'
+    context = {'customer_name': name, 'customer_email': row['email'], 'login_link': f'{base}/account',
+               'shop_link': f'{base}/tyres', 'base_url': base, 'assets_url': base, 'store_name': 'TyresVision'}
+
+    def send():
+        try:
+            from mailer import send_email
+            from services.email_template_service import EmailTemplateService
+            subject, html = EmailTemplateService.render_template_by_code(
+                'customer_welcome', context=context, default_subject=WELCOME_SUBJECT)
+            if html.startswith('<p>Notification:'):        # no active customer_welcome template in the DB
+                with open(WELCOME_EMAIL_FILE, encoding='utf-8') as f:
+                    html = EmailTemplateService.render_template_content(f.read(), context)
+                subject = WELCOME_SUBJECT
+            send_email(row['email'], subject, html)
+            logger.info('Welcome email sent to %s', row['email'])
+        except Exception:
+            logger.exception('Welcome email to %s failed', row['email'])
+
+    threading.Thread(target=send, name='welcome-email', daemon=True).start()
+
+
 def _check_password(pw):
     if len(pw) < MIN_PASSWORD:
         return f'Use at least {MIN_PASSWORD} characters.'
@@ -203,6 +238,7 @@ def register():
         logger.exception('Customer registration failed')
         return _fail(f'Could not create the account: {e}', 500)
     _sign_in(row)
+    _send_welcome_email(row)
     return jsonify({'success': True, 'customer': customers.public(row), 'csrf': session['account_csrf']})
 
 
@@ -570,6 +606,7 @@ def google_callback():
             customers.link_google(row['id'], sub)   # Google verified this email, so it's the same person
         else:
             row = customers.create(email, None, claims.get('given_name') or '', claims.get('family_name') or '', google_sub=sub)
+            _send_welcome_email(row)
     if not row.get('is_active', 1):
         return back('This account is disabled.')
     _sign_in(row)

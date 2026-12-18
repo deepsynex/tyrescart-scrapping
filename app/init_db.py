@@ -1,3 +1,5 @@
+import os
+
 from db import get_connection
 
 CREATE_ADMIN_USERS_TBL = """
@@ -1488,6 +1490,29 @@ def seed_default_home_sections(cursor):
         cursor.execute(sql, sec)
 
 
+CUSTOMER_WELCOME_EMAIL_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                           'templates', 'Client', 'email-desing', 'welcome-email.html')
+
+
+def seed_customer_welcome_email(cursor):
+    """Email template `customer_welcome` (Settings > Email Templates), sent when a customer creates an
+    account (app/siteapp/account.py). Added once from templates/Client/email-desing/welcome-email.html;
+    after that the database copy is the one used, so edits made in admin are never overwritten (and a
+    template an admin deleted is not brought back)."""
+    cursor.execute("SHOW TABLES LIKE 'email_templates'")
+    if not cursor.fetchone():
+        return
+    cursor.execute("SELECT id FROM email_templates WHERE code = 'customer_welcome' LIMIT 1")
+    if cursor.fetchone() or not os.path.isfile(CUSTOMER_WELCOME_EMAIL_FILE):
+        return
+    with open(CUSTOMER_WELCOME_EMAIL_FILE, encoding='utf-8') as f:
+        content = f.read()
+    cursor.execute("""
+        INSERT INTO email_templates (name, code, subject, content, styles, type, status, is_default, created_at, updated_at)
+        VALUES (%s, 'customer_welcome', %s, %s, '', 'html', 'active', 1, NOW(), NOW())
+    """, ('Welcome to TyresVision - Customer Account Created', 'Welcome to {{var store.name}}! Your account is ready', content))
+
+
 def main():
     conn = get_connection()
     try:
@@ -1511,6 +1536,7 @@ def main():
             seed_featured_attribute(cursor)
             seed_default_about_us_sections(cursor)
             seed_default_home_sections(cursor)
+            seed_customer_welcome_email(cursor)
         conn.commit()
         print("Schema verified: admin_users, password_reset_tokens, fileTbl, logTbl, pages, page_sections, blogs are ready.")
     finally:
