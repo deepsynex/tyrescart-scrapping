@@ -153,7 +153,7 @@
       contact: emptyContact(),
       /* Signed-in storefront customer (siteapp/account.py), or null for a guest. */
       customer: null,
-      /* false until /api/account/me answers: until then the header keeps the server-rendered Sign in / My Account. */
+      /* true once the account is known: from the page (window.TV_ACCOUNT) at once, else after /api/account/me. */
       accountLoaded: false,
       accountCsrf: '',
       googleEnabled: false,
@@ -622,6 +622,15 @@
       // ---- customer account ----
       loadAccount: function () {
         var self = this;
+        // The page already has the account (layout.html window.TV_ACCOUNT): use it, no request.
+        var d0 = window.TV_ACCOUNT;
+        if (d0 && !this.accountLoaded) {
+          this.accountCsrf = d0.csrf || '';
+          this.googleEnabled = !!d0.google;
+          this.setCustomer(d0.customer);
+          this.accountLoaded = true;
+          return Promise.resolve();
+        }
         return fetch('/api/account/me', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
           .then(function (r) { return r.json(); })
           .then(function (d) {

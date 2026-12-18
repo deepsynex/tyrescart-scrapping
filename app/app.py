@@ -202,6 +202,9 @@ def add_performance_headers(response):
         response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, private, max-age=0'
         response.headers['Pragma'] = 'no-cache'
         response.headers['Expires'] = '0'
+    elif response.mimetype == 'text/html' and session.get('customer_id'):
+        # A signed-in customer's page carries their account (layout.html window.TV_ACCOUNT): never cache it.
+        response.headers['Cache-Control'] = 'private, no-store, max-age=0'
     return inject_api_version_headers(response)
 
 

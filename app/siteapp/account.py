@@ -192,11 +192,20 @@ def _check_password(pw):
 
 # ---------------------------------------------------------------------------- API
 
+def account_state():
+    """The signed-in customer (or None), the CSRF token and whether Google sign-in is on: what
+    /api/account/me returns. layout.html puts it in every page so the account loads with the page."""
+    return {'customer': customers.public(_me()), 'csrf': _csrf_token(), 'google': bool(_google_config()[0])}
+
+
+@account_bp.app_context_processor
+def _account_context():
+    return {'account_state': account_state}
+
+
 @account_bp.route('/api/account/me', methods=['GET'])
 def me():
-    row = _me()
-    resp = jsonify({'success': True, 'customer': customers.public(row), 'csrf': _csrf_token(),
-                    'google': bool(_google_config()[0])})
+    resp = jsonify({'success': True, **account_state()})
     resp.headers['Cache-Control'] = 'no-store'
     return resp
 

@@ -618,6 +618,9 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 {% include 'Client/components/cart_drawer.html' %}
 {% endif %}
 <script>window.TV_CHECKOUT_TYPE = {{ (checkout_type or 'drawer')|tojson }}; window.TV_MAPS_KEY = {{ (google_maps_key or '')|tojson }};</script>
+{#- Signed-in customer, CSRF token and Google flag, in the page itself so the account needs no
+    /api/account/me request after load (static/js/cart.js loadAccount). -#}
+<script>window.TV_ACCOUNT = {{ account_state()|tojson }};</script>
 <script src="{{ url_for('static', filename='js/cart.js') }}?v={{ range(10000, 99999) | random }}"></script>
 
 <script src="{{ url_for('static', filename='js/client.js') }}?v={{ range(10000, 99999) | random }}"></script>
