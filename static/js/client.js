@@ -2482,7 +2482,8 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
         shortEl.classList.toggle('hidden', !ct.short);
       }
       const longSec = document.getElementById('tv-category-long');
-      const longBody = document.getElementById('tv-category-long-body');
+      // The text goes in #tv-category-long-body when the page has it, else straight in the section
+      const longBody = document.getElementById('tv-category-long-body') || longSec;
       if (longSec && longBody) {
         longBody.innerHTML = ct.description || '';
         longSec.classList.toggle('hidden', !ct.description);
