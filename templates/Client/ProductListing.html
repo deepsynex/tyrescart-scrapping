@@ -150,9 +150,8 @@
         {% endif %}
       </h1>
     </div>
-    {%- if category_texts and category_texts.short and not (is_staggered or active_ev_tyre or active_brand_name) %}
-    <p class="!mb-0 mt-2 md:mt-4 mx-auto lg:mx-0 max-w-[48rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-black">{{ category_texts.short }}</p>
-    {%- endif %}
+    {#- Category Short Description for the current brand / size filter (client.js swaps it when filters change) #}
+    <p id="tv-category-short" class="{{ 'hidden ' if not (category_texts and category_texts.short) }}!mb-0 mt-2 md:mt-4 mx-auto lg:mx-0 max-w-[48rem] text-center lg:text-left text-[0.8125rem] md:text-[1.0625rem] font-medium leading-relaxed text-black">{{ category_texts.short }}</p>
   </div>
 </div>
 
@@ -1202,14 +1201,15 @@
               </div>
               <div class="{{ c_set4 }}">
                 {% if p.is_staggered %}
-                Set of 2: <span class="{{ c_cur_set }}">&#xe900;</span> {{ "%.0f"|format(p.set_of_2_price or (p.price * 2)) if ((p.set_of_2_price or (p.price * 2)) % 1 == 0) else "%.2f"|format(p.set_of_2_price or (p.price * 2)) }}
+                Set of <span class="tv-set-qty">2</span>: <span class="{{ c_cur_set }}">&#xe900;</span> <span class="tv-set-amt">{{ "%.0f"|format(p.set_of_2_price or (p.price * 2)) if ((p.set_of_2_price or (p.price * 2)) % 1 == 0) else "%.2f"|format(p.set_of_2_price or (p.price * 2)) }}</span>
                 {% else %}
-                Set of 4 &bull; <span class="{{ c_cur_set }}">&#xe900;</span> {{ "%.0f"|format(p.set_of_4_price or (p.price * 4)) if ((p.set_of_4_price or (p.price * 4)) % 1 == 0) else "%.2f"|format(p.set_of_4_price or (p.price * 4)) }}
+                Set of <span class="tv-set-qty">4</span> &bull; <span class="{{ c_cur_set }}">&#xe900;</span> <span class="tv-set-amt">{{ "%.0f"|format(p.set_of_4_price or (p.price * 4)) if ((p.set_of_4_price or (p.price * 4)) % 1 == 0) else "%.2f"|format(p.set_of_4_price or (p.price * 4)) }}</span>
                 {% endif %}
               </div>
             </div>
 
             <div class="{{ c_actions }}">
+              {#- WhatsApp and Contact (enquiry) buttons hidden on the product list; Add to Cart + quantity are used instead.
               <!-- WhatsApp Button (Before Contact Button) -->
               <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (p.display_name or p.name_en or p.pattern_name or '') ~ ' (Size: ' ~ (p.full_size_spec or p.tire_size_label or '') ~ ', Price: AED ' ~ (p.price or '') ~ ')' ) | urlencode }}" 
                  target="_blank" 
@@ -1241,6 +1241,12 @@
                 </svg>
                 <span class="hidden">Contact</span>
               </button>
+              -#}
+
+              <!-- Quantity (1-8, default 4): Add to Cart reads it -->
+              <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)">
+                {%- for n in range(1, 9) %}<option value="{{ n }}"{{ " selected" if n == 4 }}>{{ n }}</option>{% endfor -%}
+              </select>
 
               <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
               <button type="button"
@@ -1315,16 +1321,15 @@
 </div>
 </main>
 
-{#- The 'Tyres' category's Description (admin, CKEditor HTML), on the main /tyres page; styled like a blog article. -#}
-{% if category_texts and category_texts.description and not (is_staggered or active_ev_tyre or active_brand_name) %}
-<section class="pb-8 md:pb-12" aria-label="About our tyres">
+{#- Category Description (admin, CKEditor HTML) for the current brand / size filter, else the main 'Tyres' one;
+    styled like a blog article. client.js swaps it when filters change. -#}
+<section id="tv-category-long" class="{{ 'hidden ' if not (category_texts and category_texts.description) }}pb-8 md:pb-12" aria-label="About these tyres">
   <div class="container-theme">
-    <div class="overflow-x-auto break-words rounded-xl border border-slate-200 bg-white p-4 text-[0.875rem] leading-relaxed text-black shadow-sm md:p-6 md:text-[0.938rem] [&_h2]:!mb-3 [&_h2]:!mt-6 [&_h2]:!text-[1.25rem] md:[&_h2]:!text-[1.5rem] [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:tracking-[-0.01em] [&_h2]:text-brand-deep [&_h2:first-child]:!mt-0 [&_h3]:!mb-2 [&_h3]:!mt-5 [&_h3]:!text-[1.0625rem] md:[&_h3]:!text-[1.1875rem] [&_h3]:font-bold [&_h3]:leading-tight [&_h3]:text-brand-deep [&_p]:!mb-3 [&_p]:!mt-0 [&_p]:!text-[0.875rem] md:[&_p]:!text-[0.938rem] [&_p]:leading-relaxed [&_strong]:font-semibold [&_strong]:text-brand-deep [&_b]:font-semibold [&_b]:text-brand-deep [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:transition-colors hover:[&_a]:text-theme-secondary [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:ps-5 [&_li]:mb-1 [&_li]:!text-[0.875rem] md:[&_li]:!text-[0.938rem] [&_img]:my-4 [&_img]:block [&_img]:!h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_figure]:my-4 [&_figure]:max-w-full [&_figcaption]:mt-1.5 [&_figcaption]:text-center [&_figcaption]:text-[0.8125rem] [&_figcaption]:text-slate-500 [&_iframe]:max-w-full [&_iframe]:rounded-xl [&_video]:max-w-full [&_video]:rounded-xl [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-slate-50 [&_pre]:p-3 [&_code]:max-w-full [&_code]:overflow-x-auto [&_code]:font-mono [&_blockquote]:my-4 [&_blockquote]:rounded-r-xl [&_blockquote]:border-s-4 [&_blockquote]:border-theme-secondary [&_blockquote]:bg-theme-primary/5 [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:italic [&_blockquote]:text-slate-600 [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_table]:border [&_table]:border-slate-200 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-bold [&_th]:text-brand-deep [&_td]:border [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-2 [&_td]:text-[0.875rem]">
-      {{ category_texts.description | safe }}
+    <div id="tv-category-long-body" class="overflow-x-auto break-words rounded-xl border border-slate-200 bg-white p-4 text-[0.875rem] leading-relaxed text-black shadow-sm md:p-6 md:text-[0.938rem] [&_h2]:!mb-3 [&_h2]:!mt-6 [&_h2]:!text-[1.25rem] md:[&_h2]:!text-[1.5rem] [&_h2]:font-bold [&_h2]:leading-tight [&_h2]:tracking-[-0.01em] [&_h2]:text-brand-deep [&_h2:first-child]:!mt-0 [&_h3]:!mb-2 [&_h3]:!mt-5 [&_h3]:!text-[1.0625rem] md:[&_h3]:!text-[1.1875rem] [&_h3]:font-bold [&_h3]:leading-tight [&_h3]:text-brand-deep [&_p]:!mb-3 [&_p]:!mt-0 [&_p]:!text-[0.875rem] md:[&_p]:!text-[0.938rem] [&_p]:leading-relaxed [&_strong]:font-semibold [&_strong]:text-brand-deep [&_b]:font-semibold [&_b]:text-brand-deep [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:transition-colors hover:[&_a]:text-theme-secondary [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:ps-5 [&_li]:mb-1 [&_li]:!text-[0.875rem] md:[&_li]:!text-[0.938rem] [&_img]:my-4 [&_img]:block [&_img]:!h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_figure]:my-4 [&_figure]:max-w-full [&_figcaption]:mt-1.5 [&_figcaption]:text-center [&_figcaption]:text-[0.8125rem] [&_figcaption]:text-slate-500 [&_iframe]:max-w-full [&_iframe]:rounded-xl [&_video]:max-w-full [&_video]:rounded-xl [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-slate-50 [&_pre]:p-3 [&_code]:max-w-full [&_code]:overflow-x-auto [&_code]:font-mono [&_blockquote]:my-4 [&_blockquote]:rounded-r-xl [&_blockquote]:border-s-4 [&_blockquote]:border-theme-secondary [&_blockquote]:bg-theme-primary/5 [&_blockquote]:px-4 [&_blockquote]:py-2 [&_blockquote]:italic [&_blockquote]:text-slate-600 [&_table]:my-4 [&_table]:w-full [&_table]:border-collapse [&_table]:border [&_table]:border-slate-200 [&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-bold [&_th]:text-brand-deep [&_td]:border [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-2 [&_td]:text-[0.875rem]">
+      {{ category_texts.description | safe if category_texts }}
     </div>
   </div>
 </section>
-{% endif %}
 
 <!-- Floating Toast Notification -->
 <div id="tv-toast" class="fixed bottom-6 right-6 bg-ink text-white py-[14px] px-[22px] rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.25)] flex items-center gap-[10px] text-[0.92rem] font-semibold z-[9999] translate-y-[80px] opacity-0 [transition:transform_0.3s_cubic-bezier(0.16,1,0.3,1),opacity_0.3s_ease] [&.show]:translate-y-0 [&.show]:opacity-100" role="status" aria-live="polite">

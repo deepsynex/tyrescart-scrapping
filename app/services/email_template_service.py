@@ -310,7 +310,7 @@ class EmailTemplateService:
         sales_name = ctx.get('sales_name') or f"{store_name} Sales"
         general_email = ctx.get('general_email') or _cinfo.get('email') or 'info@tyresvision.com'
         general_name = ctx.get('general_name') or store_name
-        phone_number = ctx.get('phone_number') or ctx.get('store_phone') or _cinfo.get('phone_number') or '+971 50 506 9575'
+        phone_number = ctx.get('phone_number') or ctx.get('store_phone') or _cinfo.get('phone_number') or '+971 55 385 9285'
         order_id = ctx.get('order_id') or ctx.get('order_number') or 'ORD-1001'
         order_total = ctx.get('order_total') or ctx.get('grand_total') or 'AED 0.00'
         order_items = ctx.get('order_items_html') or ctx.get('order_items') or ''
@@ -428,7 +428,7 @@ class EmailTemplateService:
             'user_email': 'ahmed@example.com',
             'customer_name': 'Ahmed Al Mansoori',
             'customer_email': 'ahmed@example.com',
-            'customer_phone': '+971 50 506 9575',
+            'customer_phone': '+971 55 385 9285',
             'reset_link': 'https://tyresvision.com/visionadmin/reset-password?token=sample_token_12345',
             'login_link': 'https://tyresvision.com/visionadmin/login?email=ahmed@example.com',
             'expires_minutes': 30,
@@ -442,7 +442,7 @@ class EmailTemplateService:
             'sales_name': 'TyresVision Sales',
             'general_email': 'info@tyresvision.com',
             'general_name': 'TyresVision',
-            'phone_number': '+971 50 506 9575',
+            'phone_number': '+971 55 385 9285',
             'order_id': 'ORD-2026-8941',
             'order_total': 'AED 1,480.00',
             'order_items': '4x Michelin Primacy 4 225/55 R17',
@@ -456,8 +456,8 @@ class EmailTemplateService:
             'vat_number': '100234567890003',
             # Contact & Product Enquiry Variables
             'client name': 'Deep Patel',
-            'client mobile': '+971 50 506 9575',
-            'client number': '+971505069575',
+            'client mobile': '+971 55 385 9285',
+            'client number': '+971553859285',
             'client email': 'alice@klever.ae',
             'client Email': 'alice@klever.ae',
             'service': 'Product Enquiry • Tyres Catalog',

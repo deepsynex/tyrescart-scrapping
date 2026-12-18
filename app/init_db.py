@@ -744,7 +744,7 @@ def seed_default_about_us_sections(cursor):
             "/static/assets/about/team-specialists.jpg",
             "right",
             json.dumps({"en": "Meet Our Team →", "ar": "تعرف على فريقنا ←"}, ensure_ascii=False),
-            "https://wa.me/971505069575?text=Hi%20TyresVision%20Team",
+            "https://wa.me/971553859285?text=Hi%20TyresVision%20Team",
             json.dumps({}, ensure_ascii=False),
             5,
             1
@@ -779,7 +779,7 @@ def seed_default_about_us_sections(cursor):
             "/static/assets/about/wheel-rim.webp",
             "left",
             json.dumps({"en": "Contact Us Today →", "ar": "تواصل معنا اليوم ←"}, ensure_ascii=False),
-            "https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20contact%20you%20today.",
+            "https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20contact%20you%20today.",
             json.dumps({}, ensure_ascii=False),
             7,
             1
@@ -815,10 +815,10 @@ def seed_default_home_sections(cursor):
             None,
             "right",
             json.dumps({"en": "WhatsApp for a quote", "ar": "اطلب عرض سعر عبر واتساب"}, ensure_ascii=False),
-            "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+            "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
             json.dumps({
-                "phone": "+971505069575",
-                "phone_display": "+971 50 506 9575",
+                "phone": "+971553859285",
+                "phone_display": "+971 55 385 9285",
                 "badges": [
                     {"icon": "dollar", "text": {"en": "Lowest price guaranteed", "ar": "أقل سعر مضمون"}},
                     {"icon": "shield", "text": {"en": "Warranty on eligible tyres", "ar": "ضمان على الإطارات المؤهلة"}},
@@ -894,9 +894,9 @@ def seed_default_home_sections(cursor):
                 ],
                 "cta_row": {
                     "wa_text": {"en": "Chat on WhatsApp", "ar": "تحدث معنا عبر واتساب"},
-                    "wa_url": "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
-                    "call_text": {"en": "Call +971 50 506 9575", "ar": "اتصل بنا: 9575 506 50 971+"},
-                    "call_url": "tel:+971505069575"
+                    "wa_url": "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+                    "call_text": {"en": "Call +971 55 385 9285", "ar": "اتصل بنا: 9285 385 55 971+"},
+                    "call_url": "tel:+971553859285"
                 }
             }, ensure_ascii=False),
             3,
@@ -911,7 +911,7 @@ def seed_default_home_sections(cursor):
             None,
             "right",
             json.dumps({"en": "Send Size on WhatsApp", "ar": "أرسل المقاس عبر واتساب"}, ensure_ascii=False),
-            "https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20price%20for%20my%20tyre%20size.",
+            "https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20price%20for%20my%20tyre%20size.",
             json.dumps({
                 "value_cards": [
                     {
@@ -1012,8 +1012,8 @@ def seed_default_home_sections(cursor):
                     "ar": "الأسعار للإطار الواحد مع التركيب في مركز شريك. تتوفر خدمة التركيب المتنقل عند موقعك مقابل رسوم إضافية يتم تأكيدها قبل التحرك. تم التحديث سبتمبر 2026. الأسعار والمخزون يتغيران — راسلنا عبر واتساب لمعرفة سعر اليوم."
                 },
                 "call_button": {
-                    "text": "+971 50 506 9575",
-                    "url": "tel:+971505069575"
+                    "text": "+971 55 385 9285",
+                    "url": "tel:+971553859285"
                 },
                 "trust_text": {
                     "en": "Partner centres near you • Expert fitting",
@@ -1095,9 +1095,9 @@ def seed_default_home_sections(cursor):
                 ],
                 "cta_row": {
                     "wa_text": {"en": "Start on WhatsApp", "ar": "ابدأ الآن عبر واتساب"},
-                    "wa_url": "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+                    "wa_url": "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
                     "call_text": {"en": "Prefer to talk? Call us", "ar": "تفضل الاتصال؟ اتصل بنا مباشرة"},
-                    "call_url": "tel:+971505069575"
+                    "call_url": "tel:+971553859285"
                 }
             }, ensure_ascii=False),
             6,
@@ -1465,10 +1465,10 @@ def seed_default_home_sections(cursor):
             None,
             "right",
             json.dumps({"en": "WhatsApp us", "ar": "راسلنا على واتساب"}, ensure_ascii=False),
-            "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+            "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
             json.dumps({
-                "call_button_text": {"en": "Call +971 50 506 9575", "ar": "اتصل بنا: 9575 506 50 971+"},
-                "call_button_url": "tel:+971505069575",
+                "call_button_text": {"en": "Call +971 55 385 9285", "ar": "اتصل بنا: 9285 385 55 971+"},
+                "call_button_url": "tel:+971553859285",
                 "footer_note": {
                     "en": "Open daily — call or message any time and we’ll come back to you fast.",
                     "ar": "مفتوح يومياً — اتصل أو راسلنا في أي وقت وسنرد عليك بسرعة فائقة."
@@ -1537,6 +1537,9 @@ def main():
             seed_default_about_us_sections(cursor)
             seed_default_home_sections(cursor)
             seed_customer_welcome_email(cursor)
+            # Offer Banners & Offer Pages (banner, banner_display_page): services/offer_banners.py
+            from services.offer_banners import create_tables as create_offer_banner_tables
+            create_offer_banner_tables(cursor)
         conn.commit()
         print("Schema verified: admin_users, password_reset_tokens, fileTbl, logTbl, pages, page_sections, blogs are ready.")
     finally:

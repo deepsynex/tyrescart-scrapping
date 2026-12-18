@@ -257,7 +257,7 @@
         const phoneClean = phone ? phone.replace(/[^\d+]/g, '') : '';
         const waLink = phoneClean
           ? `https://wa.me/${phoneClean.replace('+', '')}?text=${encodeURIComponent(`Hi ${name}, thank you for contacting TyresVision.`)}`
-          : `https://wa.me/971505069575`;
+          : `https://wa.me/971553859285`;
 
         return `
         <tr class="hover:bg-[#F8FAF7]/80 transition-colors duration-150 group">
@@ -340,7 +340,7 @@
         const phoneClean = phone ? phone.replace(/[^\d+]/g, '') : '';
         const waLink = phoneClean
           ? `https://wa.me/${phoneClean.replace('+', '')}?text=${encodeURIComponent(`Hi ${name}, thank you for contacting TyresVision.`)}`
-          : `https://wa.me/971505069575`;
+          : `https://wa.me/971553859285`;
 
         return `
         <div class="p-3.5 sm:p-4 space-y-2.5 bg-white hover:bg-[#F8FAF7]/60 transition-colors">
@@ -475,7 +475,7 @@
       if (phoneClean) {
         btnWaReply.href = `https://wa.me/${phoneClean.replace('+', '')}?text=${encodeURIComponent(`Hi ${item.name || ''}, regarding your tyre enquiry for ${item.tyre_size || 'your vehicle'} on TyresVision:`)}`;
       } else {
-        btnWaReply.href = 'https://wa.me/971505069575';
+        btnWaReply.href = 'https://wa.me/971553859285';
       }
     }
 

@@ -94,17 +94,15 @@
       id="tvBrandGridContainer"
     >
       {% for b in brands %}
-      <a
-        href="/tyres/brands/{{ b.slug }}"
-        title="Browse all {{ b.name }} tyres"
+      <div
         class="tv-brand-card group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary"
         data-name="{{ b.name|lower }}"
         data-tier="{{ b.tier }}"
         data-letter="{{ b.name[:1]|upper }}"
         data-featured="{{ '1' if b.is_featured or b.tier == 'premium' else '0' }}"
       >
-        {# Logo #}
-        <div class="flex h-16 sm:h-20 items-center justify-center px-4">
+        {# Logo: shows this brand's tyres on the tyres page #}
+        <a href="/tyres/{{ b.slug }}" title="Shop all {{ b.name }} tyres" class="flex h-16 sm:h-20 items-center justify-center px-4 focus-visible:outline-none">
           {% if b.logo %}
           <img
             src="{{ b.logo }}"
@@ -121,12 +119,12 @@
             {{ b.name[:1]|upper }}
           </div>
           {% endif %}
-        </div>
+        </a>
 
         {# Name, tyre count and tier #}
         <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-3 py-1.5">
           <div class="min-w-0">
-            <p class="!m-0 truncate text-[0.8125rem] font-bold leading-tight text-black transition-colors group-hover:text-theme-secondary">{{ b.name }}</p>
+            <p class="!m-0 truncate text-[0.8125rem] font-bold leading-tight text-black transition-colors group-hover:text-theme-secondary"><a href="/tyres/brands/{{ b.slug }}" title="{{ b.name }} tyre patterns" class="text-inherit no-underline">{{ b.name }}</a></p>
             <p class="!m-0 mt-0.5 text-[0.6875rem] font-medium leading-tight text-slate-500">
               {% if b.tyre_count and b.tyre_count > 0 %}{{ b.tyre_count }} Tyres{% else %}In Stock{% endif %}
             </p>
@@ -139,7 +137,7 @@
           <span class="shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[0.5625rem] font-extrabold uppercase leading-none tracking-wider text-slate-600">Budget</span>
           {% endif %}
         </div>
-      </a>
+      </div>
       {% endfor %}
     </div>
 

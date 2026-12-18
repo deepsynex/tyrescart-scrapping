@@ -3008,6 +3008,30 @@ def _fetch_catalog_products(args, locale='en'):
 
 
 # # --- PRODUCT CATALOG / CAR TYRES LISTING ---
+_BRAND_SLUGS = set()
+_BRAND_SLUGS_TIMESTAMP = 0
+
+
+def _brand_slug_for(segment):
+    """Return the brand slug when a bare /tyres/<segment> is an active brand (e.g. /tyres/nexen), else ''."""
+    global _BRAND_SLUGS, _BRAND_SLUGS_TIMESTAMP
+    if not _BRAND_SLUGS or time.time() - _BRAND_SLUGS_TIMESTAMP > 300:
+        try:
+            from db import get_direct_connection
+            conn = get_direct_connection()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT slug FROM brands WHERE status = 'active' AND slug IS NOT NULL AND slug <> ''")
+                    _BRAND_SLUGS = {r['slug'].strip().lower() for r in cur.fetchall()}
+            finally:
+                conn.close()
+            _BRAND_SLUGS_TIMESTAMP = time.time()
+        except Exception as e:
+            logger.warning("Could not load brand slugs: %s", e)
+    seg = (segment or '').strip().lower()
+    return seg if seg in _BRAND_SLUGS else ''
+
+
 def _parse_filter_path(filter_path):
     """Parses clean SEO slug filter segments (e.g. /page-2-16/brand-pirelli/size-225-40-R18/max_price-5693) into request args."""
     from werkzeug.datastructures import MultiDict
@@ -3170,6 +3194,12 @@ def _parse_filter_path(filter_path):
         m_q = re.match(r'^(?:search|q)-(.+)$', seg, re.IGNORECASE)
         if m_q:
             args.setlistdefault('search', []).append(m_q.group(1))
+            continue
+
+        # A bare brand slug: /tyres/nexen shows Nexen tyres (same as /tyres/brand-nexen)
+        bare_brand = _brand_slug_for(seg)
+        if bare_brand:
+            args.add('brand', bare_brand)
             continue
 
     return args
@@ -3366,9 +3396,9 @@ def _render_product_listing(locale, filter_path=None):
         canonical_url, listing_title, listing_desc, breadcrumb_items, listing_items,
     )
 
-    # The main /tyres page (no brand / size / EV ... path) shows the 'Tyres' category's admin texts:
-    # Short Description under the heading, Description (HTML) below the products.
-    category_texts = _category_texts('tyres', locale) if not filter_path else {'short': '', 'description': ''}
+    # Category texts (admin Catalog > Categories) for the current brand / size filter, else the main 'Tyres'
+    # category: Short Description under the heading, Description (HTML) below the products.
+    category_texts = _listing_category_texts(combined_args, locale, is_staggered, active_ev_tyre)
 
     resp = make_response(render_template(
         'Client/ProductListing.html',
@@ -3432,6 +3462,10 @@ def api_products():
     """Client storefront AJAX product catalog pagination and live filter endpoint."""
     locale = _get_locale()
     data = _fetch_catalog_products(request.args, locale)
+    # The listing page swaps its category texts to match the new filters
+    data['category_texts'] = _listing_category_texts(
+        request.args, locale, data.get('is_staggered'),
+        bool(request.args.get('ev_tyre') or request.args.get('ev')))
     return jsonify(data)
 
 
@@ -5065,9 +5099,10 @@ def _load_size_directory():
     return sizes
 
 
-def _category_texts(slug, locale):
+def _category_texts(slug, locale, parent_slug=None):
     """A category's admin texts (Catalog > Categories) in the page language:
-    {'short': Short Description (plain text), 'description': Description (HTML from CKEditor)}, '' when empty."""
+    {'short': Short Description (plain text), 'description': Description (HTML from CKEditor)}, '' when empty.
+    parent_slug limits the lookup to one branch (e.g. 'brand' or 'tyre-size')."""
     import db
     from i18n import get_translated_value, parse_json_dict
     out = {'short': '', 'description': ''}
@@ -5075,8 +5110,13 @@ def _category_texts(slug, locale):
         conn = db.get_connection()
         try:
             with conn.cursor() as cur:
-                cur.execute("""SELECT short_description, description FROM categories
-                               WHERE slug = %s AND deleted_at IS NULL LIMIT 1""", [slug])
+                if parent_slug:
+                    cur.execute("""SELECT c.short_description, c.description FROM categories c
+                                   JOIN categories p ON p.id = c.parent_id AND p.slug = %s
+                                   WHERE c.slug = %s AND c.deleted_at IS NULL LIMIT 1""", [parent_slug, slug])
+                else:
+                    cur.execute("""SELECT short_description, description FROM categories
+                                   WHERE slug = %s AND deleted_at IS NULL LIMIT 1""", [slug])
                 row = cur.fetchone()
         finally:
             conn.close()
@@ -5087,6 +5127,33 @@ def _category_texts(slug, locale):
     except Exception:
         logger.exception('Texts of category %s could not be read', slug)
     return out
+
+
+_SIZE_ARG_RE = re.compile(r'^(\d{2,3})[-/ ]*(\d{2})?[-/ ]*r?(\d{2}(?:\.\d)?)(c?)$', re.IGNORECASE)
+
+
+def _listing_category_texts(args, locale, is_staggered=False, is_ev=False):
+    """Category texts for the tyres listing, following its filters (URL or sidebar):
+    one brand -> that brand's category (Catalog > Categories > Tyres > Brand > <brand>),
+    otherwise one size -> that size's category (Tyres > Tyre Size > e.g. 19565-r15),
+    otherwise, or when that category has no text, the main 'Tyres' category.
+    Staggered (front + rear) results and EV tyres show none."""
+    empty = {'short': '', 'description': ''}
+    if is_staggered or is_ev or args.getlist('rear'):
+        return empty
+    brands = {b.strip().lower() for b in (args.getlist('brand') or args.getlist('brands')) if b and b.strip()}
+    sizes = {s.strip().lower() for s in (args.getlist('size') or args.getlist('sizes')) if s and s.strip()}
+    texts = empty
+    if len(brands) == 1:
+        texts = _category_texts(next(iter(brands)), locale, 'brand')
+    elif len(sizes) == 1 and not brands:
+        m = _SIZE_ARG_RE.match(next(iter(sizes)))
+        if m:
+            slug = f"{m.group(1)}{m.group(2) or ''}-r{m.group(3).replace('.', '')}{m.group(4).lower()}"
+            texts = _category_texts(slug, locale, 'tyre-size')
+    if not (texts['short'] or texts['description']):
+        texts = _category_texts('tyres', locale)
+    return texts
 
 
 def _render_size_page(locale):
@@ -6576,9 +6643,8 @@ def _send_contact_enquiry_email(flask_app, name, email, phone, subject, message,
             if not email_subject or email_subject.strip() == 'Customer Enquiry':
                 email_subject = fallback_subject
 
-            # Clean up any static href attributes in template
-            if clean_phone:
-                html_body = html_body.replace('href="tel:+971505069575"', f'href="tel:{clean_phone}"').replace('href="tel:+971506515269"', f'href="tel:{clean_phone}"')
+            # The template's "Call us" link is the company number (Company Info); the customer's
+            # number is {{client number}} in the template, so no tel: link is rewritten here.
             if display_product:
                 encoded_prod = urllib.parse.quote(display_product)
                 html_body = html_body.replace('Continental%20Tyres', encoded_prod)
@@ -6730,17 +6796,71 @@ def sample_page():
     return render_template('Client/sample-page.html')
 
 
+def _service_list(text):
+    """storelocator.service_included (a JSON list, or one service per line / comma) -> ['Wheel Balancing', ...]."""
+    text = (text or '').strip()
+    if not text:
+        return []
+    try:
+        value = json.loads(text)
+        if isinstance(value, list):
+            return [str(v).strip() for v in value if str(v).strip()]
+    except ValueError:
+        pass
+    return [s.strip() for s in re.split(r'[\n,;]+', re.sub(r'<[^>]+>', '\n', text)) if s.strip()]
+
+
 @site_bp.route('/storelocator')
 def storelocator():
-    return render_template('Client/storelocator.html')
+    """Store Locator page: the fitting partner workshops from admin Store Locator (storelocator table, the
+    same rows checkout offers: active, not deleted, not "coming soon", shown on this store), with each
+    one's fitting dates and time slots (services/fitting_schedule.py). Mobile vans are not listed."""
+    from db import get_connection
+    from services import fitting_schedule, installer_sync
+    from services.orders import TIME_SLOTS
+    stores = []
+    try:
+        installer_sync.ensure_columns()
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                view_ids = _storefront_view_ids(cur)
+                cur.execute("""
+                    SELECT id, name, city, region, address, latitude, longitude, phone, service_included,
+                           opening_hours_one, opening_hours_two, store_views, skip_days, cutoff_time, skip_hours,
+                           tyrescart_id, schedule_json
+                    FROM storelocator
+                    WHERE status = 1 AND is_deleted = 0 AND coming_soon = 0 AND allow_checkout = 1
+                      AND is_mobile_van = 0 AND (fitting_type IS NULL OR fitting_type = 'outlet')
+                    ORDER BY installer_sort_order ASC, name ASC, id ASC
+                """)
+                rows = cur.fetchall() or []
+        finally:
+            conn.close()
+        for r in rows:
+            if not _shown_on_storefront(r.get('store_views'), view_ids):
+                continue
+            stores.append({
+                'id': r['id'],
+                'name': r.get('name') or '',
+                'city': (r.get('city') or r.get('region') or '').strip(),
+                'address': (r.get('address') or '').strip(),
+                'lat': _to_float(r.get('latitude')),
+                'lng': _to_float(r.get('longitude')),
+                'phone': r.get('phone') or '',
+                'services': _service_list(r.get('service_included')),
+                'availability': fitting_schedule.availability(r),
+            })
+    except Exception:
+        logger.exception('Store locator page: fitting partners could not be loaded')
+    cities = sorted({s['city'] for s in stores if s['city']})
+    return render_template('Client/storelocator.html', stores=stores, cities=cities, time_slots=TIME_SLOTS)
 
 @site_bp.route('/contact')
 def contact():
     return render_template('Client/contact.html')
 
-@site_bp.route('/special-offers')
-def special_offers():
-    return render_template('Client/special-offers.html')
+# /special-offers and /special-offers/<url_key>: siteapp/offer_pages.py (Offer Banners)
 
 @site_bp.route('/sitemap')
 def sitemap_page():

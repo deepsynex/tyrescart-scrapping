@@ -398,6 +398,9 @@
         var card = el && el.closest('.tv-product-card');
         if (!card) return;
         var d = card.dataset;
+        // The product list card has a quantity select (1-8); other cards add a set of 4.
+        var qtySel = card.querySelector('.tv-card-qty');
+        if (!qty && qtySel) qty = parseInt(qtySel.value, 10) || 4;
         var banner = card.querySelector('.tv-card-top-banner, .tv-offer-ribbon-text');
         this.add({
           offer: d.offer || (banner ? banner.textContent.trim() : ''),

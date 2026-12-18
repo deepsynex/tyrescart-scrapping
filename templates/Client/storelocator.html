@@ -3,32 +3,31 @@
 {% block meta_description %}Find your nearest TyresVision fitting partner in Dubai, Abu Dhabi, Sharjah and across the UAE. Search by area, get directions and book tyre fitting at a trusted workshop or at your location.{% endblock %}
 {% block canonical_url %}https://www.tyresvision.com/storelocator{% endblock %}
 {% block content %}
-{#- Store locator. The installer list is static data (STORES below); coordinates are approximate area
-    centres, used only to sort by distance for "Use my location". The map is a keyless Google Maps embed. -#}
-{%- set emirates = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Al Ain', 'Ras Al Khaimah', 'Ajman', 'Fujairah'] -%}
+{#- Store locator. The workshops come from admin Store Locator (storelocator table, see the storelocator()
+    route): name, address, city, map coordinates (used to sort by distance for "Use my location"), services
+    (service_included) and each one's fitting dates and time slots (availability: [[date, [slot index]]],
+    the same schedule checkout uses). Installers show in a grid: 1 column on phones, 2 on tablets and small laptops, 3 on desktop. -#}
 <script>
   document.addEventListener('alpine:init', () => {
-    const STORES = [
-      { name: 'Super Major Auto Tyres L.L.C - Al Quoz', address: '70 22nd St - Al Quoz - Al Quoz Industrial Area 4', city: 'Dubai', tier: 'premium', lat: 25.1366, lng: 55.2290, services: ['Tyre Fitting & Replacement', 'Wheel Balancing', 'Wheel Alignment', 'Puncture Repair', 'Nitrogen Inflation', 'Battery Replacement & Battery Testing'] },
-      { name: 'Dubai Electronic Wheel Balance - Abu Dhabi', address: 'Block M4 Mussfah, Behind Mercedes-Benz Mussafah Warehouse No. 14', city: 'Abu Dhabi', tier: 'independent', lat: 24.3540, lng: 54.5030, services: ['Tyre Fitting & Replacement', 'Wheel Balancing', 'Wheel Alignment', 'Puncture Repair'] },
-      { name: 'Carolyn Auto Care - Dubai', address: '23 29th St - Al Quoz - Al Quoz Industrial Area 4', city: 'Dubai', tier: 'premium', lat: 25.1340, lng: 55.2330, services: ['Tyre Fitting & Replacement', 'Wheel Balancing', 'Puncture Repair', 'Emergency Roadside Assistance', 'Battery Replacement & Battery Testing', 'Oil Change'] },
-      { name: 'Carolyn Auto Care - Abu Dhabi', address: 'Al Hzm - 51st St - Al Shawamekh', city: 'Abu Dhabi', tier: 'premium', lat: 24.3890, lng: 54.7090, services: ['Tyre Fitting & Replacement', 'Wheel Balancing', 'Puncture Repair', 'Emergency Roadside Assistance', 'Battery Replacement & Battery Testing', 'Oil Change'] },
-      { name: 'Al Sewar Auto Service Center - Fujairah', address: 'Sohail Building - Eid Musalla Rd - Hamad Bin Abdulla Rd', city: 'Fujairah', tier: 'independent', lat: 25.1288, lng: 56.3265, services: ['Tyre Fitting & Replacement', 'Wheel Balancing', 'Puncture Repair'] },
-      { name: 'Al Dobowi Tyre Company LLC - Al Quoz', address: 'St Dubai - Warehouse - 27 22nd St - Al Qouz Ind.third', city: 'Dubai', tier: 'independent', lat: 25.1310, lng: 55.2260, services: ['Tyre Fitting & Replacement', 'Wheel Balancing', 'Wheel Alignment', 'Puncture Repair'] },
-      { name: 'Stop & Go - Motor City', address: 'Grandstand Retail Shop 4 and 5 - Motor City - Dubai Motor City', city: 'Dubai', tier: 'independent', lat: 25.0450, lng: 55.2360, services: ['Tyre Fitting & Replacement', 'Wheel Balancing', 'Puncture Repair', 'Emergency Roadside Assistance', 'Oil Change'] },
-      { name: 'Gulf Coast Co - Al Quoz', address: '68 10th St - Al Qouz Ind.fourth - Al Quoz', city: 'Dubai', tier: 'independent', lat: 25.1290, lng: 55.2410, services: ['Tyre Fitting & Replacement', 'Puncture Repair', 'Emergency Roadside Assistance'] },
-    ];
-    /* Example booking options: the next 14 days and these time slots. */
-    const TIME_SLOTS = ['09:00 AM - 11:00 AM', '11:00 AM - 01:00 PM', '02:00 PM - 04:00 PM', '04:00 PM - 06:00 PM', '06:00 PM - 08:00 PM'];
-    const BOOK_DATES = Array.from({ length: 14 }, (_, n) => {
-      const d = new Date(); d.setDate(d.getDate() + n + 1);
-      return { value: d.toISOString().slice(0, 10), label: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) };
-    });
+    const STORES = {{ stores | tojson }};
+    const TIME_SLOTS = {{ time_slots | tojson }};
+    const CITIES = {{ (['All'] + cities) | tojson }};
     Alpine.data('storeLocator', () => ({
       stores: STORES,
-      dates: BOOK_DATES,
+      cities: CITIES,
       timeSlots: TIME_SLOTS,
       booking: { date: '', slot: '' },
+      /* Dates this workshop can fit ({value, label}) and the time slots of the chosen date. */
+      datesFor(s) {
+        return (s.availability || []).map(([d]) => ({
+          value: d,
+          label: new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }),
+        }));
+      },
+      slotsFor(s) {
+        const day = (s.availability || []).find(([d]) => d === this.booking.date);
+        return day ? day[1].map(i => this.timeSlots[i]) : [];
+      },
       bookError: '',
       proceed() {
         this.bookError = '';
@@ -50,26 +49,21 @@
           (this.city === 'All' || s.city === this.city) &&
           (!q || [s.name, s.address, s.city].join(' ').toLowerCase().includes(q)));
         if (this.origin) {
-          list = list.map(s => ({ ...s, km: this.distance(this.origin, s) })).sort((a, b) => a.km - b.km);
+          /* Workshops without map coordinates go last. */
+          list = list.map(s => ({ ...s, km: s.lat != null && s.lng != null ? this.distance(this.origin, s) : undefined }))
+                     .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity));
         }
         return list;
-      },
-      get mapSrc() {
-        let q = 'United Arab Emirates', z = 7;
-        if (this.active) { q = this.active.name + ', ' + this.active.address + ', ' + this.active.city; z = 15; }
-        else if (this.origin) { q = this.origin.lat + ',' + this.origin.lng; z = 12; }
-        else if (this.city !== 'All') { q = this.city + ', United Arab Emirates'; z = 11; }
-        return 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=' + z + '&output=embed';
       },
       setCity(c) { this.city = c; this.active = null; },
       search() { this.applied = this.query; this.active = null; },
       focus(s) {
-        const same = this.active && this.active.name === s.name;
+        const same = this.active && this.active.id === s.id;
         this.active = same ? null : s;
         this.booking = { date: '', slot: '' };
         this.bookError = '';
       },
-      isActive(s) { return !!this.active && this.active.name === s.name; },
+      isActive(s) { return !!this.active && this.active.id === s.id; },
       locate() {
         this.locateError = '';
         if (!navigator.geolocation) { this.locateError = 'Location is not available in this browser.'; return; }
@@ -118,8 +112,8 @@
   {# ── 2. INSTALLERS NEAR YOU ── #}
   <section class="container-theme pt-5 md:pt-10" x-data="storeLocator">
 
-    {# Left (list column): title + search. Right (map column): emirate filter. #}
-    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,3fr)] lg:items-end lg:gap-4">
+    {# Left: title + search. Right: emirate filter. #}
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-end lg:gap-4">
       <div class="min-w-0">
         <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">Installers Near You</h2>
         <p class="!m-0 mt-1 text-[0.875rem] text-slate-500 md:text-[0.938rem]" x-text="origin ? 'Sorted by distance from your location' : 'Search to find workshops near you'">Search to find workshops near you</p>
@@ -144,26 +138,26 @@
       </div>
       <div class="min-w-0 lg:pb-1">
         <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:justify-center lg:justify-end lg:pb-0" role="group" aria-label="Filter by emirate">
-          {% for c in ['All'] + emirates %}
-          <button type="button" @click="setCity('{{ c }}')" :aria-pressed="(city === '{{ c }}').toString()"
+          <template x-for="c in cities" :key="c">
+          <button type="button" @click="setCity(c)" :aria-pressed="(city === c).toString()" x-text="c"
                   class="shrink-0 whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors md:text-[0.875rem]"
-                  :class="city === '{{ c }}' ? 'border-theme-primary bg-theme-primary text-white' : 'border-slate-200 bg-white text-theme-primary hover:border-theme-secondary hover:text-theme-secondary'">{{ c }}</button>
-          {% endfor %}
+                  :class="city === c ? 'border-theme-primary bg-theme-primary text-white' : 'border-slate-200 bg-white text-theme-primary hover:border-theme-secondary hover:text-theme-secondary'"></button>
+          </template>
         </div>
       </div>
     </div>
 
-    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,3fr)] lg:items-start">
-      {# Installer list (left): scrolls with the page #}
-      <ul class="order-2 m-0 flex list-none flex-col gap-3 !p-0 lg:order-1" aria-live="polite">
-        <template x-for="s in results" :key="s.name">
+    <div class="mt-4">
+      {# Installer grid: 1 column on phones, 2 on tablets and small laptops, 3 on desktop #}
+      <ul class="m-0 grid list-none grid-cols-1 items-start gap-3 !p-0 md:grid-cols-2 xl:grid-cols-3 lg:gap-4" aria-live="polite">
+        <template x-for="s in results" :key="s.id">
           <li class="[perspective:1200px]" @keydown.escape="openServices = null">
             {# Flip card: front = installer details, back = services list #}
             <div class="relative transition-transform duration-500 ease-[cubic-bezier(0.4,0.2,0.2,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
-                 :class="openServices === s.name ? '[transform:rotateY(180deg)]' : ''">
+                 :class="openServices === s.id ? '[transform:rotateY(180deg)]' : ''">
               <div class="cursor-pointer rounded-xl border-2 bg-white px-2.5 pb-2.5 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-colors [backface-visibility:hidden]"
-                   :class="active && active.name === s.name ? 'border-theme-secondary' : 'border-slate-200 hover:border-brand-200'"
-                   @click="focus(s)" :inert="openServices === s.name">
+                   :class="isActive(s) ? 'border-theme-secondary' : 'border-slate-200 hover:border-brand-200'"
+                   @click="focus(s)" :inert="openServices === s.id">
               <div class="flex items-start gap-3">
                 <img src="{{ url_for('static', filename='assets/images/premium_installer.png') }}" alt="" width="56" height="56" loading="lazy" class="h-14 w-14 shrink-0 rounded-full object-contain">
                 <div class="min-w-0 flex-1">
@@ -184,7 +178,7 @@
                   <svg class="tv-lnk-ico h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                   WhatsApp
                 </a>
-                <button type="button" x-show="s.services.length" @click="openServices = openServices === s.name ? null : s.name" :aria-expanded="(openServices === s.name).toString()"
+                <button type="button" x-show="s.services.length" @click="openServices = openServices === s.id ? null : s.id" :aria-expanded="(openServices === s.id).toString()"
                         class="inline-flex items-center gap-1.5 transition-colors hover:text-theme-secondary">
                   <svg class="tv-lnk-ico h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
                   View Service
@@ -200,15 +194,19 @@
                   Directions
                 </a>
               </div>
-                {# Booking: shows on the selected installer (example dates and slots) #}
+                {# Booking: shows on the selected installer (its fitting dates and time slots) #}
                 <div x-show="isActive(s)" x-collapse x-cloak @click.stop class="mt-3 border-t border-slate-200 pt-3">
-                  <div class="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                  <p x-show="!datesFor(s).length" class="!m-0 text-[0.8125rem] font-medium text-slate-600">
+                    No fitting slots are open online here right now.
+                    <a :href="whatsapp(s)" target="_blank" rel="noopener" class="!font-[700] text-theme-primary underline hover:text-theme-secondary">Message us on WhatsApp</a> to book.
+                  </p>
+                  <div x-show="datesFor(s).length" class="grid grid-cols-2 gap-2">
                     <label class="block min-w-0">
                       <span class="mb-1 block text-[0.8125rem] font-bold text-brand-deep">Pickup Date <span class="text-red-600">*</span></span>
                       <select x-model="booking.date" @change="booking.slot = ''; bookError = ''"
                               class="h-10 w-full cursor-pointer rounded-lg border border-slate-300 bg-white !pe-6 !ps-2 text-[0.8125rem] text-slate-800 focus:border-theme-primary focus:outline-none focus:ring-0">
                         <option value="">Select a date</option>
-                        <template x-for="d in dates" :key="d.value"><option :value="d.value" x-text="d.label"></option></template>
+                        <template x-for="d in datesFor(s)" :key="d.value"><option :value="d.value" x-text="d.label"></option></template>
                       </select>
                     </label>
                     <label class="block min-w-0">
@@ -216,11 +214,11 @@
                       <select x-model="booking.slot" @change="bookError = ''" :disabled="!booking.date"
                               class="h-10 w-full cursor-pointer rounded-lg border border-slate-300 bg-white !pe-6 !ps-2 text-[0.8125rem] text-slate-800 focus:border-theme-primary focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400">
                         <option value="" x-text="booking.date ? 'Select time slot' : 'Select a date first'"></option>
-                        <template x-for="sl in timeSlots" :key="sl"><option :value="sl" x-text="sl"></option></template>
+                        <template x-for="sl in slotsFor(s)" :key="sl"><option :value="sl" x-text="sl"></option></template>
                       </select>
                     </label>
                     <button type="button" @click="proceed()"
-                            class="col-span-2 inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-theme-primary px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:bg-theme-secondary sm:col-span-1">
+                            class="col-span-2 inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-theme-primary px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:bg-theme-secondary">
                       Proceed to Checkout
                       <svg class="h-3.5 w-3.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
@@ -229,7 +227,7 @@
                 </div>
               </div>
               <div class="absolute inset-0 flex flex-col rounded-xl border-2 border-slate-200 bg-white px-4 pb-3 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
-                   role="dialog" :aria-label="'Services at ' + s.name" :inert="openServices !== s.name" :aria-hidden="(openServices !== s.name).toString()" @click.stop>
+                   role="dialog" :aria-label="'Services at ' + s.name" :inert="openServices !== s.id" :aria-hidden="(openServices !== s.id).toString()" @click.stop>
                 <div class="flex items-start justify-between gap-3">
                   <p class="!m-0 min-w-0 pe-6 text-[0.8125rem] font-bold uppercase leading-snug tracking-[0.02em] text-brand-deep">
                     <span class="block text-[0.6875rem] font-semibold tracking-[0.08em] text-slate-500">Services</span>
@@ -257,7 +255,7 @@
             </div>
           </li>
         </template>
-        <li x-show="!results.length" x-cloak class="rounded-xl border-2 border-dashed border-slate-200 bg-white px-6 py-10 text-center">
+        <li x-show="!results.length" x-cloak class="col-span-full rounded-xl border-2 border-dashed border-slate-200 bg-white px-6 py-10 text-center">
           <p class="!m-0 text-[0.9375rem] font-bold text-brand-deep">No installers listed here yet</p>
           <p class="!m-0 mt-1 text-[0.8125rem] text-slate-500">Message us on WhatsApp and we will arrange fitting near you or send a mobile van.</p>
           <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi+TyresVision%2C+I+need+tyre+fitting+near+me." target="_blank" rel="noopener"
@@ -267,18 +265,6 @@
           </a>
         </li>
       </ul>
-
-      {# Map (right): sticks to the top of the window while the list scrolls #}
-      <div class="order-1 lg:sticky lg:top-4 lg:order-2">
-        <div class="relative h-[18rem] overflow-hidden rounded-xl border-2 border-slate-200 bg-slate-100 sm:h-[24rem] lg:h-[35rem]">
-          <iframe :src="mapSrc" src="https://maps.google.com/maps?q=United%20Arab%20Emirates&z=7&output=embed" title="Map of TyresVision fitting partners"
-                  class="absolute inset-0 block h-full w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-          <button type="button" x-show="active" x-cloak @click="active = null"
-                  class="absolute bottom-3 start-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[0.75rem] font-bold text-brand-deep shadow-md ring-1 ring-slate-200 transition-colors hover:text-theme-secondary">
-            Show all
-          </button>
-        </div>
-      </div>
     </div>
   </section>
 

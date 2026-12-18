@@ -1,7 +1,7 @@
 // Global TyresVision Contact & WhatsApp configuration (accessible in both local and global scopes)
-window.WA = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || "971505069575";
-window.PHONE_CALL = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.phone) || "+971505069575";
-window.PHONE_DISPLAY = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.phoneDisplay) || "+971 50 506 9575";
+window.WA = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || "971553859285";
+window.PHONE_CALL = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.phone) || "+971553859285";
+window.PHONE_DISPLAY = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.phoneDisplay) || "+971 55 385 9285";
 var WA = window.WA;
 
 (function(){
@@ -1397,6 +1397,22 @@ function calculateSetPrice(unitPrice, qty, offerText = '') {
   return (paidQty * p).toFixed(2);
 }
 
+/* Product list card: the quantity select (1-8) updates the card's "Set of N • price" line.
+   Same price rule as the cart (calculateSetPrice with the card's offer, e.g. Buy 3 Get 1 Free). */
+function updateCardSetPrice(sel) {
+  const card = sel && sel.closest('.tv-product-card');
+  if (!card) return;
+  const qty = parseInt(sel.value, 10) || 4;
+  const banner = card.querySelector('.tv-card-top-banner, .tv-offer-ribbon-text');
+  const offer = card.dataset.offer || (banner ? banner.textContent.trim() : '');
+  const total = parseFloat(calculateSetPrice(card.dataset.price, qty, offer)) || 0;
+  const qtyEl = card.querySelector('.tv-set-qty');
+  const amtEl = card.querySelector('.tv-set-amt');
+  if (qtyEl) qtyEl.textContent = qty;
+  if (amtEl) amtEl.textContent = (total % 1 === 0) ? total.toFixed(0) : total.toFixed(2);
+}
+window.updateCardSetPrice = updateCardSetPrice;
+
 function createStaggeredCombinedCardHTML(p) {
   const brandName = escapeHtml(p.brand_name || 'Tyres');
   const rawBrandSlug = (p.brand_slug || p.brand_name || '').toLowerCase().trim().replace(/[\s_]+/g, '-');
@@ -1703,7 +1719,7 @@ function createProductCardHTML(p) {
                   <span class="${TVC.per}">/tyre</span>
                 </div>
                 <div class="${TVC.set4}">
-                  Set of 2: <span class="${TVC.cur_set}">&#xe900;</span> ${set2Formatted}
+                  Set of <span class="tv-set-qty">2</span>: <span class="${TVC.cur_set}">&#xe900;</span> <span class="tv-set-amt">${set2Formatted}</span>
                 </div>`;
   } else {
     pricingBlockHTML = `
@@ -1713,14 +1729,14 @@ function createProductCardHTML(p) {
                   <span class="${TVC.per}">/tyre</span>
                 </div>
                 <div class="${TVC.set4}">
-                  Set of 4 &bull; <span class="${TVC.cur_set}">&#xe900;</span> ${setOf4Formatted}
+                  Set of <span class="tv-set-qty">4</span> &bull; <span class="${TVC.cur_set}">&#xe900;</span> <span class="tv-set-amt">${setOf4Formatted}</span>
                 </div>`;
   }
 
   const waTyreSize = p.tire_size_label || sizeSpec || '';
   const waPrice = displayPrice;
   const waMessage = `Hi TyresVision, I would like to inquire about ${p.display_name || p.name_en || p.pattern_name || patternTitle || ''}${sizeSpec ? ' (Size: ' + sizeSpec + ', Price: AED ' + displayPrice + ')' : ' (Price: AED ' + displayPrice + ')'}`;
-  const waTarget = (typeof WA !== 'undefined' && WA) || window.WA || (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || '971505069575';
+  const waTarget = (typeof WA !== 'undefined' && WA) || window.WA || (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || '971553859285';
 
   return `
         <div class="${TVC.card} ${hasOffer ? 'has-offer' : ''} ${isStaggered ? 'tv-staggered-card' : ''}"
@@ -1851,6 +1867,7 @@ function createProductCardHTML(p) {
               </div>
 
               <div class="${TVC.actions}">
+                ${'' /* WhatsApp and Contact (enquiry) buttons hidden on the product list; Add to Cart + quantity are used instead.
                 <!-- WhatsApp Enquiry Button (Before Contact Button) -->
                 <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(waMessage)}" 
                    target="_blank" 
@@ -1882,6 +1899,10 @@ function createProductCardHTML(p) {
                   </svg>
                   <span class="hidden">Contact</span>
                 </button>
+                */}
+
+                <!-- Quantity (1-8, default 4): Add to Cart reads it -->
+                <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
 
                 <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
                 <button type="button"
@@ -2078,7 +2099,7 @@ function openQuickView(btn) {
   const waBtn = document.getElementById('tv-qv-wa-btn');
   if (waBtn) {
     const waMsg = encodeURIComponent(`Hi TyresVision, I would like to inquire about ${fullTitle} (SKU: ${sku}, Size: ${size}, Price: AED ${price.toFixed(2)}).`);
-    const waTarget = (typeof WA !== 'undefined' && WA) || window.WA || (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || '971505069575';
+    const waTarget = (typeof WA !== 'undefined' && WA) || window.WA || (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || '971553859285';
     waBtn.href = `https://wa.me/${waTarget}?text=${waMsg}`;
     waBtn.setAttribute('data-product-name', fullTitle);
     waBtn.setAttribute('data-enquiry-for', `Quick View Enquiry: ${fullTitle}`);
@@ -2449,6 +2470,22 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
           ? Math.min(window.currentPage * perPage, window.totalCount)
           : Math.min((window.currentPage - 1) * perPage + data.products.length, window.totalCount);
         infoEl.innerHTML = `Showing ${startIdx}&ndash;${endIdx} of ${window.totalCount.toLocaleString()} tyres`;
+      }
+    }
+
+    // Category texts (admin Catalog > Categories, from the server) for the new brand / size filter
+    if (!isLoadMore && data.category_texts) {
+      const ct = data.category_texts;
+      const shortEl = document.getElementById('tv-category-short');
+      if (shortEl) {
+        shortEl.textContent = ct.short || '';
+        shortEl.classList.toggle('hidden', !ct.short);
+      }
+      const longSec = document.getElementById('tv-category-long');
+      const longBody = document.getElementById('tv-category-long-body');
+      if (longSec && longBody) {
+        longBody.innerHTML = ct.description || '';
+        longSec.classList.toggle('hidden', !ct.description);
       }
     }
 

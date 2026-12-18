@@ -57,17 +57,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function updatePreview() {
     const rawWa = waNumInput ? waNumInput.value.trim() : '';
-    const cleanWa = cleanDigits(rawWa) || '971505069575';
+    const cleanWa = cleanDigits(rawWa) || '971553859285';
     const waDisplay = waDisplayInput ? waDisplayInput.value.trim() : '';
     const phoneDisplay = phoneDisplayInput ? phoneDisplayInput.value.trim() : '';
     const rawCall = phoneCallInput ? phoneCallInput.value.trim() : '';
-    const cleanCall = cleanTel(rawCall) || '+971505069575';
+    const cleanCall = cleanTel(rawCall) || '+971553859285';
 
     if (linkWaPreview) linkWaPreview.textContent = `https://wa.me/${cleanWa}`;
     if (linkCallPreview) linkCallPreview.textContent = `tel:${cleanCall}`;
 
     if (previewHeaderBtn) previewHeaderBtn.href = `tel:${cleanCall}`;
-    if (previewPhoneDisplay) previewPhoneDisplay.textContent = phoneDisplay || '+971 50 506 9575';
+    if (previewPhoneDisplay) previewPhoneDisplay.textContent = phoneDisplay || '+971 55 385 9285';
 
     if (previewWaBtn) previewWaBtn.href = `https://wa.me/${cleanWa}`;
     if (previewWaDisplay) previewWaDisplay.textContent = waDisplay || `+${cleanWa}`;
@@ -108,10 +108,10 @@ document.addEventListener('DOMContentLoaded', function () {
       const data = await res.json();
       if (data && (data.company_info || data.compyinfo)) {
         const info = data.company_info || data.compyinfo;
-        if (waNumInput) waNumInput.value = info.whatsapp_number || '971505069575';
-        if (waDisplayInput) waDisplayInput.value = info.whatsapp_display_number || info.whatsapp_display || '+971 50 506 9575';
-        if (phoneDisplayInput) phoneDisplayInput.value = info.phone_number || info.phone || '+971 50 506 9575';
-        if (phoneCallInput) phoneCallInput.value = info.phone_call_number || info.phone_call || '+971505069575';
+        if (waNumInput) waNumInput.value = info.whatsapp_number || '971553859285';
+        if (waDisplayInput) waDisplayInput.value = info.whatsapp_display_number || info.whatsapp_display || '+971 55 385 9285';
+        if (phoneDisplayInput) phoneDisplayInput.value = info.phone_number || info.phone || '+971 55 385 9285';
+        if (phoneCallInput) phoneCallInput.value = info.phone_call_number || info.phone_call || '+971553859285';
         if (emailInput) emailInput.value = info.email || '';
         updatePreview();
       }

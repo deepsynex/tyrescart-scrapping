@@ -1,0 +1,219 @@
+{% extends "visionadmin/base.html" %}
+{# Marketing > Offer Banners: the "Manage Banners" grid. Rows come from GET /visionadmin/api/offer-banners
+   (app/visionadmin/offer_banner_routes.py); bulk Enable / Disable / Delete post to /bulk. #}
+{% block title %}Offer Banners - VisionAdmin{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="offerBannersGrid()" x-init="init()">
+
+  <div class="flex flex-col gap-4 rounded-3xl border border-[#E8EDE4] bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+        <span>Marketing</span><span>/</span><span class="text-slate-600">Offer Banners</span>
+      </nav>
+      <h1 class="mt-1 text-2xl font-black tracking-tight text-[#0E1108]">Manage Banners</h1>
+      <p class="mt-0.5 text-xs font-medium text-slate-500 sm:text-sm">Offer banners, where they show, and their offer pages at /special-offers/&hellip;</p>
+    </div>
+    <a href="/visionadmin/marketing/offer-banners/new"
+       class="inline-flex items-center gap-2 rounded-2xl bg-[#4B237B] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#381a5c] sm:text-sm">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add New Banner
+    </a>
+  </div>
+
+  {% if not tables_ready %}
+  <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
+    The offer banner tables do not exist in this database yet. Run <code class="rounded bg-white px-1.5 py-0.5">python app/migrate_offer_banners.py</code> once, then reload this page.
+  </div>
+  {% endif %}
+
+  <div x-show="flash.text" x-cloak class="flex items-start justify-between gap-3 rounded-2xl border p-4 text-sm font-semibold"
+       :class="flash.error ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'" role="status">
+    <div><p x-text="flash.text"></p>
+      <template x-for="w in flash.warnings" :key="w"><p class="mt-1 font-medium text-amber-700" x-text="'Warning: ' + w"></p></template>
+    </div>
+    <button type="button" class="text-lg leading-none opacity-60 hover:opacity-100" @click="flash = {text: '', warnings: []}" aria-label="Close">&times;</button>
+  </div>
+
+  <div class="overflow-hidden rounded-3xl border border-[#E8EDE4] bg-white shadow-xs">
+    {# Search + filters #}
+    <form class="grid grid-cols-1 gap-3 border-b border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-5" @submit.prevent="filters.page = 1; load()">
+      <label class="lg:col-span-2">
+        <span class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-400">Keyword</span>
+        <input type="search" x-model="filters.q" placeholder="Search name or page URL"
+               class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-[#4B237B] focus:outline-none focus:ring-0">
+      </label>
+      <label>
+        <span class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-400">Status</span>
+        <select x-model="filters.status" @change="filters.page = 1; load()" class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm">
+          <option value="">Any</option><option value="1">Enabled</option><option value="0">Disabled</option>
+        </select>
+      </label>
+      <label>
+        <span class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-400">Type</span>
+        <select x-model="filters.type" @change="filters.page = 1; load()" class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm">
+          <option value="">Any</option>
+          {% for value, label in types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>
+        <span class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-400">Display Page</span>
+        <select x-model="filters.page_code" @change="filters.page = 1; load()" class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm">
+          <option value="">Any</option>
+          {% for code, label in page_codes.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    </form>
+
+    {# Bulk actions + paging size #}
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 text-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <select x-model="bulkAction" class="h-9 rounded-xl border border-slate-200 px-3 text-sm" aria-label="Bulk action">
+          <option value="">Actions</option><option value="enable">Enable</option><option value="disable">Disable</option><option value="delete">Delete</option>
+        </select>
+        <button type="button" @click="askBulk()" :disabled="!bulkAction || !selected.length"
+                class="h-9 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white transition hover:bg-[#4B237B] disabled:cursor-not-allowed disabled:opacity-40">Submit</button>
+        <span class="text-xs font-semibold text-slate-500" x-text="selected.length + ' selected'"></span>
+        <button type="button" class="text-xs font-bold text-[#4B237B] hover:underline" x-show="filtersActive()" x-cloak @click="resetFilters()">Clear filters</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-semibold text-slate-500" x-text="total + ' record(s) found'"></span>
+        <select x-model.number="filters.per_page" @change="filters.page = 1; load()" class="h-9 rounded-xl border border-slate-200 px-2 text-sm" aria-label="Per page">
+          {% for n in per_page_choices %}<option value="{{ n }}">{{ n }} per page</option>{% endfor %}
+        </select>
+        <div class="flex items-center gap-1">
+          <button type="button" class="h-9 w-9 rounded-xl border border-slate-200 font-bold disabled:opacity-40" :disabled="filters.page <= 1" @click="go(filters.page - 1)" aria-label="Previous page">&lsaquo;</button>
+          <span class="px-2 text-xs font-bold text-slate-600" x-text="filters.page + ' / ' + pages()"></span>
+          <button type="button" class="h-9 w-9 rounded-xl border border-slate-200 font-bold disabled:opacity-40" :disabled="filters.page >= pages()" @click="go(filters.page + 1)" aria-label="Next page">&rsaquo;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[60rem] text-left text-sm">
+        <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <tr>
+            <th class="w-10 px-4 py-3"><input type="checkbox" :checked="allChecked()" @change="toggleAll($event.target.checked)" aria-label="Select all on this page" class="rounded"></th>
+            {% for key, label in [('id', 'ID'), (None, 'Thumbnail'), ('name', 'Name'), ('type', 'Type'), ('status', 'Status'), ('display_pages', 'Display Pages'), ('created_at', 'Created'), ('updated_at', 'Modified')] %}
+            <th class="px-4 py-3">
+              {% if key %}
+              <button type="button" class="inline-flex items-center gap-1 uppercase hover:text-[#4B237B]" @click="sortBy('{{ key }}')">
+                {{ label }}<span x-show="filters.sort === '{{ key }}'" x-text="filters.dir === 'asc' ? '▲' : '▼'"></span>
+              </button>
+              {% else %}{{ label }}{% endif %}
+            </th>
+            {% endfor %}
+            <th class="px-4 py-3 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <template x-for="r in rows" :key="r.id">
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-4 py-3"><input type="checkbox" :value="r.id" :checked="selected.includes(r.id)" @change="toggle(r.id)" class="rounded" :aria-label="'Select ' + r.name"></td>
+              <td class="px-4 py-3 font-bold text-slate-500" x-text="r.id"></td>
+              <td class="px-4 py-3">
+                <img x-show="r.thumb" :src="r.thumb" alt="" class="h-12 w-20 rounded-lg border border-slate-200 object-cover">
+                <span x-show="!r.thumb" class="inline-flex h-12 w-20 items-center justify-center rounded-lg border border-dashed border-slate-200 text-[10px] font-bold uppercase text-slate-400">No image</span>
+              </td>
+              <td class="px-4 py-3">
+                <a :href="r.edit_url" class="font-extrabold text-slate-900 hover:text-[#4B237B]" x-text="r.name"></a>
+                <a :href="r.offer_url" target="_blank" rel="noopener" class="mt-0.5 block text-xs font-medium text-slate-400 hover:text-[#4B237B]" x-text="r.offer_url"></a>
+              </td>
+              <td class="px-4 py-3 font-semibold text-slate-600" x-text="r.type"></td>
+              <td class="px-4 py-3">
+                <span class="rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+                      :class="r.status ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-100 text-slate-500'"
+                      x-text="r.status ? 'Enabled' : 'Disabled'"></span>
+                <span x-show="r.status && !r.live" class="mt-1 block text-[10px] font-bold text-amber-600">Outside display dates</span>
+              </td>
+              <td class="px-4 py-3 text-xs font-semibold text-slate-600">
+                <template x-for="p in r.display_pages" :key="p"><span class="block" x-text="p"></span></template>
+                <span x-show="!r.display_pages.length" class="text-slate-400">&mdash;</span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-500" x-text="r.created_at"></td>
+              <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-500" x-text="r.updated_at"></td>
+              <td class="px-4 py-3 text-right"><a :href="r.edit_url" class="text-xs font-bold text-[#4B237B] hover:underline">Edit</a></td>
+            </tr>
+          </template>
+          <tr x-show="!loading && !rows.length" x-cloak>
+            <td colspan="10" class="px-4 py-12 text-center text-sm font-semibold text-slate-400">No banners found.</td>
+          </tr>
+          <tr x-show="loading" x-cloak><td colspan="10" class="px-4 py-12 text-center text-sm font-semibold text-slate-400">Loading&hellip;</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {# Bulk action confirmation #}
+  <div x-show="confirmOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" @keydown.escape.window="confirmOpen = false">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="bulkConfirmTitle">
+      <h2 id="bulkConfirmTitle" class="text-lg font-black text-slate-900" x-text="bulkTitle()"></h2>
+      <p class="mt-2 text-sm text-slate-600" x-text="bulkAction === 'delete' ? 'The banners, their offer pages and any images no other banner uses will be deleted. This cannot be undone.' : 'The selected banners will be updated.'"></p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700" @click="confirmOpen = false">Cancel</button>
+        <button type="button" class="rounded-xl px-4 py-2 text-sm font-bold text-white disabled:opacity-50" :disabled="busy"
+                :class="bulkAction === 'delete' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#4B237B] hover:bg-[#381a5c]'" @click="runBulk()">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function offerBannersGrid() {
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  const blank = { q: '', status: '', type: '', page_code: '', sort: 'id', dir: 'desc', page: 1, per_page: 20 };
+  return {
+    filters: { ...blank }, rows: [], total: 0, loading: false, selected: [],
+    bulkAction: '', confirmOpen: false, busy: false, flash: { text: '', warnings: [], error: false },
+    init() {
+      const saved = sessionStorage.getItem('offerBannerFlash');
+      if (saved) { this.flash = JSON.parse(saved); sessionStorage.removeItem('offerBannerFlash'); }
+      this.load();
+    },
+    pages() { return Math.max(1, Math.ceil(this.total / this.filters.per_page)); },
+    filtersActive() { return ['q', 'status', 'type', 'page_code'].some(k => this.filters[k] !== ''); },
+    resetFilters() {
+      this.filters = { ...blank, per_page: this.filters.per_page }; this.load();
+      /* the admin's custom dropdowns (static/visionadmin/dropdown.js) redraw when the select's attributes change */
+      this.$nextTick(() => this.$root.querySelectorAll('form select').forEach(s => s.setAttribute('data-synced', Date.now())));
+    },
+    go(p) { this.filters.page = Math.min(Math.max(1, p), this.pages()); this.load(); },
+    sortBy(key) {
+      this.filters.dir = this.filters.sort === key && this.filters.dir === 'asc' ? 'desc' : 'asc';
+      this.filters.sort = key; this.load();
+    },
+    async load() {
+      this.loading = true;
+      try {
+        const res = await fetch('/visionadmin/api/offer-banners?' + new URLSearchParams(this.filters));
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        this.rows = data.rows; this.total = data.total;
+        this.selected = this.selected.filter(id => this.rows.some(r => r.id === id));
+      } catch (e) {
+        this.flash = { text: e.message || 'Banners could not be loaded.', warnings: [], error: true };
+      } finally { this.loading = false; }
+    },
+    toggle(id) { this.selected = this.selected.includes(id) ? this.selected.filter(i => i !== id) : [...this.selected, id]; },
+    allChecked() { return this.rows.length > 0 && this.rows.every(r => this.selected.includes(r.id)); },
+    toggleAll(on) { this.selected = on ? this.rows.map(r => r.id) : []; },
+    bulkTitle() { return ({ enable: 'Enable', disable: 'Disable', delete: 'Delete' })[this.bulkAction] + ' ' + this.selected.length + ' banner(s)?'; },
+    askBulk() { if (this.bulkAction && this.selected.length) this.confirmOpen = true; },
+    async runBulk() {
+      this.busy = true;
+      try {
+        const res = await fetch('/visionadmin/api/offer-banners/bulk', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ action: this.bulkAction, ids: this.selected }),
+        });
+        const data = await res.json();
+        this.flash = { text: data.message, warnings: [], error: !data.success };
+        if (data.success) { this.selected = []; this.bulkAction = ''; await this.load(); }
+      } catch (e) {
+        this.flash = { text: 'The action could not be completed.', warnings: [], error: true };
+      } finally { this.busy = false; this.confirmOpen = false; }
+    },
+  };
+}
+</script>
+{% endblock %}

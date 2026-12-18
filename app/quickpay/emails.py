@@ -24,7 +24,7 @@ SUBJECTS = {'success': 'Payment Successful', 'failure': 'Payment Failed', 'cance
 # Same white logo the storefront's own emails attach as cid:tyresvision_logo (see app/mailer.py).
 LOGO_PATH = os.path.join(config.PROJECT_ROOT, 'static', 'assets', 'images', 'logo', 'tyresvision-logo-white.png')
 
-FALLBACK_COMPANY = {'phone_number': '+971 50 506 9575', 'phone_call_number': '+971505069575',
+FALLBACK_COMPANY = {'phone_number': '+971 55 385 9285', 'phone_call_number': '+971553859285',
                     'whatsapp_number': '971553859285', 'email': 'support@tyresvision.com',
                     'address': 'Dubai, United Arab Emirates'}
 

@@ -25,10 +25,10 @@ HOME_SECTIONS = [
             "en": "WhatsApp for a quote",
             "ar": "اطلب عرض سعر عبر واتساب"
         },
-        "button_url": "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+        "button_url": "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
         "section_data": {
-            "phone": "+971505069575",
-            "phone_display": "+971 50 506 9575",
+            "phone": "+971553859285",
+            "phone_display": "+971 55 385 9285",
             "badges": [
                 {"icon": "dollar", "text": {"en": "Lowest price guaranteed", "ar": "أقل سعر مضمون"}},
                 {"icon": "shield", "text": {"en": "Warranty on eligible tyres", "ar": "ضمان على الإطارات المؤهلة"}},
@@ -116,9 +116,9 @@ HOME_SECTIONS = [
             ],
             "cta_row": {
                 "wa_text": {"en": "Chat on WhatsApp", "ar": "تحدث معنا عبر واتساب"},
-                "wa_url": "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
-                "call_text": {"en": "Call +971 50 506 9575", "ar": "اتصل بنا: 9575 506 50 971+"},
-                "call_url": "tel:+971505069575"
+                "wa_url": "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+                "call_text": {"en": "Call +971 55 385 9285", "ar": "اتصل بنا: 9285 385 55 971+"},
+                "call_url": "tel:+971553859285"
             }
         },
         "sort_order": 3,
@@ -206,9 +206,9 @@ HOME_SECTIONS = [
             ],
             "cta_row": {
                 "wa_text": {"en": "Start on WhatsApp", "ar": "ابدأ الآن عبر واتساب"},
-                "wa_url": "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+                "wa_url": "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
                 "call_text": {"en": "Prefer to talk? Call us", "ar": "تفضل الاتصال؟ اتصل بنا مباشرة"},
-                "call_url": "tel:+971505069575"
+                "call_url": "tel:+971553859285"
             }
         },
         "sort_order": 5,
@@ -356,8 +356,8 @@ HOME_SECTIONS = [
                         "ar": "ماذا لو احتجت للمساعدة فوراً؟"
                     },
                     "answer": {
-                        "en": "Message TyresVision on WhatsApp at <a href=\"https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.\" target=\"_blank\">+971 50 506 9575</a> or call the same number.",
-                        "ar": "راسل تايرز فيجن على واتساب على الرقم <a href=\"https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.\" target=\"_blank\">9575 506 50 971+</a> أو اتصل على نفس الرقم."
+                        "en": "Message TyresVision on WhatsApp at <a href=\"https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.\" target=\"_blank\">+971 55 385 9285</a> or call the same number.",
+                        "ar": "راسل تايرز فيجن على واتساب على الرقم <a href=\"https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.\" target=\"_blank\">9285 385 55 971+</a> أو اتصل على نفس الرقم."
                     }
                 }
             ]
@@ -382,10 +382,10 @@ HOME_SECTIONS = [
             "en": "WhatsApp us",
             "ar": "راسلنا على واتساب"
         },
-        "button_url": "https://wa.me/971505069575?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
+        "button_url": "https://wa.me/971553859285?text=Hi%20Online%20Tyres%20Shop%2C%20I%27d%20like%20a%20tyre%20quote.",
         "section_data": {
-            "call_button_text": {"en": "Call +971 50 506 9575", "ar": "اتصل بنا: 9575 506 50 971+"},
-            "call_button_url": "tel:+971505069575",
+            "call_button_text": {"en": "Call +971 55 385 9285", "ar": "اتصل بنا: 9285 385 55 971+"},
+            "call_button_url": "tel:+971553859285",
             "footer_note": {
                 "en": "Open daily — call or message any time and we’ll come back to you fast.",
                 "ar": "مفتوح يومياً — اتصل أو راسلنا في أي وقت وسنرد عليك بسرعة فائقة."

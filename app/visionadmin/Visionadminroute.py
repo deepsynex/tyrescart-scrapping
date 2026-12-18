@@ -92,6 +92,10 @@ def login_required_visionadmin(view):
 def register_visionadmin_routes(app):
     """Registers the /visionadmin (and /visonadmin, /admin aliases) authentication and page routes."""
 
+    # Marketing > Offer Banners (banner / banner_display_page tables)
+    from visionadmin.offer_banner_routes import register_offer_banner_routes
+    register_offer_banner_routes(app, login_required_visionadmin)
+
     # ========================================================================
     # 1. AUTHENTICATION & SESSION ROUTES (admin_users table)
     # ========================================================================

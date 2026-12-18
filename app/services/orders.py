@@ -630,24 +630,37 @@ def mark_payment_failed(order, reason):
 def items_html(order):
     """The order lines as a small HTML table for the {{var order.items_html}} email placeholder."""
     from markupsafe import escape
-    cell = 'padding:8px 6px;border-bottom:1px solid #eee;font-size:14px;'
+    # Styled to match templates/Client/email-desing/new-order-confirmation (dark header row, #444 Montserrat text).
+    font = 'font-family:Montserrat,arial,tahoma;font-size:14px;line-height:1.5;color:#444444;'
+    th = 'font-family:Montserrat,arial,tahoma;font-size:14px;font-weight:400;color:#ffffff;padding:6px 9px;'
+    td = font + 'padding:6px 9px;vertical-align:top;'
+    p = font + 'margin:0;'
+
+    def money_cell(v, bold=False):
+        return (f'<td style="{td}text-align:right;white-space:nowrap;{"font-weight:700;color:#111111;" if bold else ""}">'
+                f'AED&nbsp;{v:,.2f}</td>')
+
     rows = ''.join(
-        f'<tr><td style="{cell}">{escape(i["name"])}<br><span style="color:#64748b;font-size:12px">'
-        f'{escape(i["size"])}{" &middot; " + str(escape(i["offer"])) if i["offer"] else ""}</span></td>'
-        f'<td style="{cell}text-align:center">{i["qty"]}</td>'
-        f'<td style="{cell}text-align:right;white-space:nowrap">AED {i["subtotal"]:,.2f}</td></tr>' for i in order['items'])
-    extra = ''
+        f'<tr><td style="{td}"><p style="{p}">{escape(i["name"])}</p>'
+        f'<p style="{p}">{escape(i["size"])}{" &middot; " + str(escape(i["offer"])) if i["offer"] else ""}</p>'
+        f'<p style="{p}">SKU: {escape(i["sku"])}</p></td>'
+        f'<td style="{td}text-align:center;white-space:nowrap">AED&nbsp;{i["price"]:,.2f}</td>'
+        f'<td style="{td}text-align:center">{i["qty"]}</td>'
+        f'{money_cell(i["subtotal"])}</tr>' for i in order['items'])
+
+    def total_row(label, value_cell):
+        return (f'<tr><th scope="row" colspan="3" style="{font}font-weight:700;color:#111111;text-align:right;padding:3px 9px;">'
+                f'{label}</th>{value_cell}</tr>')
+
+    extra = total_row('Subtotal', money_cell(order['subtotal']))
     if order['discount']:
-        extra += f'<tr><td colspan="2" style="{cell}">Discount</td><td style="{cell}text-align:right">-AED {order["discount"]:,.2f}</td></tr>'
+        extra += total_row('Discount', f'<td style="{td}text-align:right;white-space:nowrap">-AED&nbsp;{order["discount"]:,.2f}</td>')
     if order.get('shipping_fee'):
-        extra += (f'<tr><td colspan="2" style="{cell}">Shipping fee ({escape(order["shipping_fee_label"])})</td>'
-                  f'<td style="{cell}text-align:right">AED {order["shipping_fee"]:,.2f}</td></tr>')
+        extra += total_row(f'Shipping fee ({escape(order["shipping_fee_label"])})', money_cell(order['shipping_fee']))
     if order['fee']:
-        extra += (f'<tr><td colspan="2" style="{cell}">{escape(order["fee_label"] or "COD fee")}</td>'
-                  f'<td style="{cell}text-align:right">AED {order["fee"]:,.2f}</td></tr>')
-    extra += (f'<tr><td colspan="2" style="{cell}">VAT (5%, included)</td><td style="{cell}text-align:right">AED {order["tax"]:,.2f}</td></tr>'
-              f'<tr><td colspan="2" style="{cell}font-weight:700">Grand Total</td>'
-              f'<td style="{cell}text-align:right;font-weight:700">AED {order["total"]:,.2f}</td></tr>')
+        extra += total_row(escape(order['fee_label'] or 'COD fee'), money_cell(order['fee']))
+    extra += total_row('VAT (5%, included)', money_cell(order['tax']))
+    extra += total_row('Grand Total', money_cell(order['total'], bold=True))
     fitting = order['fitting_label']
     if order['partner']:
         fitting += f' - {escape(order["partner"]["name"])}'
@@ -657,11 +670,16 @@ def items_html(order):
     if ship.get('lat') and ship.get('lng'):
         fitting += (f'<br><strong>Pickup point:</strong> <a href="https://www.google.com/maps?q={ship["lat"]},{ship["lng"]}">'
                     'Open in Google Maps</a>')
-    return ('<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">'
-            f'<tr><th align="left" style="{cell}">Tyre</th><th style="{cell}">Qty</th><th align="right" style="{cell}">Total</th></tr>'
-            f'{rows}{extra}</table>'
-            f'<p style="font-size:14px;margin:12px 0 0"><strong>Fitting:</strong> {fitting}<br>'
-            f'<strong>Payment:</strong> {escape(order["payment_label"])}</p>')
+    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+            'style="width:100%;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background-color:#ffffff;">'
+            '<thead><tr bgcolor="#2c2c34" style="background-color:#2c2c34;">'
+            f'<th scope="col" style="{th}text-align:left;">Items</th>'
+            f'<th scope="col" style="{th}text-align:center;">Price</th>'
+            f'<th scope="col" style="{th}text-align:center;">Qty</th>'
+            f'<th scope="col" style="{th}text-align:right;">Total</th></tr></thead>'
+            f'<tbody>{rows}</tbody><tfoot>{extra}</tfoot></table>'
+            f'<p style="{font}margin:12px 0 0 0;color:#555555;"><strong style="color:#111111;">Fitting:</strong> {fitting}<br>'
+            f'<strong style="color:#111111;">Payment:</strong> {escape(order["payment_label"])}</p>')
 
 
 def send_confirmation(order, base_url):

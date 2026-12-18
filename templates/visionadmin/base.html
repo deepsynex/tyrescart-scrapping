@@ -490,8 +490,8 @@
           </div>
         </div>
 
-        <!-- 3. MARKETING (ACCORDION - CART PRICE RULES, EMAIL TEMPLATES) -->
-        {% set is_marketing = page in ['cart_price_rules', 'marketing', 'email_templates', 'email_template_form'] %}
+        <!-- 3. MARKETING (ACCORDION - CART PRICE RULES, EMAIL TEMPLATES, OFFER BANNERS) -->
+        {% set is_marketing = page in ['cart_price_rules', 'marketing', 'email_templates', 'email_template_form', 'offer_banners'] %}
         <div class="space-y-1">
           <button type="button" onclick="toggleSidebarAccordion('marketing')"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_marketing %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
@@ -521,6 +521,11 @@
               class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page in ['email_templates', 'email_template_form'] %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
               <span>Email Templates</span>
               {% if page in ['email_templates', 'email_template_form'] %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+            <a href="/visionadmin/marketing/offer-banners"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'offer_banners' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Offer Banners</span>
+              {% if page == 'offer_banners' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
             </a>
           </div>
         </div>

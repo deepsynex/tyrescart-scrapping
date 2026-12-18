@@ -1,0 +1,33 @@
+{#- Offer banner section for a display page (homepage | special_offers | services | home_usp).
+    Usage in any storefront template:
+        {% from 'Client/offers/_banner_section.html' import offer_banner_section %}
+        {{ offer_banner_section(offer_banners_for('homepage')) }}
+    Shows nothing when the page has no live banners. Image banners use <picture> with the mobile
+    image (falls back to desktop) and link to the Banner Link; Advanced banners show their Content. -#}
+{% macro offer_picture(b, eager=False) -%}
+<picture>
+  <source media="(max-width: 767px)" srcset="{{ b.image_mobile }}">
+  <img src="{{ b.image }}" alt="{{ b.alt }}" decoding="async"{% if not eager %} loading="lazy"{% endif %}
+       class="block h-auto w-full object-cover">
+</picture>
+{%- endmacro %}
+
+{% macro offer_banner_section(banners, cols='sm:grid-cols-2 lg:grid-cols-3') -%}
+{% if banners %}
+<section class="container-theme py-5 md:py-8" aria-label="Offers">
+  <ul class="m-0 grid list-none grid-cols-1 gap-4 !p-0 {{ cols }} xl:gap-5">
+    {% for b in banners %}
+    <li class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      {% if b.type == 1 %}
+        <div class="p-4">{{ b.content | safe }}</div>
+      {% elif b.link %}
+        <a href="{{ b.link }}"{% if b.newtab %} target="_blank" rel="noopener"{% endif %} class="block">{{ offer_picture(b, loop.first) }}</a>
+      {% else %}
+        {{ offer_picture(b, loop.first) }}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{%- endmacro %}

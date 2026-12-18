@@ -4,10 +4,10 @@ from db import get_connection
 
 DEFAULT_COMPANY_INFO = {
     "company_name": "TyresVision",
-    "phone_number": "+971 50 506 9575",
-    "phone_call_number": "+971505069575",
-    "whatsapp_number": "971505069575",
-    "whatsapp_display_number": "+971 50 506 9575",
+    "phone_number": "+971 55 385 9285",
+    "phone_call_number": "+971553859285",
+    "whatsapp_number": "971553859285",
+    "whatsapp_display_number": "+971 55 385 9285",
     "email": "care@tyresvision.com",
     "address": "Dubai, United Arab Emirates",
     "working_hours": "Mon - Sat: 8:00 AM - 8:00 PM"
@@ -201,12 +201,12 @@ class Setting:
         raw_call = str(data.get("phone_call_number") or phone_number or DEFAULT_COMPANY_INFO["phone_call_number"]).strip()
         phone_call_number = ("+" if raw_call.startswith("+") else "") + re.sub(r"[^\d]", "", raw_call)
         if not phone_call_number:
-            phone_call_number = "+971505069575"
+            phone_call_number = "+971553859285"
 
         raw_wa = str(data.get("whatsapp_number") or DEFAULT_COMPANY_INFO["whatsapp_number"]).strip()
         whatsapp_number = re.sub(r"[^\d]", "", raw_wa)
         if not whatsapp_number:
-            whatsapp_number = "971505069575"
+            whatsapp_number = "971553859285"
 
         whatsapp_display = str(data.get("whatsapp_display_number") or f"+{whatsapp_number}").strip()
         email = str(data.get("email") or DEFAULT_COMPANY_INFO["email"]).strip()
@@ -239,10 +239,10 @@ class Setting:
             existing = DEFAULT_COMPANY_INFO.copy()
         clean_data = {
             "company_name": str(payload.get("company_name") or existing.get("company_name") or "TyresVision").strip(),
-            "phone_number": str(payload.get("phone_number") or existing.get("phone_number") or "+971 50 506 9575").strip(),
-            "phone_call_number": str(payload.get("phone_call_number") or existing.get("phone_call_number") or "+971505069575").strip(),
-            "whatsapp_number": str(payload.get("whatsapp_number") or existing.get("whatsapp_number") or "971505069575").strip(),
-            "whatsapp_display_number": str(payload.get("whatsapp_display_number") or existing.get("whatsapp_display_number") or "+971 50 506 9575").strip(),
+            "phone_number": str(payload.get("phone_number") or existing.get("phone_number") or "+971 55 385 9285").strip(),
+            "phone_call_number": str(payload.get("phone_call_number") or existing.get("phone_call_number") or "+971553859285").strip(),
+            "whatsapp_number": str(payload.get("whatsapp_number") or existing.get("whatsapp_number") or "971553859285").strip(),
+            "whatsapp_display_number": str(payload.get("whatsapp_display_number") or existing.get("whatsapp_display_number") or "+971 55 385 9285").strip(),
             "email": str(payload.get("email") or existing.get("email") or "care@tyresvision.com").strip(),
             "address": str(payload.get("address") or existing.get("address") or "Dubai, United Arab Emirates").strip(),
             "working_hours": str(payload.get("working_hours") or existing.get("working_hours") or "Mon - Sat: 8:00 AM - 8:00 PM").strip()
