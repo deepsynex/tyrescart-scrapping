@@ -3,13 +3,9 @@ window.WA = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) ||
 window.PHONE_CALL = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.phone) || "+971505069575";
 window.PHONE_DISPLAY = (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.phoneDisplay) || "+971 50 506 9575";
 var WA = window.WA;
-var PHONE_CALL = window.PHONE_CALL;
-var PHONE_DISPLAY = window.PHONE_DISPLAY;
 
 (function(){
   var WA = window.WA;
-  var PHONE_CALL = window.PHONE_CALL;
-  var PHONE_DISPLAY = window.PHONE_DISPLAY;
   var yrEl = document.getElementById('yr');
   if(yrEl) yrEl.textContent = new Date().getFullYear();
 
@@ -24,8 +20,6 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
       '#tvContactDrawerPanel.is-open',
       '#tvContactDrawerBackdrop.is-open',
       '#tvCartPanel[aria-hidden="false"]',
-      '#tv-overview-panel.is-open',
-      '#tv-overview-backdrop.is-open',
       '#mobileNavDrawer.open',
       '#mobileNavBackdrop.open',
       '#item-size.is-open',
@@ -67,7 +61,10 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
     // Record exact scroll position before locking
     _lockedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
 
-    var scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    // html has `scrollbar-gutter: stable` (client.css, stops CLS while the page loads), so the
+    // scrollbar's space stays reserved even with overflow hidden: no padding needed then.
+    var gutterStable = (getComputedStyle(document.documentElement).scrollbarGutter || '').indexOf('stable') !== -1;
+    var scrollbarWidth = gutterStable ? 0 : window.innerWidth - document.documentElement.clientWidth;
 
     // Lock scroll exclusively on documentElement so body never breaks position: sticky on header
     document.documentElement.classList.add('tv-scroll-locked');
@@ -155,12 +152,10 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
     if (document.body.classList.contains('tv-scroll-locked') && e.target && (
       e.target.classList.contains('tv-pe-backdrop') ||
       e.target.classList.contains('tv-contact-backdrop') ||
-      e.target.classList.contains('tv-overview-backdrop') ||
       e.target.classList.contains('tv-filter-backdrop') ||
       e.target.classList.contains('tv-fitted-modal-overlay') ||
       e.target.id === 'tvProductEnquiryBackdrop' ||
       e.target.id === 'tvContactDrawerBackdrop' ||
-      e.target.id === 'tv-overview-backdrop' ||
       e.target.id === 'mobileNavBackdrop' ||
       e.target.id === 'tv-filter-backdrop' ||
       e.target.id === 'item-size-overlay'
@@ -173,12 +168,10 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
     if (document.body.classList.contains('tv-scroll-locked') && e.target && (
       e.target.classList.contains('tv-pe-backdrop') ||
       e.target.classList.contains('tv-contact-backdrop') ||
-      e.target.classList.contains('tv-overview-backdrop') ||
       e.target.classList.contains('tv-filter-backdrop') ||
       e.target.classList.contains('tv-fitted-modal-overlay') ||
       e.target.id === 'tvProductEnquiryBackdrop' ||
       e.target.id === 'tvContactDrawerBackdrop' ||
-      e.target.id === 'tv-overview-backdrop' ||
       e.target.id === 'mobileNavBackdrop' ||
       e.target.id === 'tv-filter-backdrop' ||
       e.target.id === 'item-size-overlay'
@@ -255,22 +248,24 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
     }
   }, true);
 
-  // Paste listener: Extract digits only, slice to 10 max
+  // Paste listener: let the browser paste normally (never preventDefault — blocking paste
+  // hurts UX/password managers and fails Lighthouse's "Prevents users from pasting" audit).
+  // The input listener above strips non-digits and slices to 10. maxlength is lifted just
+  // for this paste so a formatted number like "+971 50 123 4567" isn't cut to 10 raw
+  // characters before the digits are extracted; it is restored right after.
   document.addEventListener('paste', function(e) {
-    if (!isPhoneField(e.target)) return;
-    e.preventDefault();
-    var clipboardData = e.clipboardData || window.clipboardData;
-    var pastedText = clipboardData ? clipboardData.getData('text') : '';
-    var pastedDigits = (pastedText || '').replace(/\D/g, '');
     var el = e.target;
-    var currentVal = el.value || '';
-    var selStart = el.selectionStart || 0;
-    var selEnd = el.selectionEnd || 0;
-    var combined = (currentVal.slice(0, selStart) + pastedDigits + currentVal.slice(selEnd)).replace(/\D/g, '').slice(0, 10);
-    el.value = combined;
-    var nextPos = Math.min(selStart + pastedDigits.length, combined.length);
-    el.setSelectionRange(nextPos, nextPos);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!isPhoneField(el) || !el.hasAttribute('maxlength')) return;
+    var maxLen = el.getAttribute('maxlength');
+    el.removeAttribute('maxlength');
+    setTimeout(function() {
+      var clean = (el.value || '').replace(/\D/g, '').slice(0, 10);
+      if (el.value !== clean) {
+        el.value = clean;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      el.setAttribute('maxlength', maxLen);
+    }, 0);
   }, true);
 
   // Drop listener: Prevent dragging and dropping non-digit text
@@ -484,13 +479,6 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
     });
   }
 
-  /* ---------- WhatsApp & Enquiry Clicks (Do not store into database) ---------- */
-  function trackEnquiry(data) {
-    // WhatsApp button and chip clicks are deliberately NOT stored into the database.
-    return;
-  }
-  window.trackEnquiry = trackEnquiry;
-
   /* ---------- Dynamic Nav Active State (Mobile Drawer) & ScrollSpy ---------- */
   function initNavActiveState() {
     var mobileLinks = document.querySelectorAll('.mobile-nav-links a');
@@ -590,35 +578,6 @@ var PHONE_DISPLAY = window.PHONE_DISPLAY;
         }
       }, { passive: true });
     }
-  }
-
-  /* ---------- HTML Escape & Localization Utilities ---------- */
-  function escapeHtml(str) {
-    if (str == null) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function getLocalizedText(val, locale) {
-    if (!val) return '';
-    if (typeof val === 'string') {
-      var trimmed = val.trim();
-      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-        try {
-          var parsed = JSON.parse(trimmed);
-          return parsed[locale] || parsed.en || parsed.ar || Object.values(parsed)[0] || '';
-        } catch (e) {}
-      }
-      return val;
-    }
-    if (typeof val === 'object') {
-      return val[locale] || val.en || val.ar || Object.values(val)[0] || '';
-    }
-    return String(val);
   }
 
   /* ---------- Smooth Exclusive FAQ Accordion Engine ---------- */
@@ -1211,7 +1170,7 @@ const TVC = {
   "ribbon_text": "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
   "head": "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]",
   "brand_wrap": "inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85] hover:scale-[1.03]",
-  "brand_img": "tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block",
+  "brand_img": "tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block",
   "brand_fb": "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]",
   "badge_wrap": "inline-flex items-center",
   "badge": "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase",
@@ -1219,7 +1178,7 @@ const TVC = {
   "qv_btn": "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]",
   "img_link": "w-full h-full flex items-center justify-center no-underline bg-transparent",
   "tyre_box": "w-full h-full flex items-center justify-center bg-transparent",
-  "img": "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]",
+  "img": "tv-product-img max-h-[175px] max-w-[90%] w-auto h-[175px] [aspect-ratio:auto_1/1] object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]",
   "oem": "absolute right-[-7px] bottom-[53px] z-[8] px-2 h-[6.425rem] overflow-y-auto overflow-x-hidden content-end [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d8e9f3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-500",
   "oem_img": "max-h-[1.65rem] max-w-[1.55rem] mt-[0.45rem] min-[640px]:max-h-[1.75rem] min-[640px]:max-w-[1.738rem]",
   "tti": "tyre-type-icons absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col cursor-pointer",
@@ -1260,10 +1219,10 @@ const TVC = {
   "sg_side": "flex-[1_1_50%] min-w-0 flex flex-col relative py-1 px-2",
   "sg_div": "w-px bg-slate-100 my-[6px] mx-0 shrink-0 max-[520px]:w-full max-[520px]:h-px max-[520px]:my-3",
   "sg_head": "flex items-center justify-between min-h-[28px] mb-1 w-full",
-  "sg_brand_img": "tv-card-brand-img max-h-[38px] max-w-[100px] w-auto h-auto object-contain block",
+  "sg_brand_img": "tv-card-brand-img max-h-[38px] max-w-[100px] w-[100px] h-auto [aspect-ratio:auto_100/38] object-contain object-left block",
   "sg_img_area": "relative w-full h-[185px] flex flex-col items-center justify-center mt-1 mx-0 mb-[10px] bg-transparent",
   "sg_tyre_box": "w-[140px] h-[140px] flex items-center justify-center bg-transparent relative",
-  "sg_img": "tv-product-img max-h-[130px] max-w-[130px] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]",
+  "sg_img": "tv-product-img max-h-[130px] max-w-[130px] w-auto h-[130px] [aspect-ratio:auto_1/1] object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]",
   "sg_tti": "tyre-type-icons absolute right-0 bottom-6 z-[2] inline-flex text-center flex-col items-center cursor-pointer",
   "sg_warranty": "tv-card-warranty-badge absolute right-0 bottom-0 z-[2] inline-flex items-center gap-[5px] py-1 px-2 rounded-xl bg-[linear-gradient(135deg,#5B21B6_0%,#4B237B_100%)] text-white text-[10.5px] font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_8px_rgba(75,35,123,0.35)] pointer-events-none uppercase",
   "sg_bottom": "flex flex-col flex-1 min-w-0 p-0",
@@ -1479,7 +1438,7 @@ function createStaggeredCombinedCardHTML(p) {
     const isEv = Boolean(item.is_ev || item.ev_rated === 1 || (item.ev_text && item.ev_text.toLowerCase() === 'ev'));
 
     const brandImgHTML = item.brand_logo
-      ? `<img src="${escapeHtml(item.brand_logo)}" alt="${bName}" class="${TVC.sg_brand_img}" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
+      ? `<img src="${escapeHtml(item.brand_logo)}" alt="${bName}" class="${TVC.sg_brand_img}" width="100" height="38" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
          <span class="${TVC.brand_fb} hidden">${bName}</span>`
       : `<span class="${TVC.brand_fb}">${bName}</span>`;
 
@@ -1514,7 +1473,7 @@ function createStaggeredCombinedCardHTML(p) {
 
           <a href="/tyres/${itemSlug}" class="${TVC.img_link}" title="${itemPattern}">
             <div class="${TVC.sg_tyre_box}">
-              <img src="${itemImg}" alt="${itemPattern}" class="${TVC.sg_img}" loading="lazy">
+              <img src="${itemImg}" alt="${itemPattern}" class="${TVC.sg_img}" width="130" height="130" loading="lazy">
             </div>
           </a>
 
@@ -1657,7 +1616,7 @@ function createProductCardHTML(p) {
   let brandLogoHTML = '';
   if (p.brand_logo) {
     brandLogoHTML = `
-              <img src="${escapeHtml(p.brand_logo)}" alt="${brandName}" class="${TVC.brand_img}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+              <img src="${escapeHtml(p.brand_logo)}" alt="${brandName}" class="${TVC.brand_img}" width="110" height="50" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
               <span class="${TVC.brand_fb} hidden">${brandName}</span>`;
   } else {
     brandLogoHTML = `<span class="${TVC.brand_fb}">${brandName}</span>`;
@@ -1824,7 +1783,7 @@ function createProductCardHTML(p) {
               <div class="${TVC.tyre_box} tv-img-loading">
                 <img src="${imgPath}" 
                      alt="${patternTitle}" 
-                     class="${TVC.img}" 
+                     class="${TVC.img}" width="175" height="175" 
                      loading="lazy" 
                      onload="this.parentElement.classList.remove('tv-img-loading')"
                      onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
@@ -1939,45 +1898,6 @@ function createProductCardHTML(p) {
 
         </div>
   `;
-}
-
-function addToCartWithCard(btn, title, basePrice) {
-  const card = btn.closest('.tv-product-card');
-  const select = card ? card.querySelector('.tv-qty-select') : null;
-  const qty = select ? parseInt(select.value, 10) || 1 : 4;
-  let p = basePrice;
-  if (p === undefined || p === null || isNaN(p)) {
-    const rawPrice = card ? (card.getAttribute('data-price') || card.querySelector('.tv-card-price-num')?.textContent || '0') : '0';
-    p = parseFloat(String(rawPrice).replace(/[^0-9.]/g, '')) || 0;
-  } else {
-    p = parseFloat(String(p).replace(/[^0-9.]/g, '')) || 0;
-  }
-  const imgEl = card ? card.querySelector('.tv-product-img') : null;
-  const imgSrc = imgEl ? (imgEl.src || imgEl.getAttribute('data-src') || '') : '';
-  const specEl = card ? card.querySelector('.tv-card-spec-text') : null;
-  const sizeSpec = specEl ? specEl.textContent.trim() : '';
-  
-  const originalHTML = btn.innerHTML;
-  btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>Added</span>';
-  btn.style.background = '#16a34a';
-
-  if (typeof window.addTyreToCart === 'function') {
-    window.addTyreToCart({
-      title: title,
-      price: p,
-      qty: qty,
-      image: imgSrc,
-      size: sizeSpec,
-      sku: 'SKU-' + (title || '').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()
-    });
-  } else if (typeof showToast === 'function') {
-    showToast(`Added ${qty}x ${title} to fitting cart!`);
-  }
-  
-  setTimeout(() => {
-    btn.innerHTML = originalHTML;
-    btn.style.background = '';
-  }, 2000);
 }
 
 function handleProductCardClick(e, slug) {
@@ -2173,14 +2093,6 @@ function openQuickView(btn) {
     descEl.textContent = `${fullTitle} is engineered for reliable performance, durability and road safety. Ideal for ${vehicleLabel.toLowerCase()} and daily UAE driving conditions, it provides responsive handling, enhanced fuel efficiency and a quiet ride.`;
   }
 
-  // Reset Wishlist active status
-  const wishBtn = document.getElementById('tv-qv-wishlist-btn');
-  if (wishBtn) {
-    const isWishlisted = card.querySelector('.tv-card-wishlist-btn')?.classList.contains('active');
-    if (isWishlisted) wishBtn.classList.add('active');
-    else wishBtn.classList.remove('active');
-  }
-
   modal.classList.add('open');
   document.body.classList.add('tv-modal-active');
 }
@@ -2244,31 +2156,6 @@ function addQuickViewToCart(btn) {
     price: p.price,
     offer: p.offer || ''
   }, currentQuickViewQty);
-}
-
-function toggleQuickViewWishlist(btn) {
-  btn.classList.toggle('active');
-  const isSaved = btn.classList.contains('active');
-  showToast(isSaved ? 'Added to your wishlist!' : 'Removed from wishlist');
-}
-
-function shareQuickViewProduct() {
-  if (!currentQuickViewProduct) return;
-  const title = currentQuickViewProduct.fullTitle;
-  const url = window.location.href;
-  if (navigator.share) {
-    navigator.share({ title, text: `Check out ${title} on TyreVision UAE:`, url }).catch(() => {});
-  } else {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url).then(() => {
-        showToast('Product link copied to clipboard!');
-      }).catch(() => {
-        showToast('Sharing link copied!');
-      });
-    } else {
-      showToast('Link: ' + url);
-    }
-  }
 }
 
 function closeQuickView() {
@@ -2370,34 +2257,6 @@ function buildFilterPath(page = 1) {
 
   return basePath;
 }
-
-let _searchDebounceTimer = null;
-function handleProductSearch(input) {
-  const clearBtn = document.getElementById('tv-product-search-clear');
-  const query = (input.value || '').trim();
-  if (clearBtn) {
-    clearBtn.style.display = query ? 'flex' : 'none';
-  }
-  clearTimeout(_searchDebounceTimer);
-  _searchDebounceTimer = setTimeout(() => {
-    fetchProducts(1, false);
-  }, 250);
-}
-window.handleProductSearch = handleProductSearch;
-
-function clearProductSearch() {
-  const input = document.getElementById('tv-product-search-input');
-  const clearBtn = document.getElementById('tv-product-search-clear');
-  if (input) {
-    input.value = '';
-    input.focus();
-  }
-  if (clearBtn) {
-    clearBtn.style.display = 'none';
-  }
-  fetchProducts(1, false);
-}
-window.clearProductSearch = clearProductSearch;
 
 async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
   // Abort any prior in-flight request so user can quickly toggle filters without getting blocked
@@ -3063,19 +2922,6 @@ function searchFilterList(inputEl, listSelector) {
   });
 }
 
-function searchFilterSizes(query) {
-  const q = query.trim().toLowerCase();
-  const items = document.querySelectorAll('#filter-size-list .tv-filter-item');
-  items.forEach(it => {
-    const size = (it.getAttribute('data-size') || '').toLowerCase();
-    if (!q || size.includes(q)) {
-      it.style.display = '';
-    } else {
-      it.style.display = 'none';
-    }
-  });
-}
-
 function toggleFilterGroup(el) {
   const group = el.closest('.tv-filter-group');
   const isCurrentlyCollapsed = el.classList.contains('collapsed') || (group && group.classList.contains('is-collapsed'));
@@ -3096,25 +2942,6 @@ function toggleFilterGroup(el) {
       });
     }
   }
-}
-
-function toggleWishlist(btn) {
-  btn.classList.toggle('active');
-  const isSaved = btn.classList.contains('active');
-  showToast(isSaved ? 'Added to your wishlist!' : 'Removed from wishlist');
-}
-
-function addToCart(btn, title, price) {
-  const originalHTML = btn.innerHTML;
-  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Added';
-  btn.style.background = '#10B981';
-
-  showToast('Added ' + title + ' (AED ' + price + ') to cart!');
-
-  setTimeout(() => {
-    btn.innerHTML = originalHTML;
-    btn.style.background = '';
-  }, 2200);
 }
 
 function showToast(msg) {
@@ -3461,58 +3288,6 @@ window.escapeHtml = escapeHtml;
 window.capitalize = capitalize;
 window.renderSkeletons = renderSkeletons;
 window.createProductCardHTML = createProductCardHTML;
-function updateCardQty(select) {
-  if (!select) return;
-  const card = select.closest('.tv-product-card');
-  if (!card) return;
-  const priceEl = card.querySelector('.tv-card-price-num');
-  const basePrice = parseFloat(card.getAttribute('data-price') || (priceEl ? priceEl.textContent : 0)) || 0;
-  const qty = parseInt(select.value, 10) || 1;
-  const total = basePrice * qty;
-  const totalEl = card.querySelector('.tv-card-total-price');
-  if (totalEl) totalEl.textContent = total.toFixed(2);
-}
-window.updateCardQty = updateCardQty;
-
-function updateStaggeredCardQty(select) {
-  if (!select) return;
-  const card = select.closest('.tv-staggered-combined-card');
-  if (!card) return;
-  const frontQtySelect = card.querySelector('.tv-staggered-front .tv-staggered-qty-select');
-  const rearQtySelect = card.querySelector('.tv-staggered-rear .tv-staggered-qty-select');
-  const frontQty = frontQtySelect ? (parseInt(frontQtySelect.value, 10) || 2) : 2;
-  const rearQty = rearQtySelect ? (parseInt(rearQtySelect.value, 10) || 2) : 2;
-
-  const frontUnitPrice = parseFloat(card.getAttribute('data-front-price')) || 0;
-  const rearUnitPrice = parseFloat(card.getAttribute('data-rear-price')) || 0;
-
-  const frontSetEl = card.querySelector('.tv-staggered-front .tv-staggered-set2-price');
-  if (frontSetEl && frontUnitPrice) {
-    frontSetEl.innerHTML = `Set of ${frontQty}: <span class="currency-dirham">&#xe900;</span> ${(frontUnitPrice * frontQty).toFixed(2)}`;
-  }
-  const rearSetEl = card.querySelector('.tv-staggered-rear .tv-staggered-set2-price');
-  if (rearSetEl && rearUnitPrice) {
-    rearSetEl.innerHTML = `Set of ${rearQty}: <span class="currency-dirham">&#xe900;</span> ${(rearUnitPrice * rearQty).toFixed(2)}`;
-  }
-
-  const total = (frontUnitPrice * frontQty) + (rearUnitPrice * rearQty);
-  const totalQty = frontQty + rearQty;
-
-  const totalBlockEl = card.querySelector('.tv-staggered-set4-block');
-  if (totalBlockEl && total > 0) {
-    const labelSpan = totalBlockEl.querySelector('span:first-child');
-    const strongEl = totalBlockEl.querySelector('strong');
-    if (labelSpan) labelSpan.textContent = `SET OF ${totalQty}`;
-    if (strongEl) strongEl.textContent = (total % 1 === 0) ? total.toFixed(0) : total.toFixed(2);
-  }
-
-  const contactBtn = card.querySelector('.tv-staggered-contact-btn');
-  if (contactBtn && total > 0) {
-    contactBtn.setAttribute('data-price', total.toFixed(2));
-  }
-}
-window.updateStaggeredCardQty = updateStaggeredCardQty;
-window.addToCartWithCard = addToCartWithCard;
 window.handleProductCardClick = handleProductCardClick;
 window.openQuickView = openQuickView;
 window.closeQuickView = closeQuickView;
@@ -3520,8 +3295,6 @@ window.handleQuickViewBackdrop = handleQuickViewBackdrop;
 window.updateQuickViewPrices = updateQuickViewPrices;
 window.stepQuickViewQty = stepQuickViewQty;
 window.addQuickViewToCart = addQuickViewToCart;
-window.toggleQuickViewWishlist = toggleQuickViewWishlist;
-window.shareQuickViewProduct = shareQuickViewProduct;
 window.openFittedPriceModal = openFittedPriceModal;
 window.closeFittedPriceModal = closeFittedPriceModal;
 window.handleFittedModalBackdrop = handleFittedModalBackdrop;
@@ -3533,14 +3306,11 @@ window.filterProducts = filterProducts;
 window.sortProducts = sortProducts;
 window.clearAllFilters = clearAllFilters;
 window.toggleFilterGroup = toggleFilterGroup;
-window.searchFilterSizes = searchFilterSizes;
 window.searchFilterList = searchFilterList;
 window.updatePriceFilter = updatePriceFilter;
 window.onPriceSliderInput = onPriceSliderInput;
 window.updateSliderTrack = updateSliderTrack;
 window.updatePriceDisplay = updatePriceDisplay;
-window.toggleWishlist = toggleWishlist;
-window.addToCart = addToCart;
 window.showToast = showToast;
 window.openMobileFilter = openMobileFilter;
 window.closeMobileFilter = closeMobileFilter;
@@ -3548,1796 +3318,12 @@ window.applyMobileFilter = applyMobileFilter;
 window.updateActiveFilterBadges = updateActiveFilterBadges;
 window.initProductCatalog = initProductCatalog;
 
-// ============================================================================
-// PRODUCT DETAIL PAGE (PDP) INTERACTIVITY
-// ============================================================================
-function updatePdpPricing(qty) {
-  var unitPrice = (typeof window.pdpProductPrice === 'number' && !isNaN(window.pdpProductPrice))
-    ? window.pdpProductPrice
-    : 121.0;
-  var offer = window.pdpProductOffer || '';
-
-  // 1. Calculate regular and offer totals
-  var regularTotal = unitPrice * qty;
-  var offerTotal = (typeof calculateSetPrice === 'function')
-    ? parseFloat(calculateSetPrice(unitPrice, qty, offer))
-    : regularTotal;
-  var savings = Math.max(0, regularTotal - offerTotal);
-
-  // 2. Update price in dynamic "Add to Cart" button
-  var btnPriceVal = document.getElementById('pdp-btn-price');
-  if (btnPriceVal) {
-    btnPriceVal.textContent = offerTotal.toFixed(2);
-  }
-
-  // 3. Update price in "Buy Now" button
-  var buyPriceVal = document.getElementById('pdp-buy-price');
-  if (buyPriceVal) {
-    buyPriceVal.textContent = offerTotal.toFixed(2);
-  }
-
-  // 4. Strikethrough regular price & meta row in button if offer discount active
-  var metaRow = document.getElementById('pdp-btn-meta-row');
-  if (metaRow) {
-    metaRow.style.display = (savings > 0.01) ? 'flex' : 'none';
-  }
-
-  var strikeEl = document.getElementById('pdp-btn-strike');
-  if (strikeEl) {
-    if (savings > 0.01) {
-      strikeEl.innerHTML = `<span class="currency-dirham tv-curr-glyph-sub">&#xe900;</span> ${regularTotal.toFixed(2)}`;
-      strikeEl.style.display = 'inline-flex';
-    } else {
-      strikeEl.style.display = 'none';
-    }
-  }
-
-  // 5. Savings tag pill in button
-  var savePill = document.getElementById('pdp-btn-save-pill');
-  if (savePill) {
-    if (savings > 0.01) {
-      savePill.innerHTML = `SAVE <span class="currency-dirham tv-curr-glyph-sub" style="font-size:9px;">&#xe900;</span> ${savings.toFixed(2)}`;
-      savePill.style.display = 'inline-flex';
-    } else {
-      savePill.style.display = 'none';
-    }
-  }
-
-  // 6. Sync active state on Price Tier Cards (Single = 1, Set of 2 = 2, Set of 4 = 4)
-  var tierCards = document.querySelectorAll('.tv-pdp-tier-card');
-  tierCards.forEach(function(card) {
-    var cardQty = parseInt(card.getAttribute('data-qty'), 10);
-    if (cardQty === qty) {
-      card.classList.add('is-active');
-    } else {
-      card.classList.remove('is-active');
-    }
-  });
-}
-
-function stepPdpQty(delta) {
-  var input = document.getElementById('pdp-qty-input');
-  if (!input) return;
-  var currentVal = parseInt(input.value, 10) || 1;
-  var newVal = Math.max(1, Math.min(20, currentVal + delta));
-  input.value = newVal;
-  updatePdpPricing(newVal);
-}
-
-function selectFitment(axle) {
-  var frontWheel = document.getElementById('car-wheel-front');
-  var rearWheel = document.getElementById('car-wheel-rear');
-  var frontLabel = document.getElementById('label-fitment-front');
-  var rearLabel = document.getElementById('label-fitment-rear');
-  
-  if (axle === 'rear') {
-    if (rearWheel) {
-      rearWheel.classList.add('is-selected');
-      var glow = rearWheel.querySelector('.tv-wheel-glow');
-      if (glow) glow.style.display = 'block';
-    }
-    if (frontWheel) {
-      frontWheel.classList.remove('is-selected');
-      var fGlow = frontWheel.querySelector('.tv-wheel-glow');
-      if (fGlow) fGlow.style.display = 'none';
-    }
-    if (rearLabel) rearLabel.classList.add('is-active');
-    if (frontLabel) frontLabel.classList.remove('is-active');
-  } else {
-    if (frontWheel) {
-      frontWheel.classList.add('is-selected');
-      var glow2 = frontWheel.querySelector('.tv-wheel-glow');
-      if (glow2) glow2.style.display = 'block';
-    }
-    if (rearWheel) {
-      rearWheel.classList.remove('is-selected');
-      var rGlow = rearWheel.querySelector('.tv-wheel-glow');
-      if (rGlow) rGlow.style.display = 'none';
-    }
-    if (frontLabel) frontLabel.classList.add('is-active');
-    if (rearLabel) rearLabel.classList.remove('is-active');
-  }
-}
-
-function switchPdpTab(tabId, btn) {
-  var tabs = ['desc', 'specs', 'features', 'install', 'faqs'];
-  tabs.forEach(function(t) {
-    var el = document.getElementById('tab-' + t);
-    if (el) {
-      el.style.display = (t === tabId) ? 'block' : 'none';
-      if (t === tabId) {
-        el.classList.add('is-active');
-      } else {
-        el.classList.remove('is-active');
-      }
-    }
-  });
-
-  var navBtns = document.querySelectorAll('.tv-tab-btn');
-  navBtns.forEach(function(b) {
-    b.classList.remove('is-active');
-    b.setAttribute('aria-selected', 'false');
-  });
-
-  if (btn) {
-    btn.classList.add('is-active');
-    btn.setAttribute('aria-selected', 'true');
-  }
-}
-
-function addToCartPDP(productId, title, price) {
-  var input = document.getElementById('pdp-qty-input');
-  var qty = input ? (parseInt(input.value, 10) || 1) : 1;
-  var unitPrice = (typeof window.pdpProductPrice === 'number') ? window.pdpProductPrice : price;
-  var offer = window.pdpProductOffer || '';
-  var total = (typeof calculateSetPrice === 'function')
-    ? calculateSetPrice(unitPrice, qty, offer)
-    : (unitPrice * qty).toFixed(2);
-  
-  var btn = document.getElementById('pdp-add-to-cart-btn');
-  if (btn) {
-    btn.classList.add('tv-btn-pulse');
-    setTimeout(function() { btn.classList.remove('tv-btn-pulse'); }, 500);
-  }
-
-  if (typeof addToCart === 'function') {
-    addToCart(productId, title, price, qty);
-  } else if (typeof showToast === 'function') {
-    showToast('Added ' + qty + ' \u00d7 ' + title + ' to cart!', 'success');
-  }
-
-  // Update badge
-  var badge = document.getElementById('header-cart-badge');
-  if (badge) {
-    var curCount = parseInt(badge.textContent, 10) || 0;
-    badge.textContent = curCount + qty;
-  }
-}
-
-function buyNowPDP(productId, title, price) {
-  addToCartPDP(productId, title, price);
-  if (typeof showToast === 'function') {
-    showToast('Proceeding to checkout with ' + title, 'info');
-  }
-}
-
-function toggleRelHeart(btn) {
-  if (!btn) return;
-  btn.classList.toggle('is-loved');
-  if (btn.classList.contains('is-loved')) {
-    if (typeof showToast === 'function') showToast('Added to wishlist!', 'success');
-  } else {
-    if (typeof showToast === 'function') showToast('Removed from wishlist.', 'info');
-  }
-}
-
-function addRelToCart(btn, title, price) {
-  var card = btn ? btn.closest('.tv-rel-card') : null;
-  var qtySelect = card ? card.querySelector('.tv-rel-qty-select') : null;
-  var qty = qtySelect ? (parseInt(qtySelect.value, 10) || 1) : 1;
-  
-  if (typeof showToast === 'function') {
-    showToast('Added ' + qty + ' \u00d7 ' + title + ' to cart!', 'success');
-  }
-  
-  var badge = document.getElementById('header-cart-badge');
-  if (badge) {
-    var curCount = parseInt(badge.textContent, 10) || 0;
-    badge.textContent = curCount + qty;
-  }
-}
-
-function scrollRelated(direction) {
-  var container = document.getElementById('related-products-carousel');
-  if (!container) return;
-  var scrollAmount = 300 * direction;
-  container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-}
-
-function showCartModal(e) {
-  if (e) e.preventDefault();
-  if (typeof showToast === 'function') {
-    showToast('Shopping cart: 0 items', 'info');
-  }
-}
-
-// Bind PDP methods to window
-window.updatePdpPricing = updatePdpPricing;
-window.stepPdpQty = stepPdpQty;
-window.selectFitment = selectFitment;
-window.switchPdpTab = switchPdpTab;
-window.addToCartPDP = addToCartPDP;
-window.buyNowPDP = buyNowPDP;
-window.toggleRelHeart = toggleRelHeart;
-window.addRelToCart = addRelToCart;
-window.scrollRelated = scrollRelated;
-window.showCartModal = showCartModal;
-
-// Initialize PDP pricing and sync tier card click listeners
-document.addEventListener('DOMContentLoaded', function() {
-  var tierCards = document.querySelectorAll('.tv-pdp-tier-card');
-  tierCards.forEach(function(c) {
-    c.addEventListener('click', function() {
-      var q = parseInt(this.getAttribute('data-qty'), 10) || 1;
-      var input = document.getElementById('pdp-qty-input');
-      if (input) {
-        input.value = q;
-      }
-      updatePdpPricing(q);
-    });
-  });
-
-  // Initial pricing sync
-  var input = document.getElementById('pdp-qty-input');
-  if (input) {
-    var initialQty = parseInt(input.value, 10) || 4;
-    updatePdpPricing(initialQty);
-  }
-});
-
-/**
- * Universal Client Dropdown Initializer
- * Transforms any select with .tv-custom-select or initializes custom dropdowns
- * matching the user reference image (bright blue border, divider, chevron, solid blue active with white checkmark)
- */
-function initClientCustomDropdowns() {
-  document.querySelectorAll('select.tv-custom-select').forEach(function(select) {
-    if (select.parentElement.classList.contains('tv-custom-dropdown')) return;
-
-    var wrap = document.createElement('div');
-    wrap.className = 'tv-custom-dropdown';
-    select.parentNode.insertBefore(wrap, select);
-    wrap.appendChild(select);
-    select.classList.add('tv-hidden-native-select');
-
-    var trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'tv-dropdown-trigger';
-    trigger.setAttribute('aria-haspopup', 'listbox');
-    trigger.setAttribute('aria-expanded', 'false');
-
-    var valSpan = document.createElement('span');
-    valSpan.className = 'tv-dropdown-val';
-    var selectedOpt = select.options[select.selectedIndex] || select.options[0];
-    valSpan.textContent = selectedOpt ? selectedOpt.text : '';
-
-    var divider = document.createElement('span');
-    divider.className = 'tv-dropdown-divider';
-
-    var chevronSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    chevronSvg.setAttribute('class', 'tv-dropdown-chevron');
-    chevronSvg.setAttribute('width', '14');
-    chevronSvg.setAttribute('height', '14');
-    chevronSvg.setAttribute('viewBox', '0 0 24 24');
-    chevronSvg.setAttribute('fill', 'none');
-    chevronSvg.setAttribute('stroke', '#0066ff');
-    chevronSvg.setAttribute('stroke-width', '2.6');
-    chevronSvg.setAttribute('stroke-linecap', 'round');
-    chevronSvg.setAttribute('stroke-linejoin', 'round');
-    var polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    polyline.setAttribute('points', '6 9 12 15 18 9');
-    chevronSvg.appendChild(polyline);
-
-    trigger.appendChild(valSpan);
-    trigger.appendChild(divider);
-    trigger.appendChild(chevronSvg);
-    wrap.appendChild(trigger);
-
-    var popover = document.createElement('div');
-    popover.className = 'tv-dropdown-popover';
-    popover.setAttribute('role', 'listbox');
-
-    Array.from(select.options).forEach(function(opt) {
-      var optDiv = document.createElement('div');
-      optDiv.className = 'tv-dropdown-opt' + (opt.selected ? ' is-selected' : '');
-      optDiv.setAttribute('data-value', opt.value);
-      optDiv.setAttribute('role', 'option');
-
-      var label = document.createElement('span');
-      label.className = 'tv-opt-label';
-      label.textContent = opt.text;
-
-      var checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      checkSvg.setAttribute('class', 'tv-opt-check');
-      checkSvg.setAttribute('width', '15');
-      checkSvg.setAttribute('height', '15');
-      checkSvg.setAttribute('viewBox', '0 0 24 24');
-      checkSvg.setAttribute('fill', 'none');
-      checkSvg.setAttribute('stroke', '#ffffff');
-      checkSvg.setAttribute('stroke-width', '3');
-      checkSvg.setAttribute('stroke-linecap', 'round');
-      checkSvg.setAttribute('stroke-linejoin', 'round');
-      var checkPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-      checkPoly.setAttribute('points', '20 6 9 17 4 12');
-      checkSvg.appendChild(checkPoly);
-
-      optDiv.appendChild(label);
-      optDiv.appendChild(checkSvg);
-
-      optDiv.addEventListener('click', function(e) {
-        e.stopPropagation();
-        select.value = opt.value;
-        valSpan.textContent = opt.text;
-        popover.querySelectorAll('.tv-dropdown-opt').forEach(function(o) { o.classList.remove('is-selected'); });
-        optDiv.classList.add('is-selected');
-        wrap.classList.remove('is-open');
-        trigger.setAttribute('aria-expanded', 'false');
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-
-      popover.appendChild(optDiv);
-    });
-
-    wrap.appendChild(popover);
-
-    trigger.addEventListener('click', function(e) {
-      e.stopPropagation();
-      var isOpen = wrap.classList.contains('is-open');
-      document.querySelectorAll('.tv-custom-dropdown.is-open').forEach(function(d) {
-        if (d !== wrap) d.classList.remove('is-open');
-      });
-      if (isOpen) {
-        wrap.classList.remove('is-open');
-        trigger.setAttribute('aria-expanded', 'false');
-      } else {
-        wrap.classList.add('is-open');
-        trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-
-    select.addEventListener('change', function() {
-      var curVal = select.value;
-      var curOpt = select.options[select.selectedIndex];
-      if (curOpt) valSpan.textContent = curOpt.text;
-      popover.querySelectorAll('.tv-dropdown-opt').forEach(function(o) {
-        if (o.getAttribute('data-value') === curVal) {
-          o.classList.add('is-selected');
-        } else {
-          o.classList.remove('is-selected');
-        }
-      });
-    });
-  });
-}
-
-document.addEventListener('click', function() {
-  document.querySelectorAll('.tv-custom-dropdown.is-open').forEach(function(d) {
-    d.classList.remove('is-open');
-    var tr = d.querySelector('.tv-dropdown-trigger');
-    if (tr) tr.setAttribute('aria-expanded', 'false');
-  });
-});
-
-window.initClientCustomDropdowns = initClientCustomDropdowns;
-document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
-
 /* ==========================================================================
-   TYRESVISION CART OVERVIEW DRAWER & CHECKOUT MODULE (Next.js Port)
+   Vehicle overlay, contact drawer & product enquiry drawer (IIFE)
    ========================================================================== */
 
 (function() {
   'use strict';
-
-  // ── Global Cart & Drawer State ──
-  var currentDrawerSection = 'cart'; // 'cart' | 'fitting' | 'contact'
-  var drawerOpen = false;
-  var appliedCoupon = null;
-  var couponDiscount = 0.0;
-  var orderNotes = '';
-
-  // Step 3: Store Locator State
-  var storeData = {
-    cities: ["All", "Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah"],
-    branches: [],
-    mobileVans: [],
-    timeSlots: [
-      "09:00 AM - 11:00 AM",
-      "11:00 AM - 01:00 PM",
-      "02:00 PM - 04:00 PM",
-      "04:00 PM - 06:00 PM",
-      "06:00 PM - 08:00 PM"
-    ]
-  };
-  var deliveryMode = 'install_outlet'; // 'install_outlet' | 'mobile_van' | '_shipping'
-  var selectedCity = 'All';
-  var searchQuery = '';
-  var expandedStoreId = null;
-  var selectedStore = null;
-  var selectedVan = null;
-  var selectedDate = '';
-  var selectedTimeSlot = '';
-  var mobileAddress = '';
-  var isLocating = false;
-
-  // Step 4: Vehicle & Payment State
-  var makesList = [];
-  var selectedMake = '';
-  var selectedModel = '';
-  var selectedYear = '';
-  var paymentMethod = 'payment_link'; // 'payment_link' | 'cashondelivery'
-  var isPlacingOrder = false;
-
-  // ── Utility: Generate upcoming 14 dates ──
-  function getUpcomingDates() {
-    var dates = [];
-    var now = new Date();
-    var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-    for (var i = 1; i <= 14; i++) {
-      var d = new Date(now);
-      d.setDate(now.getDate() + i);
-      var dayName = days[d.getDay()];
-      var monthName = months[d.getMonth()];
-      var dateNum = d.getDate();
-      var iso = d.toISOString().split('T')[0];
-      var prefix = i === 1 ? 'Tomorrow - ' : '';
-      dates.push({
-        value: iso,
-        label: prefix + dayName + ', ' + dateNum + ' ' + monthName
-      });
-    }
-    return dates;
-  }
-
-  // ── Cart Storage Helpers ──
-  function getCartItems() {
-    try {
-      var raw = localStorage.getItem('tv_cart_items');
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveCartItems(items) {
-    try {
-      localStorage.setItem('tv_cart_items', JSON.stringify(items));
-    } catch (e) {}
-    updateCartBadges();
-  }
-
-  function getCartTotalTyres(items) {
-    if (!items) items = getCartItems();
-    return items.reduce(function(sum, it) {
-      return sum + (parseInt(it.qty, 10) || 1);
-    }, 0);
-  }
-
-  function getCartSubtotal(items) {
-    if (!items) items = getCartItems();
-    return items.reduce(function(sum, it) {
-      var price = parseFloat(it.price) || 0;
-      var qty = parseInt(it.qty, 10) || 1;
-      return sum + (price * qty);
-    }, 0);
-  }
-
-  function updateCartBadges() {
-    var items = getCartItems();
-    var totalTyres = getCartTotalTyres(items);
-
-    // Floating side tab badge
-    var sideBadge = document.getElementById('tv-overview-badge');
-    if (sideBadge) {
-      if (totalTyres > 0) {
-        sideBadge.textContent = totalTyres;
-        sideBadge.style.display = 'flex';
-      } else {
-        sideBadge.style.display = 'none';
-      }
-    }
-
-    // Navbar cart badge
-    var navBadge = document.getElementById('header-cart-badge');
-    if (navBadge) {
-      if (totalTyres > 0) {
-        navBadge.textContent = totalTyres;
-        navBadge.style.display = 'flex';
-      } else {
-        navBadge.style.display = 'none';
-      }
-    }
-  }
-
-  // ── Public Cart Mutation API ──
-  function addTyreToCart(item) {
-    var items = getCartItems();
-    var sku = item.sku || item.title || 'TYRE-' + Date.now();
-    var existingIndex = -1;
-
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].sku === sku || items[i].title === item.title) {
-        existingIndex = i;
-        break;
-      }
-    }
-
-    var addQty = parseInt(item.qty, 10) || 1;
-    if (existingIndex > -1) {
-      items[existingIndex].qty = (parseInt(items[existingIndex].qty, 10) || 1) + addQty;
-    } else {
-      items.push({
-        id: item.id || sku,
-        sku: sku,
-        title: item.title || 'Genuine Tyre',
-        name: item.title || 'Genuine Tyre',
-        price: parseFloat(item.price) || 0,
-        qty: addQty,
-        image: item.image || '/static/assets/images/no-image-available.svg',
-        size: item.size || ''
-      });
-    }
-
-    saveCartItems(items);
-    renderDrawerCart();
-    openOverviewDrawer('cart');
-  }
-
-  // ── Drawer Open / Close / Toggle ──
-  function openOverviewDrawer(section) {
-    drawerOpen = true;
-    var backdrop = document.getElementById('tv-overview-backdrop');
-    var panel = document.getElementById('tv-overview-panel');
-    var successScreen = document.getElementById('tv-drawer-success-screen');
-    var mainFlow = document.getElementById('tv-drawer-main-flow');
-
-    if (successScreen) successScreen.style.display = 'none';
-    if (mainFlow) mainFlow.style.display = 'block';
-
-    if (backdrop) backdrop.classList.add('is-open');
-    if (panel) panel.classList.add('is-open');
-    lockMainPageScroll('overview-drawer');
-
-    if (section) {
-      setOverviewActiveSection(section);
-    } else {
-      renderDrawerCart();
-    }
-
-    // Lazy load stores and vehicle makes
-    loadStoreLocatorData();
-    loadVehicleMakes();
-  }
-
-  function closeOverviewDrawer() {
-    drawerOpen = false;
-    var backdrop = document.getElementById('tv-overview-backdrop');
-    var panel = document.getElementById('tv-overview-panel');
-    if (backdrop) backdrop.classList.remove('is-open');
-    if (panel) panel.classList.remove('is-open');
-    unlockMainPageScroll('overview-drawer');
-  }
-
-  function toggleOverviewDrawer() {
-    if (drawerOpen) {
-      closeOverviewDrawer();
-    } else {
-      openOverviewDrawer();
-    }
-  }
-
-  // ── Step Navigation & Progress Stepper ──
-  function setOverviewActiveSection(section) {
-    currentDrawerSection = section;
-
-    var cartBody = document.getElementById('tv-cart-section-body');
-    var fittingBody = document.getElementById('tv-fitting-section-body');
-    var contactBody = document.getElementById('tv-contact-section-body');
-
-    var cartChev = document.getElementById('tv-cart-chevron');
-    var fittingChev = document.getElementById('tv-fitting-chevron');
-    var contactChev = document.getElementById('tv-contact-chevron');
-
-    var subtitle = document.getElementById('tv-progress-subtitle');
-    var fillBar = document.getElementById('tv-stepper-fill-bar');
-
-    var circle2 = document.getElementById('tv-step-circle-2');
-    var lbl2 = document.getElementById('tv-step-lbl-2');
-    var circle3 = document.getElementById('tv-step-circle-3');
-    var lbl3 = document.getElementById('tv-step-lbl-3');
-    var circle4 = document.getElementById('tv-step-circle-4');
-    var lbl4 = document.getElementById('tv-step-lbl-4');
-
-    // Hide all accordion bodies first
-    if (cartBody) cartBody.style.display = 'none';
-    if (fittingBody) fittingBody.style.display = 'none';
-    if (contactBody) contactBody.style.display = 'none';
-
-    if (cartChev) cartChev.classList.remove('is-open');
-    if (fittingChev) fittingChev.classList.remove('is-open');
-    if (contactChev) contactChev.classList.remove('is-open');
-
-    // Reset circles
-    [circle2, circle3, circle4].forEach(function(c) {
-      if (c) {
-        c.className = 'tv-step-circle';
-      }
-    });
-    [lbl2, lbl3, lbl4].forEach(function(l) {
-      if (l) {
-        l.className = 'tv-step-lbl';
-      }
-    });
-
-    if (section === 'cart') {
-      if (cartBody) cartBody.style.display = 'block';
-      if (cartChev) cartChev.classList.add('is-open');
-      if (subtitle) subtitle.textContent = 'Step 2 of 5 • Shopping Cart';
-      if (fillBar) fillBar.style.width = '25%';
-
-      if (circle2) { circle2.classList.add('is-current'); circle2.textContent = '2'; }
-      if (lbl2) lbl2.classList.add('is-current');
-      if (circle3) circle3.textContent = '3';
-      if (circle4) circle4.textContent = '4';
-
-      renderDrawerCart();
-
-    } else if (section === 'fitting') {
-      if (fittingBody) fittingBody.style.display = 'block';
-      if (fittingChev) fittingChev.classList.add('is-open');
-      if (subtitle) subtitle.textContent = 'Step 3 of 5 • Installer Network';
-      if (fillBar) fillBar.style.width = '50%';
-
-      if (circle2) {
-        circle2.classList.add('is-checked');
-        circle2.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-      }
-      if (lbl2) lbl2.classList.add('is-checked');
-      if (circle3) { circle3.classList.add('is-current'); circle3.textContent = '3'; }
-      if (lbl3) lbl3.classList.add('is-current');
-      if (circle4) circle4.textContent = '4';
-
-      renderStoreLocator();
-
-    } else if (section === 'contact') {
-      if (contactBody) contactBody.style.display = 'block';
-      if (contactChev) contactChev.classList.add('is-open');
-      if (subtitle) subtitle.textContent = 'Step 4 of 5 • Contact & Vehicle';
-      if (fillBar) fillBar.style.width = '75%';
-
-      if (circle2) {
-        circle2.classList.add('is-checked');
-        circle2.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-      }
-      if (circle3) {
-        circle3.classList.add('is-checked');
-        circle3.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-      }
-      if (lbl2) lbl2.classList.add('is-checked');
-      if (lbl3) lbl3.classList.add('is-checked');
-
-      if (circle4) { circle4.classList.add('is-current'); circle4.textContent = '4'; }
-      if (lbl4) lbl4.classList.add('is-current');
-
-      updateCheckoutSummary();
-      loadVehicleMakes();
-    }
-  }
-
-  function toggleOverviewSection(section) {
-    if (currentDrawerSection === section) {
-      var body = document.getElementById('tv-' + section + '-section-body');
-      var chev = document.getElementById('tv-' + section + '-chevron');
-      if (body) {
-        var isHidden = body.style.display === 'none' || (!body.style.display && window.getComputedStyle(body).display === 'none');
-        body.style.display = isHidden ? 'block' : 'none';
-        if (chev) {
-          if (isHidden) chev.classList.add('is-open');
-          else chev.classList.remove('is-open');
-        }
-      }
-    } else {
-      setOverviewActiveSection(section);
-    }
-  }
-
-  // ── Render Cart Items (Step 2) ──
-  function renderDrawerCart() {
-    var items = getCartItems();
-    var emptyView = document.getElementById('tv-cart-empty-view');
-    var filledView = document.getElementById('tv-cart-filled-view');
-    var itemsContainer = document.getElementById('tv-cart-items-list');
-
-    var totalTyres = getCartTotalTyres(items);
-    var subtotal = getCartSubtotal(items);
-    // var vat = Math.round(Math.max(0, subtotal - couponDiscount) * 0.05 * 100) / 100;
-    var grandTotal = Math.max(0, subtotal - couponDiscount); //+ vat;
-
-    // Header summaries
-    var summaryText = document.getElementById('tv-cart-summary-text');
-    if (summaryText) {
-      summaryText.textContent = totalTyres + ' ' + (totalTyres === 1 ? 'tyre selected' : 'tyres selected');
-    }
-
-    var totalBadge = document.getElementById('tv-cart-total-badge');
-    var headerTotal = document.getElementById('tv-header-order-total');
-    if (totalBadge && headerTotal) {
-      if (grandTotal > 0) {
-        headerTotal.textContent = 'AED ' + grandTotal.toFixed(2);
-        totalBadge.style.display = 'block';
-      } else {
-        totalBadge.style.display = 'none';
-      }
-    }
-
-    // Top Strip
-    var stripTyres = document.getElementById('tv-total-strip-tyres');
-    var stripAmount = document.getElementById('tv-total-strip-amount');
-    if (stripTyres) stripTyres.textContent = totalTyres + ' ' + (totalTyres === 1 ? 'tyre in your cart' : 'tyres in your cart');
-    if (stripAmount) stripAmount.textContent = 'AED ' + grandTotal.toFixed(2);
-
-    // Summary calculation rows
-    var subtotalEl = document.getElementById('tv-calc-subtotal');
-    var discountRow = document.getElementById('tv-calc-discount-row');
-    var discountEl = document.getElementById('tv-calc-discount');
-    var vatEl = document.getElementById('tv-calc-vat');
-    var grandTotalEl = document.getElementById('tv-calc-grand-total');
-    var placeOrderBtnText = document.getElementById('tv-place-order-text');
-
-    if (subtotalEl) subtotalEl.textContent = 'AED ' + subtotal.toFixed(2);
-    if (discountRow && discountEl) {
-      if (couponDiscount > 0) {
-        discountEl.textContent = '-AED ' + couponDiscount.toFixed(2);
-        discountRow.style.display = 'flex';
-      } else {
-        discountRow.style.display = 'none';
-      }
-    }
-    // if (vatEl) vatEl.textContent = 'AED ' + vat.toFixed(2);
-    if (grandTotalEl) grandTotalEl.textContent = 'AED ' + grandTotal.toFixed(2);
-    if (placeOrderBtnText) placeOrderBtnText.textContent = 'PLACE ORDER • AED ' + grandTotal.toFixed(2);
-
-    if (items.length === 0) {
-      if (emptyView) emptyView.style.display = 'block';
-      if (filledView) filledView.style.display = 'none';
-      return;
-    }
-
-    if (emptyView) emptyView.style.display = 'none';
-    if (filledView) filledView.style.display = 'block';
-
-    if (!itemsContainer) return;
-    itemsContainer.innerHTML = '';
-
-    items.forEach(function(item) {
-      var card = document.createElement('div');
-      card.className = 'tv-cart-item-card';
-
-      var qty = parseInt(item.qty, 10) || 1;
-      var unitPrice = parseFloat(item.price) || 0;
-      var lineTotal = (qty * unitPrice).toFixed(2);
-
-      card.innerHTML = `
-        <div class="tv-item-thumb-box">
-          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="tv-item-thumb-img" onerror="this.src='/static/assets/images/no-image-available.svg'" />
-        </div>
-        <div class="tv-item-info">
-          <h4 class="tv-item-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h4>
-          <div class="tv-item-meta">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-            <span>TyresVision Certified Fitment</span>
-          </div>
-          <div class="tv-item-controls">
-            <div class="tv-qty-dropdown-wrap">
-              <select class="tv-qty-select" onchange="window.updateDrawerCartQty('${escapeHtml(item.sku)}', this.value)">
-                ${[1, 2, 3, 4, 5, 6, 7, 8].map(function(n) {
-                  return '<option value="' + n + '"' + (n === qty ? ' selected' : '') + '>' + n + '</option>';
-                }).join('')}
-              </select>
-              <svg class="tv-qty-select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </div>
-            <span class="tv-item-price-unit">AED ${lineTotal}</span>
-            <button type="button" onclick="window.removeDrawerCartItem('${escapeHtml(item.sku)}')" class="tv-btn-remove-item" title="Remove item" aria-label="Remove item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-            </button>
-          </div>
-        </div>
-      `;
-      itemsContainer.appendChild(card);
-    });
-  }
-
-  function updateDrawerCartQty(sku, newQty) {
-    var items = getCartItems();
-    var q = parseInt(newQty, 10) || 1;
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].sku === sku) {
-        items[i].qty = q;
-        break;
-      }
-    }
-    saveCartItems(items);
-    renderDrawerCart();
-  }
-
-  function removeDrawerCartItem(sku) {
-    var items = getCartItems();
-    items = items.filter(function(it) {
-      return it.sku !== sku;
-    });
-    saveCartItems(items);
-    renderDrawerCart();
-  }
-
-  // ── Coupon Sub-Accordion ──
-  function toggleSubAccordion(sub) {
-    var body = document.getElementById('tv-sub-acc-' + sub + '-body');
-    var chev = document.getElementById('tv-chevron-' + sub);
-    if (!body) return;
-    var isHidden = body.style.display === 'none' || (!body.style.display && window.getComputedStyle(body).display === 'none');
-    body.style.display = isHidden ? 'block' : 'none';
-    if (chev) {
-      if (isHidden) chev.classList.add('is-open');
-      else chev.classList.remove('is-open');
-    }
-  }
-
-  function applyDrawerCoupon() {
-    var input = document.getElementById('tv-drawer-coupon-code');
-    var msg = document.getElementById('tv-coupon-status-msg');
-    var appliedBox = document.getElementById('tv-coupon-applied-box');
-    var inputForm = document.getElementById('tv-coupon-input-form');
-    var tag = document.getElementById('tv-coupon-active-tag');
-
-    var code = input ? input.value.trim() : '';
-    if (!code) return;
-
-    var items = getCartItems();
-    fetch('/api/cart', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ op: 'applyCoupon', code: code, items: items })
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (data.success) {
-        appliedCoupon = data.coupon || code;
-        couponDiscount = parseFloat(data.discount) || 0.0;
-        if (msg) {
-          msg.textContent = 'Coupon applied: ' + (data.label || appliedCoupon);
-          msg.className = 'tv-coupon-feedback text-emerald-600 font-bold text-xs mt-1';
-          msg.style.display = 'block';
-        }
-        if (appliedBox) appliedBox.style.display = 'flex';
-        if (inputForm) inputForm.style.display = 'none';
-        if (tag) tag.textContent = appliedCoupon;
-        renderDrawerCart();
-      } else {
-        if (msg) {
-          msg.textContent = data.error || 'Invalid coupon code.';
-          msg.className = 'tv-coupon-feedback text-red-600 font-bold text-xs mt-1';
-          msg.style.display = 'block';
-        }
-      }
-    })
-    .catch(function(err) {
-      if (msg) {
-        msg.textContent = 'Error applying coupon.';
-        msg.className = 'tv-coupon-feedback text-red-600 font-bold text-xs mt-1';
-        msg.style.display = 'block';
-      }
-    });
-  }
-
-  function removeDrawerCoupon() {
-    appliedCoupon = null;
-    couponDiscount = 0.0;
-    var msg = document.getElementById('tv-coupon-status-msg');
-    var appliedBox = document.getElementById('tv-coupon-applied-box');
-    var inputForm = document.getElementById('tv-coupon-input-form');
-    var input = document.getElementById('tv-drawer-coupon-code');
-
-    if (appliedBox) appliedBox.style.display = 'none';
-    if (inputForm) inputForm.style.display = 'flex';
-    if (input) input.value = '';
-    if (msg) msg.style.display = 'none';
-
-    renderDrawerCart();
-  }
-
-  // ── Step 3: Store Locator & Fitment Network ──
-  function loadStoreLocatorData(coords) {
-    var url = '/api/store-locator';
-    if (coords && coords.lat && coords.lng) {
-      url += '?lat=' + coords.lat + '&lng=' + coords.lng;
-    }
-    fetch(url)
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && data.success) {
-          storeData = data;
-          if (!selectedStore && data.branches && data.branches.length > 0) {
-            selectedStore = data.branches[0];
-          }
-          if (!selectedVan && data.mobileVans && data.mobileVans.length > 0) {
-            selectedVan = data.mobileVans[0];
-          }
-          renderStoreLocator();
-        }
-      })
-      .catch(function(err) {
-        console.warn('Failed to fetch store locator:', err);
-      });
-  }
-
-  function setDrawerDeliveryMode(mode) {
-    deliveryMode = mode;
-
-    var btnOutlet = document.getElementById('tv-mode-btn-outlet');
-    var btnVan = document.getElementById('tv-mode-btn-van');
-    var btnShip = document.getElementById('tv-mode-btn-shipping');
-
-    var contentOutlet = document.getElementById('tv-mode-content-outlet');
-    var contentVan = document.getElementById('tv-mode-content-van');
-    var contentShip = document.getElementById('tv-mode-content-shipping');
-
-    // Reset buttons
-    [btnOutlet, btnVan, btnShip].forEach(function(b) {
-      if (b) {
-        b.classList.remove('is-active');
-        var ic = b.querySelector('.tv-mode-icon-circle');
-        if (ic) ic.classList.remove('is-active');
-      }
-    });
-
-    // Reset contents
-    if (contentOutlet) contentOutlet.style.display = 'none';
-    if (contentVan) contentVan.style.display = 'none';
-    if (contentShip) contentShip.style.display = 'none';
-
-    if (mode === 'install_outlet') {
-      if (btnOutlet) {
-        btnOutlet.classList.add('is-active');
-        var ic1 = btnOutlet.querySelector('.tv-mode-icon-circle');
-        if (ic1) ic1.classList.add('is-active');
-      }
-      if (contentOutlet) contentOutlet.style.display = 'block';
-    } else if (mode === 'mobile_van') {
-      if (btnVan) {
-        btnVan.classList.add('is-active');
-        var ic2 = btnVan.querySelector('.tv-mode-icon-circle');
-        if (ic2) ic2.classList.add('is-active');
-      }
-      if (contentVan) contentVan.style.display = 'block';
-    } else if (mode === '_shipping') {
-      if (btnShip) {
-        btnShip.classList.add('is-active');
-        var ic3 = btnShip.querySelector('.tv-mode-icon-circle');
-        if (ic3) ic3.classList.add('is-active');
-      }
-      if (contentShip) contentShip.style.display = 'block';
-    }
-  }
-
-  function filterDrawerCity(city, btn) {
-    selectedCity = city;
-    var pills = document.querySelectorAll('.tv-city-pill');
-    pills.forEach(function(p) { p.classList.remove('is-active'); });
-    if (btn) btn.classList.add('is-active');
-    renderStoreLocator();
-  }
-
-  function handleDrawerInstallerSearch(query) {
-    searchQuery = (query || '').toLowerCase().trim();
-    renderStoreLocator();
-  }
-
-  function handleDrawerUseMyLocation() {
-    if (isLocating) return;
-    if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser.');
-      return;
-    }
-
-    var locateBtn = document.getElementById('tv-btn-my-location');
-    var locateLbl = document.getElementById('tv-locate-label');
-    isLocating = true;
-    if (locateLbl) locateLbl.textContent = 'Locating...';
-
-    navigator.geolocation.getCurrentPosition(
-      function(pos) {
-        var lat = pos.coords.latitude;
-        var lng = pos.coords.longitude;
-        loadStoreLocatorData({ lat: lat, lng: lng });
-
-        // Geocode area name
-        fetch('/api/geocode?lat=' + lat + '&lng=' + lng)
-          .then(function(r) { return r.json(); })
-          .then(function(d) {
-            var searchInput = document.getElementById('tv-installer-search');
-            if (searchInput && d.address) {
-              searchInput.value = d.address;
-            }
-          })
-          .finally(function() {
-            isLocating = false;
-            if (locateLbl) locateLbl.textContent = 'Location set';
-          });
-      },
-      function(err) {
-        isLocating = false;
-        if (locateLbl) locateLbl.textContent = 'Use my location';
-        alert('Could not determine your location. Please select an outlet or city manually.');
-      },
-      { timeout: 8000, enableHighAccuracy: true }
-    );
-  }
-
-  function renderStoreLocator() {
-    renderOutletBranches();
-    renderMobileVans();
-  }
-
-  function renderOutletBranches() {
-    var container = document.getElementById('tv-branches-list');
-    if (!container) return;
-    container.innerHTML = '';
-
-    var branches = storeData.branches || [];
-    var filtered = branches.filter(function(b) {
-      var matchCity = selectedCity === 'All' || (b.city && b.city.toLowerCase() === selectedCity.toLowerCase());
-      var matchSearch = !searchQuery ||
-        (b.name && b.name.toLowerCase().indexOf(searchQuery) > -1) ||
-        (b.address && b.address.toLowerCase().indexOf(searchQuery) > -1) ||
-        (b.city && b.city.toLowerCase().indexOf(searchQuery) > -1);
-      return matchCity && matchSearch;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = `
-        <div class="p-6 text-center bg-white rounded-xl border border-gray-200">
-          <p class="text-xs text-gray-500">No fitting partners found for this city or search.</p>
-          <button type="button" onclick="window.resetStoreFilters()" class="text-xs font-bold text-[#7C3AED] mt-2 underline cursor-pointer">Reset Filters</button>
-        </div>
-      `;
-      return;
-    }
-
-    var upcomingDates = getUpcomingDates();
-    var timeSlots = storeData.timeSlots || [
-      "09:00 AM - 11:00 AM", "11:00 AM - 01:00 PM", "02:00 PM - 04:00 PM", "04:00 PM - 06:00 PM"
-    ];
-
-    if (!selectedDate && upcomingDates.length > 0) {
-      selectedDate = upcomingDates[0].value;
-    }
-    if (!selectedTimeSlot && timeSlots.length > 0) {
-      selectedTimeSlot = timeSlots[0];
-    }
-
-    filtered.forEach(function(branch) {
-      var isSelected = selectedStore && selectedStore.id === branch.id;
-      var isExpanded = expandedStoreId === branch.id;
-
-      var card = document.createElement('div');
-      card.className = 'tv-branch-card' + (isSelected ? ' is-selected' : '');
-      card.id = 'branch-card-' + branch.id;
-
-      var whatsappNum = (branch.whatsapp || WA).replace(/[^0-9]/g, '');
-      var lat = branch.lat || 25.2048;
-      var lng = branch.lng || 55.2708;
-
-      card.innerHTML = `
-        <div class="tv-branch-head" onclick="window.toggleDrawerBranch('${escapeHtml(branch.id)}')">
-          <div class="tv-branch-badge-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="tv-branch-title-row">
-              <h4 class="tv-branch-name">${escapeHtml(branch.name)}</h4>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-gray-400 ${isExpanded ? 'rotate-180 text-[#7C3AED]' : ''}"><polyline points="6 9 12 15 18 9"/></svg>
-            </div>
-            <p class="tv-branch-address">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>${escapeHtml(branch.address)}</span>
-            </p>
-            <p class="tv-branch-distance">
-              <span class="tv-dot-purple"></span>
-              <span>${(branch.distance !== undefined ? parseFloat(branch.distance) : 4.5).toFixed(2)} km away</span>
-            </p>
-          </div>
-        </div>
-
-        <div class="tv-branch-actions">
-          <a href="https://wa.me/${whatsappNum}" target="_blank" rel="noopener">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="#25D366"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg>
-            <span>WhatsApp</span>
-          </a>
-          <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-            <span>Directions</span>
-          </a>
-          <button type="button" onclick="window.toggleDrawerBranch('${escapeHtml(branch.id)}')">
-            <span>Select Date &amp; Time</span>
-          </button>
-        </div>
-
-        <!-- Floating Anchored Popover -->
-        ${isExpanded ? `
-          <div class="tv-anchored-popover">
-            <div class="tv-popover-caret"></div>
-            <div class="tv-popover-header">
-              <span class="tv-popover-title">
-                <span class="tv-dot-purple"></span>
-                <span>Select Fitting Date &amp; Time</span>
-              </span>
-              <button type="button" onclick="window.toggleDrawerBranch('${escapeHtml(branch.id)}')" class="tv-btn-popover-close">✕</button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 mb-3 gap-[14px] min-[560px]:gap-[18px]">
-              <div>
-                <label class="block text-[11px] font-bold text-gray-700 mb-1">Preferred Date</label>
-                <select id="popover-date-${escapeHtml(branch.id)}" class="w-full h-8 px-2 text-xs border border-gray-300 rounded-lg outline-none focus:border-black bg-white">
-                  ${upcomingDates.map(function(d) {
-                    var isDSelected = selectedDate === d.value;
-                    return '<option value="' + d.value + '"' + (isDSelected ? ' selected' : '') + '>' + d.label + '</option>';
-                  }).join('')}
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-bold text-gray-700 mb-1">Time Slot</label>
-                <select id="popover-time-${escapeHtml(branch.id)}" class="w-full h-8 px-2 text-xs border border-gray-300 rounded-lg outline-none focus:border-black bg-white">
-                  ${timeSlots.map(function(t) {
-                    var isTSelected = selectedTimeSlot === t;
-                    return '<option value="' + t + '"' + (isTSelected ? ' selected' : '') + '>' + t + '</option>';
-                  }).join('')}
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onclick="window.confirmBranchFitting('${escapeHtml(branch.id)}')"
-              class="btn-slide-black w-full py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2"
-            >
-              <span>CONFIRM &amp; PROCEED TO CHECKOUT</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-          </div>
-        ` : ''}
-      `;
-      container.appendChild(card);
-    });
-  }
-
-  function toggleDrawerBranch(branchId) {
-    if (expandedStoreId === branchId) {
-      expandedStoreId = null;
-    } else {
-      expandedStoreId = branchId;
-      var branches = storeData.branches || [];
-      for (var i = 0; i < branches.length; i++) {
-        if (branches[i].id === branchId) {
-          selectedStore = branches[i];
-          break;
-        }
-      }
-    }
-    renderOutletBranches();
-  }
-
-  function confirmBranchFitting(branchId) {
-    var dateEl = document.getElementById('popover-date-' + branchId);
-    var timeEl = document.getElementById('popover-time-' + branchId);
-
-    if (dateEl && dateEl.value) selectedDate = dateEl.value;
-    if (timeEl && timeEl.value) selectedTimeSlot = timeEl.value;
-
-    var upcomingDates = getUpcomingDates();
-    var timeSlots = storeData.timeSlots || [
-      "09:00 AM - 11:00 AM", "11:00 AM - 01:00 PM", "02:00 PM - 04:00 PM", "04:00 PM - 06:00 PM"
-    ];
-    if (!selectedDate && upcomingDates.length > 0) selectedDate = upcomingDates[0].value;
-    if (!selectedTimeSlot && timeSlots.length > 0) selectedTimeSlot = timeSlots[0];
-
-    var branches = storeData.branches || [];
-    for (var i = 0; i < branches.length; i++) {
-      if (branches[i].id === branchId) {
-        selectedStore = branches[i];
-        break;
-      }
-    }
-
-    expandedStoreId = null;
-    deliveryMode = 'install_outlet';
-
-    // Update Step 3 header text
-    var summaryEl = document.getElementById('tv-fitting-summary-text');
-    if (summaryEl && selectedStore) {
-      summaryEl.textContent = selectedStore.name + ' (' + selectedDate + ')';
-    }
-
-    setOverviewActiveSection('contact');
-  }
-
-  function renderMobileVans() {
-    var container = document.getElementById('tv-mobile-vans-list');
-    if (!container) return;
-    container.innerHTML = '';
-
-    var vans = storeData.mobileVans || [];
-    var upcomingDates = getUpcomingDates();
-    var timeSlots = storeData.timeSlots || [
-      "09:00 AM - 11:00 AM", "11:00 AM - 01:00 PM", "02:00 PM - 04:00 PM", "04:00 PM - 06:00 PM"
-    ];
-
-    if (!selectedDate && upcomingDates.length > 0) {
-      selectedDate = upcomingDates[0].value;
-    }
-    if (!selectedTimeSlot && timeSlots.length > 0) {
-      selectedTimeSlot = timeSlots[0];
-    }
-
-    vans.forEach(function(van) {
-      var card = document.createElement('div');
-      card.className = 'tv-branch-card';
-      var whatsappNum = (van.whatsapp || WA).replace(/[^0-9]/g, '');
-
-      card.innerHTML = `
-        <div class="tv-branch-head">
-          <div class="tv-branch-badge-icon tv-van-badge-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <h4 class="tv-branch-name">${escapeHtml(van.name)}</h4>
-            <p class="tv-branch-address">${escapeHtml(van.address)}</p>
-            <p class="tv-branch-distance">
-              <span class="text-emerald-600 font-bold">Doorstep Fitting Across UAE</span>
-            </p>
-          </div>
-        </div>
-
-        <!-- Mobile Fitting Location Input -->
-        <div class="mt-3 pt-3 border-t border-gray-100">
-          <label class="block text-[11px] font-bold text-gray-700 mb-1">Fitting Address / Villa / Office Car Park <span class="text-red-500">*</span></label>
-          <input
-            type="text"
-            id="van-addr-${escapeHtml(van.id)}"
-            value="${escapeHtml(mobileAddress)}"
-            placeholder="e.g. Villa 24, Springs 14, Dubai"
-            class="tv-form-input mb-2.5"
-          />
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 mb-3 gap-[14px] min-[560px]:gap-[18px]">
-            <div>
-              <label class="block text-[10.5px] font-bold text-gray-700 mb-1">Preferred Date</label>
-              <select id="van-date-${escapeHtml(van.id)}" class="tv-form-select">
-                ${upcomingDates.map(function(d) {
-                  return '<option value="' + d.value + '"' + (selectedDate === d.value ? ' selected' : '') + '>' + d.label + '</option>';
-                }).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10.5px] font-bold text-gray-700 mb-1">Time Slot</label>
-              <select id="van-time-${escapeHtml(van.id)}" class="tv-form-select">
-                ${timeSlots.map(function(t) {
-                  return '<option value="' + t + '"' + (selectedTimeSlot === t ? ' selected' : '') + '>' + t + '</option>';
-                }).join('')}
-              </select>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onclick="window.confirmVanFitting('${escapeHtml(van.id)}')"
-            class="btn-slide-black w-full py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
-          >
-            <span>CONFIRM &amp; PROCEED TO CHECKOUT</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </button>
-        </div>
-      `;
-      container.appendChild(card);
-    });
-  }
-
-  function confirmVanFitting(vanId) {
-    var addrEl = document.getElementById('van-addr-' + vanId);
-    var dateEl = document.getElementById('van-date-' + vanId);
-    var timeEl = document.getElementById('van-time-' + vanId);
-
-    mobileAddress = addrEl ? addrEl.value.trim() : '';
-    if (dateEl && dateEl.value) selectedDate = dateEl.value;
-    if (timeEl && timeEl.value) selectedTimeSlot = timeEl.value;
-
-    var upcomingDates = getUpcomingDates();
-    var timeSlots = storeData.timeSlots || [
-      "09:00 AM - 11:00 AM", "11:00 AM - 01:00 PM", "02:00 PM - 04:00 PM", "04:00 PM - 06:00 PM"
-    ];
-    if (!selectedDate && upcomingDates.length > 0) selectedDate = upcomingDates[0].value;
-    if (!selectedTimeSlot && timeSlots.length > 0) selectedTimeSlot = timeSlots[0];
-
-    if (!mobileAddress) {
-      alert('Please enter your doorstep fitting address.');
-      if (addrEl) addrEl.focus();
-      return;
-    }
-
-    var vans = storeData.mobileVans || [];
-    for (var i = 0; i < vans.length; i++) {
-      if (vans[i].id === vanId) {
-        selectedVan = vans[i];
-        break;
-      }
-    }
-
-    deliveryMode = 'mobile_van';
-
-    var summaryEl = document.getElementById('tv-fitting-summary-text');
-    if (summaryEl) {
-      summaryEl.textContent = 'Mobile Doorstep Van (' + selectedDate + ')';
-    }
-
-    setOverviewActiveSection('contact');
-  }
-
-  function handleConfirmShipping() {
-    deliveryMode = '_shipping';
-    var summaryEl = document.getElementById('tv-fitting-summary-text');
-    if (summaryEl) {
-      summaryEl.textContent = ' Delivery to Doorstep';
-    }
-    setOverviewActiveSection('contact');
-  }
-
-  function resetStoreFilters() {
-    selectedCity = 'All';
-    searchQuery = '';
-    var searchInput = document.getElementById('tv-installer-search');
-    if (searchInput) searchInput.value = '';
-    var pills = document.querySelectorAll('.tv-city-pill');
-    pills.forEach(function(p, idx) {
-      if (idx === 0) p.classList.add('is-active');
-      else p.classList.remove('is-active');
-    });
-    renderStoreLocator();
-  }
-
-  // ── Step 4: Contact & Vehicle Details ──
-  function loadVehicleMakes() {
-    if (makesList.length > 0) return;
-    fetch('/api/vehicles?action=makes')
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (Array.isArray(data)) {
-          makesList = data;
-          var makeSelect = document.getElementById('tv-vehicle-make');
-          if (makeSelect) {
-            makeSelect.innerHTML = '<option value="">Select Make</option>';
-            data.forEach(function(m) {
-              var opt = document.createElement('option');
-              opt.value = m.value;
-              opt.textContent = m.label;
-              makeSelect.appendChild(opt);
-            });
-          }
-        }
-      })
-      .catch(function(e) { console.warn('Vehicle makes load error:', e); });
-  }
-
-  function handleDrawerMakeChange(make) {
-    selectedMake = make;
-    selectedModel = '';
-    selectedYear = '';
-
-    var modelSelect = document.getElementById('tv-vehicle-model');
-    var yearSelect = document.getElementById('tv-vehicle-year');
-
-    if (!make) {
-      if (modelSelect) {
-        modelSelect.innerHTML = '<option value="">Select Model</option>';
-        modelSelect.disabled = true;
-      }
-      if (yearSelect) {
-        yearSelect.innerHTML = '<option value="">Select Year</option>';
-      }
-      return;
-    }
-
-    fetch('/api/vehicles?action=models&make=' + encodeURIComponent(make))
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (modelSelect && Array.isArray(data)) {
-          modelSelect.disabled = false;
-          modelSelect.innerHTML = '<option value="">Select Model</option>';
-          data.forEach(function(m) {
-            var opt = document.createElement('option');
-            opt.value = m.value;
-            opt.textContent = m.label;
-            modelSelect.appendChild(opt);
-          });
-        }
-      });
-  }
-
-  function handleDrawerModelChange(model) {
-    selectedModel = model;
-    var yearSelect = document.getElementById('tv-vehicle-year');
-
-    fetch('/api/vehicles?action=years&model=' + encodeURIComponent(model))
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (yearSelect && Array.isArray(data)) {
-          yearSelect.innerHTML = '<option value="">Select Year</option>';
-          data.forEach(function(y) {
-            var opt = document.createElement('option');
-            opt.value = y.value;
-            opt.textContent = y.label;
-            yearSelect.appendChild(opt);
-          });
-        }
-      });
-  }
-
-  function handlePaymentMethodChange(val) {
-    paymentMethod = val;
-    var wrapLink = document.getElementById('tv-pm-wrap-link');
-    var wrapCod = document.getElementById('tv-pm-wrap-cod');
-
-    if (val === 'payment_link') {
-      if (wrapLink) wrapLink.classList.add('is-active');
-      if (wrapCod) wrapCod.classList.remove('is-active');
-      if (wrapLink) {
-        var c1 = wrapLink.querySelector('.tv-radio-circle');
-        if (c1) c1.classList.add('is-checked');
-      }
-      if (wrapCod) {
-        var c2 = wrapCod.querySelector('.tv-radio-circle');
-        if (c2) c2.classList.remove('is-checked');
-      }
-    } else {
-      if (wrapCod) wrapCod.classList.add('is-active');
-      if (wrapLink) wrapLink.classList.remove('is-active');
-      if (wrapCod) {
-        var c1 = wrapCod.querySelector('.tv-radio-circle');
-        if (c1) c1.classList.add('is-checked');
-      }
-      if (wrapLink) {
-        var c2 = wrapLink.querySelector('.tv-radio-circle');
-        if (c2) c2.classList.remove('is-checked');
-      }
-    }
-  }
-
-  function updateCheckoutSummary() {
-    var summaryEl = document.getElementById('tv-shipping-summary-text');
-    if (!summaryEl) return;
-
-    if (deliveryMode === '_shipping') {
-      summaryEl.innerHTML = '<span><strong class="text-gray-900">Mode:</strong>  Direct Shipping (Doorstep)</span>';
-    } else if (deliveryMode === 'mobile_van') {
-      var vName = selectedVan ? selectedVan.name : 'Mobile Fitting Fleet';
-      summaryEl.innerHTML = `
-        <span><strong class="text-gray-900">Mode:</strong> Mobile Van Service</span> • 
-        <span><strong class="text-gray-900">Address:</strong> ${escapeHtml(mobileAddress || 'Customer Doorstep')}</span>
-        ${selectedDate ? ` • <span><strong class="text-gray-900">Date:</strong> ${selectedDate}</span>` : ''}
-        ${selectedTimeSlot ? ` • <span><strong class="text-gray-900">Time:</strong> ${selectedTimeSlot}</span>` : ''}
-      `;
-    } else {
-      var sName = selectedStore ? selectedStore.name : 'Not selected';
-      summaryEl.innerHTML = `
-        <span><strong class="text-gray-900">Mode:</strong> Install at Outlet</span> • 
-        <span><strong class="text-gray-900">Installer:</strong> ${escapeHtml(sName)}</span>
-        ${selectedDate ? ` • <span><strong class="text-gray-900">Date:</strong> ${selectedDate}</span>` : ''}
-        ${selectedTimeSlot ? ` • <span><strong class="text-gray-900">Time:</strong> ${selectedTimeSlot}</span>` : ''}
-      `;
-    }
-
-    // Auto fill street with mobileAddress if set
-    var streetInput = document.getElementById('tv-input-street');
-    if (streetInput && !streetInput.value && mobileAddress) {
-      streetInput.value = mobileAddress;
-    }
-  }
-
-  // ── Place Order API Call ──
-  function handleDrawerPlaceOrder() {
-    var errorBanner = document.getElementById('tv-checkout-error-banner');
-    var errorMsg = document.getElementById('tv-checkout-error-msg');
-    var placeBtn = document.getElementById('tv-btn-place-order');
-    var spinner = document.getElementById('tv-place-order-spinner');
-    var arrow = document.getElementById('tv-place-order-arrow');
-
-    function showError(msg) {
-      if (errorBanner && errorMsg) {
-        errorMsg.textContent = msg;
-        errorBanner.style.display = 'flex';
-        errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        alert(msg);
-      }
-    }
-
-    if (errorBanner) errorBanner.style.display = 'none';
-
-    var items = getCartItems();
-    if (!items || items.length === 0) {
-      showError('Your cart is empty. Please add tyres first.');
-      return;
-    }
-
-    var fname = (document.getElementById('tv-input-fname')?.value || '').trim();
-    var lname = (document.getElementById('tv-input-lname')?.value || '').trim();
-    var phone = (document.getElementById('tv-input-phone')?.value || '').trim();
-    var email = (document.getElementById('tv-input-email')?.value || '').trim();
-    var street = (document.getElementById('tv-input-street')?.value || '').trim();
-    var city = (document.getElementById('tv-input-city')?.value || '').trim();
-    var emirate = document.getElementById('tv-input-emirate')?.value || 'Dubai';
-
-    var make = document.getElementById('tv-vehicle-make')?.value || '';
-    var model = document.getElementById('tv-vehicle-model')?.value || '';
-    var year = document.getElementById('tv-vehicle-year')?.value || '';
-    var plate = (document.getElementById('tv-vehicle-plate')?.value || '').trim();
-    var comments = (document.getElementById('tv-drawer-order-comments')?.value || '').trim();
-
-    if (!fname || !lname) {
-      showError('Please enter your First Name and Last Name.');
-      return;
-    }
-    if (!phone) {
-      showError('Please enter your UAE mobile number.');
-      return;
-    }
-    if (!street || !city) {
-      showError('Please enter your Street address and City.');
-      return;
-    }
-
-    // Format phone with +971
-    var cleanPhone = phone.replace(/^0+/, '');
-    if (!cleanPhone.startsWith('+')) {
-      cleanPhone = '+971' + cleanPhone.replace(/^971/, '');
-    }
-
-    var vehicleParts = [
-      make ? 'Make: ' + make : '',
-      model ? 'Model: ' + model : '',
-      year ? 'Year: ' + year : '',
-      plate ? 'Plate: ' + plate : ''
-    ].filter(Boolean).join(', ');
-
-    var shippingPayload = {
-      firstname: fname,
-      lastname: lname,
-      telephone: cleanPhone,
-      email: email,
-      street: street + (vehicleParts ? ' (' + vehicleParts + ')' : ''),
-      city: city,
-      emirate: emirate,
-      country_code: 'AE'
-    };
-
-    var installerPayload = {
-      deliveryMode: deliveryMode,
-      storeId: selectedStore ? selectedStore.id : (selectedVan ? selectedVan.id : null),
-      pickupDate: selectedDate,
-      pickupTime: selectedTimeSlot,
-      pickupLocation: deliveryMode === 'mobile_van' ? (mobileAddress || street) : ''
-    };
-
-    isPlacingOrder = true;
-    if (placeBtn) placeBtn.disabled = true;
-    if (spinner) spinner.style.display = 'inline-block';
-    if (arrow) arrow.style.display = 'none';
-
-    fetch('/api/cart', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        op: 'placeOrder',
-        items: items,
-        shipping: shippingPayload,
-        installer: installerPayload,
-        paymentMethod: paymentMethod,
-        discount: couponDiscount,
-        orderComments: comments
-      })
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (data && data.success) {
-        var orderNum = data.orderNumber || data.orderId || 'TV-' + Date.now().toString().slice(-6);
-
-        // Update Success Screen details
-        var successNum = document.getElementById('tv-success-ordernumber');
-        var successCust = document.getElementById('tv-success-customer');
-        var successPhone = document.getElementById('tv-success-phone');
-        var successService = document.getElementById('tv-success-service');
-        var successPayment = document.getElementById('tv-success-payment');
-
-        if (successNum) successNum.textContent = orderNum;
-        if (successCust) successCust.textContent = fname + ' ' + lname;
-        if (successPhone) successPhone.textContent = cleanPhone;
-        if (successService) {
-          successService.textContent = deliveryMode === 'install_outlet' ?
-            'Installer Workshop Fitting (' + (selectedStore ? selectedStore.name : 'outlet not selected') + ')' :
-            deliveryMode === 'mobile_van' ? 'Mobile Van Doorstep Fitting' : 'Direct Tyre Shipping';
-        }
-        if (successPayment) {
-          successPayment.textContent = paymentMethod === 'payment_link' ?
-            'Pay via Payment Link' : 'Cash / Card on Completion';
-        }
-
-        // Show Success Screen
-        var successScreen = document.getElementById('tv-drawer-success-screen');
-        var mainFlow = document.getElementById('tv-drawer-main-flow');
-        if (mainFlow) mainFlow.style.display = 'none';
-        if (successScreen) successScreen.style.display = 'flex';
-
-        // Clear local cart
-        saveCartItems([]);
-        appliedCoupon = null;
-        couponDiscount = 0.0;
-        updateCartBadges();
-
-      } else {
-        showError(data.error || 'Failed to place order. Please try again.');
-      }
-    })
-    .catch(function(err) {
-      showError('Connection error while placing order. Please try again.');
-    })
-    .finally(function() {
-      isPlacingOrder = false;
-      if (placeBtn) placeBtn.disabled = false;
-      if (spinner) spinner.style.display = 'none';
-      if (arrow) arrow.style.display = 'inline-block';
-    });
-  }
-
-  function resetDrawerAndContinue() {
-    closeOverviewDrawer();
-    var successScreen = document.getElementById('tv-drawer-success-screen');
-    var mainFlow = document.getElementById('tv-drawer-main-flow');
-    if (successScreen) successScreen.style.display = 'none';
-    if (mainFlow) mainFlow.style.display = 'flex';
-    setOverviewActiveSection('cart');
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  // ── Integrate Existing Storefront Add-To-Cart Handlers ──
-  window.addToCartWithCard = function(btn, title, basePrice) {
-    var card = btn ? btn.closest('.tv-product-card') : null;
-    var select = card ? card.querySelector('.tv-qty-select') : null;
-    var qty = select ? parseInt(select.value, 10) || 1 : 4;
-    var imgEl = card ? (card.querySelector('.tv-product-img') || card.querySelector('.tv-card-main-img')) : null;
-    var imgSrc = imgEl ? (imgEl.src || imgEl.getAttribute('data-src') || card.getAttribute('data-image')) : '';
-    var sizeBadge = card ? (card.querySelector('.tv-card-spec-text') || card.querySelector('.tv-card-size-badge')) : null;
-    var sizeText = sizeBadge ? sizeBadge.textContent.trim() : (card ? (card.getAttribute('data-full-spec') || card.getAttribute('data-size') || '') : '');
-    var brand = card ? (card.getAttribute('data-brand-name') || '') : '';
-    var pattern = card ? (card.getAttribute('data-pattern') || title) : title;
-    var sku = card ? (card.getAttribute('data-sku') || ('SKU-' + pattern.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase())) : '';
-
-    var originalHTML = btn.innerHTML;
-    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Added';
-    btn.style.background = '#10B981';
-
-    addTyreToCart({
-      title: pattern,
-      brand: brand,
-      price: basePrice,
-      qty: qty,
-      image: imgSrc,
-      size: sizeText,
-      sku: sku
-    });
-
-    if (typeof showToast === 'function') {
-      showToast('Added ' + qty + 'x ' + pattern + ' to cart!', 'success');
-    }
-
-    setTimeout(function() {
-      btn.innerHTML = originalHTML;
-      btn.style.background = '';
-    }, 1200);
-  };
-
-  // addQuickViewToCart is defined above (it hands over to Alpine.store('cart'), static/js/cart.js).
-
-  window.addToCartPDP = function(productId, title, price) {
-    var input = document.getElementById('pdp-qty-input');
-    var qty = input ? (parseInt(input.value, 10) || 1) : 4;
-    var unitPrice = (typeof window.pdpProductPrice === 'number') ? window.pdpProductPrice : price;
-    var imgEl = document.querySelector('.tv-pdp-main-img img, .pdp-gallery-main img');
-    var imgSrc = imgEl ? imgEl.src : '';
-
-    addTyreToCart({
-      id: productId,
-      sku: 'PDP-' + productId,
-      title: title,
-      price: unitPrice,
-      qty: qty,
-      image: imgSrc
-    });
-
-    if (typeof showToast === 'function') {
-      showToast('Added ' + qty + 'x ' + title + ' to cart!', 'success');
-    }
-  };
-
-  window.addRelToCart = function(btn, title, price) {
-    var card = btn ? btn.closest('.tv-rel-card') : null;
-    var qtySelect = card ? card.querySelector('.tv-rel-qty-select') : null;
-    var qty = qtySelect ? (parseInt(qtySelect.value, 10) || 1) : 4;
-    var imgEl = card ? card.querySelector('img') : null;
-    var imgSrc = imgEl ? imgEl.src : '';
-
-    addTyreToCart({
-      title: title,
-      price: price,
-      qty: qty,
-      image: imgSrc,
-      sku: 'REL-' + (title || '').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()
-    });
-
-    if (typeof showToast === 'function') {
-      showToast('Added ' + qty + 'x ' + title + ' to cart!', 'success');
-    }
-  };
-
-  window.showCartModal = function(e) {
-    if (e) e.preventDefault();
-    openOverviewDrawer('cart');
-  };
-
-  // Expose global drawer APIs
-  window.openOverviewDrawer = openOverviewDrawer;
-  window.closeOverviewDrawer = closeOverviewDrawer;
-  window.toggleOverviewDrawer = toggleOverviewDrawer;
-  window.setOverviewActiveSection = setOverviewActiveSection;
-  window.toggleOverviewSection = toggleOverviewSection;
-  window.updateDrawerCartQty = updateDrawerCartQty;
-  window.removeDrawerCartItem = removeDrawerCartItem;
-  window.toggleSubAccordion = toggleSubAccordion;
-  window.applyDrawerCoupon = applyDrawerCoupon;
-  window.removeDrawerCoupon = removeDrawerCoupon;
-  window.setDrawerDeliveryMode = setDrawerDeliveryMode;
-  window.filterDrawerCity = filterDrawerCity;
-  window.handleDrawerInstallerSearch = handleDrawerInstallerSearch;
-  window.handleDrawerUseMyLocation = handleDrawerUseMyLocation;
-  window.toggleDrawerBranch = toggleDrawerBranch;
-  window.confirmBranchFitting = confirmBranchFitting;
-  window.confirmVanFitting = confirmVanFitting;
-  window.handleConfirmShipping = handleConfirmShipping;
-  window.resetStoreFilters = resetStoreFilters;
-  window.handleDrawerMakeChange = handleDrawerMakeChange;
-  window.handleDrawerModelChange = handleDrawerModelChange;
-  window.handlePaymentMethodChange = handlePaymentMethodChange;
-  window.handleDrawerPlaceOrder = handleDrawerPlaceOrder;
-  window.resetDrawerAndContinue = resetDrawerAndContinue;
-  window.addTyreToCart = addTyreToCart;
 
   /* ==========================================================================
      Vehicle Compatibility Overlay Modal (Matching TyresVision Design)
@@ -6047,10 +4033,6 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
       if (contactPanel && contactPanel.classList.contains('is-open')) {
         closeContactDrawer();
       }
-      var overviewPanel = document.getElementById('tv-overview-panel');
-      if (overviewPanel && overviewPanel.classList.contains('is-open')) {
-        closeOverviewDrawer();
-      }
       var filterSidebar = document.getElementById('tv-filter-sidebar');
       if (filterSidebar && filterSidebar.classList.contains('open')) {
         closeMobileFilter();
@@ -6083,11 +4065,6 @@ document.addEventListener('DOMContentLoaded', initClientCustomDropdowns);
   window.openProductEnquiryDrawer = openProductEnquiryDrawer;
   window.closeProductEnquiryDrawer = closeProductEnquiryDrawer;
   window.handleProductEnquirySubmit = handleProductEnquirySubmit;
-
-  // Initialize on load
-  document.addEventListener('DOMContentLoaded', function() {
-    updateCartBadges();
-  });
 
 })();
 

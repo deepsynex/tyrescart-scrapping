@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{# Per-page LCP image preloads go here (before any CSS/JS) so the browser fetches them first. #}
+{% block preload_head %}{% endblock %}
 <title>{% block title %}Buy Tyres Online in Dubai & Abu Dhabi | TyresVision{% endblock %}</title>
 <meta name="description" content="{% block meta_description %}Get tyre prices for Dubai and Abu Dhabi in minutes. 60+ brands, fitting included at a centre near you or mobile van to your home. WhatsApp your tyre size.{% endblock %}">
 <meta name="robots" content="{% if robots_noindex %}noindex, follow{% else %}index, follow, max-image-preview:large, max-snippet:-1{% endif %}">
@@ -163,7 +165,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
           <span class="truncate">{{ _('Trusted Tyres & Car Care Across the UAE') }}</span>
         </span>
         <span class="hidden sm:block w-px h-4 bg-white/30" aria-hidden="true"></span>
-        <a href="{{ compyinfo.phone_url }}" class="flex items-center gap-2 whitespace-nowrap hover:text-white/80 transition-colors">
+        <a href="{{ compyinfo.phone_url }}" aria-label="Call {{ compyinfo.phone_number }}" class="flex items-center gap-2 whitespace-nowrap hover:text-white/80 transition-colors">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
           <span>{{ compyinfo.phone_number }}</span>
         </a>
@@ -218,7 +220,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
     <div class="container-theme flex items-center gap-6 lg:gap-6 xl:gap-8 h-[3rem] md:h-[3.5rem] lg:h-18 xl:h-20">
       <!-- Logo -->
       <a href="/" class="shrink-0 flex items-center" aria-label="TyresVision home">
-        <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}"
+        <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-clean.webp') }}" width="812" height="90"
              alt="TyresVision"
              class="w-auto h-5 md:h-6"
              loading="eager" />
@@ -332,29 +334,29 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 
       <p>Any enquiry, claim or correspondence relating to a transaction, order or account with a former operator of this domain should be directed to that party, as DSP Trade Hub FZ-LLC holds no records of, and has no authority over, such matters.</p>
 
-      <p>For any matter concerning TyresVision as operated by DSP Trade Hub FZ-LLC, please contact us on <br> <a href="{{ compyinfo.phone_url }}" class="font-bold text-brand-600">{{ compyinfo.phone_number }}</a>.</p>
+      <p>For any matter concerning TyresVision as operated by DSP Trade Hub FZ-LLC, please contact us on <br> <a href="{{ compyinfo.phone_url }}" aria-label="Call {{ compyinfo.phone_number }}" class="font-bold text-brand-600">{{ compyinfo.phone_number }}</a>.</p>
     </div>
 
   </div>
 </div>
 
-<!-- ================= FOOTER ================= -->
+<!-- ================= FOOTER ================= -->   
 {% block site_footer %}
 <footer class="bg-theme-primary text-white/80">
   <div class="container-theme">
     <div x-data="{ openCol: null }" class="grid grid-cols-1 gap-0 pt-6 md:grid-cols-2 md:gap-8 md:pt-8 md:pb-5 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))] lg:gap-8 xl:gap-10">
 
       <!-- Brand -->
-      <div class="min-w-0 pb-2 lg:pb-0 md:col-span-2 md:pb-0 lg:col-span-1 text-center lg:text-left">
-        <a href="#top" aria-label="TyresVision home" class="inline-block transition-opacity hover:opacity-90">
-          <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-white.webp') }}"
+      <div class="min-w-0 pb-2 lg:pb-0 md:col-span-2 md:pb-0 lg:col-span-1 text-center lg:text-left"> 
+        <a href="#top" aria-label="TyresVision - back to top" class="inline-block transition-opacity hover:opacity-90">
+          <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-white.png') }}" width="860" height="110"
                alt="TyresVision"
                class="w-auto h-6 md:h-8"
                loading="lazy" />
         </a>
         <p class="!m-0 mt-4 max-w-full lg:max-w-[34ch] text-[0.9375rem] leading-relaxed text-white">{{ _("Buy genuine tyres online in Dubai, Abu Dhabi and across the UAE. Top global brands with free fitting at partner outlets, plus mobile van fitting.") }}</p>
         <ul class="m-0 mt-5 flex list-none flex-wrap justify-center gap-x-6 gap-y-3 p-0 text-[0.9375rem] lg:flex-col lg:items-start" aria-label="{{ _('Contact') }}">
-          <li><a href="{{ compyinfo.phone_url }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>{{ compyinfo.phone_number }}</span></a></li>
+          <li><a href="{{ compyinfo.phone_url }}" aria-label="Call {{ compyinfo.phone_number }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>{{ compyinfo.phone_number }}</span></a></li>
           <li><a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote." target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg><span>{{ _('WhatsApp us') }}</span></a></li>
           <li class="w-full md:w-auto"><a href="mailto:{{ compyinfo.email }}" class="inline-flex items-center gap-2 text-slate-300 transition-colors hover:text-white"><svg class="h-4 w-4 shrink-0 text-[#d9a8ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>{{ compyinfo.email }}</span></a></li>
         </ul>
@@ -363,12 +365,12 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
       <!-- Column 2: Tyres -->
       <div class="min-w-0">
         <div x-data="{ id: 'tyres', md: window.matchMedia('(min-width: 768px)').matches }" @resize.window="md = window.matchMedia('(min-width: 768px)').matches" class="border-b border-white/15 md:border-0">
-          <h4 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug text-white md:text-[1.1rem]">
+          <h3 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug tracking-normal text-white md:text-[1.1rem]">
             <button type="button" @click="openCol = (openCol === id) ? null : id" :aria-expanded="openCol === id || md" class="flex w-full items-center justify-between py-3.5 text-start md:pointer-events-none md:cursor-default md:py-0">
               <span>{{ _('Tyres') }}</span>
               <svg class="h-5 w-5 shrink-0 text-white/70 transition-transform duration-300 md:hidden" :class="openCol === id ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-          </h4>
+          </h3>
           <div x-show="openCol === id || md" x-collapse.duration.350ms x-cloak>
             <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
             <li><a href="/tyres" class="text-slate-300 transition-colors hover:text-white">{{ _('All Tyres') }}</a></li>
@@ -384,12 +386,12 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
       <!-- Column 3: Services -->
       <div class="min-w-0">
         <div x-data="{ id: 'services', md: window.matchMedia('(min-width: 768px)').matches }" @resize.window="md = window.matchMedia('(min-width: 768px)').matches" class="border-b border-white/15 md:border-0">
-          <h4 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug text-white md:text-[1.1rem]">
+          <h3 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug tracking-normal text-white md:text-[1.1rem]">
             <button type="button" @click="openCol = (openCol === id) ? null : id" :aria-expanded="openCol === id || md" class="flex w-full items-center justify-between py-3.5 text-start md:pointer-events-none md:cursor-default md:py-0">
               <span>{{ _('Services') }}</span>
               <svg class="h-5 w-5 shrink-0 text-white/70 transition-transform duration-300 md:hidden" :class="openCol === id ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-          </h4>
+          </h3>
           <div x-show="openCol === id || md" x-collapse.duration.350ms x-cloak>
             <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
             <li><a href="/mobile-tyre-fitting" class="text-slate-300 transition-colors hover:text-white">{{ _('Mobile Tyre Fitting') }}</a></li>
@@ -405,12 +407,12 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
       <!-- Column 4: UAE Coverage -->
       <div class="min-w-0">
         <div x-data="{ id: 'coverage', md: window.matchMedia('(min-width: 768px)').matches }" @resize.window="md = window.matchMedia('(min-width: 768px)').matches" class="border-b border-white/15 md:border-0">
-          <h4 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug text-white md:text-[1.1rem]">
+          <h3 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug tracking-normal text-white md:text-[1.1rem]">
             <button type="button" @click="openCol = (openCol === id) ? null : id" :aria-expanded="openCol === id || md" class="flex w-full items-center justify-between py-3.5 text-start md:pointer-events-none md:cursor-default md:py-0">
               <span>{{ _('Coverage') }}</span>
               <svg class="h-5 w-5 shrink-0 text-white/70 transition-transform duration-300 md:hidden" :class="openCol === id ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-          </h4>
+          </h3>
           <div x-show="openCol === id || md" x-collapse.duration.350ms x-cloak>
             <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
             <li><a href="/tyre-shop-dubai" class="text-slate-300 transition-colors hover:text-white">{{ _('Tyre Shop Dubai') }}</a></li>
@@ -428,12 +430,12 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
       <!-- Column 5: Legal -->
       <div class="min-w-0">
         <div x-data="{ id: 'legal', md: window.matchMedia('(min-width: 768px)').matches }" @resize.window="md = window.matchMedia('(min-width: 768px)').matches">
-          <h4 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug text-white md:text-[1.1rem]">
+          <h3 class="!m-0 md:!mb-3 text-[1rem] font-semibold leading-snug tracking-normal text-white md:text-[1.1rem]">
             <button type="button" @click="openCol = (openCol === id) ? null : id" :aria-expanded="openCol === id || md" class="flex w-full items-center justify-between py-3.5 text-start md:pointer-events-none md:cursor-default md:py-0">
               <span>{{ _('Legal') }}</span>
               <svg class="h-5 w-5 shrink-0 text-white/70 transition-transform duration-300 md:hidden" :class="openCol === id ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-          </h4>
+          </h3>
           <div x-show="openCol === id || md" x-collapse.duration.350ms x-cloak>
             <ul class="m-0 grid list-none gap-2.5 p-0 text-[0.9375rem] md:text-[15px] pb-4 md:pb-0">
             <li><a href="/#notice" data-notice class="text-slate-300 transition-colors hover:text-white">{{ _('Ownership notice') }}</a></li>
@@ -459,7 +461,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 {% block mobile_cta %}
 <div class="mobile-cta fixed bottom-0 left-0 right-0 z-[80] grid grid-cols-2 gap-[10px] border-t border-line bg-theme-primary px-[14px] py-2 shadow-[0_-6px_24px_rgba(14,17,8,.11)] backdrop-blur-[10px] min-[820px]:hidden" role="group" aria-label="Contact TyresVision">
   {# Same look as the home page "Ready to buy tyres online?" buttons #}
-  <a class="inline-flex h-9 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-3 text-[0.875rem] font-semibold text-brand-deep no-underline shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary" href="{{ compyinfo.phone_url }}">
+  <a class="inline-flex h-9 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-3 text-[0.875rem] font-semibold text-brand-deep no-underline shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary" href="{{ compyinfo.phone_url }}" aria-label="{{ _('Call now') }} {{ compyinfo.phone_number }}">
     <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ call_icon }}</svg>
     {{ _('Call now') }}
   </a>
@@ -481,7 +483,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
   {# Header, rows and footer follow the listing page's Filters drawer #}
   <div class="flex shrink-0 items-center justify-between gap-2 bg-theme-primary px-4 py-3 text-white">
     <a class="inline-flex items-center no-underline rtl:[direction:ltr]" href="/" aria-label="TyresVision home">
-      <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-white.webp') }}"
+      <img src="{{ url_for('static', filename='assets/images/logo/tyresvision-logo-white.webp') }}" width="860" height="110"
            alt="TyresVision"
            class="block h-[28px] max-h-[28px] w-auto max-w-[145px] object-contain"
            loading="eager" />
@@ -582,7 +584,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
     </button>
     {# Call / WhatsApp: same pair as the bottom mobile bar #}
     <div class="grid grid-cols-2 gap-2">
-      <a class="inline-flex h-10 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.875rem] font-semibold text-brand-deep no-underline shadow-sm ring-1 ring-brand-200 transition-colors hover:text-theme-primary" href="{{ compyinfo.phone_url }}">
+      <a class="inline-flex h-10 w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.875rem] font-semibold text-brand-deep no-underline shadow-sm ring-1 ring-brand-200 transition-colors hover:text-theme-primary" href="{{ compyinfo.phone_url }}" aria-label="{{ _('Call Now') }} {{ compyinfo.phone_number }}">
         <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ call_icon }}</svg>
         <span>{{ _('Call Now') }}</span>
       </a>
@@ -597,9 +599,6 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
     </a>
   </div>
 </aside>
-
-<!-- Global Overview Drawer (Cart & Checkout Module) -->
-{% include 'Client/components/overview_drawer.html' %}
 
 <!-- Contact Overview Drawer (General Enquiries) -->
 {% include 'Client/components/contact_drawer.html' %}

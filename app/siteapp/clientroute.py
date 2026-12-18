@@ -1043,40 +1043,59 @@ def _clean_multilingual_text(val, locale='en'):
 
 _BRAND_LOGOS_MAP = {}
 _BRAND_LOGOS_MAP_TIMESTAMP = 0
+_BRAND_LOGOS_LOCK = threading.Lock()
+
+
+def _refresh_brand_logos_map():
+    """Reload the brand-logo map from MySQL.
+
+    Uses a dedicated (non-pooled) connection on purpose: get_brand_logo() is
+    called from code that is already holding a pooled connection, and taking a
+    second pooled connection there is what deadlocked the pool and froze the site.
+    """
+    global _BRAND_LOGOS_MAP, _BRAND_LOGOS_MAP_TIMESTAMP
+    from db import get_direct_connection
+    conn = get_direct_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, name, slug, logo FROM brands WHERE status = 'active' AND logo IS NOT NULL")
+            rows = cur.fetchall()
+    finally:
+        conn.close()
+    new_map = {}
+    for r in rows:
+        logo = (r.get('logo') or '').strip()
+        if logo:
+            if logo.lower().endswith(('.png', '.jpg', '.jpeg')):
+                base, _ = os.path.splitext(logo)
+                logo = base + '.webp'
+            if r.get('slug'):
+                new_map[r['slug'].lower()] = logo
+                new_map[r['slug'].lower().replace('-', '')] = logo
+            if r.get('id'):
+                new_map[r['id']] = logo
+                new_map[str(r['id'])] = logo
+            if r.get('name'):
+                new_map[r['name'].lower()] = logo
+                new_map[r['name'].lower().replace(' ', '')] = logo
+                new_map[r['name'].lower().replace('-', '')] = logo
+    _BRAND_LOGOS_MAP = new_map
+    _BRAND_LOGOS_MAP_TIMESTAMP = time.time()
+
 
 def get_brand_logo(b_slug=None, b_id=None, b_name=None):
     """Fast in-memory cache to resolve any tyre brand to its WebP logo path."""
-    global _BRAND_LOGOS_MAP, _BRAND_LOGOS_MAP_TIMESTAMP
-    now = time.time()
-    if not _BRAND_LOGOS_MAP or (now - _BRAND_LOGOS_MAP_TIMESTAMP > 300):
-        try:
-            from db import get_connection
-            conn = get_connection()
-            with conn.cursor() as cur:
-                cur.execute("SELECT id, name, slug, logo FROM brands WHERE status = 'active' AND logo IS NOT NULL")
-                rows = cur.fetchall()
-                new_map = {}
-                for r in rows:
-                    logo = (r.get('logo') or '').strip()
-                    if logo:
-                        if logo.lower().endswith(('.png', '.jpg', '.jpeg')):
-                            base, _ = os.path.splitext(logo)
-                            logo = base + '.webp'
-                        if r.get('slug'):
-                            new_map[r['slug'].lower()] = logo
-                            new_map[r['slug'].lower().replace('-', '')] = logo
-                        if r.get('id'):
-                            new_map[r['id']] = logo
-                            new_map[str(r['id'])] = logo
-                        if r.get('name'):
-                            new_map[r['name'].lower()] = logo
-                            new_map[r['name'].lower().replace(' ', '')] = logo
-                            new_map[r['name'].lower().replace('-', '')] = logo
-                _BRAND_LOGOS_MAP = new_map
-                _BRAND_LOGOS_MAP_TIMESTAMP = now
-            conn.close()
-        except Exception as e:
-            logger.warning("Could not refresh brand logos map: %s", e)
+    if not _BRAND_LOGOS_MAP or (time.time() - _BRAND_LOGOS_MAP_TIMESTAMP > 300):
+        # Only one thread refreshes; others keep using the existing (stale) map
+        # instead of piling up. If the map is still empty, wait for the refresh.
+        if _BRAND_LOGOS_LOCK.acquire(blocking=not _BRAND_LOGOS_MAP):
+            try:
+                if not _BRAND_LOGOS_MAP or (time.time() - _BRAND_LOGOS_MAP_TIMESTAMP > 300):
+                    _refresh_brand_logos_map()
+            except Exception as e:
+                logger.warning("Could not refresh brand logos map: %s", e)
+            finally:
+                _BRAND_LOGOS_LOCK.release()
 
     if b_slug:
         slug_clean = str(b_slug).lower().strip()

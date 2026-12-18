@@ -6,6 +6,11 @@
 
 {% block canonical_url %}https://www.tyresvision.com/tyres/{{ product.slug }}{% endblock %}
 
+{# LCP banner preload: keep href identical to the .page-banner background-image URL below #}
+{% block preload_head %}
+<link rel="preload" as="image" href="/static/assets/images/new-list-page-banner.webp" fetchpriority="high">
+{% endblock %}
+
 {% block extra_head %}
 <!-- Product Open Graph Metadata -->
 <meta property="product:price:amount" content="{{ product.price }}">
@@ -17,14 +22,14 @@
 <meta property="product:category" content="{{ product.type }}">
 
 <script>
-  window.pdpProductPrice = {{ product.price }};
+  window.pdpProductPrice = Number("{{ product.price }}");
+  if (isNaN(window.pdpProductPrice)) delete window.pdpProductPrice;
   window.pdpProductOffer = "{{ (product.offer_banner or '')|escape }}";
-  window.pdpInitialQty = 4;
 </script>
 {% endblock %}
 
 {% block content %}
-{#- Shared class strings (Tailwind). Was the inline <style> block of this template. -#}
+{#- Shared class strings (Tailwind). Was the inline style block of this template. -#}
 {%- set container = 'container-theme' -%}
 {%- set card_shadow = 'shadow-[0_4px_24px_-2px_rgba(15,23,42,0.03),0_1px_4px_rgba(15,23,42,0.02)]' -%}
 {%- set dirham = "!font-['UAEDirham',sans-serif] not-italic inline-block leading-none relative" -%}
@@ -100,7 +105,7 @@
 
   <!-- 1. BANNER: BREADCRUMBS & TITLE -->
   <div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
-       style="background-image: url('/static/assets/images/list-page-banner.webp');">
+       style="background-image: url('/static/assets/images/new-list-page-banner.webp?v=12');">
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
     <div class="container-theme relative">
       <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
@@ -136,7 +141,7 @@
           <div class="relative flex h-[18rem] w-full items-center justify-center p-4 sm:h-[22rem] md:h-[15rem] lg:h-[20rem] xl:h-[24rem]" id="ref-zoom-container">
             <img src="{{ product.image_path }}"
                  alt="{{ product.title }}"
-                 class="max-h-full max-w-full object-contain mix-blend-multiply [transition:transform_0.4s_cubic-bezier(0.16,1,0.3,1)] group-hover/vis:scale-[1.04]"
+                 class="h-full w-full max-h-full max-w-full object-scale-down mix-blend-multiply [transition:transform_0.4s_cubic-bezier(0.16,1,0.3,1)] group-hover/vis:scale-[1.04]"
                  id="pdp-main-image"
                  onerror="this.src='/static/uploads/products/michelin_energy_xm2_wheel.webp'">
             <button type="button" class="bg-white border border-line absolute top-3 right-3 left-auto rounded-full w-[38px] h-[38px] text-slate-600 cursor-pointer inline-flex items-center justify-center shadow-[0_3px_10px_rgba(0,0,0,0.08)] [transition:all_0.2s_cubic-bezier(0.16,1,0.3,1)] [font-family:inherit] z-[5] hover:border-[#9f13fb] hover:text-[#9f13fb] hover:scale-[1.08] hover:shadow-[0_4px_14px_rgba(130,41,222,0.2)]" onclick="openZoomModal()" title="Zoom tyre image" aria-label="Zoom tyre image">
@@ -163,7 +168,7 @@
               <div class="flex h-9 items-center md:h-10">
     
                 {% if product.brand_logo %}
-                <img src="{{ product.brand_logo }}" alt="{{ product.brand_name }}" class="max-h-9 max-w-[9rem] object-contain">
+                <img src="{{ product.brand_logo }}" alt="{{ product.brand_name }}" class="h-9 w-auto max-h-9 max-w-[9rem] [aspect-ratio:auto_4/1] object-scale-down object-left">
                 {% else %}
                 <span class="text-[1.25rem] font-extrabold tracking-wide text-theme-secondary">{{ product.brand_name|upper }}.</span>
                 {% endif %}
@@ -197,7 +202,7 @@
                 <div class="flex min-w-0 flex-col items-start gap-1">
                   <div class="inline-flex w-fit cursor-pointer items-center gap-1.5 text-[0.875rem] font-medium text-theme-primary transition hover:text-theme-secondary md:text-[0.9375rem]" onclick="openFittedPriceModal(event)" role="button" tabindex="0" title="View fitted price details">
                     <span>Fitted Price</span>
-                    <svg class="relative top-[0.1875rem]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                   </div>
                   <div class="flex flex-nowrap items-baseline gap-x-1.5">
                     <span class="{{ dirham }} top-px text-[1.125rem] font-extrabold text-theme-primary md:text-[1.375rem]">&#xe900;</span>
@@ -288,9 +293,9 @@
           {% if tamara_widget %}
           {# Klever Settings > Payment Gateways > Tamara Widgets > Show widget on product pages #}
           <div class="my-[10px]">
-            <tamara-widget id="pdp-tamara-widget" type="tamara-summary" inline-type="2" amount="{{ '%.2f'|format(product.price_set4 or ((product.price or 0)|float * 4)) }}"></tamara-widget>
+            <tamara-widget id="pdp-tamara-widget" data-public-key="{{ tamara_widget.public_key }}" type="tamara-summary" inline-type="2" amount="{{ '%.2f'|format(product.price_set4 or ((product.price or 0)|float * 4)) }}"></tamara-widget>
           </div>
-          <script>window.tamaraWidgetConfig = { lang: 'en', country: 'AE', publicKey: {{ tamara_widget.public_key|tojson }} };</script>
+          <script>window.tamaraWidgetConfig = { lang: 'en', country: 'AE', publicKey: document.getElementById('pdp-tamara-widget').getAttribute('data-public-key') };</script>
           <script src="{{ tamara_widget.script }}" defer></script>
           {% endif %}
 
@@ -391,11 +396,11 @@
 
       <!-- Nav Tabs Bar -->
       <div class="flex items-center gap-2 mb-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0 max-[768px]:!hidden" role="tablist">
-        <button type="button" class="{{ tab_btn }} active" data-tab="tab-details" onclick="switchRefTab('tab-details', this)">Product Details</button>
-        <button type="button" class="{{ tab_btn }}" data-tab="tab-specs" onclick="switchRefTab('tab-specs', this)">Specifications</button>
-        <button type="button" class="{{ tab_btn }}" data-tab="tab-fitment" onclick="switchRefTab('tab-fitment', this)">Fitment Guide</button>
+        <button type="button" class="{{ tab_btn }} active" role="tab" aria-selected="true" data-tab="tab-details" onclick="switchRefTab('tab-details', this)">Product Details</button>
+        <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-specs" onclick="switchRefTab('tab-specs', this)">Specifications</button>
+        <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-fitment" onclick="switchRefTab('tab-fitment', this)">Fitment Guide</button>
         {% if product.faqs and product.faqs|length > 0 %}
-        <button type="button" class="{{ tab_btn }}" data-tab="tab-faqs" onclick="switchRefTab('tab-faqs', this)">FAQs</button>
+        <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-faqs" onclick="switchRefTab('tab-faqs', this)">FAQs</button>
         {% endif %}
       </div>
 
@@ -422,7 +427,7 @@
               <div class="bg-transparent p-0 md:bg-slate-50 md:border md:border-slate-100 md:rounded-xl md:py-[26px] md:px-7">
                 <div class="h-7 flex items-center mb-[10px]">
                   {% if product.brand_logo %}
-                  <img src="{{ product.brand_logo }}" alt="{{ product.brand_name }}" class="max-h-[26px] max-w-[120px] object-contain">
+                  <img src="{{ product.brand_logo }}" alt="{{ product.brand_name }}" class="h-[26px] w-auto max-h-[26px] max-w-[120px] [aspect-ratio:auto_4/1] object-scale-down object-left">
                   {% else %}
                   <span class="text-[1.125rem] font-black text-theme-secondary">{{ product.brand_name|upper }}.</span>
                   {% endif %}
@@ -510,7 +515,7 @@
                   <label>Overall Rating</label>
                   <div class="flex gap-[6px] text-[1.75rem] text-slate-300 cursor-pointer mt-2 mb-[18px]" id="interactive-star-row">
                     {%- for i in range(1, 6) %}
-                    <span class="star-item active hover:text-amber-500 [&.active]:text-amber-500" data-val="{{ i }}" onclick="setFormRating({{ i }})">★</span>
+                    <span class="star-item active hover:text-amber-500 [&.active]:text-amber-500" data-val="{{ i }}" onclick="setFormRating(Number(this.dataset.val))">★</span>
                     {%- endfor %}
                   </div>
                   <input type="hidden" id="form-rating-val" value="5">
@@ -621,15 +626,15 @@
 {%- set r_ribbon_text = "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]" -%}
 {%- set r_head = "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]" -%}
 {%- set r_brand_wrap = "inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85]" -%}
-{%- set r_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block" -%}
+{%- set r_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block" -%}
 {%- set r_brand_fb = "tv-card-brand-fallback text-[13px] font-extrabold text-theme-primary uppercase tracking-[0.02em]" -%}
 {%- set r_badge_wrap = "inline-flex items-center" -%}
-{%- set r_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#EA580C] data-[category=budget]:border-[#C2410C] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#16A34A] data-[category=quality]:border-[#15803D] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white" -%}
+{%- set r_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#C2410C] data-[category=budget]:border-[#9A3412] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#15803D] data-[category=quality]:border-[#166534] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white" -%}
 {%- set r_img_area = "relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent" -%}
 {%- set r_qv_btn = "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-theme-secondary hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]" -%}
 {%- set r_img_link = "w-full h-full flex items-center justify-center no-underline bg-transparent" -%}
 {%- set r_tyre_box = "w-full h-full flex items-center justify-center bg-transparent" -%}
-{%- set r_img = "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
+{%- set r_img = "tv-product-img max-h-[175px] max-w-[90%] w-auto h-[175px] [aspect-ratio:auto_1/1] object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
 {%- set r_oem = "absolute right-[-7px] bottom-[53px] z-[8] px-2 h-[6.425rem] overflow-y-auto overflow-x-hidden content-end [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d8e9f3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-500" -%}
 {%- set r_oem_img = "max-h-[1.65rem] max-w-[1.55rem] mt-[0.45rem] min-[640px]:max-h-[1.75rem] min-[640px]:max-w-[1.738rem]" -%}
 {%- set r_tti = "tyre-type-icons absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col cursor-pointer" -%}
@@ -697,7 +702,7 @@
         'Uk': 'gb', 'Uae': 'ae', 'Vietnam': 'vn'
       } %}
 
-      <ul id="related-products-carousel" x-ref="track" class="m-0 -my-1 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth !p-0 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul id="related-products-carousel" x-ref="track" class="m-0 -my-1 flex list-none snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth !px-px !py-0 scroll-px-px [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {% for rp in related_products %}
         <li class="flex min-w-0 shrink-0 basis-full snap-start md:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)] xl:basis-[calc((100%-3rem)/4)] 2xl:basis-[calc((100%-4rem)/5)]">
               <div class="{{ r_card }}{% if rp.offer_banner %} has-offer{% endif %}"
@@ -750,7 +755,7 @@
                   {% set card_b_slug = rp.brand_slug or (rp.brand_name|lower|replace(' ', '-')) %}
                   <a href="/tyres/brands/{{ card_b_slug }}" class="{{ r_brand_wrap }}" title="View {{ rp.brand_name }} brand page" onclick="event.stopPropagation();">
                     {% if rp.brand_logo %}
-                    <img src="{{ rp.brand_logo }}" alt="{{ rp.brand_name }}" class="{{ r_brand_img }}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                    <img src="{{ rp.brand_logo }}" alt="{{ rp.brand_name }}" class="{{ r_brand_img }}" width="110" height="50" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                     <span class="{{ r_brand_fb }} hidden">{{ rp.brand_name }}</span>
                     {% else %}
                     <span class="{{ r_brand_fb }}">{{ rp.brand_name }}</span>
@@ -783,7 +788,7 @@
                     <div class="{{ r_tyre_box }} tv-img-loading">
                       <img src="{{ rp.image_path or '/static/assets/images/no-image-available.svg' }}" 
                            alt="{{ rp.pattern_name or rp.display_name }}" 
-                           class="{{ r_img }}" 
+                           class="{{ r_img }}" width="175" height="175" 
                            loading="lazy" 
                            onload="this.parentElement.classList.remove('tv-img-loading')"
                            onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
@@ -996,6 +1001,7 @@ function switchRefTab(tabId, btn) {
     var matchingBtn = document.querySelector('.tv-ref-tab-btn[data-tab="' + tabId + '"]');
     if (matchingBtn) matchingBtn.classList.add('active');
   }
+  tabBtns.forEach(function(b) { b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false'); });
 
   // Smooth scroll to tabs section or target group if called from link
   if (!btn) {
@@ -1053,6 +1059,7 @@ function toggleRefAccordion(tabId, headerBtn) {
     if (matchingTabBtn) {
       document.querySelectorAll('.tv-ref-tab-btn').forEach(function(b) { b.classList.remove('active'); });
       matchingTabBtn.classList.add('active');
+      document.querySelectorAll('.tv-ref-tab-btn').forEach(function(b) { b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false'); });
     }
 
     // Scroll header into view smoothly if needed
@@ -1061,16 +1068,6 @@ function toggleRefAccordion(tabId, headerBtn) {
         headerBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 50);
     }
-  }
-}
-
-// Open Review Form from "Write a review" link
-function openReviewForm(e) {
-  if (e) e.preventDefault();
-  switchRefTab('tab-reviews');
-  var target = document.getElementById('tab-reviews');
-  if (target) {
-    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
 
@@ -1096,137 +1093,6 @@ function submitReview(e) {
     form.style.display = 'none';
     successMsg.style.display = 'block';
   }
-}
-
-// Custom Quantity Dropdown Functions (Exact match to Reference Image)
-function toggleQtyDropdown(e) {
-  if (e) e.stopPropagation();
-  var dd = document.getElementById('pdp-qty-dropdown');
-  var btn = document.getElementById('pdp-qty-trigger');
-  if (!dd) return;
-  var isOpen = dd.classList.contains('is-open');
-  if (isOpen) {
-    dd.classList.remove('is-open');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  } else {
-    dd.classList.add('is-open');
-    if (btn) btn.setAttribute('aria-expanded', 'true');
-  }
-}
-
-function selectQtyOption(val, e) {
-  if (e) e.stopPropagation();
-  var dd = document.getElementById('pdp-qty-dropdown');
-  var btn = document.getElementById('pdp-qty-trigger');
-  var currentValElem = document.getElementById('pdp-qty-current-val');
-  var popover = document.getElementById('pdp-qty-popover');
-  var nativeSelect = document.getElementById('pdp-qty-select');
-
-  if (currentValElem) currentValElem.textContent = val;
-  if (nativeSelect) {
-    nativeSelect.value = val;
-  }
-
-  if (popover) {
-    popover.querySelectorAll('.tv-dropdown-opt').forEach(function(opt) {
-      if (opt.getAttribute('data-value') === String(val)) {
-        opt.classList.add('is-selected');
-      } else {
-        opt.classList.remove('is-selected');
-      }
-    });
-  }
-
-  if (dd) dd.classList.remove('is-open');
-  if (btn) btn.setAttribute('aria-expanded', 'false');
-
-  onQtySelectChange(val);
-}
-
-// Close dropdown on click outside
-document.addEventListener('click', function(e) {
-  var dd = document.getElementById('pdp-qty-dropdown');
-  var btn = document.getElementById('pdp-qty-trigger');
-  if (dd && dd.classList.contains('is-open')) {
-    if (!dd.contains(e.target)) {
-      dd.classList.remove('is-open');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-  }
-});
-
-// Close on Escape key
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    var dd = document.getElementById('pdp-qty-dropdown');
-    var btn = document.getElementById('pdp-qty-trigger');
-    if (dd && dd.classList.contains('is-open')) {
-      dd.classList.remove('is-open');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-  }
-});
-
-// Sync native select change (e.g. from tests or scripts)
-document.addEventListener('DOMContentLoaded', function() {
-  var nativeSelect = document.getElementById('pdp-qty-select');
-  if (nativeSelect) {
-    nativeSelect.addEventListener('change', function() {
-      var val = this.value;
-      var currentValElem = document.getElementById('pdp-qty-current-val');
-      if (currentValElem) currentValElem.textContent = val;
-      var popover = document.getElementById('pdp-qty-popover');
-      if (popover) {
-        popover.querySelectorAll('.tv-dropdown-opt').forEach(function(opt) {
-          if (opt.getAttribute('data-value') === String(val)) {
-            opt.classList.add('is-selected');
-          } else {
-            opt.classList.remove('is-selected');
-          }
-        });
-      }
-      updateRefPrices(parseInt(val, 10) || 4);
-    });
-  }
-});
-
-// Quantity Dropdown & Reactive Price Calculation
-function onQtySelectChange(qtyVal) {
-  var qty = parseInt(qtyVal, 10) || 4;
-  updateRefPrices(qty);
-}
-
-// Exact calculateSetPrice logic from Product Listing page
-function calculateSetPrice(unitPrice, qty, offerText) {
-  var p = 0;
-  if (typeof unitPrice === 'number') {
-    p = unitPrice;
-  } else if (unitPrice) {
-    p = parseFloat(String(unitPrice).replace(/[^0-9.]/g, '')) || 0;
-  }
-  var q = parseInt(qty, 10) || 1;
-  var offer = String(offerText || '').toUpperCase();
-  var paidQty = q;
-
-  if (offer.indexOf('BUY 3 GET 1') !== -1 || offer.indexOf('BUY 3') !== -1) {
-    // Buy 3 Get 1 : for set of 3 or set of 4, customer pays for 3.
-    // Handles up to 8 product qty (and beyond):
-    // q=1->1, q=2->2, q=3->3, q=4->3, q=5->4, q=6->5, q=7->6, q=8->6
-    var fullSets = Math.floor(q / 4);
-    var remainder = q % 4;
-    paidQty = (fullSets * 3) + (remainder >= 3 ? 3 : remainder);
-  } else if (offer.indexOf('BUY 2 GET 2') !== -1 || offer.indexOf('BUY 2') !== -1) {
-    // Buy 2 Get 2 : customer pays for 2 in every 4 tyres
-    // q=1->1, q=2->2, q=3->2, q=4->2, q=5->3, q=6->4, q=7->4, q=8->4
-    var fullSets = Math.floor(q / 4);
-    var remainder = q % 4;
-    paidQty = (fullSets * 2) + Math.min(remainder, 2);
-  } else {
-    // Without offer / Standard: customer pays for all tyres (1 to 8)
-    paidQty = q;
-  }
-
-  return (paidQty * p).toFixed(2);
 }
 
 function updateRefPrices(qty) {
@@ -1273,88 +1139,6 @@ if (document.readyState === 'loading') {
   updateRefPrices(4);
 }
 
-// Add To Cart PDP
-function addToCartPDP(productId, title, price) {
-  var qtySelect = document.getElementById('pdp-qty-select');
-  var qty = qtySelect ? parseInt(qtySelect.value, 10) || 4 : 4;
-  var offer = (window.pdpProductOffer || '').toUpperCase();
-  var calcFunc = (typeof window.calculateSetPrice === 'function') ? window.calculateSetPrice : calculateSetPrice;
-  var totalPriceStr = calcFunc(price, qty, offer);
-  var finalPrice = parseFloat(totalPriceStr) || (price * qty);
-
-  if (window.Cart && typeof window.Cart.addItem === 'function') {
-    window.Cart.addItem({
-      id: productId,
-      title: title,
-      price: price,
-      totalPrice: finalPrice,
-      qty: qty
-    });
-  } else if (typeof window.addToCart === 'function') {
-    window.addToCart(productId, qty);
-  } else {
-    // Standard visual feedback
-    var btn = document.getElementById('pdp-add-to-cart-btn');
-    var btnLabel = document.getElementById('pdp-btn-label');
-    if (btn && btnLabel) {
-      var origHTML = btnLabel.innerHTML;
-      btnLabel.innerHTML = '✔ Added to Cart (' + qty + ')';
-      setTimeout(function() { btnLabel.innerHTML = origHTML; }, 2000);
-    }
-  }
-}
-
-// Buy Now PDP
-function buyNowPDP(productId, title, price) {
-  addToCartPDP(productId, title, price);
-  window.location.href = '/cart';
-}
-
-// Add Related Item to Cart
-function addRelToCart(btn, title, price) {
-  var orig = btn.innerHTML;
-  btn.innerHTML = '<span>✔ Added</span>';
-  setTimeout(function() { btn.innerHTML = orig; }, 1800);
-}
-
-// Manual Carousel Scroll (Not automatic moving per user request)
-function scrollRelated(direction) {
-  var carousel = document.getElementById('related-products-carousel');
-  if (!carousel) return;
-  var card = carousel.querySelector('.tv-rel-carousel-card');
-  var gap = 16;
-  var cardWidth = card ? card.getBoundingClientRect().width : 286;
-  var scrollAmount = (cardWidth + gap) * direction;
-  carousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-}
-
-// Wishlist toggle
-function toggleWishlist(btn, productId) {
-  var svg = btn.querySelector('svg');
-  if (svg) {
-    if (svg.getAttribute('fill') === '#ef4444') {
-      svg.setAttribute('fill', 'none');
-      svg.setAttribute('stroke', 'currentColor');
-    } else {
-      svg.setAttribute('fill', '#ef4444');
-      svg.setAttribute('stroke', '#ef4444');
-    }
-  }
-}
-
-// Share Product
-function shareProduct() {
-  if (navigator.share) {
-    navigator.share({
-      title: document.title,
-      url: window.location.href
-    }).catch(function() {});
-  } else {
-    navigator.clipboard.writeText(window.location.href);
-    alert('Product link copied to clipboard!');
-  }
-}
-
 // Click to zoom modal
 function openZoomModal() {
   var img = document.getElementById('pdp-main-image');
@@ -1381,53 +1165,6 @@ function openZoomModal() {
   modal.onclick = closeModal;
   document.addEventListener('keydown', onKey);
   document.body.appendChild(modal);
-}
-
-// View in 3D modal
-function open3DModal() {
-  var img = document.getElementById('pdp-main-image');
-  if (!img) return;
-  var modal = document.createElement('div');
-  modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;backdrop-filter:blur(8px);';
-  
-  var title = document.createElement('div');
-  title.style.cssText = 'color:#ffffff;font-size:16px;font-weight:700;margin-bottom:16px;letter-spacing:0.5px;';
-  title.textContent = '360° Interactive View — Drag to Rotate';
-
-  var imgWrap = document.createElement('div');
-  imgWrap.style.cssText = 'width:360px;height:360px;display:flex;align-items:center;justify-content:center;perspective:1000px;';
-  var mImg = document.createElement('img');
-  mImg.src = img.src;
-  mImg.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;transition:transform 0.05s linear;filter:drop-shadow(0 20px 30px rgba(0,0,0,0.5));';
-  imgWrap.appendChild(mImg);
-
-  var closeBtn = document.createElement('button');
-  closeBtn.style.cssText = 'margin-top:24px;background:#ffffff;color:#0f172a;border:none;border-radius:20px;padding:8px 24px;font-weight:700;cursor:pointer;';
-  closeBtn.textContent = 'Close 3D View';
-  closeBtn.onclick = function() { document.body.removeChild(modal); };
-
-  modal.appendChild(title);
-  modal.appendChild(imgWrap);
-  modal.appendChild(closeBtn);
-
-  // Drag to rotate
-  var isDown = false, startX = 0, currentDeg = 0;
-  modal.onmousedown = function(e) { isDown = true; startX = e.clientX; modal.style.cursor = 'grabbing'; };
-  window.onmouseup = function() { isDown = false; modal.style.cursor = 'grab'; };
-  modal.onmousemove = function(e) {
-    if (!isDown) return;
-    var diff = e.clientX - startX;
-    currentDeg += diff * 0.8;
-    startX = e.clientX;
-    mImg.style.transform = 'rotateY(' + currentDeg + 'deg)';
-  };
-
-  document.body.appendChild(modal);
-}
-
-// Payment plans modal
-function openPaymentModal() {
-  alert('Tabby & Tamara Payment Plans:\n\n• Pay in 4 equal monthly installments\n• Zero interest, zero added fees\n• Available for all UAE debit and credit cards');
 }
 </script>
 

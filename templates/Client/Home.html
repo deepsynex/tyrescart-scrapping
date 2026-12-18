@@ -6,6 +6,12 @@
 {% block title %}{{ page_title }}{% endblock %}
 {% block meta_description %}{{ page_desc }}{% endblock %}
 {% block canonical_url %}https://www.tyresvision.com/{% endblock %}
+{# LCP: the hero banner is a CSS background-image, so the browser can't see it
+   until CSS is applied. Preload it with high priority. Keep the URL (incl. ?v=)
+   identical to the hero section's background-image below or it downloads twice. #}
+{% block preload_head %}
+<link rel="preload" as="image" href="/static/assets/images/main-banner.webp?v=7" fetchpriority="high">
+{% endblock %}
 {% block content %}
 {# ---------------------------------------------------------------
    Home hero — left column (Tailwind). Class names deliberately avoid
@@ -36,7 +42,7 @@
         <span class="sm:hidden">{{ _short_text }}</span><span class="hidden sm:inline">{{ primary_text }}</span>
         <svg class="hidden sm:block w-4 h-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
-      <a href="{{ secondary_url }}"
+      <a href="{{ secondary_url }}" aria-label="Call {{ secondary_text }}"
          class="inline-flex items-center gap-2 h-9 sm:h-12 px-3 sm:px-6 min-w-0 whitespace-nowrap rounded-xl bg-white text-brand-deep text-[0.8125rem] sm:text-[0.9375rem] font-bold shadow-md ring-1 hover:text-theme-primary ring-brand-200 transition-colors">
         <svg class="w-4 h-4 sm:w-[1.125rem] sm:h-[1.125rem] shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
         <span>{{ secondary_text }}</span>
@@ -73,6 +79,7 @@
   {% if steps %}
   <section id="how" class="how-it-work py-4 md:py-6 bg-[#eef3fb]">
     <div class="container-theme">
+      <h2 class="sr-only">{{ _("How it works") }}</h2>
       <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:py-4">
         {% for st in steps %}
         <li class="flex items-center gap-3 border-b border-slate-300 py-3.5 last:border-b-0 sm:border-b-0 lg:border-s lg:border-b-0 lg:py-0 lg:ps-6 lg:pe-4 lg:first:border-s-0 lg:first:ps-0">
@@ -89,7 +96,7 @@
           </span>
           <div class="min-w-0">
             <h3 class="!m-0 !text-[1rem] lg:!text-[1.0625rem] font-bold leading-tight text-brand-deep pb-1">{{ st.title }}</h3>
-            <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] leading-snug text-slate-500">{{ st.description or st.desc }}</p>
+            <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] leading-snug text-slate-600">{{ st.description or st.desc }}</p>
           </div>
         </li>
         {% endfor %}
@@ -126,7 +133,7 @@
       <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {% for c in _drive_cards %}
         <a href="{{ c.url }}" class="group relative block aspect-[5/4] overflow-hidden rounded-xl bg-gradient-to-br from-[#24365f] to-[#0b1a3a] shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-lg">
-          <img src="/static/assets/images/{{ c.img }}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"
+          <img src="/static/assets/images/{{ c.img }}.webp?v=12" alt="Car Image" fetchpriority="high" decoding="async" onerror="this.remove()"
                class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
           <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1a3a]/90 via-[#0b1a3a]/35 via-45% to-transparent" aria-hidden="true"></span>
           <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 md:p-4">
@@ -172,7 +179,7 @@
           </a>
         </div>
         <div class="hidden items-center justify-center xl:flex">
-          <img src="/static/assets/images/image-removebg-preview.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"
+          <img src="/static/assets/images/tyres-double-bundle.webp" alt="" width="395" height="220" loading="lazy" decoding="async" onerror="this.remove()"
                class="relative top-[1.4rem] h-auto mr-auto w-[95%] object-contain drop-shadow-2xl">
         </div>
         <div class="md:-me-10 md:origin-center md:skew-x-[-13deg] md:rounded-2xl md:bg-theme-secondary">
@@ -181,7 +188,7 @@
               {% for lg in _offer_logos %}
               <li class="flex items-center justify-center max-md:[&:nth-child(n+7)]:hidden md:max-lg:[&:nth-child(n+9)]:hidden lg:[&:nth-child(n+10)]:hidden">
                 <a href="/tyres/brands" class="block" aria-label="{{ _('Tyre brands') }}">
-                  <img src="/static/uploads/brands/{{ lg }}.webp" alt="" loading="lazy" decoding="async"
+                  <img src="/static/uploads/brands/{{ lg }}.webp" alt="" width="307" height="96" loading="lazy" decoding="async"
                        class="h-7 w-auto max-w-full object-contain mix-blend-multiply sm:h-8 md:h-7 lg:h-8 xl:h-10">
                 </a>
               </li>
@@ -225,7 +232,7 @@
           </a>
         </div>
         <div class="hidden items-center justify-center xl:flex">
-          <img src="/static/assets/images/image-removebg-preview.png" alt="" loading="lazy" decoding="async" onerror="this.remove()"
+          <img src="/static/assets/images/image-removebg-preview.webp?v=2" alt="" width="395" height="220" loading="lazy" decoding="async" onerror="this.remove()"
                class="relative top-[1.4rem] h-auto mr-auto w-[95%] object-contain drop-shadow-2xl">
         </div>
         <div class="md:-me-10 md:origin-center md:skew-x-[-13deg] md:rounded-2xl md:bg-theme-secondary">
@@ -234,7 +241,7 @@
               {% for lg in _offer_logos %}
               <li class="flex items-center justify-center max-md:[&:nth-child(n+7)]:hidden md:max-lg:[&:nth-child(n+9)]:hidden lg:[&:nth-child(n+10)]:hidden">
                 <a href="/tyres/brands" class="block" aria-label="{{ _('Tyre brands') }}">
-                  <img src="/static/uploads/brands/{{ lg }}.webp" alt="" loading="lazy" decoding="async"
+                  <img src="/static/uploads/brands/{{ lg }}.webp" alt="" width="307" height="96" loading="lazy" decoding="async"
                        class="h-7 w-auto max-w-full object-contain mix-blend-multiply sm:h-8 md:h-7 lg:h-8 xl:h-10">
                 </a>
               </li>
@@ -259,7 +266,7 @@
 {% macro popular_tyres(products) %}
   {% if products %}
   <div id="popular-tyres" class="bg-white pt-5 md:pt-10">
-    <div class="container-theme" x-data="{ next() { $refs.track.scrollBy({ left: $refs.track.clientWidth * 0.9, behavior: 'smooth' }) }, prev() { $refs.track.scrollBy({ left: -$refs.track.clientWidth * 0.9, behavior: 'smooth' }) } }">
+    <div class="container-theme" x-data="{ page(dir) { const t = $refs.track, li = t.querySelector('li'); if (!li) return; const step = li.getBoundingClientRect().width + (parseFloat(getComputedStyle(t).columnGap) || 0); t.scrollBy({ left: dir * step * Math.max(1, Math.floor((t.clientWidth + 1) / step)), behavior: 'smooth' }) }, next() { this.page(1) }, prev() { this.page(-1) } }">
       <div class="mb-4 flex items-start flex-col md:flex-row md:items-end justify-between gap-2 md:gap-4 md:mb-5">
         <div class="min-w-0">
           <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ _('Popular Tyres') }}</h2>
@@ -282,7 +289,8 @@
       </div>
 
       <div class="relative">
-        <ul x-ref="track" class="-my-1 flex snap-x snap-mandatory gap-2 md:gap-4 overflow-x-auto scroll-smooth py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {#- -mx-1/px-1 + scroll-padding: keeps the snapped first card 4px inside the scroll edge so its left border isn't clipped; page() scrolls by whole cards so it always lands on a snap point. -#}
+        <ul x-ref="track" class="-my-1 -mx-1 flex snap-x snap-mandatory gap-2 md:gap-4 overflow-x-auto scroll-smooth py-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style="scroll-padding-inline:0.25rem">
           {% for p in products %}
           {% set _href = '/tyres/' ~ p.slug %}
           {% set _cart = {'sku': p.sku or ('TCKL-' ~ p.id), 'slug': p.slug, 'name': p.full_title, 'brand': p.brand_name,
@@ -294,7 +302,7 @@
             {% endif %}
 
             <a href="{{ _href }}" class="mx-auto mt-2 block">
-              <img src="{{ p.image_path }}" alt="{{ p.brand_name }} {{ p.pattern_name }} {{ p.full_size_spec }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/static/assets/images/no-image-available.svg'" class="mx-auto h-28 w-auto object-contain sm:h-32">
+              <img src="{{ p.image_path }}" alt="{{ p.brand_name }} {{ p.pattern_name }} {{ p.full_size_spec }}" width="365" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/static/assets/images/no-image-available.svg'" class="mx-auto h-28 w-auto object-contain sm:h-32">
             </a>
 
             <div class="mt-3 min-w-0 flex-1">
@@ -305,7 +313,7 @@
                 <span>{{ '%.1f'|format(p.rating or 4.5) }}</span>
               </p>
               {% if _in_stock %}
-              <p class="!m-0 mt-1 flex items-center gap-1 text-[0.625rem] font-medium text-emerald-600">
+              <p class="!m-0 mt-1 flex items-center gap-1 text-[0.625rem] font-medium text-emerald-700">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{{ _('In Stock') }}
               </p>
               {% else %}
@@ -417,7 +425,7 @@
         </div>
 
       <div>
-        <ul class="everything-box grid grid-cols-1 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6" style="background-image:url('/static/assets/images/everything-bg.jpg')">
+        <ul class="everything-box grid grid-cols-1 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6" style="background-image:url('/static/assets/images/everything-bg.webp')">
           {% for p in _why_points %}
           <li class="relative flex flex-col items-start gap-1.5 border-b border-slate-300 p-3.5 last:border-b-0 sm:border-b-0 {% if not loop.first %}lg:before:absolute lg:before:start-0 lg:before:top-1/4 lg:before:h-1/2 lg:before:w-px lg:before:bg-slate-300{% endif %}">
             <span class="absolute end-3.5 top-3.5 sm:static flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-deep shadow-sm ring-1 ring-slate-200">
@@ -503,7 +511,7 @@
   ] %}
   <div id="ready-to-buy" class="bg-white py-5 md:py-10">
     <div class="container-theme">
-      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp')">
+      <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp?v=2')">
         <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#170147_0%,rgb(23_1_71/81%)_35%,rgba(23,1,71,0.5)_65%,transparent_100%)]" aria-hidden="true"></div>
         {# Left: navy panel with a rounded right edge #}
         <div class="relative z-[1] flex items-center gap-3 p-5 text-white md:gap-4 md:p-7 lg:w-[47%] lg:shrink-0 lg:py-6 lg:ps-9 lg:pe-12">
@@ -518,7 +526,7 @@
                 <span class="sm:hidden">{{ _wa_short }}</span><span class="hidden sm:inline">{{ wa_text }}</span>
                 <svg class="hidden h-4 w-4 transition-transform sm:block group-hover:translate-x-0.5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </a>
-              <a href="{{ phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 sm:flex-none sm:justify-start sm:px-4 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary md:h-11 md:px-5 md:text-[0.875rem]">
+              <a href="{{ phone_url }}" aria-label="Call {{ phone_text }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 sm:flex-none sm:justify-start sm:px-4 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary md:h-11 md:px-5 md:text-[0.875rem]">
                 <svg class="h-4 w-4 shrink-0 text-theme-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
                 <span>{{ phone_text }}</span>
               </a>
@@ -589,16 +597,19 @@
       </section>
     {% elif sec.section_type == 'hero' %}
       <!-- ================= 1. HERO ================= -->
-      <section id="section-{{ sec.id }}" class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/main-banner.webp?v=3')">
+      <section id="section-{{ sec.id }}" class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/main-banner.webp?v=7')">
         <div class="{{ home_hero_overlay_cls }}" aria-hidden="true"></div>
         <div class="{{ home_hero_grid_cls }}">
+          {#- section_data.phone is stored as a bare number; without the tel: scheme it becomes a relative URL -#}
+          {%- set _sec_phone = ((sec.section_data and sec.section_data.phone) or '') | trim | replace(' ', '') -%}
+          {%- set hero_phone_url = (_sec_phone if _sec_phone.startswith('tel:') else 'tel:' ~ _sec_phone) if _sec_phone else compyinfo.phone_url -%}
           {{ home_hero_left(
                sec.section_subtitle,
                sec.section_title,
                (sec.content | striptags | trim) if sec.content else '',
                sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote.'),
                sec.button_text or 'WhatsApp for a quote',
-               (sec.section_data and sec.section_data.phone) or compyinfo.phone_url,
+               hero_phone_url,
                (sec.section_data and sec.section_data.phone_display) or compyinfo.phone_number,
                (sec.section_data.badges if sec.section_data and sec.section_data.badges else [])
              ) }}
@@ -618,343 +629,17 @@
       {{ ready_to_buy(
            sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote.'),
            sec.button_text or 'WhatsApp for a quote',
-           (sec.section_data and sec.section_data.phone) or compyinfo.phone_url,
+           hero_phone_url,
            (sec.section_data and sec.section_data.phone_display) or compyinfo.phone_number
          ) }}
     {% elif sec.section_type == 'stats' %}
-      {#
-      <!-- ================= 2. STATS ================= -->
-      <div class="counter" id="section-{{ sec.id }}">
-        <div class="wrap">
-          <div class="grid grid-cols-[repeat(2,1fr)] min-[760px]:grid-cols-[repeat(4,1fr)] gap-px bg-line rounded-[14px] overflow-hidden">
-            {% set metrics = sec.section_data.metrics if sec.section_data and sec.section_data.metrics else [] %}
-            {% for m in metrics %}
-            <div class="bg-white px-[20px] py-[26px] text-center"><b class="block text-[clamp(1.7rem,3.6vw,2.3rem)] font-extrabold tracking-[-.03em]">{{ m.number }}</b><span class="text-[.85rem] text-body font-semibold">{{ m.label or m.heading }}</span></div>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-      #}
     {% elif sec.section_type == 'features' or sec.section_type == 'why' %}
-      {#
-      <!-- ================= 3. WHY / FEATURES ================= -->
-      <section id="why">
-        <div class="wrap">
-          <div class="center">
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle }}</span>{% endif %}
-            <h2>{{ sec.section_title }}</h2>
-            {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
-          </div>
-          {% set cards = sec.section_data.cards if sec.section_data and sec.section_data.cards else [] %}
-          {% if cards %}
-          <div class="{{ grid3 }} mt-[44px]">
-            {% for c in cards %}
-            <div class="{{ card }} {{ card_trans }}">
-              <div class="{{ card_head }}">
-                <div class="{{ icon_box }}" aria-hidden="true">
-                  {% if c.icon == 'shield' or 'warrant' in (c.icon|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15l-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
-                  {% elif c.icon == 'dollar' or 'price' in (c.icon|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 10.9 12 11.5 12 13h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26A1.5 1.5 0 0012 5.5 1.5 1.5 0 0010.5 7h-2A3.5 3.5 0 1112 10.5c.42-.42.79-.79 1.07-1.25z"/></svg>
-                  {% elif c.icon == 'truck' or 'deliver' in (c.icon|string|lower) or 'van' in (c.icon|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-3V4H3a2 2 0 00-2 2v11h2a3 3 0 006 0h6a3 3 0 006 0h2v-5l-3-4zM6 18.5A1.5 1.5 0 116 15.5a1.5 1.5 0 010 3zm12 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM17 12V9.5h2.5L21.46 12H17z"/></svg>
-                  {% elif c.icon == 'clock' or 'time' in (c.icon|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
-                  {% elif c.icon == 'award' or 'brand' in (c.icon|string|lower) or 'quality' in (c.icon|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-2 12H7v-2h10v2zm0-4H7V9h10v2zm-3-4H7V5h7v2z"/></svg>
-                  {% else %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                  {% endif %}
-                </div>
-                <h3 class="{{ card_h3 }}">{{ c.title }}</h3>
-              </div>
-              <p class="{{ card_p }}">{{ c.description or c.desc }}</p>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-          {% set cta_row = sec.section_data.cta_row if sec.section_data and sec.section_data.cta_row else {} %}
-          <div class="{{ cta_row_cls }}">
-            <a class="btn btn-wa" href="{{ cta_row.wa_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20' ~ 'TyresVision' ~ '%2C%20I%27d%20like%20a%20tyre%20quote.') }}" target="_blank" rel="noopener">{{ cta_row.wa_text or 'Chat on WhatsApp' }}</a>
-            <a class="btn btn-ghost" href="{{ cta_row.call_url or compyinfo.phone_url }}">{{ cta_row.call_text or ('Call ' ~ compyinfo.phone_number) }}</a>
-          </div>
-        </div>
-      </section>
-      #}
     {% elif sec.section_type == 'price_table' or sec.section_type == 'pricing' %}
-      {#
-      <!-- ================= TYRE PRICES TABLE ================= -->
-      <section id="prices" class="[background:radial-gradient(1200px_500px_at_50%_0%,rgba(75,35,123,0.05),transparent_70%),#0000000d] py-[clamp(36px,5vw,56px)] relative overflow-hidden">
-        <div class="wrap">
-          <div class="center">
-            <span class="eyebrow">{{ sec.section_subtitle or 'TYRE PRICES' }}</span>
-            <h2>{{ sec.section_title or 'Tyre Prices in Dubai and Abu Dhabi' }}</h2>
-            {% if sec.content %}
-            <p class="lead">{{ sec.content | safe }}</p>
-            {% else %}
-            <p class="lead">Starting prices for the sizes UAE drivers buy most, fitted at a partner centre — delivery, mounting, balancing, valves and old-tyre disposal all included. Send your size on WhatsApp for an exact price on your vehicle.</p>
-            {% endif %}
-          </div>
-          <!-- 4 Guarantees / Value Cards -->
-          {% set val_cards = sec.section_data.value_cards if sec.section_data and sec.section_data.value_cards else [] %}
-          {% if val_cards %}
-          <div class="grid grid-cols-[repeat(2,1fr)] gap-[16px] mt-[40px] mb-[32px] min-[900px]:grid-cols-[repeat(4,1fr)] min-[900px]:gap-[20px] max-[640px]:grid-cols-[1fr] max-[640px]:gap-[10px]">
-            {% for vc in val_cards %}
-            <div class="{{ pg_card }}">
-              <div class="{{ pg_icon }}">
-                {% if vc.icon == 'truck' or 'deliver' in (vc.icon|string|lower) %}
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><circle cx="7" cy="18" r="2"/><path d="M15 18H9"/><circle cx="17" cy="18" r="2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/></svg>
-                {% elif vc.icon == 'tool' or 'fit' in (vc.icon|string|lower) or 'gear' in (vc.icon|string|lower) %}
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-                {% elif vc.icon == 'recycle' or 'dispos' in (vc.icon|string|lower) or 'green' in (vc.icon|string|lower) %}
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.583-.914.8.8 0 0 0 .017-.817L19.2 14.5"/><path d="m21 9.5-3.8-6.333a1.8 1.8 0 0 0-1.567-.917 1.8 1.8 0 0 0-1.566.917L12.4 6"/><path d="m15.5 17 2.5 2.5-2.5 2.5"/><path d="M8.5 7 6 4.5 8.5 2"/><path d="m5 12-2.5 2.5L5 17"/></svg>
-                {% else %}
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                {% endif %}
-              </div>
-              <div class="min-w-0">
-                <div class="text-[0.94rem] font-extrabold text-ink leading-[1.25] tracking-[-0.01em]">{{ vc.title.en if (vc.title is mapping) else (vc.title or '') }}</div>
-                <div class="text-[0.78rem] text-body mt-[3px] leading-[1.2]">{{ vc.subtitle.en if (vc.subtitle is mapping) else (vc.subtitle or '') }}</div>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-          <!-- Main Tyre Prices Table Container (DataTables Responsive Expand/Collapse - Zero Horizontal Scroll) -->
-          {% set p_rows = sec.section_data.rows if sec.section_data and sec.section_data.rows else [] %}
-          <div class="{{ pt_card }}" x-data="{ expandedRow: null }">
-            <div class="{{ pt_scroll }}">
-              <table class="price-table {{ pt_table }}" aria-label="Tyre sizes and starting prices in UAE">
-                <thead>
-                  <tr>
-                    <th scope="col" class="{{ pt_th }} {{ pt_th_first }}">
-                      <span class="{{ pt_th_content }} max-[768px]:justify-start">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M4.93 4.93 9.17 9.17"/><path d="m14.83 14.83 4.24 4.24"/><path d="m19.07 4.93-4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
-                        <span>Tyre size</span>
-                      </span>
-                    </th>
-                    <th scope="col" class="{{ pt_th }} {{ desktop_col }}">
-                      <span class="{{ pt_th_content }} max-[768px]:justify-end">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C2.1 10.7 2 11.1 2 11.5V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-                        <span>Common on</span>
-                      </span>
-                    </th>
-                    <th scope="col" class="{{ pt_th }} max-[768px]:text-right">
-                      <span class="{{ pt_th_content }} max-[768px]:justify-end">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg>
-                        <span>Budget from</span>
-                      </span>
-                    </th>
-                    <th scope="col" class="{{ pt_th }} max-[768px]:text-right {{ desktop_col }}">
-                      <span class="{{ pt_th_content }} max-[768px]:justify-end">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        <span>Mid-range from</span>
-                      </span>
-                    </th>
-                    <th scope="col" class="{{ pt_th }} {{ pt_th_last }} {{ desktop_col }}">
-                      <span class="{{ pt_th_content }} max-[768px]:justify-end">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-                        <span>Premium from</span>
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for r in p_rows %}
-                  {% set row_idx = loop.index0 %}
-                  <!-- Master Row -->
-                  <tr class="{{ pt_parent_row }}"
-                      :class="expandedRow === {{ row_idx }} ? 'dtr-expanded' : ''"
-                      @click="expandedRow = expandedRow === {{ row_idx }} ? null : {{ row_idx }}">
-                    <td class="{{ pt_td }} {{ pt_td_first }} w-[18%] whitespace-nowrap">
-                      <div class="{{ pt_cell }}">
-                        <button type="button"
-                                class="{{ pt_ctrl }}"
-                                :class="expandedRow === {{ row_idx }} ? 'is-expanded' : ''"
-                                :aria-expanded="expandedRow === {{ row_idx }} ? 'true' : 'false'">
-                          <span x-text="expandedRow === {{ row_idx }} ? '−' : '+'">+</span>
-                        </button>
-                        <span class="{{ pt_size_pill }}">{{ r.size }}</span>
-                      </div>
-                    </td>
-                    <td class="{{ pt_td }} w-[31%] text-body text-[0.9rem] leading-[1.4] {{ desktop_col }}">
-                      {{ r.common_on.en if (r.common_on is mapping) else (r.common_on or '') }}
-                    </td>
-                    <td class="{{ pt_td }} w-[17%] whitespace-nowrap max-[768px]:!w-auto max-[768px]:text-right">
-                      <span class="{{ pt_price }}">{{ r.budget or 'AED —' }}</span>
-                    </td>
-                    <td class="{{ pt_td }} w-[17%] whitespace-nowrap max-[768px]:!w-auto max-[768px]:text-right {{ desktop_col }}">
-                      <span class="{{ pt_price }}">{{ r.mid_range or 'AED —' }}</span>
-                    </td>
-                    <td class="{{ pt_td }} {{ pt_td_last }} w-[17%] whitespace-nowrap {{ desktop_col }}">
-                      <span class="{{ pt_price }}">{{ r.premium or 'AED —' }}</span>
-                    </td>
-                  </tr>
-                  <!-- Responsive Detail Child Row (Collapses & Expands on Click) -->
-                  <tr class="dtr-child-row {{ pt_child_row }}" x-show="expandedRow === {{ row_idx }}" x-cloak>
-                    <td colspan="5" class="{{ pt_child_td }}">
-                      <div class="{{ pt_child_details }}">
-                        <div class="{{ pt_detail_item }}">
-                          <span class="{{ pt_detail_title }}">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C2.1 10.7 2 11.1 2 11.5V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-                            Common on:
-                          </span>
-                          <span class="{{ pt_detail_value }}">{{ r.common_on.en if (r.common_on is mapping) else (r.common_on or 'Various models') }}</span>
-                        </div>
-                        <div class="{{ pt_detail_item }}">
-                          <span class="{{ pt_detail_title }}">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                            Mid-range from:
-                          </span>
-                          <span class="{{ pt_detail_value }} {{ pt_detail_price }}">{{ r.mid_range or 'AED —' }}</span>
-                        </div>
-                        <div class="{{ pt_detail_item }}">
-                          <span class="{{ pt_detail_title }}">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-                            Premium from:
-                          </span>
-                          <span class="{{ pt_detail_value }} {{ pt_detail_price }}">{{ r.premium or 'AED —' }}</span>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <!-- Small Print Disclaimer Under Table -->
-          {% set small_p = sec.section_data.small_print if sec.section_data and sec.section_data.small_print else '' %}
-          <p class="text-[0.82rem] text-muted text-center max-w-[82ch] mt-[18px] mx-auto mb-0 leading-[1.55]">
-            {{ small_p.en if (small_p is mapping) else (small_p or 'Prices are per tyre, fitted at a partner centre. Mobile van fitting at your own location is available for an additional call-out fee, confirmed before we dispatch. Updated September 2026. Stock and pricing change — WhatsApp for today’s price.') }}
-          </p>
-          <!-- Bottom Action Buttons & Trust Badge -->
-          <div class="flex flex-wrap items-center justify-center gap-[16px] mt-[30px] max-[640px]:flex-col max-[640px]:gap-[12px]">
-            <a class="btn btn-wa px-[28px] py-[14px] text-[0.98rem] shadow-[0_4px_16px_rgba(75,35,123,0.28)] hover:shadow-[0_8px_24px_rgba(75,35,123,0.38)] max-[640px]:w-full max-[640px]:justify-center" href="{{ sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20' ~ 'TyresVision' ~ '%2C%20I%27d%20like%20a%20price%20for%20my%20tyre%20size.') }}" target="_blank" rel="noopener">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-              <span>{{ sec.button_text or 'Send Size on WhatsApp' }}</span>
-            </a>
-            {% set call_b = sec.section_data.call_button if sec.section_data and sec.section_data.call_button else {} %}
-            <a class="btn {{ call_outline }} max-[640px]:w-full max-[640px]:justify-center" href="{{ call_b.url or compyinfo.phone_url }}">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-              <span>{{ call_b.text or compyinfo.phone_number }}</span>
-            </a>
-            {% set t_text = sec.section_data.trust_text if sec.section_data and sec.section_data.trust_text else '' %}
-            <span class="inline-flex items-center gap-[6px] text-[0.84rem] font-semibold text-body ml-[6px] [&_svg]:text-brand-500 [&_svg]:shrink-0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
-              <span>{{ t_text.en if (t_text is mapping) else (t_text or 'Partner centres near you • Expert fitting') }}</span>
-            </span>
-          </div>
-        </div>
-      </section>
-    
-      #}
 {% elif sec.section_type == 'services' %}
-      {#
-      <!-- ================= 4. SERVICES ================= -->
-      <section id="services" class="bg-soft">
-        <div class="wrap">
-          <div class="center">
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle }}</span>{% endif %}
-            <h2>{{ sec.section_title }}</h2>
-            {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
-          </div>
-          {% set svcs = sec.section_data.services if sec.section_data and sec.section_data.services else [] %}
-          {% set service_links = {
-            'Tyre fitting': '/mobile-tyre-fitting',
-            'Wheel alignment': '/wheel-alignment',
-            'Wheel balancing': '/wheel-balancing',
-            'Car batteries': '/car-battery-replacement',
-            'Oil change': '/oil-change',
-            'Mobile van visit': '/mobile-tyre-fitting'
-          } %}
-          <div class="{{ svc_grid }} mt-[34px]">
-            {% for s in svcs %}
-            {% set s_name = s.name if s.name is string else (s.name.en if s.name and s.name.en is defined else (s.name if s.name else s)) %}
-            {% set s_url = s.url if (s.url is defined and s.url) else service_links.get(s_name, '') %}
-            {% if s_url %}
-              <a href="{{ s_url }}" class="{{ svc }} text-inherit cursor-pointer [transition:all_0.2s_ease] hover:border-brand-500 hover:text-brand-500 hover:-translate-y-[2px] hover:shadow-[0_6px_16px_rgba(75,35,123,0.1)]"><span class="{{ svc_dot }}" aria-hidden="true"></span><span>{{ s.name if s.name else s }}</span></a>
-            {% else %}
-              <div class="{{ svc }} text-inherit"><span class="{{ svc_dot }}" aria-hidden="true"></span><span>{{ s.name if s.name else s }}</span></div>
-            {% endif %}
-            {% endfor %}
-          </div>
-          {% if sec.section_data and sec.section_data.extra_blocks %}
-            {% for block in sec.section_data.extra_blocks %}
-              {% include 'Client/components/blocks/' ~ block.type ~ '.html' ignore missing %}
-            {% endfor %}
-          {% endif %}
-        </div>
-      </section>
-    
-      #}
 {% elif sec.section_type == 'how_it_works' or sec.section_type == 'how' %}
       {# Rendered under the hero banner (see how_strip). Fallback when the page has no hero. #}
       {% if not has_hero %}{{ how_strip(sec) }}{% endif %}
     {% elif sec.section_type == 'shop_by' %}
-      {#
-      <!-- ================= 6.2 SHOP BY SIZE, VEHICLE & BRAND ================= -->
-      <section id="shop-by" class="{{ section_line }}">
-        <div class="wrap">
-          <div class="center">
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle }}</span>{% endif %}
-            <h2>{{ sec.section_title }}</h2>
-            {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
-          </div>
-          {% set groups = sec.section_data.groups if sec.section_data and sec.section_data.groups else [] %}
-          {% for g in groups %}
-          {% set is_premium_brand = ('brand' in (g.heading|lower) and 'premium' in (g.heading|lower)) or (g.type == 'brand' and g.tier == 'premium') %}
-          <div class="shop-by-group {% if is_premium_brand %}brand-premium-group{% endif %}"
-               {% if is_premium_brand %}id="brands"{% endif %}>
-            <div class="mb-[16px]">
-              <h3 class="{{ group_title }}">
-                {{ g.heading }}
-              </h3>
-            </div>
-            {% set chips = g.chips if g.chips else [] %}
-            <div class="{{ svc_grid }} mt-0">
-              {% for chip in chips %}
-                {% if g.type == 'size' %}
-                  {% set wa_msg = "Hi TyresVision, I'd like a price for tyre size " ~ chip ~ "." %}
-                {% elif g.type == 'vehicle' %}
-                  {% set wa_msg = "Hi TyresVision, I'd like tyre options for " ~ chip ~ "." %}
-                {% else %}
-                  {% if 'more' in (chip|lower) %}
-                    {% set wa_msg = "Hi TyresVision, I'd like to know more about your tyre brands and options." %}
-                  {% else %}
-                    {% set wa_msg = "Hi TyresVision, I'd like tyres from " ~ chip ~ "." %}
-                  {% endif %}
-                {% endif %}
-                <a class="{{ chip_cls }} {% if 'more' in (chip|lower) %}{{ chip_more }}{% endif %}"
-                   href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ wa_msg | urlencode }}"
-                   target="_blank"
-                   rel="noopener"
-                   title="Check options on WhatsApp"
-                   {% if g.type == 'size' %}
-                     data-tyre-size="{{ chip }}"
-                     data-enquiry-for="Tyre Size Enquiry ({{ chip }})"
-                     data-form-type="shop_by_size"
-                   {% elif g.type == 'vehicle' %}
-                     data-vehicle="{{ chip }}"
-                     data-enquiry-for="Vehicle Tyre Enquiry ({{ chip }})"
-                     data-form-type="shop_by_vehicle"
-                   {% else %}
-                     data-brand="{{ chip }}"
-                     data-enquiry-for="Brand Tyre Enquiry ({{ chip }})"
-                     data-form-type="shop_by_brand"
-                   {% endif %}>
-                  <span class="{{ svc_dot }}" aria-hidden="true"></span>
-                  <span class="{{ chip_text }}">{{ chip }}</span>
-                  <svg class="{{ chip_arrow }}" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-                </a>
-              {% endfor %}
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-      </section>
-    
-      #}
 {% elif sec.section_type == 'coverage' %}
       <!-- ================= 6.3 DELIVERY AND FITTING COVERAGE ================= -->
       <section id="coverage" class="bg-[#0000000d] py-[clamp(34px,4.5vw,52px)] border-t border-line">
@@ -1021,56 +706,6 @@
         </div>
       </section>
     {% elif sec.section_type == 'advice' or sec.section_type == 'buying_guide' %}
-      {#
-      <!-- ================= 6.4 HOW TO CHOOSE THE RIGHT TYRES IN THE UAE ================= -->
-      <section id="advice" class="{{ section_line }}">
-        <div class="wrap">
-          <div class="center">
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle | safe }}</span>{% endif %}
-            <h2>{{ sec.section_title }}</h2>
-            {% if sec.content %}<p class="lead">{{ sec.content | safe }}</p>{% endif %}
-          </div>
-          {% set cards = sec.section_data.cards if sec.section_data and sec.section_data.cards else (sec.section_data.items if sec.section_data and sec.section_data.items else []) %}
-          {% if cards %}
-          <div class="{{ grid3 }} mt-[44px]">
-            {% for c in cards %}
-            <div class="{{ card }} {{ advice_trans }}">
-              <div class="{{ card_head }}">
-                <div class="{{ icon_box }}" aria-hidden="true">
-                  {% if c.icon == 'clock' or 'date' in ((c.title.en if c.title is mapping else c.title)|string|lower) or 'time' in (c.icon|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
-                  {% elif c.icon == 'shield' or 'rating' in ((c.title.en if c.title is mapping else c.title)|string|lower) or 'load' in ((c.title.en if c.title is mapping else c.title)|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15l-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
-                  {% elif c.icon == 'dollar' or 'budget' in ((c.title.en if c.title is mapping else c.title)|string|lower) or 'premium' in ((c.title.en if c.title is mapping else c.title)|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 10.9 12 11.5 12 13h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26A1.5 1.5 0 0012 5.5 1.5 1.5 0 0010.5 7h-2A3.5 3.5 0 1112 10.5c.42-.42.79-.79 1.07-1.25z"/></svg>
-                  {% elif c.icon == 'zap' or 'heat' in ((c.title.en if c.title is mapping else c.title)|string|lower) or 'sun' in (c.icon|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-                  {% elif c.icon == 'award' or 'replace' in ((c.title.en if c.title is mapping else c.title)|string|lower) or 'tread' in ((c.title.en if c.title is mapping else c.title)|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                  {% elif c.icon == 'truck' or 'fitted' in ((c.title.en if c.title is mapping else c.title)|string|lower) or 'price' in ((c.title.en if c.title is mapping else c.title)|string|lower) %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-3V4H3a2 2 0 00-2 2v11h2a3 3 0 006 0h6a3 3 0 006 0h2v-5l-3-4zM6 18.5A1.5 1.5 0 116 15.5a1.5 1.5 0 010 3zm12 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM17 12V9.5h2.5L21.46 12H17z"/></svg>
-                  {% else %}
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                  {% endif %}
-                </div>
-                <h3 class="{{ card_h3 }}">{{ c.title.en if (c.title is mapping) else (c.title or '') }}</h3>
-              </div>
-              <p class="{{ card_p }}">{{ c.description.en if (c.description is mapping) else (c.description or c.desc or '') }}</p>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-          <div class="cta-row center" style="justify-content:center; margin-top: 40px;">
-            <a class="btn btn-wa" href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi%20TyresVision%2C%20I%27d%20like%20expert%20advice%20on%20choosing%20tyres." target="_blank" rel="noopener" data-enquiry-for="Tyre Buying Advice CTA" data-form-type="advice_cta">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-              <span>Ask Our Tyre Experts on WhatsApp</span>
-            </a>
-            <a class="btn btn-ghost" href="{{ compyinfo.phone_url }}">Call {{ compyinfo.phone_number }}</a>
-          </div>
-        </div>
-      </section>
-    
-      #}
 {% elif sec.section_type == 'brands' %}
       <!-- ================= 6. BRANDS ================= -->
       <section id="brands-showcase" class="border-y border-line bg-white">
@@ -1086,55 +721,10 @@
         </div>
       </section>
     {% elif sec.section_type == 'testimonials' or sec.section_type == 'reviews' %}
-      {#
-      <!-- ================= 7. REVIEWS ================= -->
-      <section>
-        <div class="wrap">
-          <div class="center">
-            {% if sec.section_subtitle %}<span class="eyebrow">{{ sec.section_subtitle }}</span>{% endif %}
-            <h2>{{ sec.section_title }}</h2>
-          </div>
-          {% set revs = sec.section_data.reviews if sec.section_data and sec.section_data.reviews else [] %}
-          {% if revs %}
-          <div class="{{ grid3 }} mt-[40px]">
-            {% for r in revs %}
-            <div class="rounded-[14px] border border-line bg-white px-[24px] py-[26px] max-[559px]:px-[16px] max-[559px]:py-[18px]">
-              <div class="text-[#F59E0B] tracking-[2px] text-[1rem] mb-[12px]" aria-label="5 out of 5 stars">★★★★★</div>
-              <blockquote class="mt-0 mx-0 mb-[16px] text-[1.02rem] leading-[1.6] max-[559px]:text-[.92rem] max-[559px]:mb-[12px]">&ldquo;{{ r.quote }}&rdquo;</blockquote>
-              <div class="flex items-center gap-[11px]"><span class="w-[36px] h-[36px] rounded-[50%] bg-soft grid place-items-center font-extrabold text-[.8rem] text-body max-[559px]:w-[30px] max-[559px]:h-[30px]" aria-hidden="true">{{ loop.index }}</span><span class="text-[.8rem] text-body"><b class="block text-[.93rem]">{{ r.author or 'Verified customer' }}</b><span class="text-[.8rem] text-body">{{ r.location or 'Dubai' }}</span></span></div>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
-        </div>
-      </section>
-    
-      #}
 {% elif sec.section_type == 'faq' %}
       {# Rendered right after the "Everything an online tyre shop" block when a hero exists (see home_faq). #}
       {% if not has_hero %}{{ home_faq(sec, locale) }}{% endif %}
     {% elif sec.section_type == 'cta' %}
-      {#
-      <!-- ================= 9. FINAL CTA ================= -->
-      <section class="{{ final_section }}">
-        <div class="wrap relative z-[2] [&_p]:text-white/[.92] [&_p]:max-w-[56ch] [&_p]:my-0 [&_p]:mx-auto">
-          <h2 class="text-white">{{ sec.section_title }}</h2>
-          {% if sec.content %}<p>{{ sec.content | safe }}</p>{% endif %}
-          <div class="{{ final_cta_row }}">
-            <a class="btn btn-wa" href="{{ sec.button_url or ('https://wa.me/' ~ compyinfo.whatsapp_number ~ '?text=Hi%20' ~ 'TyresVision' ~ '%2C%20I%27d%20like%20a%20tyre%20quote.') }}" target="_blank" rel="noopener">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
-              {{ sec.button_text or 'WhatsApp us' }}
-            </a>
-            <a class="btn btn-white" href="{{ (sec.section_data and sec.section_data.call_button_url) or compyinfo.phone_url }}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-              {{ (sec.section_data and sec.section_data.call_button_text) or ('Call ' ~ compyinfo.phone_number) }}
-            </a>
-          </div>
-          <p class="!text-white/[.88] !max-w-none !mt-[22px] text-[.9rem] font-semibold">{{ (sec.section_data and sec.section_data.footer_note) or 'Open daily — call or message any time and we’ll come back to you fast.' }}</p>
-        </div>
-      </section>
-    
-      #}
 {% elif sec.section_type == 'content_image' %}
       <!-- ================= CONTENT + IMAGE ================= -->
       <section id="section-{{ sec.id }}">

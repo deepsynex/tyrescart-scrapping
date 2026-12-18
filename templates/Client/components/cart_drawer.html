@@ -18,7 +18,7 @@
   ></div>
 
   <!-- Panel -->
-  <aside
+  <div
     id="tvCartPanel"
     class="fixed bottom-0 left-auto right-0 top-0 z-[100005] flex h-[100dvh] w-[520px] max-w-[95vw] flex-col overflow-hidden bg-white !overscroll-contain [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease,visibility_0.35s_ease]"
     :class="$store.cart.isOpen ? 'pointer-events-auto visible translate-x-0 shadow-[-14px_0_48px_rgba(0,0,0,0.26)]' : 'pointer-events-none invisible translate-x-full shadow-none'"
@@ -27,6 +27,10 @@
     aria-labelledby="tvCartTitle"
     :aria-hidden="(!$store.cart.isOpen).toString()"
   >
+    {# Built on first open ($store.cart.rendered, static/js/cart.js) to keep the page's initial DOM small.
+       .contents = display:contents, so the wrapper adds no box and the layout is unchanged. #}
+    <template x-if="$store.cart.rendered"><div class="contents">
     {% with page = False %}{% include 'Client/components/cart_checkout.html' %}{% endwith %}
-  </aside>
+    </div></template>
+  </div>
 </div>

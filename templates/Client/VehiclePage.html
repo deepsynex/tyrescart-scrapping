@@ -235,7 +235,7 @@
                 <span>Chat on WhatsApp</span>
                 <svg class="hidden h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </a>
-              <a href="{{ compyinfo.phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+              <a href="{{ compyinfo.phone_url }}" aria-label="Call {{ compyinfo.phone_number }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
                 <svg class="hidden h-4 w-4 shrink-0 text-theme-primary sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
                 <span>Call {{ compyinfo.phone_number }}</span>
               </a>
@@ -457,7 +457,7 @@
           {% set card_b_slug = p.brand_slug or (p.brand_name|lower|replace(' ', '-')) %}
           <a href="/tyres/brands/{{ card_b_slug }}" class="inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85] hover:scale-[1.03]" title="View {{ p.brand_name }} brand page" onclick="event.stopPropagation();">
             {% if p.brand_logo %}
-            <img src="{{ p.brand_logo }}" alt="{{ p.brand_name }}" class="tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');">
+            <img src="{{ p.brand_logo }}" alt="{{ p.brand_name }}" class="tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block" width="110" height="50" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');">
             <span class="tv-card-brand-fallback hidden text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]">{{ p.brand_name }}</span>
             {% else %}
             <span class="tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]">{{ p.brand_name or 'Premium' }}</span>
@@ -485,7 +485,7 @@
             <div class="tv-img-loading w-full h-full flex items-center justify-center bg-transparent">
               <img src="{{ p.image_path or '/static/assets/images/no-image-available.svg' }}"
                    alt="{{ p.display_name or p.name }}"
-                   class="tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]"
+                   class="tv-product-img max-h-[175px] max-w-[90%] w-auto h-[175px] [aspect-ratio:auto_1/1] object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" width="175" height="175"
                    loading="lazy"
                    onload="this.parentElement.classList.remove('tv-img-loading')"
                    onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
@@ -733,7 +733,7 @@
                 <span>Chat on WhatsApp</span>
                 <svg class="hidden h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </a>
-              <a href="{{ compyinfo.phone_url }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
+              <a href="{{ compyinfo.phone_url }}" aria-label="Call {{ compyinfo.phone_number }}" class="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-white px-3 text-[0.8125rem] font-bold text-brand-deep shadow-md ring-1 ring-brand-200 transition-colors hover:text-theme-primary sm:flex-none sm:justify-start sm:px-4 md:h-11 md:px-5 md:text-[0.875rem]">
                 <svg class="hidden h-4 w-4 shrink-0 text-theme-primary sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
                 <span>Call {{ compyinfo.phone_number }}</span>
               </a>

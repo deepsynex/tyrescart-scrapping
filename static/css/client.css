@@ -3,7 +3,6 @@
   --primary-hover: #3a1960;
   --primary-dark: #3a1960;
   --sky-blue: #9f7dde;
-  --cta-primary: #10B981;
   --warning: #F59E0B;
   --danger: #EF4444;
   --text-heading: #0F172A;
@@ -43,6 +42,10 @@
 
 html {
   scroll-behavior: smooth;
+  /* Reserve the scrollbar's space from the first paint: otherwise it appears mid-load,
+     the page narrows and right-aligned content (hero search widget) shifts -> CLS.
+     Scroll-lock code in client.js / hero_search_widget.html skips its padding when this is set. */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
   max-width: 100%;
@@ -419,21 +422,6 @@ body.tv-modal-active header {
   background: var(--bg-card, #f7f4fd);
   transform: translateY(-2px);
   box-shadow: 0 4px 14px rgba(75, 35, 123, 0.12);
-}
-
-.brand.more {
-  background: var(--primary, #4B237B);
-  color: #FFFFFF;
-  border-color: var(--primary, #4B237B);
-  box-shadow: 0 4px 14px rgba(75, 35, 123, 0.25);
-}
-
-.brand.more:hover {
-  background: var(--primary-hover, #3a1960);
-  border-color: var(--primary-hover, #3a1960);
-  color: #FFFFFF;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(75, 35, 123, 0.35);
 }
 .quote {
   background: #fff;
@@ -1232,30 +1220,12 @@ details summary span:last-child {
   opacity: 1;
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap');
-
-@font-face {
-  font-family: UAEDirham;
-  src: url(fonts/UAE-dirham.woff) format("woff"),
-    url(../fonts/UAE-dirham.woff) format("woff"),
-    url(/static/fonts/UAE-dirham.woff) format("woff"),
-    url(fonts/UAE-dirham.ttf) format("truetype"),
-    url(../fonts/UAE-dirham.ttf) format("truetype");
-  font-weight: 400;
-  font-style: normal;
-}
 
 .currency-dirham {
   font-family: UAEDirham, sans-serif;
   position: relative;
 }
 
-.tv-opt-check {
-  display: none;
-  flex-shrink: 0;
-  stroke: #ffffff;
-  color: #ffffff;
-}
 body.filter-open {
   overflow: hidden !important;
   touch-action: none !important;
@@ -1265,35 +1235,6 @@ body.filter-open .mobile-cta,
 body.filter-open .float-wa {
   display: none !important;
 }
-
-@media (max-width: 640px) {
-
-  .tv-qty-select {
-    height: 36px;
-    border-radius: 8px;
-    padding: 0 8px;
-  }
-}
-@keyframes tvSkeletonShimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes tvRibbonShine {
-  0% {
-    left: -60%;
-  }
-
-  55%,
-  100% {
-    left: 130%;
-  }
-}
 html.tv-modal-active {
   overflow: hidden !important;
   overscroll-behavior: none !important;
@@ -1301,24 +1242,6 @@ html.tv-modal-active {
 
 body.tv-modal-active {
   overflow: visible !important;
-}
-
-.tv-btn-pulse {
-  animation: tvBtnPulse 0.5s ease;
-}
-
-@keyframes tvBtnPulse {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(0.97);
-  }
-
-  100% {
-    transform: scale(1);
-  }
 }
 
 .tv-faq-item {
@@ -1345,9 +1268,6 @@ body.tv-modal-active,
 body.modal-open,
 body.overflow-hidden {
   overflow: visible !important;
-}
-#tv-overview-panel {
-  overscroll-behavior: contain !important;
 }
 
 

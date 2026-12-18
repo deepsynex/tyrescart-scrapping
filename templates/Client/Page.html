@@ -66,14 +66,3 @@
 </div>
 
 {% endblock %}
-
-{% block extra_scripts %}
-<script>
-// Auto-initialize FAQ accordions, quote triggers and interactive widgets on Page.html
-document.addEventListener('DOMContentLoaded', function() {
-  if (typeof window.initTvPageComponents === 'function') {
-    window.initTvPageComponents();
-  }
-});
-</script>
-{% endblock %}

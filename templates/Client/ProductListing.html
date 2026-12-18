@@ -11,9 +11,12 @@
 
 {% block canonical_url %}{{ canonical_url }}{% endblock %}
 
+{# LCP banner preload: keep href identical to the .page-banner background-image URL below #}
+{% block preload_head %}
+<link rel="preload" as="image" href="/static/assets/images/new-list-page-banner.webp" fetchpriority="high">
+{% endblock %}
+
 {% block extra_head %}
-<!-- Preload LCP hero banner image to bypass CSS discovery delays -->
-<link rel="preload" as="image" href="/static/assets/images/products/car_tyres_banner.webp" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap">
 {% endblock %}
 
@@ -24,7 +27,7 @@
 {%- set c_ribbon_text = "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]" -%}
 {%- set c_head = "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]" -%}
 {%- set c_brand_wrap = "inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85] hover:scale-[1.03]" -%}
-{%- set c_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-auto h-auto object-contain block" -%}
+{%- set c_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block" -%}
 {%- set c_brand_fb = "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]" -%}
 {%- set c_badge_wrap = "inline-flex items-center" -%}
 {%- set c_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase" -%}
@@ -32,7 +35,7 @@
 {%- set c_qv_btn = "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]" -%}
 {%- set c_img_link = "w-full h-full flex items-center justify-center no-underline bg-transparent" -%}
 {%- set c_tyre_box = "w-full h-full flex items-center justify-center bg-transparent" -%}
-{%- set c_img = "tv-product-img max-h-[175px] max-w-[90%] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
+{%- set c_img = "tv-product-img max-h-[175px] max-w-[90%] w-auto h-[175px] [aspect-ratio:auto_1/1] object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
 {%- set c_oem = "absolute right-[-7px] bottom-[53px] z-[8] px-2 h-[6.425rem] overflow-y-auto overflow-x-hidden content-end [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#d8e9f3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-brand-500" -%}
 {%- set c_oem_img = "max-h-[1.65rem] max-w-[1.55rem] mt-[0.45rem] min-[640px]:max-h-[1.75rem] min-[640px]:max-w-[1.738rem]" -%}
 {%- set c_tti = "tyre-type-icons absolute right-[-3px] bottom-5 z-[2] flex text-center flex-col cursor-pointer" -%}
@@ -72,10 +75,10 @@
 {%- set sg_side = "flex-[1_1_50%] min-w-0 flex flex-col relative py-1 px-2" -%}
 {%- set sg_div = "w-px bg-slate-100 my-[6px] mx-0 shrink-0 max-[520px]:w-full max-[520px]:h-px max-[520px]:my-3" -%}
 {%- set sg_head = "flex items-center justify-between min-h-[28px] mb-1 w-full" -%}
-{%- set sg_brand_img = "tv-card-brand-img max-h-[38px] max-w-[100px] w-auto h-auto object-contain block" -%}
+{%- set sg_brand_img = "tv-card-brand-img max-h-[38px] max-w-[100px] w-[100px] h-auto [aspect-ratio:auto_100/38] object-contain object-left block" -%}
 {%- set sg_img_area = "relative w-full h-[185px] flex flex-col items-center justify-center mt-1 mx-0 mb-[10px] bg-transparent" -%}
 {%- set sg_tyre_box = "w-[140px] h-[140px] flex items-center justify-center bg-transparent relative" -%}
-{%- set sg_img = "tv-product-img max-h-[130px] max-w-[130px] w-auto h-auto object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
+{%- set sg_img = "tv-product-img max-h-[130px] max-w-[130px] w-auto h-[130px] [aspect-ratio:auto_1/1] object-contain bg-transparent block [transition:opacity_0.3s_ease,transform_0.25s_ease]" -%}
 {%- set sg_tti = "tyre-type-icons absolute right-0 bottom-6 z-[2] inline-flex text-center flex-col items-center cursor-pointer" -%}
 {%- set sg_warranty = "tv-card-warranty-badge absolute right-0 bottom-0 z-[2] inline-flex items-center gap-[5px] py-1 px-2 rounded-xl bg-[linear-gradient(135deg,#5B21B6_0%,#4B237B_100%)] text-white text-[10.5px] font-bold tracking-[0.02em] leading-none whitespace-nowrap shadow-[0_2px_8px_rgba(75,35,123,0.35)] pointer-events-none uppercase" -%}
 {%- set sg_bottom = "flex flex-col flex-1 min-w-0 p-0" -%}
@@ -117,8 +120,8 @@
 {%- set badge_cls = 'hidden [@media_not_all_and_(min-width:48.0625rem)]:bg-theme-secondary [@media_not_all_and_(min-width:48.0625rem)]:text-white [@media_not_all_and_(min-width:48.0625rem)]:text-[0.75rem] [@media_not_all_and_(min-width:48.0625rem)]:font-extrabold [@media_not_all_and_(min-width:48.0625rem)]:py-px [@media_not_all_and_(min-width:48.0625rem)]:px-[0.4375rem] [@media_not_all_and_(min-width:48.0625rem)]:rounded-xl [@media_not_all_and_(min-width:48.0625rem)]:min-w-[1.25rem] [@media_not_all_and_(min-width:48.0625rem)]:h-5 [@media_not_all_and_(min-width:48.0625rem)]:items-center [@media_not_all_and_(min-width:48.0625rem)]:justify-center [@media_not_all_and_(min-width:48.0625rem)]:leading-none' -%}
 <!-- 1. HERO BANNER -->
 
-<div class="page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
-      style="background-image: url('/static/assets/images/list-page-banner.webp');">
+<div class="page-banner 121313 relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
+      style="background-image: url('/static/assets/images/new-list-page-banner.webp?v=1');">
   <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
   <div class="container-theme relative">
     <nav class="mb-6 flex min-w-0 items-center justify-center gap-2 whitespace-nowrap text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb" id="tv-cat-breadcrumb">
@@ -597,7 +600,7 @@
       <!-- Top Sort Bar -->
       <div class="flex justify-between items-center mb-3 max-[640px]:flex-col max-[640px]:items-stretch max-[640px]:gap-3 min-[900px]:gap-4">
         <div class="flex items-center flex-[0_0_auto] max-[640px]:justify-between">
-          <h4 class="text-[1rem] font-bold m-0" id="catalog-count-heading">{{ "{:,}".format(total_count or 0) }} {% if active_brand_name %}{{ active_brand_name }} Tyres{% else %}Car Tyres{% endif %}</h4>
+          <h2 class="text-[1rem] font-bold m-0 leading-[inherit] tracking-[inherit]" id="catalog-count-heading">{{ "{:,}".format(total_count or 0) }} {% if active_brand_name %}{{ active_brand_name }} Tyres{% else %}Car Tyres{% endif %}</h2>
         </div>
 
         <div class="flex items-center gap-3 flex-[0_0_auto] max-[640px]:gap-[10px] max-[640px]:w-full">
@@ -703,7 +706,7 @@
                 {% set front_b_slug = p.front.brand_slug or (p.front.brand_name|lower|replace(' ', '-')) %}
                 <a href="/tyres/brands/{{ front_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.front.brand_name }} brand page" onclick="event.stopPropagation();">
                   {% if p.front.brand_logo %}
-                  <img src="{{ p.front.brand_logo }}" alt="{{ p.front.brand_name }}" class="{{ sg_brand_img }}" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
+                  <img src="{{ p.front.brand_logo }}" alt="{{ p.front.brand_name }}" class="{{ sg_brand_img }}" width="100" height="38" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
                   <span class="{{ c_brand_fb }} hidden">{{ p.front.brand_name }}</span>
                   {% else %}
                   <span class="{{ c_brand_fb }}">{{ p.front.brand_name }}</span>
@@ -737,7 +740,7 @@
                   <div class="{{ sg_tyre_box }} tv-img-loading">
                     <img src="{{ p.front.image_path or '/static/assets/images/no-image-available.svg' }}" 
                          alt="{{ p.front.pattern_name or p.front.display_name }}" 
-                         class="{{ sg_img }}" 
+                         class="{{ sg_img }}" width="130" height="130" 
                          loading="lazy" 
                          onload="this.parentElement.classList.remove('tv-img-loading')"
                          onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
@@ -845,7 +848,7 @@
                 {% set rear_b_slug = p.rear.brand_slug or (p.rear.brand_name|lower|replace(' ', '-')) %}
                 <a href="/tyres/brands/{{ rear_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.rear.brand_name }} brand page" onclick="event.stopPropagation();">
                   {% if p.rear.brand_logo %}
-                  <img src="{{ p.rear.brand_logo }}" alt="{{ p.rear.brand_name }}" class="{{ sg_brand_img }}" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
+                  <img src="{{ p.rear.brand_logo }}" alt="{{ p.rear.brand_name }}" class="{{ sg_brand_img }}" width="100" height="38" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
                   <span class="{{ c_brand_fb }} hidden">{{ p.rear.brand_name }}</span>
                   {% else %}
                   <span class="{{ c_brand_fb }}">{{ p.rear.brand_name }}</span>
@@ -879,7 +882,7 @@
                   <div class="{{ sg_tyre_box }} tv-img-loading">
                     <img src="{{ p.rear.image_path or '/static/assets/images/no-image-available.svg' }}" 
                          alt="{{ p.rear.pattern_name or p.rear.display_name }}" 
-                         class="{{ sg_img }}" 
+                         class="{{ sg_img }}" width="130" height="130" 
                          loading="lazy" 
                          onload="this.parentElement.classList.remove('tv-img-loading')"
                          onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
@@ -1055,7 +1058,7 @@
             {% set card_b_slug = p.brand_slug or (p.brand_name|lower|replace(' ', '-')) %}
             <a href="/tyres/brands/{{ card_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.brand_name }} brand page" onclick="event.stopPropagation();">
               {% if p.brand_logo %}
-              <img src="{{ p.brand_logo }}" alt="{{ p.brand_name }}" class="{{ c_brand_img }}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+              <img src="{{ p.brand_logo }}" alt="{{ p.brand_name }}" class="{{ c_brand_img }}" width="110" height="50" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
               <span class="{{ c_brand_fb }} hidden">{{ p.brand_name }}</span>
               {% else %}
               <span class="{{ c_brand_fb }}">{{ p.brand_name }}</span>
@@ -1088,7 +1091,7 @@
               <div class="{{ c_tyre_box }} tv-img-loading">
                 <img src="{{ p.image_path or '/static/assets/images/no-image-available.svg' }}" 
                      alt="{{ p.pattern_name or p.display_name }}" 
-                     class="{{ c_img }}" 
+                     class="{{ c_img }}" width="175" height="175" 
                      loading="lazy" 
                      onload="this.parentElement.classList.remove('tv-img-loading')"
                      onerror="this.src='/static/assets/images/no-image-available.svg'; this.parentElement.classList.remove('tv-img-loading'); this.onerror=null;">
@@ -1270,12 +1273,12 @@
           {% if total_count and total_count > 0 %}
           {% set tp = total_pages or 1 %}
           {% set cp = current_page or 1 %}
-          <button type="button" class="{{ page_btn_cls }}" {% if cp <= 1 %}disabled{% endif %} onclick="goToPage({{ cp - 1 }})" aria-label="Previous page">
+          <button type="button" class="{{ page_btn_cls }}" {% if cp <= 1 %}disabled{% endif %} data-page="{{ cp - 1 }}" onclick="goToPage(Number(this.dataset.page))" aria-label="Previous page">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
           {% if tp <= 7 %}
             {% for p_num in range(1, tp + 1) %}
-            <button type="button" class="{{ page_btn_cls }} {% if p_num == cp %}active{% endif %}" onclick="goToPage({{ p_num }})">{{ p_num }}</button>
+            <button type="button" class="{{ page_btn_cls }} {% if p_num == cp %}active{% endif %}" data-page="{{ p_num }}" onclick="goToPage(Number(this.dataset.page))">{{ p_num }}</button>
             {% endfor %}
           {% else %}
             <button type="button" class="{{ page_btn_cls }} {% if cp == 1 %}active{% endif %}" onclick="goToPage(1)">1</button>
@@ -1284,13 +1287,13 @@
             {% set end_p = [tp - 1, cp + 1]|min %}
             {% for p_num in range(start_p, end_p + 1) %}
               {% if p_num != 1 and p_num != tp %}
-              <button type="button" class="{{ page_btn_cls }} {% if p_num == cp %}active{% endif %}" onclick="goToPage({{ p_num }})">{{ p_num }}</button>
+              <button type="button" class="{{ page_btn_cls }} {% if p_num == cp %}active{% endif %}" data-page="{{ p_num }}" onclick="goToPage(Number(this.dataset.page))">{{ p_num }}</button>
               {% endif %}
             {% endfor %}
             {% if cp < tp - 2 %}<span class="inline-flex items-center justify-center w-8 min-w-[28px] h-10 text-muted font-bold text-[1rem] tracking-[1px] max-[640px]:px-[2px] max-[640px]:text-[0.85rem]">&hellip;</span>{% endif %}
-            <button type="button" class="{{ page_btn_cls }} {% if cp == tp %}active{% endif %}" onclick="goToPage({{ tp }})">{{ tp }}</button>
+            <button type="button" class="{{ page_btn_cls }} {% if cp == tp %}active{% endif %}" data-page="{{ tp }}" onclick="goToPage(Number(this.dataset.page))">{{ tp }}</button>
           {% endif %}
-          <button type="button" class="{{ page_btn_cls }}" {% if cp >= tp %}disabled{% endif %} onclick="goToPage({{ cp + 1 }})" aria-label="Next page">
+          <button type="button" class="{{ page_btn_cls }}" {% if cp >= tp %}disabled{% endif %} data-page="{{ cp + 1 }}" onclick="goToPage(Number(this.dataset.page))" aria-label="Next page">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
           {% endif %}
@@ -1339,10 +1342,10 @@
 <script>
 if (typeof initProductCatalog === 'function') {
   initProductCatalog({
-    currentPage: {{ current_page or 1 }},
-    totalPages: {{ total_pages or 1 }},
-    totalCount: {{ total_count or 0 }},
-    perPage: {{ per_page or 16 }}
+    currentPage: Number("{{ current_page or 1 }}"),
+    totalPages: Number("{{ total_pages or 1 }}"),
+    totalCount: Number("{{ total_count or 0 }}"),
+    perPage: Number("{{ per_page or 16 }}")
   });
 }
 </script>

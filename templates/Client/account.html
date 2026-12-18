@@ -126,7 +126,7 @@
 
           <!-- Dashboard -->
           <div x-show="tab === 'dashboard'" class="grid gap-4 md:grid-cols-2 md:gap-5">
-            <div class="{{ card }} flex flex-col">
+            <div class="{{ card }} {{ card_bar }} flex flex-col">
               <div class="mb-4 flex items-center gap-3">
                 <span class="{{ icon_badge }}"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
                 <h2 class="{{ h2 }} flex-1">Contact Information</h2>
@@ -138,7 +138,7 @@
               </dl>
               <a href="#info" @click.prevent="go('info', 'acPwCur')" class="{{ link }} mt-4 inline-block w-max" x-text="c.has_password ? 'Change password' : 'Set a password'">{{ 'Change password' if cust.has_password else 'Set a password' }}</a>
             </div>
-            <div class="{{ card }} flex flex-col">
+            <div class="{{ card }} {{ card_bar }} flex flex-col">
               <div class="mb-4 flex items-center gap-3">
                 <span class="{{ icon_badge }}"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
                 <h2 class="{{ h2 }} flex-1">Default Billing Address</h2>
@@ -159,7 +159,7 @@
               </address>
               <p x-show="!defaultOf('billing')" {{ 'x-cloak' if bill }} class="{{ muted }}">You haven't added an address yet.</p>
             </div>
-            <div class="{{ card }} flex flex-col">
+            <div class="{{ card }} {{ card_bar }} flex flex-col">
               <div class="mb-4 flex items-center gap-3">
                 <span class="{{ icon_badge }}"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
                 <h2 class="{{ h2 }} flex-1">Newsletter</h2>
@@ -170,7 +170,7 @@
                 <span x-text="c.newsletter ? 'You are subscribed to our newsletter.' : 'You are not subscribed to our newsletter.'">{{ 'You are subscribed to our newsletter.' if cust.newsletter else 'You are not subscribed to our newsletter.' }}</span>
               </p>
             </div>
-            <div class="{{ card }} flex flex-col">
+            <div class="{{ card }} {{ card_bar }} flex flex-col">
               <div class="mb-4 flex items-center gap-3">
                 <span class="{{ icon_badge }}"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
                 <h2 class="{{ h2 }} flex-1">Recent Orders</h2>

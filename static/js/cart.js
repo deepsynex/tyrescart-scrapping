@@ -128,6 +128,9 @@
     Alpine.store('cart', {
       items: [],
       isOpen: false,
+      /* The drawer's contents (components/cart_drawer.html) are only built on first open: keeps ~500
+         hidden elements out of every page's initial DOM. Stays true afterwards so closing animates. */
+      rendered: false,
       /* On the full checkout page (/checkout, templates/Client/checkout.html) the steps are part of the page:
          there is no drawer to open (show() / hide() do nothing). That page is fixed to the screen by its own
          CSS and only its step panel scrolls, so the drawer's scroll lock is never used there. */
@@ -445,6 +448,7 @@
         this.notice = '';
         // The checkout page has no drawer and never scrolls: its steps are already on screen.
         if (this.pageMode) return;
+        this.rendered = true;
         this.isOpen = true;
         if (typeof window.lockMainPageScroll === 'function') window.lockMainPageScroll('cart-drawer');
       },
@@ -505,11 +509,6 @@
          (Shipping books none). */
       get needsAddress() { return !!this.fitting && this.fitting.mode !== 'outlet'; },
       get needsSchedule() { return !!this.fitting && this.fitting.mode !== 'shipping'; },
-      get fittingLabel() {
-        var f = this.fitting;
-        if (!f) return '';
-        return { outlet: 'Install at outlet', van: 'Mobile van service', shipping: 'Shipping, no fitting' }[f.mode] || '';
-      },
 
       /* Checkout page "Full Name": first word = first name, the rest = last name (the order needs both). */
       setFullName: function (full) {
@@ -897,15 +896,6 @@
           this.$store.cart.stepError = '';
           this.$store.cart.setFitting({ mode: this.mode, id: p.id, name: p.name, address: p.address || '', city: p.city || '',
                                         fee: Number(p.fee || 0) });
-        },
-        /* The date / time picker shows once an outlet or van is chosen (Shipping books no slot). */
-        get showSchedule() {
-          var f = this.$store.cart.fitting;
-          return !!f && f.mode === this.mode && this.mode !== 'shipping';
-        },
-        isChosen: function (p) {
-          var f = this.$store.cart.fitting;
-          return !!f && f.mode === this.mode && f.id === p.id;
         },
         /* ---- "Select Installer" dropdowns ---- */
         /* Id of the outlet / van chosen for the current mode, as the Service Location select's value. */
