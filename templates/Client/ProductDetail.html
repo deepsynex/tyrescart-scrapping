@@ -217,7 +217,7 @@
                 </div>
               </div>
 
-              <div class="flex min-w-0 flex-col justify-between gap-2.5">
+              <div class="flex min-w-0 flex-col justify-center gap-2.5">
                 <!-- Quantity + Add to Cart (Alpine store, static/js/cart.js) -->
           {%- set pdp_cart_item = {
             'sku': product.sku or '',
@@ -231,11 +231,11 @@
             'offer': product.offer_banner or '',
           } %}
           {%- set pdp_step = 'flex h-full w-11 cursor-pointer items-center justify-center border-0 bg-transparent text-[1.25rem] font-bold leading-none text-body [transition:all_0.15s_ease] hover:bg-soft hover:text-theme-secondary disabled:cursor-not-allowed disabled:text-[#CBD5E1] disabled:hover:bg-transparent' %}
-                <div class="flex w-full items-center gap-2.5" x-data="{ qty: 4, item: {{ pdp_cart_item|tojson|forceescape }} }">
+                <div class="flex w-full items-center gap-2.5" x-data="{ qty: 4, item: {{ pdp_cart_item|tojson|forceescape }} }" x-effect="typeof updateRefPrices === 'function' && updateRefPrices(qty)">
                   <div class="flex h-11 shrink-0 items-center overflow-hidden rounded-lg border border-line bg-white md:h-12" role="group" aria-label="Quantity">
                     <button type="button" class="{{ pdp_step }}" @click="qty = Math.max(1, qty - 1)" :disabled="qty <= 1" aria-label="Decrease quantity">&minus;</button>
                     <span class="min-w-[2.5rem] border-x border-line text-center text-[1rem] font-bold leading-[2.75rem] text-theme-primary md:leading-[3rem]" x-text="qty" aria-live="polite">4</span>
-                    <button type="button" class="{{ pdp_step }}" @click="qty = Math.min(20, qty + 1)" :disabled="qty >= 20" aria-label="Increase quantity">&plus;</button>
+                    <button type="button" class="{{ pdp_step }}" @click="qty = Math.min(8, qty + 1)" :disabled="qty >= 8" aria-label="Increase quantity">&plus;</button>
                   </div>
                   <button type="button" id="pdp-add-to-cart-btn"
                           class="{{ action_btn|replace(' hover:-translate-y-px', '') }} flex-1 bg-theme-secondary hover:bg-theme-primary"
@@ -248,6 +248,7 @@
                   </button>
                 </div>
 
+                {#- WhatsApp Enquiry and Contact Us buttons hidden on the product page; quantity + Add to Cart are used instead.
                 <!-- WhatsApp Enquiry and Contact Us Buttons -->
                 <div class="grid w-full grid-cols-2 gap-2">
             <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (product.display_name or product.title or '') ~ ' (Size: ' ~ (product.tire_size_label or product.size or '') ~ ', Price: AED ' ~ (product.price or '') ~ ')') | urlencode }}"
@@ -278,6 +279,7 @@
                     <span>Contact Us</span>
                   </button>
                 </div>
+                -#}
               </div>
             </div>
 
@@ -899,14 +901,15 @@
                     </div>
                     <div class="{{ r_set4 }}">
                       {% if rp.is_staggered %}
-                      Set of 2: <span class="{{ r_cur_set }}">&#xe900;</span> {{ "%.0f"|format(rp.set_of_2_price or (rp.price * 2)) if ((rp.set_of_2_price or (rp.price * 2)) % 1 == 0) else "%.2f"|format(rp.set_of_2_price or (rp.price * 2)) }}
+                      Set of <span class="tv-set-qty">2</span>: <span class="{{ r_cur_set }}">&#xe900;</span> <span class="tv-set-amt">{{ "%.0f"|format(rp.set_of_2_price or (rp.price * 2)) if ((rp.set_of_2_price or (rp.price * 2)) % 1 == 0) else "%.2f"|format(rp.set_of_2_price or (rp.price * 2)) }}</span>
                       {% else %}
-                      Set of 4 &bull; <span class="{{ r_cur_set }}">&#xe900;</span> {{ "%.0f"|format(rp.set_of_4_price or (rp.price * 4)) if ((rp.set_of_4_price or (rp.price * 4)) % 1 == 0) else "%.2f"|format(rp.set_of_4_price or (rp.price * 4)) }}
+                      Set of <span class="tv-set-qty">4</span> &bull; <span class="{{ r_cur_set }}">&#xe900;</span> <span class="tv-set-amt">{{ "%.0f"|format(rp.set_of_4_price or (rp.price * 4)) if ((rp.set_of_4_price or (rp.price * 4)) % 1 == 0) else "%.2f"|format(rp.set_of_4_price or (rp.price * 4)) }}</span>
                       {% endif %}
                     </div>
                   </div>
 
                   <div class="{{ r_actions }}">
+                    {#- WhatsApp and Contact (enquiry) buttons hidden on these cards; quantity + Add to Cart are used instead.
                     <!-- WhatsApp Button (Before Contact Button) -->
                     <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (rp.display_name or rp.name_en or rp.pattern_name or '') ~ ' (Size: ' ~ (rp.full_size_spec or rp.tire_size_label or '') ~ ', Price: AED ' ~ (rp.price or '') ~ ')' ) | urlencode }}" 
                        target="_blank" 
@@ -938,6 +941,12 @@
                       </svg>
                       <span class="hidden">Contact</span>
                     </button>
+                    -#}
+
+                    <!-- Quantity (1-8, default 4): Add to Cart reads it; the Set of N price follows it -->
+                    <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-center [text-align-last:center] text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)">
+                      {%- for n in range(1, 9) %}<option value="{{ n }}"{{ " selected" if n == 4 }}>{{ n }}</option>{% endfor -%}
+                    </select>
 
                     <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
                     <button type="button"

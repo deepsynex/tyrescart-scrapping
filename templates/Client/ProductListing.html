@@ -30,7 +30,7 @@
 {%- set c_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block" -%}
 {%- set c_brand_fb = "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]" -%}
 {%- set c_badge_wrap = "inline-flex items-center" -%}
-{%- set c_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase" -%}
+{%- set c_badge = "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#C2410C] data-[category=budget]:border-[#9A3412] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#15803D] data-[category=quality]:border-[#166534] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white" -%}
 {%- set c_img_area = "relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent" -%}
 {%- set c_qv_btn = "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]" -%}
 {%- set c_img_link = "w-full h-full flex items-center justify-center no-underline bg-transparent" -%}
@@ -713,7 +713,7 @@
                 </a>
                 {% if p.front.tyres_category %}
                 <div class="{{ c_badge_wrap }}">
-                  <span class="{{ c_badge }}">
+                  <span class="{{ c_badge }}" data-category="{{ (p.front.tyres_category|string|lower).strip() }}">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
@@ -855,7 +855,7 @@
                 </a>
                 {% if p.rear.tyres_category %}
                 <div class="{{ c_badge_wrap }}">
-                  <span class="{{ c_badge }}">
+                  <span class="{{ c_badge }}" data-category="{{ (p.rear.tyres_category|string|lower).strip() }}">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
@@ -1244,7 +1244,7 @@
               -#}
 
               <!-- Quantity (1-8, default 4): Add to Cart reads it -->
-              <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)">
+              <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-center [text-align-last:center] text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)">
                 {%- for n in range(1, 9) %}<option value="{{ n }}"{{ " selected" if n == 4 }}>{{ n }}</option>{% endfor -%}
               </select>
 

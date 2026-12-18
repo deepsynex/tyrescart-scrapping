@@ -2707,7 +2707,7 @@ def register_visionadmin_api_routes(app):
                     'assets_url': assets_url,
                     'base_url': assets_url,
                     'store_name': 'TyresVision',
-                    'support_email': 'support@tyresvision.com',
+                    'support_email': 'care@tyresvision.com',
                     'phone_number': '+971 55 385 9285'
                 }
                 subject, html_body = EmailTemplateService.render_template_by_code(

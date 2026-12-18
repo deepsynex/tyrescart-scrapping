@@ -38,9 +38,9 @@ def seed_phase1_data():
 
             # 2. Seed Stores
             default_stores = [
-                ('dubai_hub', {'en': 'Dubai Central Fitting & Retail Hub', 'ar': 'مركز دبي الرئيسي لتركيب وبيع الإطارات'}, 'Dubai', '+971553859285', 'dubai@tyresvision.com', 1, 1),
-                ('abu_dhabi_hub', {'en': 'Abu Dhabi Service Centre', 'ar': 'مركز خدمة أبوظبي'}, 'Abu Dhabi', '+971553859285', 'abudhabi@tyresvision.com', 1, 2),
-                ('mobile_vans', {'en': 'UAE Mobile Van Fitting Fleet', 'ar': 'أسطول سيارات التركيب المتنقلة في الإمارات'}, 'All Emirates', '+971553859285', 'mobile@tyresvision.com', 1, 3),
+                ('dubai_hub', {'en': 'Dubai Central Fitting & Retail Hub', 'ar': 'مركز دبي الرئيسي لتركيب وبيع الإطارات'}, 'Dubai', '+971553859285', 'care@tyresvision.com', 1, 1),
+                ('abu_dhabi_hub', {'en': 'Abu Dhabi Service Centre', 'ar': 'مركز خدمة أبوظبي'}, 'Abu Dhabi', '+971553859285', 'care@tyresvision.com', 1, 2),
+                ('mobile_vans', {'en': 'UAE Mobile Van Fitting Fleet', 'ar': 'أسطول سيارات التركيب المتنقلة في الإمارات'}, 'All Emirates', '+971553859285', 'care@tyresvision.com', 1, 3),
             ]
 
             store_ids_map = {}

@@ -25,7 +25,7 @@ SUBJECTS = {'success': 'Payment Successful', 'failure': 'Payment Failed', 'cance
 LOGO_PATH = os.path.join(config.PROJECT_ROOT, 'static', 'assets', 'images', 'logo', 'tyresvision-logo-white.png')
 
 FALLBACK_COMPANY = {'phone_number': '+971 55 385 9285', 'phone_call_number': '+971553859285',
-                    'whatsapp_number': '971553859285', 'email': 'support@tyresvision.com',
+                    'whatsapp_number': '971553859285', 'email': 'care@tyresvision.com',
                     'address': 'Dubai, United Arab Emirates'}
 
 

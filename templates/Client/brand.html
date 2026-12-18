@@ -124,7 +124,7 @@
         {# Name, tyre count and tier #}
         <div class="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-3 py-1.5">
           <div class="min-w-0">
-            <p class="!m-0 truncate text-[0.8125rem] font-bold leading-tight text-black transition-colors group-hover:text-theme-secondary"><a href="/tyres/brands/{{ b.slug }}" title="{{ b.name }} tyre patterns" class="text-inherit no-underline">{{ b.name }}</a></p>
+            <p class="!m-0 truncate text-[0.8125rem] font-bold leading-tight text-black transition-colors group-hover:text-theme-secondary"><a href="/tyres/{{ b.slug }}" title="Shop all {{ b.name }} tyres" class="text-inherit no-underline">{{ b.name }}</a></p>
             <p class="!m-0 mt-0.5 text-[0.6875rem] font-medium leading-tight text-slate-500">
               {% if b.tyre_count and b.tyre_count > 0 %}{{ b.tyre_count }} Tyres{% else %}In Stock{% endif %}
             </p>

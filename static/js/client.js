@@ -1173,7 +1173,7 @@ const TVC = {
   "brand_img": "tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block",
   "brand_fb": "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]",
   "badge_wrap": "inline-flex items-center",
-  "badge": "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase",
+  "badge": "inline-flex items-center gap-1 py-1 px-2 rounded-[20px] text-[10.5px] font-bold leading-none whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis bg-[#F7F4FD] border border-[#E2D6F8] text-brand-500 uppercase data-[category=budget]:bg-[#C2410C] data-[category=budget]:border-[#9A3412] data-[category=budget]:text-white data-[category=premium]:bg-[#3B125E] data-[category=premium]:border-[#2D0B4E] data-[category=premium]:text-white data-[category=quality]:bg-[#15803D] data-[category=quality]:border-[#166534] data-[category=quality]:text-white data-[category=budget]:[&_svg]:stroke-white data-[category=premium]:[&_svg]:stroke-white data-[category=quality]:[&_svg]:stroke-white",
   "img_area": "relative w-auto h-[185px] flex items-center justify-center mt-1 mx-[10px] mb-0 bg-transparent",
   "qv_btn": "tv-btn-quickview absolute top-0 right-0 w-7 h-7 rounded-full border border-line bg-[rgba(255,255,255,0.92)] backdrop-blur-[4px] flex items-center justify-center text-muted cursor-pointer z-[5] [transition:all_0.2s_ease] p-0 shadow-[0_2px_6px_rgba(0,0,0,0.05)] hover:text-brand-500 hover:border-brand-500 hover:bg-theme-primary/5 hover:shadow-[0_4px_12px_rgba(75,35,123,0.18)]",
   "img_link": "w-full h-full flex items-center justify-center no-underline bg-transparent",
@@ -1902,7 +1902,7 @@ function createProductCardHTML(p) {
                 */}
 
                 <!-- Quantity (1-8, default 4): Add to Cart reads it -->
-                <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+                <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-center [text-align-last:center] text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
 
                 <!-- Add to Cart (Alpine store, static/js/cart.js): reads this card's data-* -->
                 <button type="button"
