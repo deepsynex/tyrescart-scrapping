@@ -6693,6 +6693,19 @@ IP Address: {client_ip}
             flask_app.logger.warning(f"Failed to send email notification for contact enquiry #{enquiry_id}: {mail_err}", exc_info=True)
 
 
+@site_bp.route('/api/pages/<slug>/content')
+def api_page_content(slug):
+    """An active CMS page's HTML content and title (admin > Pages), e.g. the Terms & Conditions the
+    checkout's T&C drawer shows (templates/Client/components/terms_drawer.html)."""
+    page = Page.find_by_slug(slug)
+    if not page:
+        return jsonify({'success': False, 'message': 'Page not found'}), 404
+    locale = _get_locale()
+    resp = jsonify({'success': True, 'title': page.get_title(locale) or '', 'html': page.get_content(locale) or ''})
+    resp.headers['Cache-Control'] = 'public, max-age=300'
+    return resp
+
+
 @site_bp.route('/page/<slug>')
 @site_bp.route('/<slug>')
 def page_detail(slug):

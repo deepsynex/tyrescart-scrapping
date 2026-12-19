@@ -6,7 +6,7 @@
      Steps: 1 Cart, 2 Fitting (installer network), 3 Contact & vehicle, 4 Confirm.
      ========================================================================== -->
 
-<div x-data x-cloak @keydown.escape.window="$store.cart.isOpen && $store.cart.hide()"
+<div x-data x-cloak @keydown.escape.window="$store.cart.isOpen && !($store.terms && $store.terms.open) && $store.cart.hide()"
      x-init="$watch('$store.cart.step', () => { if ($refs.cartBody) $refs.cartBody.scrollTop = 0 })"
      x-effect="if ($store.cart.step === 3 && $store.cart.stepError && !$store.cart.stepProblem(3)) $store.cart.stepError = ''">
   <!-- Backdrop -->

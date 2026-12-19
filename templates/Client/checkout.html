@@ -164,7 +164,7 @@
         </div>
         <label x-show="$store.cart.step === 4" class="mt-3 flex cursor-pointer items-center gap-2 whitespace-nowrap text-[0.8125rem] text-body max-[360px]:items-start max-[360px]:whitespace-normal">
           <input type="checkbox" x-model="$store.cart.contact.terms" @change="$store.cart.stepError = ''" class="h-4 w-4 shrink-0 cursor-pointer accent-theme-primary max-[360px]:mt-0.5">
-          <span>I have read and agree to the Terms &amp; Conditions</span>
+          <span>I have read and agree to the <a href="/terms-conditions" @click.prevent="$store.terms.show($el.textContent)" class="font-bold text-theme-primary underline underline-offset-2 hover:text-theme-secondary">Terms &amp; Conditions</a></span>
         </label>
 
         <div x-show="$store.cart.stepError" role="alert" class="mt-3 flex items-start gap-2 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5 text-[13px] font-semibold text-[#B91C1C]">
