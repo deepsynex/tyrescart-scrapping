@@ -145,6 +145,8 @@
         <span class="block capitalize">EV tyres.</span><span class="block text-theme-primary">Engineered for electric range in UAE</span>
         {% elif active_brand_name %}
         <span class="block capitalize">{{ active_brand_name }} tyres.</span><span class="block text-theme-primary">Genuine stock &amp; fitted across UAE</span>
+        {% elif listing_h1 %}
+        <span class="block">{{ listing_h1 }}</span><span class="block text-theme-primary">Delivered &amp; fitted across the UAE</span>
         {% else %}
         <span class="block capitalize">Buy tyres.</span><span class="block text-theme-primary">Delivered &amp; fitted across the UAE</span>
         {% endif %}

@@ -22,6 +22,7 @@ from models.page import Page
 from models.page_section import PageSection
 from models.setting import Setting
 from services import seo_builder
+from services import seo_meta
 
 from i18n import (
     get_locale as _get_locale,
@@ -3386,6 +3387,26 @@ def _render_product_listing(locale, filter_path=None):
         listing_desc = 'Shop premium SUV and 4x4 tyres online in Dubai, Abu Dhabi, and across the UAE. Filter by size, brand, or price, buy genuine tyres, and enjoy free doorstep mobile fitting.'
         canonical_url = f"{seo_builder.SITE_URL}/tyres"
 
+    # Meta Title / Meta Description of the brand or tyre-size category (admin Catalog > Categories) win over the
+    # defaults above. Only for a plain brand or size page: extra sidebar filters or a later page keep the defaults.
+    listing_h1 = ''
+    category_seo = {'kind': None}
+    plain_filters = {k for k in combined_args.keys() if combined_args.get(k)} <= {'brand', 'brands', 'size', 'sizes'}
+    if plain_filters:
+        category_seo = _listing_category_seo(combined_args, locale, is_staggered, active_ev_tyre)
+    if category_seo.get('title'):
+        listing_title = category_seo['title']
+    if category_seo.get('description'):
+        listing_desc = category_seo['description']
+    if category_seo.get('kind') == 'size':
+        size_path = (filter_path or '').strip('/').lower()
+        if size_path.startswith('size-') and '/' not in size_path:
+            size_prefix = f"/{locale}" if locale and locale != 'en' else ''
+            canonical_url = f"{seo_builder.SITE_URL}{size_prefix}/tyres/size/{size_path[5:]}"
+        if category_seo.get('name'):
+            # Off-road sizes are named like '31X/10.5 R15' in the catalogue; shown as '31x10.5 R15'.
+            listing_h1 = f"{category_seo['name'].replace('X/', 'x')} Tyres"
+
     breadcrumb_items = [{"label": "Home", "url": "/"}]
     if active_ev_tyre:
         breadcrumb_items.append({"label": "EV Tyres"})
@@ -3417,6 +3438,7 @@ def _render_product_listing(locale, filter_path=None):
         products=products,
         listing_title=listing_title,
         listing_desc=listing_desc,
+        listing_h1=listing_h1,
         **seo,
         total_count=total_count,
         current_page=current_page,
@@ -4716,6 +4738,30 @@ def _render_vehicle_page(slug_path, locale):
                     )
                     cur.execute(q, tuple(params))
                     model_stats['sample_products'] = cur.fetchall() or []
+
+                # For the SEO description (services/seo_meta.py): rim sizes of the model's fitments, and the tyre
+                # brands with the most in-stock tyres in those sizes, most first.
+                size_patterns = []
+                rims = set()
+                for size in front_sizes + rear_sizes:
+                    m_s = re.search(r'(\d+)[/\s](\d+)\s*(?:[A-Za-z]+)?\s*(\d+)', size)
+                    if m_s:
+                        rims.add(int(m_s.group(3)))
+                        patt = f"%{m_s.group(1)}/{m_s.group(2)}%{m_s.group(3)}%"
+                        if patt not in size_patterns:
+                            size_patterns.append(patt)
+                model_stats['rims'] = sorted(rims)
+                model_stats['brands'] = []
+                if size_patterns:
+                    cur.execute(
+                        "SELECT b.name AS brand_name, COUNT(p.id) AS cnt FROM products p "
+                        "JOIN brands b ON p.brand_id = b.id "
+                        f"WHERE ({' OR '.join(['p.tire_size_label LIKE %s'] * len(size_patterns))}) "
+                        "AND p.stock_status = 'in_stock' "
+                        "GROUP BY b.name ORDER BY cnt DESC, b.name LIMIT 3",
+                        tuple(size_patterns)
+                    )
+                    model_stats['brands'] = [r['brand_name'] for r in (cur.fetchall() or []) if r.get('brand_name')]
         except Exception as e:
             current_app.logger.warning(f"Error fetching model stats for {make_slug}/{model_slug}: {e}")
 
@@ -4904,11 +4950,20 @@ def _render_vehicle_page(slug_path, locale):
         vp_title = f"{make_info['name']} {model_info['name']} {year} Tyres & Fitment | TyresVision"
         vp_desc = f"Select your {make_info['name']} {model_info['name']} {year} engine or trim to view certified tyre sizes, OEM markings, and verified prices in UAE."
     elif level == 2:
-        vp_title = f"{make_info['name']} {model_info['name']} Tyres & Models | TyresVision"
-        vp_desc = f"Explore all production years and tyre sizes for {make_info['name']} {model_info['name']}. Compare Michelin, Pirelli, Continental and more at TyresVision."
+        # Car models are not database rows, so their SEO text follows a fixed rule (services/seo_meta.py).
+        seo_make = seo_meta.car_make_name(make_slug, make_info['name'])
+        vp_title = seo_meta.car_model_title(seo_make, model_info['name'])
+        vp_desc = seo_meta.car_model_description(
+            seo_make, model_info['name'],
+            rims=model_stats.get('rims') or (), brands=model_stats.get('brands') or (),
+        )
     elif level == 1:
         vp_title = f"{make_info['name']} Tyres Shop | Buy Tyres for {make_info['name']} in UAE | TyresVision"
         vp_desc = f"Find tyres for your {make_info['name']} in the UAE. Select your {make_info['name']} model to view certified tyre sizes, verified prices, and mobile fitting at your doorstep."
+        # Approved text for the make pages (car makes have no database row to hold it).
+        make_seo = seo_meta.car_make_meta(make_slug)
+        if make_seo:
+            vp_title, vp_desc = make_seo['title'], make_seo['description']
     else:
         vp_title = 'Vehicle Tyres Fitment Guide | TyresVision'
         vp_desc = 'Official vehicle tyre fitment guide for cars in the UAE.'
@@ -5165,6 +5220,66 @@ def _listing_category_texts(args, locale, is_staggered=False, is_ev=False):
     if not (texts['short'] or texts['description']):
         texts = _category_texts('tyres', locale)
     return texts
+
+
+_XSIZE_ARG_RE = re.compile(r'^(\d{2})x(\d{1,2})[-.](\d)[-/ ]*r?(\d{2})(c?)$', re.IGNORECASE)
+
+
+def _size_category_slug(size_arg):
+    """Slug of the Tyres > Tyre Size category for a size filter value:
+    '195-55-15' -> '19555-r15', '165-r13c' -> '165-r13c', '31x10-5-r15' -> '31x105-r15'. None when not a size."""
+    value = (size_arg or '').strip().lower()
+    m = _SIZE_ARG_RE.match(value)
+    if m:
+        return f"{m.group(1)}{m.group(2) or ''}-r{m.group(3).replace('.', '')}{m.group(4).lower()}"
+    m = _XSIZE_ARG_RE.match(value)
+    if m:
+        return f"{m.group(1)}x{m.group(2)}{m.group(3)}-r{m.group(4)}{m.group(5).lower()}"
+    return None
+
+
+def _category_seo(slug, locale, parent_slug):
+    """A category's SEO fields (admin Catalog > Categories): {'title': Meta Title, 'description': Meta Description,
+    'name': category name}, '' when empty. parent_slug limits the lookup to one branch ('brand' or 'tyre-size')."""
+    import db
+    from i18n import get_translated_value, parse_json_dict
+    out = {'title': '', 'description': '', 'name': ''}
+    try:
+        conn = db.get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("""SELECT c.name, c.meta_title, c.meta_desc FROM categories c
+                               JOIN categories p ON p.id = c.parent_id AND p.slug = %s
+                               WHERE c.slug = %s AND c.deleted_at IS NULL LIMIT 1""", [parent_slug, slug])
+                row = cur.fetchone()
+        finally:
+            conn.close()
+        for key, col in (('title', 'meta_title'), ('description', 'meta_desc'), ('name', 'name')):
+            value = parse_json_dict(row[col]) if row and row.get(col) else {}
+            if isinstance(value, dict) and value:
+                out[key] = (get_translated_value(value, locale) or get_translated_value(value, 'en') or '').strip()
+    except Exception:
+        logger.exception('SEO fields of category %s could not be read', slug)
+    return out
+
+
+def _listing_category_seo(args, locale, is_staggered=False, is_ev=False):
+    """SEO fields for the tyres listing from its category, following the same filters as _listing_category_texts:
+    one brand -> Tyres > Brand > <brand>, otherwise one size -> Tyres > Tyre Size > <size>.
+    Returns {'kind': 'brand' | 'size' | None, 'title', 'description', 'name'}; empty strings when the category
+    has no SEO text, so the caller keeps its default."""
+    out = {'kind': None, 'title': '', 'description': '', 'name': ''}
+    if is_staggered or is_ev or args.getlist('rear'):
+        return out
+    brands = {b.strip().lower() for b in (args.getlist('brand') or args.getlist('brands')) if b and b.strip()}
+    sizes = {s.strip().lower() for s in (args.getlist('size') or args.getlist('sizes')) if s and s.strip()}
+    if len(brands) == 1 and not sizes:
+        out.update(_category_seo(next(iter(brands)), locale, 'brand'), kind='brand')
+    elif len(sizes) == 1 and not brands:
+        slug = _size_category_slug(next(iter(sizes)))
+        if slug:
+            out.update(_category_seo(slug, locale, 'tyre-size'), kind='size')
+    return out
 
 
 def _render_size_page(locale):
