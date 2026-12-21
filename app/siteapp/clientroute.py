@@ -3122,6 +3122,11 @@ def _parse_filter_path(filter_path):
                     args.add('year', y.strip())
             continue
 
+        # A bare year: /tyres/2026 shows the 2026 tyres (same as /tyres/year-2026)
+        if re.match(r'^(?:199\d|20\d{2})$', seg):
+            args.add('year', seg)
+            continue
+
         m_origin = re.match(r'^(?:origin|country)-(.+)$', seg, re.IGNORECASE)
         if m_origin:
             for org in m_origin.group(1).split(','):

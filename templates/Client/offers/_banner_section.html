@@ -4,11 +4,11 @@
         {{ offer_banner_section(offer_banners_for('homepage')) }}
     Shows nothing when the page has no live banners. Image banners use <picture> with the mobile
     image (falls back to desktop) and link to the Banner Link; Advanced banners show their Content. -#}
-{% macro offer_picture(b, eager=False) -%}
+{% macro offer_picture(b, eager=False, img_cls='block h-auto w-full object-cover') -%}
 <picture>
   <source media="(max-width: 767px)" srcset="{{ b.image_mobile }}">
   <img src="{{ b.image }}" alt="{{ b.alt }}" decoding="async"{% if not eager %} loading="lazy"{% endif %}
-       class="block h-auto w-full object-cover">
+       class="{{ img_cls }}">
 </picture>
 {%- endmacro %}
 

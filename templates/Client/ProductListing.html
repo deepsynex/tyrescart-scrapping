@@ -525,7 +525,10 @@
           {% set is_active_y = active_years and (y.year|string in active_years) %}
           {% if y.count > 0 or is_active_y %}{% set ns_y.has_visible = true %}{% endif %}
         {% endfor %}
-        <div class="{{ fg_cls }} {% if not has_active_y %}is-collapsed{% endif %} {% if not ns_y.has_visible %}tv-group-empty{% endif %}">
+        {#- Year page (/tyres/2026, /tyres/year-2026): the year comes from the page, so the group is hidden (its ticked box
+            stays so the product request keeps it); client.js shows it again once that year is cleared. -#}
+        {% set year_page = active_years and active_years|length == 1 %}
+        <div class="{{ fg_cls }} {% if not has_active_y %}is-collapsed{% endif %} {% if not ns_y.has_visible %}tv-group-empty{% endif %}{% if year_page %} hidden{% endif %}"{% if year_page %} data-year-page{% endif %}>
           <div class="{{ fh_cls }} {% if not has_active_y %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
               <span>Year</span>

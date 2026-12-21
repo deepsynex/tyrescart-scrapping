@@ -2303,6 +2303,12 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
   const selectedOems = Array.from(document.querySelectorAll('input[name="oem"]:checked')).map(cb => cb.value.trim());
   const selectedWarranties = Array.from(document.querySelectorAll('input[name="warranty"]:checked')).map(cb => cb.value.trim());
   const selectedYears = Array.from(document.querySelectorAll('input[name="year"]:checked')).map(cb => cb.value.trim());
+  // Year page (/tyres/2026) hides the Year group (ProductListing.html); once its year is cleared it shows again.
+  const yearPageGroup = document.querySelector('[data-year-page]');
+  if (yearPageGroup && selectedYears.length !== 1) {
+    yearPageGroup.classList.remove('hidden');
+    yearPageGroup.removeAttribute('data-year-page');
+  }
   const selectedOrigins = Array.from(document.querySelectorAll('input[name="origin"]:checked')).map(cb => cb.value.trim());
   const selectedSizesRaw = Array.from(document.querySelectorAll('input[name="size"]:checked')).map(cb => cb.value.trim());
   let selectedSizes = Array.from(new Set(selectedSizesRaw.map(s => s.toLowerCase().replace(/[\/\s_]+/g, '-').replace(/-r(\d+)/i, '-$1')).filter(Boolean)));

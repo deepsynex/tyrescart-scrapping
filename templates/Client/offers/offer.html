@@ -16,34 +16,45 @@
       <span class="text-theme-primary/40">/</span>
       <span class="text-theme-secondary">{{ offer.heading }}</span>
     </nav>
-    <h1 class="!m-0 !text-[1.625rem] font-extrabold leading-tight tracking-[-0.02em] text-brand-deep md:!text-[2.25rem]">{{ offer.heading }}</h1>
-    {% if offer.display_to %}
-    <p class="!m-0 mt-2 text-[0.875rem] font-semibold text-theme-secondary">Offer ends {{ offer.display_to.strftime('%d %B %Y') }}</p>
-    {% endif %}
   </section>
 
-  <section class="container-theme pt-4 md:pt-6">
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      {% if offer.type == 1 %}
-        <div class="p-4 md:p-6">{{ offer.content | safe }}</div>
-      {% else %}
-        {{ offer_picture(offer, True) }}
-      {% endif %}
+  {#- Desktop: title and text on the left, offer image on the right (image spans both rows, both sides centred).
+      Mobile: stacked in page order - title, image, text. -#}
+  <section class="container-theme pb-5 md:pb-10">
+    <div class="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-6">
+      <div class="lg:col-start-1 lg:row-start-1 lg:self-end">
+        <h1 class="!m-0 !text-[1.625rem] font-extrabold leading-tight tracking-[-0.02em] text-brand-deep md:!text-[2.25rem]">{{ offer.heading }}</h1>
+        {% if offer.display_to %}
+        <p class="!m-0 mt-2 text-[0.875rem] font-semibold text-theme-secondary">Offer ends {{ offer.display_to.strftime('%d %B %Y') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+        {#- Image banners show at their own size (never stretched past it, e.g. a 750px banner stays 750px on desktop) and
+            shrink to the column / screen width; right-aligned in its column on desktop. -#}
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white{% if offer.type != 1 %} w-fit max-w-full lg:ms-auto{% endif %}">
+          {% if offer.type == 1 %}
+            <div class="p-4 md:p-6">{{ offer.content | safe }}</div>
+          {% else %}
+            {{ offer_picture(offer, True, 'block h-auto w-auto max-w-full') }}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="lg:col-start-1 lg:row-start-2 lg:self-start">
+        {% if offer.page_content %}
+        <div class="max-w-[56rem] text-[0.9375rem] leading-relaxed text-slate-800 md:text-[1rem] [&>*:first-child]:!mt-0 [&_h2]:!mb-3 [&_h2]:!mt-6 [&_h2]:!text-[1.25rem] [&_h2]:font-bold [&_h2]:text-brand-deep md:[&_h2]:!text-[1.5rem] [&_h3]:!mb-2 [&_h3]:!mt-5 [&_h3]:!text-[1.0625rem] [&_h3]:font-bold [&_h3]:text-brand-deep [&_p]:!mb-3 [&_ul]:!mb-3 [&_ul]:list-disc [&_ul]:!ps-5 [&_ol]:!mb-3 [&_ol]:list-decimal [&_ol]:!ps-5 [&_li]:!mb-1 [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline hover:[&_a]:text-theme-secondary">{{ offer.page_content | safe }}</div>
+        {% endif %}
+        {% if offer.link %}
+        <a href="{{ offer.link }}"{% if offer.newtab %} target="_blank" rel="noopener"{% endif %}
+           class="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-theme-primary px-6 text-[0.9375rem] font-bold text-white transition-colors hover:bg-theme-secondary">
+          Shop Now
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        {% endif %}
+        <p class="!mb-0 mt-6 text-[0.8125rem] text-slate-500">Offers are subject to availability and may change without notice. T&amp;Cs apply.</p>
+      </div>
     </div>
-  </section>
-
-  <section class="container-theme py-5 md:py-10">
-    {% if offer.page_content %}
-    <div class="max-w-[56rem] text-[0.9375rem] leading-relaxed text-slate-800 md:text-[1rem] [&>*:first-child]:!mt-0 [&_h2]:!mb-3 [&_h2]:!mt-6 [&_h2]:!text-[1.25rem] [&_h2]:font-bold [&_h2]:text-brand-deep md:[&_h2]:!text-[1.5rem] [&_h3]:!mb-2 [&_h3]:!mt-5 [&_h3]:!text-[1.0625rem] [&_h3]:font-bold [&_h3]:text-brand-deep [&_p]:!mb-3 [&_ul]:!mb-3 [&_ul]:list-disc [&_ul]:!ps-5 [&_ol]:!mb-3 [&_ol]:list-decimal [&_ol]:!ps-5 [&_li]:!mb-1 [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline hover:[&_a]:text-theme-secondary">{{ offer.page_content | safe }}</div>
-    {% endif %}
-    {% if offer.link %}
-    <a href="{{ offer.link }}"{% if offer.newtab %} target="_blank" rel="noopener"{% endif %}
-       class="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-theme-primary px-6 text-[0.9375rem] font-bold text-white transition-colors hover:bg-theme-secondary">
-      Shop Now
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </a>
-    {% endif %}
-    <p class="!mb-0 mt-6 text-[0.8125rem] text-slate-500">Offers are subject to availability and may change without notice. T&amp;Cs apply.</p>
   </section>
 </div>
 {% endblock %}
