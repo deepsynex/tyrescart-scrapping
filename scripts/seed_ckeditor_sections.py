@@ -43,13 +43,13 @@ def build_hero_html(title, subtitle, lead, wa_text, wa_msg, breadcrumb_label="Pa
       <h1>{title}</h1>
       <p class="lead">{lead}</p>
       <div class="cta-row">
-        <a class="btn btn-wa" href="https://wa.me/971505069575?text={wa_encoded}" target="_blank" rel="noopener">
+        <a class="btn btn-wa" href="https://wa.me/971553859285?text={wa_encoded}" target="_blank" rel="noopener">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
           <span>{wa_text}</span>
         </a>
-        <a class="btn btn-ghost-light" href="tel:+971505069575">
+        <a class="btn btn-ghost-light" href="tel:+971553859285">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span>+971 50 506 9575</span>
+          <span>+971 55 385 9285</span>
         </a>
       </div>
       <div class="hero-badges">
@@ -146,7 +146,7 @@ def build_table_html(eyebrow, title, lead, col1_header, col2_header, col3_header
             <span class="price-val">{r['col5']}</span>
           </td>
           <td style="text-align:right;">
-            <a href="https://wa.me/971505069575?text={wa_quote_enc}" target="_blank" rel="noopener" class="tv-table-quote-btn">
+            <a href="https://wa.me/971553859285?text={wa_quote_enc}" target="_blank" rel="noopener" class="tv-table-quote-btn">
               <span>Price Quote</span> &rarr;
             </a>
           </td>
@@ -227,11 +227,11 @@ def build_advice_html(eyebrow, title, lead, cards, wa_msg):
       {cards_html}
     </div>
     <div class="cta-row center" style="justify-content:center; margin-top: 36px;">
-      <a class="btn btn-wa" href="https://wa.me/971505069575?text={wa_enc}" target="_blank" rel="noopener">
+      <a class="btn btn-wa" href="https://wa.me/971553859285?text={wa_enc}" target="_blank" rel="noopener">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
         <span>Ask Our Tyre Specialists on WhatsApp</span>
       </a>
-      <a class="btn btn-ghost" href="tel:+971505069575">+971 50 506 9575</a>
+      <a class="btn btn-ghost" href="tel:+971553859285">+971 55 385 9285</a>
     </div>
   </div>
 </section>
@@ -244,7 +244,7 @@ def build_coverage_html(location_name, areas_heading, chips):
         wa_chip_msg = f"Hi TyresVision, do you deliver and fit tyres in {c} ({location_name})?"
         wa_chip_enc = urllib.parse.quote(wa_chip_msg)
         chips_html += f"""
-        <a class="svc chip-interactive" href="https://wa.me/971505069575?text={wa_chip_enc}" target="_blank" rel="noopener">
+        <a class="svc chip-interactive" href="https://wa.me/971553859285?text={wa_chip_enc}" target="_blank" rel="noopener">
           <span class="dot" aria-hidden="true"></span>
           <span class="chip-text">{c}</span>
           <svg class="chip-wa-arrow" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
@@ -266,7 +266,7 @@ def build_coverage_html(location_name, areas_heading, chips):
         </div>
         <p class="coverage-card-desc">We ship your tyres directly to our partner garage near you in {location_name}. Mounting, computerized 3D balancing, new standard valves, and old tyre eco-disposal are completely free of charge.</p>
         <div class="coverage-card-action">
-          <a class="btn btn-wa btn-sm" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20book%20free%20tyre%20fitting%20at%20a%20partner%20centre%20in%20{location_name}." target="_blank" rel="noopener">
+          <a class="btn btn-wa btn-sm" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20book%20free%20tyre%20fitting%20at%20a%20partner%20centre%20in%20{location_name}." target="_blank" rel="noopener">
             <span>Book at Partner Centre</span>
           </a>
         </div>
@@ -278,7 +278,7 @@ def build_coverage_html(location_name, areas_heading, chips):
         </div>
         <p class="coverage-card-desc">Our fully equipped mobile workshop vans arrive at your home, villa, or office in {location_name}. Complete tyre replacement and precision digital balancing on site with zero hassle.</p>
         <div class="coverage-card-action">
-          <a class="btn btn-ghost btn-sm" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20book%20mobile%20van%20fitting%20in%20{location_name}." target="_blank" rel="noopener">
+          <a class="btn btn-ghost btn-sm" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20would%20like%20to%20book%20mobile%20van%20fitting%20in%20{location_name}." target="_blank" rel="noopener">
             <span>Book Mobile Van</span>
           </a>
         </div>
@@ -341,13 +341,13 @@ def build_cta_html(title, lead, wa_text, wa_msg):
     <h2>{title}</h2>
     <p>{lead}</p>
     <div class="cta-row" style="justify-content:center">
-      <a class="btn btn-wa" href="https://wa.me/971505069575?text={wa_enc}" target="_blank" rel="noopener">
+      <a class="btn btn-wa" href="https://wa.me/971553859285?text={wa_enc}" target="_blank" rel="noopener">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
         <span>{wa_text}</span>
       </a>
-      <a class="btn btn-white" href="tel:+971505069575">
+      <a class="btn btn-white" href="tel:+971553859285">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-        <span>Call +971 50 506 9575</span>
+        <span>Call +971 55 385 9285</span>
       </a>
     </div>
     <p class="hours">Open daily across all 7 Emirates — fast mobile vans and partner fitting centers ready.</p>
@@ -562,7 +562,7 @@ PAGES_CONTENT['tyre-sizes'] = (
             {'q': 'Can I change my tyre size or rim size?', 'a': 'You can change rim and tyre dimensions as long as the overall rolling diameter remains within ±3% of factory specification. This prevents speedometer errors and rubbing against suspension struts or wheel arches.'},
             {'q': 'What happens if I fit a lower speed rating in UAE summer?', 'a': 'Fitting a speed rating lower than manufacturer specification is dangerous. In 50°C summer heat, an under-rated tyre accumulates excessive heat that can cause tread delamination or sudden blowouts at highway speeds.'},
             {'q': 'Are front and rear tyres always the same size?', 'a': 'Not always. Many rear-wheel-drive sports cars and performance SUVs (such as BMW M models, Mercedes-AMG, and Porsche) feature "staggered" fitments, where the rear tyres are wider than the front tyres.'},
-            {'q': 'If I send a photo of my tyre on WhatsApp, can you confirm the size?', 'a': 'Absolutely! Just snap a photo of the raised lettering on your tyre sidewall and message it to our WhatsApp team at +971 50 506 9575. We will reply in minutes with exact prices.'}
+            {'q': 'If I send a photo of my tyre on WhatsApp, can you confirm the size?', 'a': 'Absolutely! Just snap a photo of the raised lettering on your tyre sidewall and message it to our WhatsApp team at +971 55 385 9285. We will reply in minutes with exact prices.'}
         ]
     ) +
     build_cta_html(

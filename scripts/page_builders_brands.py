@@ -234,7 +234,7 @@ def build_page_brands():
             &bull; Never let tyre age exceed 5 years in UAE heat, regardless of remaining tread depth.<br>
             &bull; Check tyre cold pressures monthly to prevent excessive internal heat build-up.
           </div>
-          <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20which%20tyre%20brand%20do%20you%20recommend%20for%20my%20car%27s%20summer%20driving%3F" target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 16px; font-size:0.9rem;">
+          <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20which%20tyre%20brand%20do%20you%20recommend%20for%20my%20car%27s%20summer%20driving%3F" target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 16px; font-size:0.9rem;">
             <span>Ask Our Specialists on WhatsApp</span>
           </a>
         </div>
@@ -270,42 +270,42 @@ def build_page_brands():
               <td style="color:#2563FF; font-weight:700;">Value to Mid-Range</td>
               <td style="color:#475569;">Kumho, Nexen, Laufenn, Giti</td>
               <td style="color:#64748B;">Low cost per km, easy city handling</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20compact%20car." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20compact%20car." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Family Sedan (Camry, Accord)</td>
               <td style="color:#2563FF; font-weight:700;">Mid-Range (Sweet Spot)</td>
               <td style="color:#475569;">Hankook, Yokohama, Toyo, Dunlop</td>
               <td style="color:#64748B;">Quiet cabin, long tread life, balanced braking</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20family%20sedan." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20family%20sedan." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Highway SUV &amp; Crossover</td>
               <td style="color:#2563FF; font-weight:700;">Mid-Range to Premium</td>
               <td style="color:#475569;">Michelin, Continental, Bridgestone, Hankook</td>
               <td style="color:#64748B;">High load support, 140 km/h thermal stamina</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20highway%20SUV." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20highway%20SUV." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Off-Road 4x4 &amp; Pickup</td>
               <td style="color:#2563FF; font-weight:700;">Mid-Range to Premium A/T</td>
               <td style="color:#475569;">BFGoodrich, Yokohama, Cooper, Dunlop</td>
               <td style="color:#64748B;">Desert deflation flotation, cut-resistant sidewalls</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20an%20off-road%204x4." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20an%20off-road%204x4." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Electric Vehicle (Tesla, BYD)</td>
               <td style="color:#2563FF; font-weight:700;">Premium EV-Rated (HL/XL)</td>
               <td style="color:#475569;">Michelin Acoustic, Pirelli PNCS, Hankook iON</td>
               <td style="color:#64748B;">Acoustic foam, low rolling resistance, torque grip</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20an%20electric%20car." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20an%20electric%20car." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Performance Sports Car</td>
               <td style="color:#2563FF; font-weight:700;">Premium High-Performance</td>
               <td style="color:#475569;">Michelin Pilot Sport, Pirelli P Zero, Continental</td>
               <td style="color:#64748B;">Razor-sharp steering, high-speed rating (Y/Z)</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20performance%20car." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20tyres%20for%20a%20performance%20car." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
           </tbody>
         </table>

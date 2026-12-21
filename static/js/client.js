@@ -2315,12 +2315,20 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
   
   // Extract clean sizes from URL pathname: e.g. /tyres/155-70-13 or /tyres/155-70-13/155-70-13 or /tyres/size-155-70-13
   const sizeRegex = /^(?:size-)?(\d{2,3})[-/ ]+(\d{2})[-/ ]+r?(\d{2}(?:\.\d+)?)$/i;
+  // Aspect-less commercial sizes ("750 R16", "195 R15C") slug to "750-none-16",
+  // which sizeRegex cannot match -- keep them as "750-16".
+  const noAspectSizeRegex = /^(?:size-)?(\d{2,3})[-/ ]+(?:none|na|null|nil)?[-/ ]*r?(\d{2}(?:\.\d+)?c?)$/i;
   const currentPathParts = window.location.pathname.split('/').filter(Boolean);
   const pathSizes = [];
   currentPathParts.forEach(seg => {
     const m = seg.match(sizeRegex);
     if (m) {
       pathSizes.push(`${m[1]}-${m[2]}-${m[3]}`.toLowerCase());
+      return;
+    }
+    const mNo = seg.match(noAspectSizeRegex);
+    if (mNo) {
+      pathSizes.push(`${mNo[1]}-${mNo[2]}`.toLowerCase());
     }
   });
 

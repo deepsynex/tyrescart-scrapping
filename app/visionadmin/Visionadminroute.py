@@ -219,7 +219,7 @@ def register_visionadmin_routes(app):
                     'assets_url': assets_url,
                     'base_url': assets_url,
                     'store_name': 'TyresVision',
-                    'support_email': 'support@visionadmin.com',
+                    'support_email': 'care@tyresvision.com',
                 }
                 subject, html_body = EmailTemplateService.render_template_by_code(
                     'admin_password_reset',

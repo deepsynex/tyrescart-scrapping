@@ -36,7 +36,7 @@ def build_location_common_price_table(emirate_name):
           <td style="font-weight:700; color:#0F172A;">{val_p}</td>
           <td style="font-weight:700; color:#2563FF;">{mid_p}</td>
           <td style="font-weight:700; color:#0F172A;">{prem_p}</td>
-          <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text={enc}" target="_blank" rel="noopener"><span>Quote</span> &rarr;</a></td>
+          <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text={enc}" target="_blank" rel="noopener"><span>Quote</span> &rarr;</a></td>
         </tr>
         """
     return f"""

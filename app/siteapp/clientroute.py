@@ -390,35 +390,31 @@ def _render_blog_detail(slug, locale):
     all_published = Blog.published() or []
     other_blogs = [b for b in all_published if b.slug != slug]
 
-    # Find prev and next blogs
+    # Find prev and next blogs. The list wraps around, so the newest post
+    # still offers a "previous" and the oldest a "next" -- but never the same
+    # post in both slots, and never the post you are already reading.
+    def _nav_card(b):
+        return {
+            'title': b.get_title(locale),
+            'slug': b.slug,
+            'cover_image_url': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
+            'url': f"/blog/{b.slug}"
+        }
+
     prev_post = None
     next_post = None
-    for idx, b in enumerate(all_published):
-        if b.slug == slug:
-            if idx > 0:
-                prev_post = {
-                    'title': all_published[idx - 1].get_title(locale),
-                    'slug': all_published[idx - 1].slug,
-                    'cover_image_url': all_published[idx - 1].image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'url': f"/blog/{all_published[idx - 1].slug}"
-                }
-            if idx < len(all_published) - 1:
-                next_post = {
-                    'title': all_published[idx + 1].get_title(locale),
-                    'slug': all_published[idx + 1].slug,
-                    'cover_image_url': all_published[idx + 1].image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'url': f"/blog/{all_published[idx + 1].slug}"
-                }
+    total = len(all_published)
+    if total > 1:
+        for idx, b in enumerate(all_published):
+            if b.slug != slug:
+                continue
+            prev_post = _nav_card(all_published[idx - 1] if idx > 0 else all_published[-1])
+            next_post = _nav_card(all_published[idx + 1] if idx < total - 1 else all_published[0])
             break
 
-    # If no other blogs in DB, create fallback prev/next
-    if not prev_post and other_blogs:
-        prev_post = {
-            'title': other_blogs[0].get_title(locale),
-            'slug': other_blogs[0].slug,
-            'cover_image_url': other_blogs[0].image or '/static/assets/images/online-tyres-shop-dubai.webp',
-            'url': f"/blog/{other_blogs[0].slug}"
-        }
+    # With only two posts the wrap puts the same one on both sides; show it once.
+    if prev_post and next_post and prev_post['slug'] == next_post['slug']:
+        next_post = None
 
     # Related posts for sidebar
     related_posts = []
@@ -1798,6 +1794,18 @@ def _fetch_catalog_products_es(args, locale='en'):
                     size_terms.append(f"{w}/{p} R{r}")
                     size_terms.append(f"{w}-{p}-R{r}")
                     size_terms.append(f"{w}-{p}-r{r}")
+                else:
+                    # Aspect-less commercial sizes arrive as "750-16" (from the
+                    # "750-none-16" slug) but are stored as "750 R16" / "195 R15C".
+                    m_no_aspect = re.match(r'^(\d{2,3})[-/ ]+r?(\d{2}(?:\.\d+)?)(c?)$',
+                                           s_clean, re.IGNORECASE)
+                    if m_no_aspect:
+                        w, r, suffix = m_no_aspect.groups()
+                        suffix = suffix.upper()
+                        size_terms.append(f"{w} R{r}{suffix}")
+                        size_terms.append(f"{w}R{r}{suffix}")
+                        size_terms.append(f"{w}-R{r}{suffix}")
+                        size_terms.append(f"{w}-r{r}{suffix.lower()}")
             if size_terms:
                 facet_filters["sizes"] = {"terms": {"tire_size_label": size_terms}}
 
@@ -3043,6 +3051,24 @@ def _parse_filter_path(filter_path):
         m_pure_size = re.match(r'^(?:size-)?(\d{2,3})[-/ ]+(\d{2})[-/ ]+r?(\d{2}(?:\.\d+)?)$', seg, re.IGNORECASE)
         if m_pure_size:
             formatted_size = f"{m_pure_size.group(1)}-{m_pure_size.group(2)}-{m_pure_size.group(3)}"
+            if not args.getlist('size'):
+                args.add('size', formatted_size)
+            elif not args.getlist('rear'):
+                args.setlistdefault('rear', []).append(formatted_size)
+            else:
+                args.add('size', formatted_size)
+            continue
+
+        # Aspect-less commercial / van sizes, e.g. "750 R16" or "195 R15C".
+        # These have no profile, so their slug carries a "none" placeholder
+        # ("750-none-16") which the three-part pattern above cannot match.
+        # Normalise to "WIDTH-RIM", the form the size SQL already matches
+        # against tire_size_label with the "r" stripped out.
+        m_no_aspect = re.match(
+            r'^(?:size-)?(\d{2,3})[-/ ]+(?:none|na|null|nil)?[-/ ]*r?(\d{2}(?:\.\d+)?c?)$',
+            seg, re.IGNORECASE)
+        if m_no_aspect:
+            formatted_size = f"{m_no_aspect.group(1)}-{m_no_aspect.group(2).lower()}"
             if not args.getlist('size'):
                 args.add('size', formatted_size)
             elif not args.getlist('rear'):

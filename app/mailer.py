@@ -19,7 +19,7 @@ except Exception:
 # SMTP configuration. SMTP_USER/SMTP_PASS/SMTP_FROM are the current names;
 # the GMAIL_* names are still honoured so an older .env keeps working.
 SMTP_USER = (os.environ.get('SMTP_USER')
-             or os.environ.get('GMAIL_USER', 'info@tyrescart.ae'))
+             or os.environ.get('GMAIL_USER', 'care@tyresvision.com'))
 SMTP_PASS = (os.environ.get('SMTP_PASS')
              or os.environ.get('GMAIL_APP_PASSWORD', ''))
 SMTP_HOST = os.environ.get('SMTP_HOST', 'smtp.office365.com')

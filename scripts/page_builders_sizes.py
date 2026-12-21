@@ -82,7 +82,7 @@ def build_page_sizes():
               <td style="font-weight:700; color:#0F172A;">{val_p}</td>
               <td style="font-weight:700; color:#2563FF;">{mid_p}</td>
               <td style="font-weight:700; color:#0F172A;">{prem_p}</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text={wa_enc}" target="_blank" rel="noopener"><span>Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text={wa_enc}" target="_blank" rel="noopener"><span>Quote</span> &rarr;</a></td>
             </tr>
 """
 
@@ -171,7 +171,7 @@ def build_page_sizes():
     </div>
 
     <div style="text-align:center; margin-top:28px;">
-      <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20here%20is%20a%20photo%20of%20my%20tyre%20sidewall.%20Please%20recommend%20options." target="_blank" rel="noopener" style="display:inline-flex;">
+      <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20here%20is%20a%20photo%20of%20my%20tyre%20sidewall.%20Please%20recommend%20options." target="_blank" rel="noopener" style="display:inline-flex;">
         <span>Send a Photo of Your Tyre on WhatsApp</span>
       </a>
     </div>
