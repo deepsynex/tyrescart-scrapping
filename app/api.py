@@ -2366,7 +2366,10 @@ def register_visionadmin_api_routes(app):
         matched_blogs = []
         for b in all_blogs:
             slug = b.slug or ''
-            cat_name = b.category_name or ''
+            # category_name is per language ({"en": "Tyre Tips"}) like the title, or plain text
+            cat_raw = b.category_name or ''
+            cat_vals = [str(v) for v in (cat_raw.values() if isinstance(cat_raw, dict) else [cat_raw]) if v]
+            cat_name = (localize_value(cat_raw, locale) if isinstance(cat_raw, dict) else str(cat_raw)) or (cat_vals[0] if cat_vals else '')
             title_vals = [str(v) for v in (b.title.values() if isinstance(b.title, dict) else [b.title]) if v]
             content_vals = [clean_html(str(v)) for v in (b.content.values() if isinstance(b.content, dict) else [b.content]) if v]
             display_title = b.get_title(locale) or (title_vals[0] if title_vals else slug)
@@ -2381,7 +2384,7 @@ def register_visionadmin_api_routes(app):
             if not match_found and q_lower in slug.lower():
                 match_found = True
                 snippet = f"/blog/{slug}"
-            if not match_found and q_lower in cat_name.lower():
+            if not match_found and any(q_lower in v.lower() for v in cat_vals):
                 match_found = True
                 snippet = f"Category: {cat_name}"
             if not match_found:
