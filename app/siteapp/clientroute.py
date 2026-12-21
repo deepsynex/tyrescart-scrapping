@@ -3331,6 +3331,17 @@ def _render_product_listing(locale, filter_path=None):
         if 'oems' in facets:
             for o in filter_oem_tyres:
                 o['count'] = facets['oems'].get(o['oem'], 0)
+        # The base Pattern / Tyre Marking / OEM lists are only the site-wide top 40 / 35 / 25, so a listing
+        # whose tyres have other values showed no option for them (a one-tyre page lost its Pattern filter).
+        # Add the values this listing has; base_filters is a deep copy, so the cache is not changed.
+        for facet_key, items, field in (('patterns', filter_patterns, 'pattern'),
+                                         ('tyre_markings', filter_tyre_markings, 'marking'),
+                                         ('oems', filter_oem_tyres, 'oem')):
+            listed = {str(it[field]).strip().lower() for it in items}
+            for val, cnt in (facets.get(facet_key) or {}).items():
+                if val and cnt and str(val).strip().lower() not in listed:
+                    items.append({field: val, 'count': int(cnt)})
+                    listed.add(str(val).strip().lower())
         if 'warranties' in facets:
             for w in filter_warranties:
                 w['count'] = facets['warranties'].get(w['warranty'], 0)

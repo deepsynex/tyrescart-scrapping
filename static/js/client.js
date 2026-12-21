@@ -2592,13 +2592,36 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
 function updateSidebarFacetCounts(facets) {
   if (!facets) return;
 
+  // Pattern / Tyre Marking / OEM lists are only the site-wide top values, so add an option (a copy of an
+  // existing one) for any value these results have that the list is missing.
+  function addMissingItems(inputName, facetMap) {
+    if (!facetMap) return;
+    const list = document.querySelector(`.tv-filter-list input[name="${inputName}"]`)?.closest('.tv-filter-list');
+    const sample = list && list.querySelector('.tv-filter-item');
+    if (!sample) return;
+    const listed = new Set(Array.from(list.querySelectorAll(`input[name="${inputName}"]`)).map(cb => cb.value.trim().toLowerCase()));
+    Object.keys(facetMap).forEach(val => {
+      if (!val || !facetMap[val] || listed.has(val.trim().toLowerCase())) return;
+      const item = sample.cloneNode(true);
+      item.dataset.filterName = val;
+      const cb = item.querySelector('input[type="checkbox"]');
+      cb.value = val;
+      cb.checked = false;
+      const label = cb.nextElementSibling;
+      if (label) label.textContent = val;
+      list.appendChild(item);
+      listed.add(val.trim().toLowerCase());
+    });
+  }
+  addMissingItems('pattern', facets.patterns);
+  addMissingItems('tyre_marking', facets.tyre_markings);
+  addMissingItems('oem', facets.oems);
+
   function updateGroupItems(inputName, facetMap, isCaseInsensitive, keyTransform) {
     if (!facetMap) return;
     const inputs = document.querySelectorAll(`input[name="${inputName}"]`);
     let visibleCount = 0;
-    const isLastSelectedGroup = (window.lastSelectedFilterGroup === inputName);
-    const hasAnyCheckedInGroup = Array.from(inputs).some(cb => cb.checked);
-    const keepAllOptionsVisible = isLastSelectedGroup || hasAnyCheckedInGroup;
+    // Options with 0 tyres are hidden in every group (also the one just filtered by); a ticked option always stays
 
     inputs.forEach(cb => {
       let val = cb.value.trim();
@@ -2618,7 +2641,7 @@ function updateSidebarFacetCounts(facets) {
         if (countSpan) {
           countSpan.textContent = count.toLocaleString();
         }
-        if (count === 0 && !cb.checked && !keepAllOptionsVisible) {
+        if (count === 0 && !cb.checked) {
           item.classList.add('tv-filter-empty');
           item.style.display = 'none';
         } else {
@@ -2679,7 +2702,7 @@ function updateSidebarFacetCounts(facets) {
     const rfItem = rfCb ? rfCb.closest('.tv-filter-item') : null;
     const rfGroup = rfCb ? rfCb.closest('.tv-filter-group') : null;
     const isChecked = rfCb ? rfCb.checked : false;
-    const keepRfVisible = isChecked || (window.lastSelectedFilterGroup === 'runflat');
+    const keepRfVisible = isChecked;
     if (rfItem) {
       if (rfCount === 0 && !keepRfVisible) {
         rfItem.classList.add('tv-filter-empty');
@@ -2708,7 +2731,7 @@ function updateSidebarFacetCounts(facets) {
     const evItem = evCb ? evCb.closest('.tv-filter-item') : null;
     const evGroup = evCb ? evCb.closest('.tv-filter-group') : null;
     const isChecked = evCb ? evCb.checked : false;
-    const keepEvVisible = isChecked || (window.lastSelectedFilterGroup === 'ev_tyre');
+    const keepEvVisible = isChecked;
     if (evItem) {
       if (evCount === 0 && !keepEvVisible) {
         evItem.classList.add('tv-filter-empty');
@@ -2737,8 +2760,7 @@ function refreshFilterVisibility() {
     items.forEach(item => {
       const cb = item.querySelector('input[type="checkbox"]');
       const isChecked = cb ? cb.checked : false;
-      const isTargetGroup = cb && (cb.name === window.lastSelectedFilterGroup);
-      const keepVisible = isChecked || hasCheckedInGroup || isTargetGroup;
+      const keepVisible = isChecked; // a 0-tyre option shows only when ticked
       if (item.classList.contains('tv-filter-empty') && !keepVisible) {
         item.style.display = 'none';
       } else {
@@ -2941,12 +2963,10 @@ function searchFilterList(inputEl, listSelector) {
   const container = document.querySelector(listSelector);
   if (!container) return;
   const items = container.querySelectorAll('.tv-filter-item');
-  const hasCheckedInContainer = container.querySelector('input:checked') !== null;
   items.forEach(it => {
     const cb = it.querySelector('input[type="checkbox"]');
     const isChecked = cb ? cb.checked : false;
-    const isTargetGroup = cb && (cb.name === window.lastSelectedFilterGroup);
-    const keepVisible = isChecked || isTargetGroup || hasCheckedInContainer;
+    const keepVisible = isChecked; // a 0-tyre option shows only when ticked
     if (it.classList.contains('tv-filter-empty') && !keepVisible) {
       it.style.display = 'none';
       return;

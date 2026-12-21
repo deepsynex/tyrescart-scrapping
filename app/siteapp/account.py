@@ -31,7 +31,7 @@ import time
 from urllib.parse import urlencode, urlparse
 
 import requests
-from flask import Blueprint, jsonify, redirect, render_template, request, session
+from flask import Blueprint, g, jsonify, redirect, render_template, request, session
 
 from models import customer as customers
 from services import orders as orders_service
@@ -69,6 +69,10 @@ def _redirect_uri():
 def _csrf_token():
     if not session.get('account_csrf'):
         session['account_csrf'] = secrets.token_urlsafe(24)
+    # The token belongs to this visitor's session: a page carrying it must not be cached
+    # (app.py after_request sends no-store). Cloudflare kept /login and /register on QA and served
+    # one visitor's token to everyone, so sign-in failed with "Your session expired".
+    g.account_csrf_in_response = True
     return session['account_csrf']
 
 

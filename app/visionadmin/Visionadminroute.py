@@ -585,6 +585,65 @@ def register_visionadmin_routes(app):
         # Klever Settings > Auto Installer Sync: is the cron running, schedule, Run now, run history
         return render_template('visionadmin/installer_sync.html', page='installer_sync_config', section='klever_settings')
 
+    @app.route('/visionadmin/settings/customers', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_customers():
+        # Klever Settings > Customers: the storefront customer accounts (customers table), read only.
+        # Search by name / email / phone, sort, 50 a page; Orders counts what the customer sees in My Orders
+        # (cash on delivery or paid, as services/orders.for_customer).
+        import math
+        import db as _db
+        q = (request.args.get('q') or '').strip()
+        sort = request.args.get('sort') or 'newest'
+        order_by = {
+            'newest': 'c.created_at DESC, c.id DESC',
+            'oldest': 'c.created_at ASC, c.id ASC',
+            'last_login': 'c.last_login_at IS NULL, c.last_login_at DESC, c.id DESC',
+            'name': 'c.first_name ASC, c.last_name ASC, c.id ASC',
+        }
+        if sort not in order_by:
+            sort = 'newest'
+        try:
+            page_no = max(1, int(request.args.get('page') or 1))
+        except ValueError:
+            page_no = 1
+        per_page = 50
+        where, params = '1 = 1', []
+        if q:
+            like = '%' + q.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+            where = ("(c.email LIKE %s OR c.phone LIKE %s OR CONCAT_WS(' ', c.first_name, c.last_name) LIKE %s)")
+            params = [like, like, like]
+        conn = _db.get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("""SELECT COUNT(*) AS total, SUM(is_active = 1) AS active,
+                                      SUM(google_sub IS NOT NULL) AS google,
+                                      SUM(last_login_at >= NOW() - INTERVAL 30 DAY) AS recent
+                               FROM customers""")
+                stats = cur.fetchone() or {}
+                cur.execute(f'SELECT COUNT(*) AS n FROM customers c WHERE {where}', params)
+                found = int((cur.fetchone() or {}).get('n') or 0)
+                pages = max(1, math.ceil(found / per_page))
+                page_no = min(page_no, pages)
+                cur.execute(f"""SELECT c.id, c.email, c.first_name, c.last_name, c.phone, c.city,
+                                       c.password_hash IS NOT NULL AS has_password, c.google_sub IS NOT NULL AS has_google,
+                                       c.is_active, c.newsletter, c.created_at, c.last_login_at,
+                                       COALESCE(o.n, 0) AS orders
+                                FROM customers c
+                                LEFT JOIN (SELECT user_id, COUNT(*) AS n FROM orders
+                                           WHERE user_id IS NOT NULL AND (payment_method = 'cod' OR payment_status = 'paid')
+                                           GROUP BY user_id) o ON o.user_id = c.id
+                                WHERE {where}
+                                ORDER BY {order_by[sort]}
+                                LIMIT %s OFFSET %s""", params + [per_page, (page_no - 1) * per_page])
+                rows = cur.fetchall() or []
+        finally:
+            conn.close()
+        stats = {k: int(stats.get(k) or 0) for k in ('total', 'active', 'google', 'recent')}
+        return render_template('visionadmin/customers.html', page='customers_config', section='klever_settings',
+                               customers=rows, stats=stats, q=q, sort=sort, page_no=page_no, pages=pages,
+                               found=found, per_page=per_page)
+
     @app.route('/visionadmin/enquiries', methods=['GET'])
     @app.route('/visionadmin/enquiry', methods=['GET'])
     @app.route('/visionadmin/leads', methods=['GET'])
