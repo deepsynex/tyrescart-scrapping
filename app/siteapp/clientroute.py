@@ -3378,11 +3378,13 @@ def _render_product_listing(locale, filter_path=None):
         listing_title = category_seo['title']
     if category_seo.get('description'):
         listing_desc = category_seo['description']
+    # A plain size page (/tyres/size/<size>) is its own canonical, also for a size without a size category
+    # (e.g. off-road 31X/10.5 R15), so it isn't pointed at /tyres.
+    size_path = (filter_path or '').strip('/').lower()
+    if plain_filters and size_path.startswith('size-') and '/' not in size_path:
+        size_prefix = f"/{locale}" if locale and locale != 'en' else ''
+        canonical_url = f"{seo_builder.SITE_URL}{size_prefix}/tyres/size/{size_path[5:]}"
     if category_seo.get('kind') == 'size':
-        size_path = (filter_path or '').strip('/').lower()
-        if size_path.startswith('size-') and '/' not in size_path:
-            size_prefix = f"/{locale}" if locale and locale != 'en' else ''
-            canonical_url = f"{seo_builder.SITE_URL}{size_prefix}/tyres/size/{size_path[5:]}"
         if category_seo.get('name'):
             # Off-road sizes are named like '31X/10.5 R15' in the catalogue; shown as '31x10.5 R15'.
             listing_h1 = f"{category_seo['name'].replace('X/', 'x')} Tyres"
