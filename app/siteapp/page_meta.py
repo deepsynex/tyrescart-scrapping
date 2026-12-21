@@ -12,7 +12,7 @@ body is still plain HTML here).
    Only buttons whose question ends with '?' count, and never inside a form, header, nav or footer.
 
 2. The page hero as og:image / twitter:image.
-   layout.html falls back to the generic og-tyresvision-1200x630.jpg when a page sets no image of its own. When
+   layout.html falls back to the generic og-tyresvision-1200x630.webp when a page sets no image of its own. When
    that fallback is in the page, it is replaced by the page's hero: the image preloaded with fetchpriority="high",
    else the first image of <main> (an <img>, a style="background-image:url(...)" or a Tailwind bg-[url(...)]).
    A CMS hero section with no image of its own shows the default banner of static/css/page.css
