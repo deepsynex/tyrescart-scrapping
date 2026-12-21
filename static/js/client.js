@@ -2300,6 +2300,12 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
   // 2. Gather filter parameters
   const selectedTyresCategories = Array.from(document.querySelectorAll('input[name="tyres_category"]:checked')).map(cb => cb.value.trim());
   const selectedBrands = Array.from(document.querySelectorAll('input[name="brand"]:checked')).map(cb => cb.value.trim());
+  // Brand page (/tyres/pirelli) hides the Brand group (ProductListing.html); once its brand is cleared it shows again.
+  const brandPageGroup = document.querySelector('[data-brand-page]');
+  if (brandPageGroup && selectedBrands.length !== 1) {
+    brandPageGroup.classList.remove('hidden');
+    brandPageGroup.removeAttribute('data-brand-page');
+  }
   const selectedPatterns = Array.from(document.querySelectorAll('input[name="pattern"]:checked')).map(cb => cb.value.trim());
   const selectedMarkings = Array.from(document.querySelectorAll('input[name="tyre_marking"]:checked')).map(cb => cb.value.trim());
   const selectedOems = Array.from(document.querySelectorAll('input[name="oem"]:checked')).map(cb => cb.value.trim());
@@ -2487,6 +2493,13 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
         longBody.innerHTML = ct.description || '';
         longSec.classList.toggle('hidden', !ct.description);
       }
+      // FAQs of the brand / size (server-rendered Client/components/page_faq.html)
+      const faqSec = document.getElementById('tv-category-faq');
+      if (faqSec) {
+        faqSec.innerHTML = ct.faq_html || '';
+        faqSec.classList.toggle('hidden', !ct.faq_html);
+        initFaqRoots(faqSec);
+      }
     }
 
     // Update catalog count heading, hero titles, breadcrumb & document meta
@@ -2511,7 +2524,7 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
         breadcrumbCurrent.textContent = brandName;
       }
       if (heroTitle) {
-        heroTitle.innerHTML = heroHtml(`${brandName} tyres.`, 'Genuine stock & fitted across UAE');
+        heroTitle.innerHTML = '<span class="block">' + escapeHtml(`${brandName} Tyres in UAE`) + '</span><span class="block text-theme-primary">Genuine stock &amp; fitted across UAE</span>';
       }
       if (heroSub) {
         heroSub.textContent = `Looking for ${brandName} tyres in Dubai and Abu Dhabi? Shop online from a wide selection of tyre sizes with fast delivery throughout the UAE.`;
@@ -4127,3 +4140,69 @@ window.initProductCatalog = initProductCatalog;
 
 
 
+
+/* FAQ cards ([data-faq-root], Client/components/page_faq.html on brand, size and car pages): same behaviour as the
+   script inside the CMS pages' FAQ blocks (one card open at a time, animated height). Roots already set up by that
+   script are skipped (data-faq-ready). Called on load and after client.js swaps the listing FAQs. */
+function initFaqRoots(scope) {
+  (scope || document).querySelectorAll('[data-faq-root]').forEach(function (root) {
+    if (root.dataset.faqReady) return;
+    root.dataset.faqReady = '1';
+    var OPEN_CARD = ['border-theme-primary/40', 'shadow-md', 'ring-1', 'ring-theme-primary/10'];
+    var CLOSED_CARD = ['border-slate-200'];
+    var OPEN_ICON = ['text-theme-primary', 'md:bg-theme-primary', 'md:text-white', 'md:ring-theme-primary'];
+    var CLOSED_ICON = ['text-brand-deep', 'md:bg-slate-50', 'md:ring-slate-200'];
+    var DURATION = 300;
+    function prepPanel(panel, open) {
+      panel.classList.remove('hidden');
+      panel.style.overflow = 'hidden';
+      panel.style.transition = 'height ' + DURATION + 'ms ease';
+      panel.style.height = open ? 'auto' : '0px';
+    }
+    function animatePanel(panel, open) {
+      panel.removeEventListener('transitionend', panel._faqEnd || function () { });
+      if (open) {
+        panel.style.height = panel.scrollHeight + 'px';
+        panel._faqEnd = function (e) {
+          if (e.target !== panel) return;
+          panel.style.height = 'auto';
+          panel.removeEventListener('transitionend', panel._faqEnd);
+        };
+        panel.addEventListener('transitionend', panel._faqEnd);
+      } else {
+        panel.style.height = panel.getBoundingClientRect().height + 'px';
+        void panel.offsetHeight;
+        panel.style.height = '0px';
+      }
+    }
+    function setState(item, open) {
+      var btn = item.querySelector('[data-faq-btn]');
+      var panel = item.querySelector('[data-faq-panel]');
+      var icon = item.querySelector('[data-faq-icon]');
+      var chev = item.querySelector('[data-faq-chev]');
+      var wasOpen = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open !== wasOpen) animatePanel(panel, open);
+      chev.classList.toggle('rotate-180', open);
+      OPEN_CARD.forEach(function (c) { item.classList.toggle(c, open); });
+      CLOSED_CARD.forEach(function (c) { item.classList.toggle(c, !open); });
+      OPEN_ICON.forEach(function (c) { icon.classList.toggle(c, open); });
+      CLOSED_ICON.forEach(function (c) { icon.classList.toggle(c, !open); });
+    }
+    var items = root.querySelectorAll('[data-faq-item]');
+    items.forEach(function (item) {
+      prepPanel(item.querySelector('[data-faq-panel]'), item.querySelector('[data-faq-btn]').getAttribute('aria-expanded') === 'true');
+    });
+    items.forEach(function (item) {
+      item.querySelector('[data-faq-btn]').addEventListener('click', function () {
+        var willOpen = item.querySelector('[data-faq-btn]').getAttribute('aria-expanded') !== 'true';
+        items.forEach(function (other) { setState(other, other === item && willOpen); });
+      });
+    });
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function () { initFaqRoots(); });
+} else {
+  initFaqRoots();
+}

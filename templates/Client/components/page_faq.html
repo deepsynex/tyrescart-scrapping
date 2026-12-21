@@ -1,0 +1,34 @@
+{#- FAQs of a tyre brand / tyre size / car make / car model page (page_faqs table, services/seo_content.py).
+    faq: {'items': [{'question', 'answer' (HTML-escaped)}], 'schema': FAQPage JSON-LD}; title: the heading.
+    Same markup as the FAQ blocks of the CMS pages (e.g. off-road, mobile fitting): first card open, two columns
+    on desktop (odd questions left, even right, in order on mobile). Opened / closed by initFaqRoots() in client.js;
+    data-bound keeps client.js initFaqAccordion() off these buttons (both would toggle the same card). -#}
+{%- if faq and faq['items'] -%}
+{%- macro faq_card(f, i) -%}
+{%- set order_cls = ['order-[0]', 'order-[1]', 'order-[2]', 'order-[3]', 'order-[4]', 'order-[5]', 'order-[6]', 'order-[7]', 'order-[8]', 'order-[9]'] -%}
+<div class="overflow-hidden rounded-xl border {{ 'border-theme-primary/40 shadow-md ring-1 ring-theme-primary/10' if i == 0 else 'border-slate-200' }} bg-white shadow-sm transition-all duration-200 hover:shadow-md {{ order_cls[i] if i < order_cls|length else '' }}" data-faq-item>
+  <h3 class="!m-0"><button type="button" aria-expanded="{{ 'true' if i == 0 else 'false' }}" class="flex w-full items-center gap-3 p-3 text-start md:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-theme-secondary" data-faq-btn data-bound="true"><span aria-hidden="true" class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-primary/10 text-[0.75rem] font-bold text-theme-primary md:flex">{{ '%02d' % (i + 1) }}</span> <span class="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug text-black md:text-[1rem]">{{ f.question }}</span> <span aria-hidden="true" class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 md:h-8 md:w-8 md:ring-1 {{ 'text-theme-primary md:bg-theme-primary md:text-white md:ring-theme-primary' if i == 0 else 'text-brand-deep md:bg-slate-50 md:ring-slate-200' }}" data-faq-icon><svg class="h-3.5 w-3.5 transition-transform duration-200 md:h-4 md:w-4{{ ' rotate-180' if i == 0 }}" data-faq-chev fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button></h3>
+  <div {{ 'class="hidden" ' | safe if i != 0 }}data-faq-panel>
+    <div class="border-t border-slate-200 px-4 pb-4 pt-3 text-[0.875rem] md:text-[0.938rem] leading-relaxed text-black md:px-5 md:pb-5 md:ps-[4.25rem] [&_a]:font-semibold [&_a]:text-theme-primary [&_a]:underline [&_p]:!m-0">
+      <p>{{ f.answer | safe }}</p>
+    </div>
+  </div>
+</div>
+{%- endmacro -%}
+<div class="bg-white py-5 md:py-10">
+  <div class="container-theme">
+    <div class="mb-4 min-w-0 md:mb-5">
+      <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ title or 'Frequently asked questions' }}</h2>
+    </div>
+    <div class="grid grid-cols-1 items-start gap-3 md:gap-4 lg:grid-cols-2" data-faq-root>
+      <div class="contents min-w-0 lg:flex lg:flex-col lg:gap-4">
+        {%- for f in faq['items'] %}{% if loop.index0 is even %}{{ faq_card(f, loop.index0) }}{% endif %}{% endfor %}
+      </div>
+      <div class="contents min-w-0 lg:flex lg:flex-col lg:gap-4">
+        {%- for f in faq['items'] %}{% if loop.index0 is odd %}{{ faq_card(f, loop.index0) }}{% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<script type="application/ld+json">{{ faq['schema'] | safe }}</script>
+{%- endif -%}

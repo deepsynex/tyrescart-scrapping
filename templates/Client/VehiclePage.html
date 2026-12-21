@@ -11,7 +11,7 @@
 {% block canonical_url %}{{ canonical_url or 'https://www.tyresvision.com/tyres/cars' }}{% endblock %}
 
 {% block content %}
-{% macro vp_banner(kicker, line1, line2, desc, logo_caption, hide_logo=false) %}
+{% macro vp_banner(kicker, line1, line2, desc, logo_caption, hide_logo=false, line1_cls='capitalize') %}
   <div class="vahicle-page-banner relative overflow-hidden bg-cover bg-no-repeat py-8 bg-[position:center_left_62%] lg:bg-center lg:py-12"
        style="background-image: url('/static/assets/images/brandpage-bg.webp');">
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
@@ -31,7 +31,7 @@
         <div class="min-w-0 max-w-full lg:flex-1 xl:max-w-[60%]">
           <p class="mb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-theme-primary md:text-[0.8125rem]">{{ kicker }}</p>
           <h1 class="mb-2 !text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.02em] text-theme-secondary sm:!text-[2.75rem] lg:!text-[2.4rem] xl:!text-[2.7rem] md:mb-4">
-            <span class="block capitalize">{{ line1 }}</span><span class="block text-theme-primary">{{ line2 }}</span>
+            <span class="block {{ line1_cls }}">{{ line1 }}</span><span class="block text-theme-primary">{{ line2 }}</span>
           </h1>
           <p class="!mb-0 max-w-[48rem] text-[0.8125rem] font-medium leading-relaxed text-black md:text-[1.0625rem]">{{ desc }}</p>
           {% set btns = (caller()|trim) if caller is defined else '' %}
@@ -59,7 +59,8 @@
 {% if level == 1 %}
 <main class="min-h-screen bg-white">
 
-  {% call vp_banner('Authorised Fitment Guide • UAE Certified', make.name ~ ' tyres.', 'OEM fitments in Dubai & UAE.', 'Explore certified factory tyre fitments for your ' ~ make.name ~ '. Select your model to discover genuine OEM and recommended tyre sizes, real-time in-stock inventory, and transparent UAE pricing. Fitted with complimentary mobile doorstep installation across Dubai, Abu Dhabi, and Sharjah.', 'Factory Fitment & Sizing', true) %}{% endcall %}
+  {#- H1 and the text under it: the make's row of the SEO content map (vp_content, clientroute.py), else the defaults. -#}
+  {% call vp_banner('Authorised Fitment Guide • UAE Certified', vp_content.h1 or (make.name ~ ' tyres.'), 'OEM fitments in Dubai & UAE.', vp_content.small or ('Explore certified factory tyre fitments for your ' ~ make.name ~ '. Select your model to discover genuine OEM and recommended tyre sizes, real-time in-stock inventory, and transparent UAE pricing. Fitted with complimentary mobile doorstep installation across Dubai, Abu Dhabi, and Sharjah.'), 'Factory Fitment & Sizing', true, '' if vp_content.h1 else 'capitalize') %}{% endcall %}
 
   {# Search toolbar #}
   <div class="bg-white pt-5 md:pt-10 vahicle-search">
@@ -288,12 +289,24 @@
       });
     })();
   </script>
+  {#- Long description and FAQs of the SEO content map (vp_content, clientroute.py): same sections as the tyre listing. -#}
+  {% if vp_content.long_html %}
+  <section class="section contant-block border-t" aria-label="About these tyres">
+    {{ vp_content.long_html | safe }}
+  </section>
+  {% endif %}
+  {% if vp_content.faq %}
+  <section class="border-t" aria-label="Frequently asked questions">
+    {% with faq = vp_content.faq %}{% include 'Client/components/page_faq.html' %}{% endwith %}
+  </section>
+  {% endif %}
 </main>
 
 {% elif level == 2 %}
 <main class="min-h-screen bg-white">
 
-  {% call vp_banner('Authorised ' ~ make.name ~ ' Fitment Guide • UAE Certified', model.name ~ ' tyres.', make.name ~ ' fitments in Dubai & UAE.', 'Explore official factory tyre fitments for your ' ~ make.name ~ ' ' ~ model.name ~ '. Select your production year to view certified staggered front and rear sizes, inspect genuine high-performance inventory in stock, and enjoy complimentary doorstep laser-balanced mobile installation across Dubai, Abu Dhabi, and Sharjah.', make.name ~ ' ' ~ model.name, true) %}
+  {#- H1 and the text under it: the model's row of the SEO content map (vp_content, clientroute.py), else the defaults. -#}
+  {% call vp_banner('Authorised ' ~ make.name ~ ' Fitment Guide • UAE Certified', vp_content.h1 or (model.name ~ ' tyres.'), make.name ~ ' fitments in Dubai & UAE.', vp_content.small or ('Explore official factory tyre fitments for your ' ~ make.name ~ ' ' ~ model.name ~ '. Select your production year to view certified staggered front and rear sizes, inspect genuine high-performance inventory in stock, and enjoy complimentary doorstep laser-balanced mobile installation across Dubai, Abu Dhabi, and Sharjah.'), make.name ~ ' ' ~ model.name, true, '' if vp_content.h1 else 'capitalize') %}
   {% endcall %}
 
   {# Year selection #}
@@ -744,6 +757,17 @@
     </div>
   </div>
 
+  {#- Long description and FAQs of the SEO content map (vp_content, clientroute.py): same sections as the tyre listing. -#}
+  {% if vp_content.long_html %}
+  <section class="section contant-block border-t" aria-label="About these tyres">
+    {{ vp_content.long_html | safe }}
+  </section>
+  {% endif %}
+  {% if vp_content.faq %}
+  <section class="border-t" aria-label="Frequently asked questions">
+    {% with faq = vp_content.faq %}{% include 'Client/components/page_faq.html' %}{% endwith %}
+  </section>
+  {% endif %}
 </main>
 
 {% else %}

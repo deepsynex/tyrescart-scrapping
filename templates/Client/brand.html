@@ -1,8 +1,9 @@
 {% extends 'Client/layout.html' %}
 
-{% block title %}Shop Tyres by Brand in Dubai & Abu Dhabi | TyresVision{% endblock %}
+{#- Title / description: the SEO fields of the admin page (clientroute.py), else these defaults. -#}
+{% block title %}{{ hub_title or 'Shop Tyres by Brand in Dubai & Abu Dhabi | TyresVision' }}{% endblock %}
 
-{% block meta_description %}Shop tyres by brand, from Michelin, Bridgestone and Pirelli to Hankook and Giti. Pick a brand to see its tyres and buy online with free fitting at a centre.{% endblock %}
+{% block meta_description %}{{ hub_desc or 'Shop tyres by brand, from Michelin, Bridgestone and Pirelli to Hankook and Giti. Pick a brand to see its tyres and buy online with free fitting at a centre.' }}{% endblock %}
 
 {% block canonical_url %}https://www.tyresvision.com/tyres/brands{% endblock %}
 

@@ -1,7 +1,9 @@
 """SEO titles and descriptions for the car pages (/tyres/cars/<make> and /tyres/cars/<make>/<model>).
 
 Car makes and models are not database rows (they come from the fitment API), so there is no admin field to hold
-their SEO text. The approved text for the 124 make pages is in seo_car_makes.json; model pages follow a fixed rule.
+their SEO text. From the SEO content map: the 124 make pages are in seo_car_makes.json and the 1300 model pages in
+seo_car_models.json (title, description, h1, small = text under the H1, long = long description as plain text);
+a model without a row follows the fixed rule below. Their FAQs are in the page_faqs table (services/seo_content.py).
 Brand and tyre-size pages are different: their SEO text is in Catalog > Categories (Meta Title / Meta Description).
 """
 import json
@@ -12,6 +14,7 @@ _TITLE_MAX = 60
 _DESC_MIN, _DESC_MAX = 140, 160
 
 _makes = None
+_models = None
 
 
 def _load_makes():
@@ -26,8 +29,25 @@ def _load_makes():
     return _makes
 
 
+def _load_models():
+    global _models
+    if _models is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seo_car_models.json')
+        try:
+            with open(path, encoding='utf-8') as fh:
+                _models = json.load(fh)
+        except Exception:
+            _models = {}
+    return _models
+
+
+def car_model_meta(make_slug, model_slug):
+    """{'name', 'title', 'description', 'h1', 'small', 'long'} for a car model page, or None when it has no row."""
+    return _load_models().get(f"{(make_slug or '').strip().lower()}/{(model_slug or '').strip().lower()}")
+
+
 def car_make_meta(make_slug):
-    """{'name', 'title', 'description', 'h1'} for a car make page, or None when the make has no approved text."""
+    """{'name', 'title', 'description', 'h1', 'small', 'long'} for a car make page, or None when it has no row."""
     return _load_makes().get((make_slug or '').strip().lower())
 
 

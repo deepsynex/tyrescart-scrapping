@@ -218,6 +218,23 @@ CREATE TABLE IF NOT EXISTS `blogs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 """
 
+CREATE_PAGE_FAQS_TBL = """
+CREATE TABLE IF NOT EXISTS `page_faqs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `page_type` VARCHAR(20) NOT NULL COMMENT 'brand | size | car_make | car_model | page',
+  `page_key` VARCHAR(191) NOT NULL COMMENT 'brand / size category slug, car make slug, make/model, or page slug (tyres = /tyres)',
+  `question` TEXT NOT NULL,
+  `answer` TEXT NOT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `idx_page_faqs_page` (`page_type`, `page_key`, `is_active`, `sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+"""
+# FAQs shown on the tyre brand, tyre size, car make and car model pages (services/page_faqs.py), one row per Q&A.
+
 CREATE_STORELOCATOR_TBL = """
 CREATE TABLE IF NOT EXISTS `storelocator` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -1526,6 +1543,7 @@ def main():
             cursor.execute(CREATE_PAGE_SECTIONS_TBL)
             cursor.execute(CREATE_BLOGS_TBL)
             cursor.execute(CREATE_STORELOCATOR_TBL)
+            cursor.execute(CREATE_PAGE_FAQS_TBL)
             # Klever Settings > Payment Gateways (one row per setting, like Magento core_config_data)
             from services.payment_config import CREATE_TABLE_SQL as CREATE_PAYMENT_GATEWAY_CONFIG_TBL
             cursor.execute(CREATE_PAYMENT_GATEWAY_CONFIG_TBL)

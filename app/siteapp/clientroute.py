@@ -23,6 +23,7 @@ from models.page_section import PageSection
 from models.setting import Setting
 from services import seo_builder
 from services import seo_meta
+from services import seo_content
 
 from i18n import (
     get_locale as _get_locale,
@@ -3407,6 +3408,19 @@ def _render_product_listing(locale, filter_path=None):
             # Off-road sizes are named like '31X/10.5 R15' in the catalogue; shown as '31x10.5 R15'.
             listing_h1 = f"{category_seo['name'].replace('X/', 'x')} Tyres"
 
+    # Main pages: plain /tyres takes the main 'Tyres' category's Meta Title / Description, plain /tyres/ev the
+    # SEO fields of the 'ev-tyres' page (admin Pages). Empty fields keep the defaults above.
+    page_filters = {k for k in combined_args.keys() if combined_args.get(k)} - {'page', 'per_page', 'sort'}
+    if active_ev_tyre and page_filters <= {'ev_tyre', 'ev', 'is_ev', 'ev_rated'}:
+        ev_page = Page.find_by_slug('ev-tyres')
+        if ev_page:
+            listing_title = ev_page.get_seo_title(locale) or listing_title
+            listing_desc = ev_page.get_meta_desc(locale) or listing_desc
+    elif not page_filters and not is_staggered:
+        main_seo = _category_seo('tyres', locale, 'default-category')
+        listing_title = main_seo.get('title') or listing_title
+        listing_desc = main_seo.get('description') or listing_desc
+
     breadcrumb_items = [{"label": "Home", "url": "/"}]
     if active_ev_tyre:
         breadcrumb_items.append({"label": "EV Tyres"})
@@ -3908,6 +3922,11 @@ def _render_brand_page(locale):
             canonical_url = f"{seo_builder.SITE_URL}/{locale}/tyres/brands" if locale and locale != 'en' else f"{seo_builder.SITE_URL}/tyres/brands"
             title = 'Shop Tyres by Brand in Dubai & Abu Dhabi | TyresVision'
             description = 'Shop tyres by brand, from Michelin, Bridgestone and Pirelli to Hankook and Giti. Pick a brand to see its tyres and buy online with free fitting at a centre.'
+            # SEO fields of the 'tyre-brands' page (admin Pages) win over the defaults above.
+            hub_page = Page.find_by_slug('tyre-brands')
+            if hub_page:
+                title = hub_page.get_seo_title(locale) or title
+                description = hub_page.get_meta_desc(locale) or description
             seo = seo_builder.build_collection_page_seo(
                 canonical_url, title, description,
                 breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Tyres", "url": "/tyres"}, {"label": "Brands"}],
@@ -3916,6 +3935,8 @@ def _render_brand_page(locale):
             resp = make_response(render_template(
                 'Client/brand.html',
                 brands=brands,
+                hub_title=title,
+                hub_desc=description,
                 total_brands=len(brands),
                 total_tyres=total_tyres,
                 locale=locale,
@@ -4117,6 +4138,8 @@ def _render_brand_detail(slug, locale):
         breadcrumbs=breadcrumbs,
         meta_title=meta_title,
         meta_desc=meta_desc,
+        # The brand's FAQs (page_faqs table), the same ones as on its tyre listing /tyres/<brand>
+        faq=seo_content.faq_block(seo_content.page_faqs('brand', brand_row['slug'])),
         locale=locale,
         **seo,
     ))
@@ -4357,6 +4380,11 @@ def _render_car_brands(locale):
 
     title = 'Shop Tyres by Car Make in Dubai & Abu Dhabi | TyresVision'
     description = 'Choose your car make, such as Toyota, Nissan, BMW or Mercedes-Benz, then your model to find tyres that fit. Buy online with free fitting at a partner centre.'
+    # SEO fields of the 'tyres-by-car' page (admin Pages) win over the defaults above.
+    hub_page = Page.find_by_slug('tyres-by-car')
+    if hub_page:
+        title = hub_page.get_seo_title(locale) or title
+        description = hub_page.get_meta_desc(locale) or description
     canonical_url = f"{seo_builder.SITE_URL}/{locale}/tyres/cars" if locale and locale != 'en' else f"{seo_builder.SITE_URL}/tyres/cars"
     cars_url_prefix = f"/{locale}/tyres/cars" if locale and locale != 'en' else "/tyres/cars"
     seo = seo_builder.build_collection_page_seo(
@@ -4368,6 +4396,8 @@ def _render_car_brands(locale):
     resp = make_response(render_template(
         'Client/CarBrands.html',
         makes=makes,
+        hub_title=title,
+        hub_desc=description,
         total_makes=len(makes),
         locale=locale,
         **seo
@@ -4943,6 +4973,8 @@ def _render_vehicle_page(slug_path, locale):
     canonical_url = canonical_url.rstrip('/')
 
     trim_label = (trim_info.get('display') or trim_info.get('trim')) if trim_info else None
+    page_content = None   # make / model texts of the SEO content map (H1, text under it, long description)
+    faq_key = None        # (page_type, page_key) of the page's FAQs in page_faqs
     if level == 4:
         vp_title = f"{make_info['name']} {model_info['name']} {year} {trim_label} Tyres | TyresVision"
         vp_desc = f"Find official tyre sizes and prices for {make_info['name']} {model_info['name']} {year} ({trim_label}) in UAE. Genuine tyres with doorstep fitting in Dubai & Abu Dhabi."
@@ -4957,6 +4989,11 @@ def _render_vehicle_page(slug_path, locale):
             seo_make, model_info['name'],
             rims=model_stats.get('rims') or (), brands=model_stats.get('brands') or (),
         )
+        # The model's own row of the SEO content map (seo_car_models.json) wins over the rule.
+        page_content = seo_meta.car_model_meta(make_slug, model_slug)
+        if page_content:
+            vp_title, vp_desc = page_content['title'], page_content['description']
+        faq_key = ('car_model', f"{make_slug}/{model_slug}")
     elif level == 1:
         vp_title = f"{make_info['name']} Tyres Shop | Buy Tyres for {make_info['name']} in UAE | TyresVision"
         vp_desc = f"Find tyres for your {make_info['name']} in the UAE. Select your {make_info['name']} model to view certified tyre sizes, verified prices, and mobile fitting at your doorstep."
@@ -4964,6 +5001,8 @@ def _render_vehicle_page(slug_path, locale):
         make_seo = seo_meta.car_make_meta(make_slug)
         if make_seo:
             vp_title, vp_desc = make_seo['title'], make_seo['description']
+        page_content = make_seo
+        faq_key = ('car_make', make_slug)
     else:
         vp_title = 'Vehicle Tyres Fitment Guide | TyresVision'
         vp_desc = 'Official vehicle tyre fitment guide for cars in the UAE.'
@@ -4980,6 +5019,13 @@ def _render_vehicle_page(slug_path, locale):
     if level >= 2 and make_info:
         car_about = {'make': make_info['name'], 'model': model_info.get('name') if model_info else None}
 
+    vp_content = {
+        'h1': (page_content or {}).get('h1') or '',
+        'small': (page_content or {}).get('small') or '',
+        'long_html': seo_content.text_to_html((page_content or {}).get('long') or ''),
+        'faq': seo_content.faq_block(seo_content.page_faqs(*faq_key)) if faq_key else None,
+    }
+
     seo = seo_builder.build_vehicle_seo(
         canonical_url, vp_title, vp_desc, breadcrumbs, vp_list_items, car_about=car_about,
     )
@@ -4987,6 +5033,7 @@ def _render_vehicle_page(slug_path, locale):
     resp = make_response(render_template(
         'Client/VehiclePage.html',
         level=level,
+        vp_content=vp_content,
         make=make_info,
         model=model_info,
         year=year,
@@ -5210,15 +5257,22 @@ def _listing_category_texts(args, locale, is_staggered=False, is_ev=False):
     brands = {b.strip().lower() for b in (args.getlist('brand') or args.getlist('brands')) if b and b.strip()}
     sizes = {s.strip().lower() for s in (args.getlist('size') or args.getlist('sizes')) if s and s.strip()}
     texts = empty
+    faq_key = None
     if len(brands) == 1:
         texts = _category_texts(next(iter(brands)), locale, 'brand')
+        faq_key = ('brand', next(iter(brands)))
     elif len(sizes) == 1 and not brands:
-        m = _SIZE_ARG_RE.match(next(iter(sizes)))
-        if m:
-            slug = f"{m.group(1)}{m.group(2) or ''}-r{m.group(3).replace('.', '')}{m.group(4).lower()}"
+        slug = _size_category_slug(next(iter(sizes)))
+        if slug:
             texts = _category_texts(slug, locale, 'tyre-size')
+            faq_key = ('size', slug)
     if not (texts['short'] or texts['description']):
         texts = _category_texts('tyres', locale)
+        faq_key = ('page', 'tyres')
+    # FAQs of that brand / size, else of the main /tyres page (page_faqs table), rendered here so client.js can
+    # swap them like the texts.
+    faq = seo_content.faq_block(seo_content.page_faqs(*faq_key)) if faq_key else None
+    texts = dict(texts, faq_html=render_template('Client/components/page_faq.html', faq=faq) if faq else '')
     return texts
 
 

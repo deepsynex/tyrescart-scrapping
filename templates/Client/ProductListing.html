@@ -144,7 +144,7 @@
         {% if active_ev_tyre %}
         <span class="block capitalize">EV tyres.</span><span class="block text-theme-primary">Engineered for electric range in UAE</span>
         {% elif active_brand_name %}
-        <span class="block capitalize">{{ active_brand_name }} tyres.</span><span class="block text-theme-primary">Genuine stock &amp; fitted across UAE</span>
+        <span class="block">{{ active_brand_name }} Tyres in UAE</span><span class="block text-theme-primary">Genuine stock &amp; fitted across UAE</span>
         {% elif listing_h1 %}
         <span class="block">{{ listing_h1 }}</span><span class="block text-theme-primary">Delivered &amp; fitted across the UAE</span>
         {% else %}
@@ -238,7 +238,10 @@
           {% set is_active_b = active_brands and (b.slug in active_brands or (b.name|lower) in active_brands) %}
           {% if b.count > 0 or is_active_b %}{% set ns_b.has_visible = true %}{% endif %}
         {% endfor %}
-        <div class="{{ fg_cls }} {% if not has_active_brand %}is-collapsed{% endif %} {% if not ns_b.has_visible %}tv-group-empty{% endif %}">
+        {#- Brand page (/tyres/pirelli): the brand comes from the page, so the group is hidden; its ticked box stays
+            in the page because the URL and the product request are built from the ticked filters (client.js). -#}
+        {% set brand_page = active_brand_name and active_brands|length == 1 %}
+        <div class="{{ fg_cls }} {% if not has_active_brand %}is-collapsed{% endif %} {% if not ns_b.has_visible %}tv-group-empty{% endif %}{% if brand_page %} hidden{% endif %}"{% if brand_page %} data-brand-page{% endif %}>
           <div class="{{ fh_cls }} {% if not has_active_brand %}collapsed{% endif %}" onclick="toggleFilterGroup(this)">
             <div class="{{ fht_cls }}">
               <span>Brand</span>
@@ -1326,6 +1329,11 @@
     styled like a blog article. client.js swaps it when filters change. -#}
 <section id="tv-category-long" class="{{ 'hidden ' if not (category_texts and category_texts.description) }} section contant-block border-t" aria-label="About these tyres">
       {{ category_texts.description | safe if category_texts }}
+</section>
+
+{#- FAQs of the current brand / size (page_faqs table, Client/components/page_faq.html); client.js swaps them with the texts. -#}
+<section id="tv-category-faq" class="{{ 'hidden ' if not (category_texts and category_texts.faq_html) }}border-t" aria-label="Frequently asked questions">
+      {{ category_texts.faq_html | safe if category_texts }}
 </section>
 
 <!-- Floating Toast Notification -->
