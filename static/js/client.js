@@ -1580,7 +1580,7 @@ function createStaggeredCombinedCardHTML(p) {
         ${rearColHTML}
       </div>
 
-      <!-- BOTTOM ACTION BAR: SET OF 4 PRICE (Left) + CONTACT US (Right) -->
+      <!-- BOTTOM ACTION BAR: SET OF 4 PRICE (Left) + ADD TO CART (Right) -->
       <div class="${TVC.sg_bar}">
         <div class="${TVC.sg_set4}">
           <span>SET OF 4</span>
@@ -1588,18 +1588,17 @@ function createStaggeredCombinedCardHTML(p) {
           <strong class="${TVC.sg_set4_strong}">${totPriceFormatted}</strong>
         </div>
 
+        <!-- Add to Cart (was Contact Us): the front tyre x2 and the rear tyre x2 ($store.cart.addPair, static/js/cart.js) -->
         <button type="button" class="${TVC.sg_contact}"
-                data-product-name="Front Tyre: ${escapeHtml(front.brand_name || brandName)} ${escapeHtml(front.full_size_spec || '')} ${escapeHtml(front.pattern_name || patternTitle)} ${escapeHtml(front.year || '')} &amp; Rear Tyre: ${escapeHtml(rear.brand_name || brandName)} ${escapeHtml(rear.full_size_spec || '')} ${escapeHtml(rear.pattern_name || patternTitle)} ${escapeHtml(rear.year || '')}"
-                data-tyre-size="Front: ${escapeHtml(front.full_size_spec || '')} + Rear: ${escapeHtml(rear.full_size_spec || '')}"
-                data-brand="${brandName}"
-                data-price="${totPrice}"
-                onclick="event.stopPropagation(); openProductEnquiryDrawer(this);"
-                aria-label="Contact about ${displayName}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="${TVC.sg_contact_svg}">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-            <polyline points="22,6 12,13 2,6"></polyline>
-          </svg>
-          <span class="${TVC.sg_contact_span}">Contact Us</span>
+                data-pair="${escapeHtml(JSON.stringify([front, rear].map(t => ({
+                  sku: t.sku || '', slug: t.slug || '', name: t.full_title || [t.brand_name || brandName, t.pattern_name || patternTitle].filter(Boolean).join(' '),
+                  brand: t.brand_name || brandName, size: t.full_size_spec || '', year: t.year || '', image: t.image_path || '',
+                  price: t.price, offer: t.offer_banner || '', qty: 2
+                }))))}"
+                @click.stop="$store.cart.addPair($el)"
+                aria-label="Add the front and rear tyres of ${displayName} to cart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${TVC.sg_contact_svg}"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+          <span class="${TVC.sg_contact_span}">Add to Cart</span>
         </button>
       </div>
 

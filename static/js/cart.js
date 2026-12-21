@@ -393,6 +393,15 @@
         this.show();
       },
 
+      /* Front / rear bundle card (product list): its Add to Cart button carries both tyres in data-pair
+         (JSON list, each with its qty, 2 + 2 = the set of 4). */
+      addPair: function (el) {
+        var items = [];
+        try { items = JSON.parse((el && el.dataset.pair) || '[]'); } catch (e) { items = []; }
+        var self = this;
+        items.forEach(function (it) { if (it) self.add(it, it.qty || 2); });
+      },
+
       /* Product cards carry their product data as data-* attributes on .tv-product-card. */
       addFromCard: function (el, qty) {
         var card = el && el.closest('.tv-product-card');
