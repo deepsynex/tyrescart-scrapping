@@ -2122,7 +2122,8 @@ def register_visionadmin_api_routes(app):
         from models.setting import Setting
         data = request.get_json(silent=True) or {}
         try:
-            saved = Setting.set_checkout_settings(data.get('checkout_type'), data.get('google_maps_key'))
+            saved = Setting.set_checkout_settings(data.get('checkout_type'), data.get('google_maps_key'),
+                                                   data.get('product_button'))
         except ValueError as e:
             return jsonify({'success': False, 'error': str(e)}), 400
         return jsonify({'success': True, 'settings': saved,

@@ -17,7 +17,7 @@
     <div class="absolute -right-8 -top-8 w-64 h-64 bg-[#f7f4fd]/50 rounded-full blur-3xl pointer-events-none"></div>
     <div class="space-y-2 relative z-10">
       <h1 class="text-2xl sm:text-3xl font-black text-[#0E1108] tracking-tight">Checkout Config</h1>
-      <p class="text-xs sm:text-sm text-slate-500 font-medium">Choose where customers complete their order on the website.</p>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium">Choose where customers complete their order, and which button products show.</p>
     </div>
     <div class="flex items-center gap-2 shrink-0 relative z-10">
       <button type="button" id="btn-save-checkout" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#4B237B] hover:bg-[#2b1247] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#4B237B]/20 hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
@@ -66,6 +66,49 @@
         </div>
       </fieldset>
 
+      <fieldset class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start pt-6 border-t border-slate-100">
+        <legend class="sr-only">Product button</legend>
+        <div class="sm:col-span-4 space-y-0.5">
+          <span class="block text-sm font-bold text-slate-800">Product Button</span>
+          <span class="text-[11px] font-semibold text-slate-400 block">[global] Product cards, product page &amp; Quick View</span>
+        </div>
+        <div class="sm:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 transition has-[:checked]:border-[#4B237B] has-[:checked]:bg-[#f7f4fd] hover:border-[#4B237B]/40">
+            <input type="radio" name="product_button" value="cart" class="peer absolute right-4 top-4 h-4 w-4 accent-[#4B237B]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4B237B]/10 text-[#4B237B]" aria-hidden="true"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+            <span class="pr-6">
+              <span class="block text-sm font-extrabold text-slate-900">Add to Cart</span>
+              <span class="mt-1 block text-[11.5px] font-medium leading-relaxed text-slate-500">Quantity + Add to Cart. Customers order and pay online through the checkout above.</span>
+            </span>
+          </label>
+          <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 transition has-[:checked]:border-[#4B237B] has-[:checked]:bg-[#f7f4fd] hover:border-[#4B237B]/40">
+            <input type="radio" name="product_button" value="whatsapp" class="peer absolute right-4 top-4 h-4 w-4 accent-[#4B237B]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600" aria-hidden="true"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15a8.2 8.2 0 01-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.24 8.24 0 1115.22-4.38 8.25 8.25 0 01-8.24 8.24z"/></svg></span>
+            <span class="pr-6">
+              <span class="block text-sm font-extrabold text-slate-900">WhatsApp</span>
+              <span class="mt-1 block text-[11.5px] font-medium leading-relaxed text-slate-500">A WhatsApp button that opens a chat with the product name, size and price already typed in.</span>
+            </span>
+          </label>
+          <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 transition has-[:checked]:border-[#4B237B] has-[:checked]:bg-[#f7f4fd] hover:border-[#4B237B]/40">
+            <input type="radio" name="product_button" value="enquiry" class="peer absolute right-4 top-4 h-4 w-4 accent-[#4B237B]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600" aria-hidden="true"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span class="pr-6">
+              <span class="block text-sm font-extrabold text-slate-900">Contact Us (Enquiry)</span>
+              <span class="mt-1 block text-[11.5px] font-medium leading-relaxed text-slate-500">A Contact Us button that opens the product enquiry form; enquiries are emailed and saved under Enquiries.</span>
+            </span>
+          </label>
+          <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 transition has-[:checked]:border-[#4B237B] has-[:checked]:bg-[#f7f4fd] hover:border-[#4B237B]/40">
+            <input type="radio" name="product_button" value="both" class="peer absolute right-4 top-4 h-4 w-4 accent-[#4B237B]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600" aria-hidden="true"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span class="pr-6">
+              <span class="block text-sm font-extrabold text-slate-900">WhatsApp + Contact Us</span>
+              <span class="mt-1 block text-[11.5px] font-medium leading-relaxed text-slate-500">Both enquiry buttons side by side, no Add to Cart.</span>
+            </span>
+          </label>
+          <p id="product-button-error" class="hidden md:col-span-2 text-[11px] text-rose-600 font-bold"></p>
+        </div>
+      </fieldset>
+
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start pt-6 border-t border-slate-100">
         <div class="sm:col-span-4 space-y-0.5">
           <label for="google_maps_key" class="block text-sm font-bold text-slate-800">Google Maps API Key</label>
@@ -92,5 +135,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/visionadmin/klever_settings.js?v=20261211a"></script>
+<script src="/static/visionadmin/klever_settings.js?v=20261221a"></script>
 {% endblock %}

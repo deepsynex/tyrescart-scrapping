@@ -61,11 +61,13 @@ def _checkout_type():
         from models.setting import Setting
         cfg = Setting.get_checkout_settings()
         # Pickup Location map (cart.js tvPickup): the admin's key, else GOOGLE_MAPS_API_KEY from .env.
+        # product_button: cart / whatsapp / enquiry / both - which button(s) product cards and pages show.
         return {'checkout_type': cfg['checkout_type'],
-                'google_maps_key': cfg['google_maps_key'] or os.environ.get('GOOGLE_MAPS_API_KEY', '').strip()}
+                'google_maps_key': cfg['google_maps_key'] or os.environ.get('GOOGLE_MAPS_API_KEY', '').strip(),
+                'product_button': cfg['product_button']}
     except Exception:
         logger.exception('checkout settings unavailable')
-        return {'checkout_type': 'drawer', 'google_maps_key': ''}
+        return {'checkout_type': 'drawer', 'google_maps_key': '', 'product_button': 'cart'}
 
 
 @site_bp.app_context_processor

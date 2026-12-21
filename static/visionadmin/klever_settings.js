@@ -282,6 +282,8 @@ document.addEventListener('DOMContentLoaded', function() {
   const errorEl = document.getElementById('checkout-error');
   const radios = () => form.querySelectorAll('input[name="checkout_type"]');
   const setValue = (v) => radios().forEach((r) => { r.checked = r.value === v; });
+  // Product Button: which button(s) product cards / pages show (cart / whatsapp / enquiry / both)
+  const setButton = (v) => form.querySelectorAll('input[name="product_button"]').forEach((r) => { r.checked = r.value === v; });
   const showError = (msg) => { errorEl.textContent = msg || ''; errorEl.classList.toggle('hidden', !msg); };
 
   async function loadSettings() {
@@ -295,6 +297,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const data = await res.json();
       if (data.success && data.settings) {
         setValue(data.settings.checkout_type);
+        setButton(data.settings.product_button || 'cart');
         document.getElementById('google_maps_key').value = data.settings.google_maps_key || '';
       }
     } catch (err) {
@@ -306,6 +309,10 @@ document.addEventListener('DOMContentLoaded', function() {
   async function saveSettings() {
     const chosen = form.querySelector('input[name="checkout_type"]:checked');
     if (!chosen) { showError('Choose Cart Drawer or Checkout Page.'); return; }
+    const button = form.querySelector('input[name="product_button"]:checked');
+    const buttonErr = document.getElementById('product-button-error');
+    buttonErr.classList.toggle('hidden', !!button);
+    if (!button) { buttonErr.textContent = 'Choose which button products show.'; return; }
     showError('');
     btnSave.disabled = true;
     const origHtml = btnSave.innerHTML;
@@ -314,11 +321,13 @@ document.addEventListener('DOMContentLoaded', function() {
       const res = await fetch('/visionadmin/api/settings/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': kleverCsrfToken() },
-        body: JSON.stringify({ checkout_type: chosen.value, google_maps_key: document.getElementById('google_maps_key').value.trim() })
+        body: JSON.stringify({ checkout_type: chosen.value, product_button: button.value,
+                               google_maps_key: document.getElementById('google_maps_key').value.trim() })
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         setValue(data.settings.checkout_type);
+        setButton(data.settings.product_button);
         document.getElementById('google_maps_key').value = data.settings.google_maps_key || '';
         kleverToast(data.message || 'Checkout settings saved.');
       } else {

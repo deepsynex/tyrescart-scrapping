@@ -615,7 +615,7 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 {% endif %}
 {#- Terms & Conditions drawer (the agree link in the cart drawer and on the checkout page); after the cart drawer, see its notes -#}
 {% include 'Client/components/terms_drawer.html' %}
-<script>window.TV_CHECKOUT_TYPE = {{ (checkout_type or 'drawer')|tojson }}; window.TV_MAPS_KEY = {{ (google_maps_key or '')|tojson }};</script>
+<script>window.TV_CHECKOUT_TYPE = {{ (checkout_type or 'drawer')|tojson }}; window.TV_MAPS_KEY = {{ (google_maps_key or '')|tojson }}; window.TV_PRODUCT_BUTTON = {{ (product_button or 'cart')|tojson }};</script>
 {#- Signed-in customer, CSRF token and Google flag, in the page itself so the account needs no
     /api/account/me request after load (static/js/cart.js loadAccount). -#}
 <script>window.TV_ACCOUNT = {{ account_state()|tojson }};</script>

@@ -324,7 +324,26 @@
               <p class="!m-0 mt-2 text-[1rem] font-bold text-brand-deep">AED {{ p.price_formatted }} <span class="text-[0.6875rem] font-medium text-slate-500">/ {{ _('tyre') }}</span></p>
             </div>
 
+            {#- Button(s) follow VisionAdmin > Checkout Config > Product Button (product_button). -#}
+            {%- set pb = product_button or 'cart' %}
+            {%- if pb == 'cart' %}
             <button type="button" @click='$store.cart.add({{ _cart|tojson }}, 4)' class="mt-1 h-9 w-full rounded-lg bg-theme-primary text-[0.8125rem] font-semibold text-white transition-colors hover:bg-theme-secondary primary">{{ _('Add to Cart') }}</button>
+            {%- else %}
+            <div class="mt-1 grid {{ 'grid-cols-2' if pb == 'both' else 'grid-cols-1' }} gap-1.5">
+              {%- if pb in ('whatsapp', 'both') %}
+              <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to inquire about ' ~ (p.full_title or '') ~ ' (Size: ' ~ (p.full_size_spec or '') ~ ', Price: AED ' ~ (p.price_formatted or '') ~ ')') | urlencode }}"
+                 target="_blank" rel="noopener"
+                 data-product-name="{{ (p.full_title or '')|escape }}" data-form-type="product_card_whatsapp"
+                 class="inline-flex h-9 w-full items-center justify-center rounded-lg bg-[#25D366] text-[0.8125rem] font-semibold !text-white no-underline transition-colors hover:bg-[#1eb956]">{{ _('WhatsApp') }}</a>
+              {%- endif %}
+              {%- if pb in ('enquiry', 'both') %}
+              <button type="button" onclick="openProductEnquiryDrawer(this)"
+                      data-product-name="{{ (p.full_title or '')|escape }}" data-tyre-size="{{ p.full_size_spec or '' }}"
+                      data-brand="{{ p.brand_name or '' }}" data-price="{{ p.price or '' }}"
+                      class="h-9 w-full rounded-lg bg-theme-primary text-[0.8125rem] font-semibold text-white transition-colors hover:bg-theme-secondary">{{ _('Contact Us') }}</button>
+              {%- endif %}
+            </div>
+            {%- endif %}
           </li>
           {% endfor %}
         </ul>

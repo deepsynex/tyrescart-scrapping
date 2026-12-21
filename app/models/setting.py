@@ -37,7 +37,11 @@ MARGIN_PERCENT_MAX = 500.0
 # Klever Settings > Checkout Config: where the storefront checkout runs.
 #   drawer = all four steps in the cart side panel; page = cart review in the drawer, then /checkout.
 CHECKOUT_TYPES = ("drawer", "page")
-DEFAULT_CHECKOUT_SETTINGS = {"checkout_type": "drawer", "google_maps_key": ""}
+# Which button(s) product cards / product pages / Quick View show:
+#   cart = quantity + Add to Cart; whatsapp = WhatsApp enquiry; enquiry = Contact Us (product enquiry form);
+#   both = WhatsApp + Contact Us.
+PRODUCT_BUTTONS = ("cart", "whatsapp", "enquiry", "both")
+DEFAULT_CHECKOUT_SETTINGS = {"checkout_type": "drawer", "google_maps_key": "", "product_button": "cart"}
 
 
 class Setting:
@@ -173,19 +177,26 @@ class Setting:
         data = cls.get("checkout_settings", DEFAULT_CHECKOUT_SETTINGS)
         data = data if isinstance(data, dict) else {}
         kind = data.get("checkout_type")
+        button = data.get("product_button")
         return {"checkout_type": kind if kind in CHECKOUT_TYPES else DEFAULT_CHECKOUT_SETTINGS["checkout_type"],
-                "google_maps_key": str(data.get("google_maps_key") or "").strip()}
+                "google_maps_key": str(data.get("google_maps_key") or "").strip(),
+                "product_button": button if button in PRODUCT_BUTTONS else DEFAULT_CHECKOUT_SETTINGS["product_button"]}
 
     @classmethod
-    def set_checkout_settings(cls, checkout_type, google_maps_key=None) -> dict:
+    def set_checkout_settings(cls, checkout_type, google_maps_key=None, product_button=None) -> dict:
         if checkout_type not in CHECKOUT_TYPES:
             raise ValueError("Choose Cart Drawer or Checkout Page.")
+        current = cls.get_checkout_settings()
+        if product_button is None:    # not sent: keep the saved choice
+            product_button = current["product_button"]
+        if product_button not in PRODUCT_BUTTONS:
+            raise ValueError("Choose Add to Cart, WhatsApp, Contact Us or WhatsApp + Contact Us.")
         if google_maps_key is None:   # not sent: keep the saved key
-            google_maps_key = cls.get_checkout_settings()["google_maps_key"]
+            google_maps_key = current["google_maps_key"]
         google_maps_key = str(google_maps_key).strip()
         if google_maps_key and not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", google_maps_key):
             raise ValueError("That doesn't look like a Google Maps API key (it usually starts with AIza).")
-        clean = {"checkout_type": checkout_type, "google_maps_key": google_maps_key}
+        clean = {"checkout_type": checkout_type, "google_maps_key": google_maps_key, "product_button": product_button}
         cls.set("checkout_settings", clean, group="checkout")
         return clean
 

@@ -127,6 +127,10 @@
 
     <!-- Footer actions (sidebar-style footer, ProductDetail.html buttons) -->
     <div class="flex shrink-0 flex-col gap-2 border-t-[1.5px] border-t-slate-200 bg-white px-5 py-3 max-[640px]:px-4 max-[640px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[640px]:shadow-[0_-4px_18px_rgba(0,0,0,0.07)] min-[600px]:flex-row min-[600px]:items-center">
+      {#- Button(s) follow VisionAdmin > Checkout Config > Product Button (product_button);
+          openQuickView (static/js/client.js) fills in the WhatsApp link and the enquiry button's product. -#}
+      {%- set pb = product_button or 'cart' %}
+      {%- if pb == 'cart' %}
       <div class="flex min-w-0 flex-1 items-center gap-2.5">
         <div class="flex h-11 shrink-0 items-center overflow-hidden rounded-lg border border-line bg-white" role="group" aria-label="Quantity">
           <button type="button" class="{{ qv_step }}" onclick="stepQuickViewQty(-1)" aria-label="Decrease quantity">&minus;</button>
@@ -141,6 +145,24 @@
           <span id="tv-qv-cart-total" class="whitespace-nowrap"></span>
         </button>
       </div>
+      {%- else %}
+      <div class="grid min-w-0 flex-1 {{ 'grid-cols-2' if pb == 'both' else 'grid-cols-1' }} gap-2.5">
+        {%- if pb in ('whatsapp', 'both') %}
+        <a id="tv-qv-wa-btn" href="https://wa.me/{{ compyinfo.whatsapp_number }}" target="_blank" rel="noopener" data-form-type="quickview_whatsapp"
+           class="flex h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#42db87] px-3 text-[0.875rem] font-bold !text-theme-primary no-underline transition-colors hover:bg-[#38c777]">
+          <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+          <span>WhatsApp Enquiry</span>
+        </a>
+        {%- endif %}
+        {%- if pb in ('enquiry', 'both') %}
+        <button type="button" id="tv-qv-enquiry-btn" onclick="closeQuickView(); openProductEnquiryDrawer(this);"
+                class="flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-0 bg-theme-primary px-3 text-[0.875rem] font-bold text-white transition-colors hover:bg-theme-secondary">
+          <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Contact Us</span>
+        </button>
+        {%- endif %}
+      </div>
+      {%- endif %}
     </div>
   </div>
 </div>

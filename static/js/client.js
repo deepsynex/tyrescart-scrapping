@@ -1164,6 +1164,12 @@ function tvGetCountryFlagCode(countryName) {
 }
 
 // Tailwind class strings for the product card (mirrors the c_* vars in templates/Client/ProductListing.html)
+/* VisionAdmin > Checkout Config > Product Button (layout.html -> window.TV_PRODUCT_BUTTON):
+   'cart' = quantity + Add to Cart, 'whatsapp', 'enquiry' (Contact Us form) or 'both' (WhatsApp + Contact Us). */
+const tvProductButton = () => (['cart', 'whatsapp', 'enquiry', 'both'].includes(window.TV_PRODUCT_BUTTON) ? window.TV_PRODUCT_BUTTON : 'cart');
+const tvShowWa = () => ['whatsapp', 'both'].includes(tvProductButton());
+const tvShowEnquiry = () => ['enquiry', 'both'].includes(tvProductButton());
+
 const TVC = {
   "card": "tv-product-card group/card bg-white border border-slate-300 rounded-xl overflow-hidden flex flex-col justify-between relative shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] [transition:transform_0.3s_cubic-bezier(0.22,1,0.36,1),border-color_0.2s_ease] transform-gpu motion-reduce:transition-none motion-reduce:hover:translate-y-0 min-w-0 p-0 cursor-default [&.has-offer]:border-[#C4B0EE] [&.has-offer]:shadow-[0_4px_20px_-2px_rgba(91,33,182,0.10)] hover:!border-brand-500",
   "ribbon": "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden",
@@ -1432,6 +1438,10 @@ function createStaggeredCombinedCardHTML(p) {
 
   const totPrice = typeof p.total_set_price === 'number' ? p.total_set_price : (frontSet2 + rearSet2);
   const totPriceFormatted = p.total_set_price_formatted || ((totPrice % 1 === 0) ? totPrice.toFixed(0) : totPrice.toFixed(2));
+  // WhatsApp / Contact Us buttons (Product Button setting): raw text, escaped where it goes into HTML
+  const pairName = `${p.display_name || ((p.brand_name || '') + ' ' + (p.pattern_name || '')).trim()} (Front: ${front.full_size_spec || ''}, Rear: ${rear.full_size_spec || ''})`;
+  const pairWaMessage = `Hi TyresVision, I would like to inquire about ${pairName}, Set of 4 price: AED ${totPriceFormatted}`;
+  const pairWaTarget = (typeof WA !== 'undefined' && WA) || window.WA || (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || '971553859285';
 
   function renderSideHTML(item, sideKey, defaultYear) {
     const bName = escapeHtml(item.brand_name || brandName);
@@ -1588,6 +1598,7 @@ function createStaggeredCombinedCardHTML(p) {
           <strong class="${TVC.sg_set4_strong}">${totPriceFormatted}</strong>
         </div>
 
+        ${tvProductButton() === 'cart' ? `
         <!-- Add to Cart (was Contact Us): the front tyre x2 and the rear tyre x2 ($store.cart.addPair, static/js/cart.js) -->
         <button type="button" class="${TVC.sg_contact}"
                 data-pair="${escapeHtml(JSON.stringify([front, rear].map(t => ({
@@ -1600,6 +1611,26 @@ function createStaggeredCombinedCardHTML(p) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${TVC.sg_contact_svg}"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
           <span class="${TVC.sg_contact_span}">Add to Cart</span>
         </button>
+        ` : ''}
+        ${tvShowWa() ? `
+        <a href="https://wa.me/${pairWaTarget}?text=${encodeURIComponent(pairWaMessage)}" target="_blank" rel="noopener"
+           class="${TVC.sg_contact} !bg-[#25D366] hover:!bg-[#1eb956]"
+           data-product-name="${escapeHtml(pairName)}" data-form-type="product_card_whatsapp"
+           onclick="event.stopPropagation()" aria-label="Inquire on WhatsApp about ${displayName}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="${TVC.sg_contact_svg}"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
+          <span class="${TVC.sg_contact_span}">WhatsApp</span>
+        </a>` : ''}
+        ${tvShowEnquiry() ? `
+        <button type="button" class="${TVC.sg_contact}"
+                data-product-name="${escapeHtml(pairName)}"
+                data-tyre-size="${escapeHtml((front.full_size_spec || '') + ' / ' + (rear.full_size_spec || ''))}"
+                data-brand="${escapeHtml(front.brand_name || p.brand_name || '')}"
+                data-price="${escapeHtml(String(front.price || ''))}"
+                onclick="event.stopPropagation(); openProductEnquiryDrawer(this);"
+                aria-label="Contact us about ${displayName}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${TVC.sg_contact_svg}"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span class="${TVC.sg_contact_span}">Contact Us</span>
+        </button>` : ''}
       </div>
 
     </div>
@@ -1866,7 +1897,7 @@ function createProductCardHTML(p) {
               </div>
 
               <div class="${TVC.actions}">
-                ${'' /* WhatsApp and Contact (enquiry) buttons hidden on the product list; Add to Cart + quantity are used instead.
+                ${tvShowWa() ? `
                 <!-- WhatsApp Enquiry Button (Before Contact Button) -->
                 <a href="https://wa.me/${waTarget}?text=${encodeURIComponent(waMessage)}" 
                    target="_blank" 
@@ -1883,7 +1914,8 @@ function createProductCardHTML(p) {
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="${TVC.wa_svg}"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                   <span class="hidden">WhatsApp</span>
                 </a>
-
+                ` : ''}
+                ${tvShowEnquiry() ? `
                 <!-- Contact Button -->
                 <button type="button" 
                         class="${TVC.contact}" 
@@ -1898,8 +1930,9 @@ function createProductCardHTML(p) {
                   </svg>
                   <span class="hidden">Contact</span>
                 </button>
-                */}
+                ` : ''}
 
+                ${tvProductButton() === 'cart' ? `
                 <!-- Quantity (1-8, default 4): Add to Cart reads it -->
                 <select class="tv-card-qty h-9 w-[52px] shrink-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-1.5 text-center [text-align-last:center] text-[13px] font-bold text-theme-primary outline-none focus:border-theme-secondary" aria-label="Quantity" onclick="event.stopPropagation()" onchange="updateCardSetPrice(this)"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
 
@@ -1911,6 +1944,7 @@ function createProductCardHTML(p) {
                         aria-label="Add ${cleanTitle} to cart">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
                 </button>
+                ` : ''}
               </div>
             </div>
           </div>
@@ -2086,6 +2120,20 @@ function openQuickView(btn) {
   const qtyInput = document.getElementById('tv-qv-qty-input');
   if (qtyInput) qtyInput.value = '4';
   updateQuickViewPrices();
+
+  // 6b. WhatsApp / Contact Us footer buttons (Product Button = whatsapp / enquiry / both)
+  const qvWaBtn = document.getElementById('tv-qv-wa-btn');
+  if (qvWaBtn) {
+    const qvWaTarget = (typeof WA !== 'undefined' && WA) || window.WA || '971553859285';
+    const qvMsg = `Hi TyresVision, I would like to inquire about ${fullTitle} (Size: ${size}, Price: AED ${price.toFixed(2)})`;
+    qvWaBtn.href = `https://wa.me/${qvWaTarget}?text=${encodeURIComponent(qvMsg)}`;
+    qvWaBtn.dataset.productName = fullTitle;
+  }
+  const qvEnqBtn = document.getElementById('tv-qv-enquiry-btn');
+  if (qvEnqBtn) {
+    Object.assign(qvEnqBtn.dataset, { productName: fullTitle, tyreSize: size, brand: brandName, price: String(price || ''),
+                                      country: country, year: year, image: image, brandLogo: brandLogo, pattern: pattern });
+  }
 
   // 7. Contact Us Button
   const contactBtn = document.getElementById('tv-qv-contact-btn');
