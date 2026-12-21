@@ -2094,18 +2094,6 @@ function openQuickView(btn) {
     contactBtn.href = `/contact-us?subject=Inquiry+${encodeURIComponent(sku)}&message=${msg}`;
   }
 
-  // 7b. WhatsApp Enquiry Button
-  const waBtn = document.getElementById('tv-qv-wa-btn');
-  if (waBtn) {
-    const waMsg = encodeURIComponent(`Hi TyresVision, I would like to inquire about ${fullTitle} (SKU: ${sku}, Size: ${size}, Price: AED ${price.toFixed(2)}).`);
-    const waTarget = (typeof WA !== 'undefined' && WA) || window.WA || (window.TYRESVISION_CONFIG && window.TYRESVISION_CONFIG.whatsapp) || '971553859285';
-    waBtn.href = `https://wa.me/${waTarget}?text=${waMsg}`;
-    waBtn.setAttribute('data-product-name', fullTitle);
-    waBtn.setAttribute('data-enquiry-for', `Quick View Enquiry: ${fullTitle}`);
-    waBtn.setAttribute('data-tyre-size', size);
-    waBtn.setAttribute('data-brand', brandName);
-    waBtn.setAttribute('data-form-type', 'quick_view_whatsapp');
-  }
 
   // 8. Description Tab
   const descEl = document.getElementById('tv-qv-desc-text');
@@ -2143,6 +2131,10 @@ function updateQuickViewPrices() {
 
   const qtyLabelEl = document.getElementById('tv-qv-selected-qty-label');
   if (qtyLabelEl) qtyLabelEl.textContent = q;
+
+  // Add to Cart button shows the total for the chosen quantity
+  const cartTotalEl = document.getElementById('tv-qv-cart-total');
+  if (cartTotalEl) cartTotalEl.innerHTML = `<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ${total}`;
 
   const set2El = document.getElementById('tv-qv-set2');
   if (set2El) set2El.innerHTML = `<span class="[font-family:UAEDirham,sans-serif] relative">&#xe900;</span> ${set2Total}`;

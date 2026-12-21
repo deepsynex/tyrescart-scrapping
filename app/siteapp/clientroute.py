@@ -3877,6 +3877,8 @@ def _render_brand_page(locale):
                 LEFT JOIN products p ON p.brand_id = b.id AND p.deleted_at IS NULL AND (p.status = 'active' OR p.status = 1 OR p.status IS NULL)
                 WHERE b.deleted_at IS NULL AND (b.status = 'active' OR b.status = 1 OR b.status IS NULL)
                 GROUP BY b.id, b.name, b.slug, b.logo, b.is_featured, b.sort_order, b.country
+                -- Brands without any tyres are not listed (their tyre listing would be empty)
+                HAVING tyre_count > 0
                 ORDER BY 
                     b.is_featured DESC,
                     CASE 
