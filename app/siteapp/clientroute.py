@@ -137,41 +137,14 @@ def _force_english_storefront():
 # --- SEO: robots.txt / sitemap.xml ---
 # These are plain files sitting at the project root (not under static/), so
 # without an explicit route the catch-all page_detail('/<slug>') route below
-# intercepts /robots.txt and /sitemap.xml first, finds no matching CMS page
+# intercepts /robots.txt first, finds no matching CMS page
 # or blog, and 404s -- even though the files exist on disk.
 @site_bp.route('/robots.txt')
 def robots_txt():
     return send_from_directory(BASE_DIR, 'robots.txt', mimetype='text/plain')
 
 
-@site_bp.route('/sitemap.xml')
-def sitemap_xml():
-    return send_from_directory(BASE_DIR, 'sitemap.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-cms-pages.xml')
-def sitemap_cms_pages_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-cms-pages.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-blogs.xml')
-def sitemap_blogs_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-blogs.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-brands.xml')
-def sitemap_brands_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-brands.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-products.xml')
-def sitemap_products_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-products.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-cars.xml')
-def sitemap_cars_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-cars.xml', mimetype='application/xml')
+# /sitemap.xml and its parts are built from the database in siteapp/sitemap_xml.py.
 
 
 @site_bp.route('/favicon.ico')
@@ -3387,7 +3360,8 @@ def _render_product_listing(locale, filter_path=None):
     elif active_brand_name:
         listing_title = f"Buy {active_brand_name} tyres online. Fitted locally in UAE. | TyresVision"
         listing_desc = f"Looking for {active_brand_name} tyres in Dubai and Abu Dhabi? Shop online from a wide selection of tyre sizes with fast delivery throughout the UAE."
-        canonical_url = f"{seo_builder.SITE_URL}/tyres/brand/{active_brand_slug}"
+        # /tyres/<brand> is the brand listing URL (/tyres/brand/<brand> only redirects to the brand detail page)
+        canonical_url = f"{seo_builder.SITE_URL}/tyres/{active_brand_slug}"
     else:
         listing_title = 'Buy Tyres Online in UAE with Top Brands & Best Prices| TyresVision'
         listing_desc = 'Shop premium SUV and 4x4 tyres online in Dubai, Abu Dhabi, and across the UAE. Filter by size, brand, or price, buy genuine tyres, and enjoy free doorstep mobile fitting.'

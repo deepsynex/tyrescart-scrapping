@@ -81,3 +81,7 @@ update_tyre_brands.sql
 
 templates/Client/sample-page.html
 templates/Client/sample-shop-page.html
+# sitemap.xml and its parts are written from each server's own database (app/siteapp/sitemap_xml.py)
+/sitemap.xml
+/sitemap-*.xml
+/sitemap*.xml.*.tmp

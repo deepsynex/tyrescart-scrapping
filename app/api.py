@@ -388,7 +388,6 @@ def register_tcsadmin_api_routes(app):
         return jsonify({'success': True})
 
     @app.route('/visionadmin/api/change-password', methods=['POST'])
-    @app.route('/visonadmin/api/change-password', methods=['POST'])
     @app.route('/tcsadmin/api/change-password', methods=['POST'])
     @app.route('/api/change-password', methods=['POST'])
     @require_csrf
@@ -2573,8 +2572,6 @@ def register_visionadmin_api_routes(app):
 
     @app.route('/visionadmin/api/enquiries/<int:enquiry_id>', methods=['DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/<int:enquiry_id>', methods=['DELETE'])
-    @app.route('/visonadmin/api/enquiries/<int:enquiry_id>', methods=['DELETE'])
-    @app.route('/visonadmin/api/v1/enquiries/<int:enquiry_id>', methods=['DELETE'])
     @app.route('/visionadmin/api/enquiries/<int:enquiry_id>/delete', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/<int:enquiry_id>/delete', methods=['POST', 'DELETE'])
     def visionadmin_delete_enquiry(enquiry_id):
@@ -2601,8 +2598,6 @@ def register_visionadmin_api_routes(app):
 
     @app.route('/visionadmin/api/enquiries/truncate', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/truncate', methods=['POST', 'DELETE'])
-    @app.route('/visonadmin/api/enquiries/truncate', methods=['POST', 'DELETE'])
-    @app.route('/visonadmin/api/v1/enquiries/truncate', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/enquiries/bulk-delete', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/bulk-delete', methods=['POST', 'DELETE'])
     def visionadmin_bulk_delete_or_truncate_enquiries():
@@ -2631,7 +2626,6 @@ def register_visionadmin_api_routes(app):
     # =========================================================================
 
     @app.route('/visionadmin/api/users', methods=['GET'])
-    @app.route('/visonadmin/api/users', methods=['GET'])
     def visionadmin_api_list_users():
         from visionadmin.admin_auth import list_admin_users, get_admin_user_metrics
         is_trash = request.args.get('trash') in ('1', 'true', 'yes')
@@ -2652,7 +2646,6 @@ def register_visionadmin_api_routes(app):
         })
 
     @app.route('/visionadmin/api/users', methods=['POST'])
-    @app.route('/visonadmin/api/users', methods=['POST'])
     def visionadmin_api_create_user():
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2732,7 +2725,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to create admin user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>', methods=['GET'])
-    @app.route('/visonadmin/api/users/<int:user_id>', methods=['GET'])
     def visionadmin_api_get_user(user_id):
         from visionadmin.admin_auth import get_admin_user_by_id, serialize_admin_user
         user = get_admin_user_by_id(user_id)
@@ -2741,7 +2733,6 @@ def register_visionadmin_api_routes(app):
         return jsonify({'success': True, 'user': serialize_admin_user(user)})
 
     @app.route('/visionadmin/api/users/<int:user_id>', methods=['PUT'])
-    @app.route('/visonadmin/api/users/<int:user_id>', methods=['PUT'])
     def visionadmin_api_update_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2792,7 +2783,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to update user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>', methods=['DELETE'])
-    @app.route('/visonadmin/api/users/<int:user_id>', methods=['DELETE'])
     def visionadmin_api_delete_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2821,7 +2811,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to move user to trash: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>/restore', methods=['POST'])
-    @app.route('/visonadmin/api/users/<int:user_id>/restore', methods=['POST'])
     def visionadmin_api_restore_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2843,7 +2832,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to restore user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>/purge', methods=['DELETE', 'POST'])
-    @app.route('/visonadmin/api/users/<int:user_id>/purge', methods=['DELETE', 'POST'])
     def visionadmin_api_purge_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2869,7 +2857,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to permanently delete user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>/toggle-status', methods=['POST'])
-    @app.route('/visonadmin/api/users/<int:user_id>/toggle-status', methods=['POST'])
     def visionadmin_api_toggle_user_status(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -3776,6 +3763,43 @@ def register_visionadmin_api_routes(app):
         else:
             when = f" It runs every {saved['interval_minutes']} minutes."
         return jsonify({'success': True, 'settings': saved, 'message': 'Auto Installer Sync saved.' + when})
+
+    @app.route('/visionadmin/api/sitemap/refresh', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_sitemap_refresh():
+        # Klever Settings > Sitemap > Refresh now: write sitemap.xml and its part files again from the database.
+        from siteapp import sitemap_xml
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can refresh the sitemap.'}), 403
+        counts = sitemap_xml.write_files()
+        return jsonify({'success': True, 'message': f'sitemap.xml written: {sum(counts.values()):,} URLs in {len(counts)} files.'})
+
+    @app.route('/visionadmin/api/sitemap/settings', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_sitemap_settings():
+        # Klever Settings > Sitemap > Save: parts on/off, extra URLs, excluded URLs (siteapp/sitemap_xml.py).
+        from siteapp import sitemap_xml
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can edit the sitemap.'}), 403
+        try:
+            saved = sitemap_xml.save_settings(request.get_json(silent=True) or {})
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        total = sum(p['count'] for p in sitemap_xml.summary() if p['written'])
+        return jsonify({'success': True, 'settings': saved, 'message': f'Sitemap saved and written: {total:,} URLs.'})
+
+    @app.route('/visionadmin/api/sitemap/robots', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_sitemap_robots():
+        # Klever Settings > Sitemap > Save robots.txt: rewrites the physical robots.txt in the project root.
+        from siteapp import sitemap_xml
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can edit robots.txt.'}), 403
+        try:
+            sitemap_xml.save_robots((request.get_json(silent=True) or {}).get('text', ''))
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        return jsonify({'success': True, 'message': 'robots.txt saved.'})
 
     @app.route('/visionadmin/api/storelocator/sync/auto/run', methods=['POST'])
     @require_csrf

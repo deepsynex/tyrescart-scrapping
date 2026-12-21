@@ -6,6 +6,8 @@ Authenticated and authorized against the `admin_users` table in the database.
 """
 
 import functools
+import os
+import time
 import re
 import secrets
 from flask import jsonify, make_response, redirect, render_template, request, session
@@ -90,7 +92,7 @@ def login_required_visionadmin(view):
 
 
 def register_visionadmin_routes(app):
-    """Registers the /visionadmin (and /visonadmin, /admin aliases) authentication and page routes."""
+    """Registers the /visionadmin authentication and page routes (the only admin URL; the old /visonadmin and /admin aliases were removed)."""
 
     # Marketing > Offer Banners (banner / banner_display_page tables)
     from visionadmin.offer_banner_routes import register_offer_banner_routes
@@ -101,7 +103,6 @@ def register_visionadmin_routes(app):
     # ========================================================================
 
     @app.route('/visionadmin/login', methods=['GET'])
-    @app.route('/visonadmin/login', methods=['GET'])
     def visionadmin_login_page():
         """Renders the VisionAdmin login page or redirects if already signed in."""
         user_id = session.get('admin_user_id') or session.get('user_id')
@@ -112,7 +113,6 @@ def register_visionadmin_routes(app):
         return render_template('visionadmin/login.html')
 
     @app.route('/visionadmin/login', methods=['POST'])
-    @app.route('/visonadmin/login', methods=['POST'])
     def visionadmin_login_submit():
         """Authenticates administrator against admin_users table with email & password."""
         data = request.get_json(silent=True) or request.form
@@ -177,7 +177,6 @@ def register_visionadmin_routes(app):
         })
 
     @app.route('/visionadmin/logout', methods=['GET', 'POST'])
-    @app.route('/visonadmin/logout', methods=['GET', 'POST'])
     def visionadmin_logout():
         """Clears administrator session and redirects to VisionAdmin login."""
         session.clear()
@@ -186,7 +185,6 @@ def register_visionadmin_routes(app):
         return jsonify({'success': True, 'redirect': '/visionadmin/login'})
 
     @app.route('/visionadmin/forgot-password', methods=['GET', 'POST'])
-    @app.route('/visonadmin/forgot-password', methods=['GET', 'POST'])
     def visionadmin_forgot_password():
         """Handles password reset requests for administrators using admin_users table."""
         if request.method == 'GET':
@@ -243,7 +241,6 @@ def register_visionadmin_routes(app):
         })
 
     @app.route('/visionadmin/reset-password', methods=['GET', 'POST'])
-    @app.route('/visonadmin/reset-password', methods=['GET', 'POST'])
     def visionadmin_reset_password():
         """Handles password reset token consumption for admin_users table."""
         if request.method == 'GET':
@@ -294,16 +291,12 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin', methods=['GET'])
     @app.route('/visionadmin/', methods=['GET'])
     @app.route('/visionadmin/pages', methods=['GET'])
-    @app.route('/visonadmin', methods=['GET'])
-    @app.route('/visonadmin/', methods=['GET'])
-    @app.route('/admin/pages', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_pages():
         return render_template('visionadmin/pages.html', page='pages')
 
     # ── SEO MANAGER ──────────────────────────────────────────────────────────
     @app.route('/visionadmin/seo', methods=['GET'])
-    @app.route('/visonadmin/seo', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_seo_manager():
         return render_template('visionadmin/seo_manager.html', page='seo')
@@ -432,47 +425,34 @@ def register_visionadmin_routes(app):
             conn.close()
 
     @app.route('/visionadmin/blogs', methods=['GET'])
-    @app.route('/visonadmin/blogs', methods=['GET'])
-    @app.route('/admin/blogs', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_blogs():
         page_val = 'blog_categories' if request.args.get('open') == 'categories' else 'blogs'
         return render_template('visionadmin/blogs.html', page=page_val)
 
     @app.route('/visionadmin/blog-categories', methods=['GET'])
-    @app.route('/visonadmin/blog-categories', methods=['GET'])
-    @app.route('/admin/blog-categories', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_blog_categories():
         return render_template('visionadmin/blog_categories.html', page='blog_categories')
 
     @app.route('/visionadmin/blog-categories/new', methods=['GET'])
     @app.route('/visionadmin/blog-categories/create', methods=['GET'])
-    @app.route('/visonadmin/blog-categories/new', methods=['GET'])
-    @app.route('/visonadmin/blog-categories/create', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_blog_category_create():
         return render_template('visionadmin/blog_category_form.html', page='blog_categories', initial_mode='create', initial_cat_id=None)
 
     @app.route('/visionadmin/blog-categories/<int:cat_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/blog-categories/<int:cat_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_blog_category_edit(cat_id):
         return render_template('visionadmin/blog_category_form.html', page='blog_categories', initial_mode='edit', initial_cat_id=cat_id)
 
     @app.route('/visionadmin/sections', methods=['GET'])
     @app.route('/visionadmin/about-sections', methods=['GET'])
-    @app.route('/visonadmin/sections', methods=['GET'])
-    @app.route('/visonadmin/about-sections', methods=['GET'])
-    @app.route('/admin/sections', methods=['GET'])
-    @app.route('/admin/about-sections', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_sections():
         return render_template('visionadmin/sections.html', page='sections')
 
     @app.route('/visionadmin/sections/<int:section_id>/preview', methods=['GET'])
-    @app.route('/visonadmin/sections/<int:section_id>/preview', methods=['GET'])
-    @app.route('/admin/sections/<int:section_id>/preview', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_section_preview(section_id):
         from models.page_section import PageSection
@@ -491,7 +471,6 @@ def register_visionadmin_routes(app):
 
     @app.route('/visionadmin/company-info', methods=['GET'])
     @app.route('/visionadmin/content/company-info', methods=['GET'])
-    @app.route('/visonadmin/company-info', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_company_info():
         return render_template(
@@ -502,13 +481,9 @@ def register_visionadmin_routes(app):
 
     @app.route('/visionadmin/settings/blog', methods=['GET'])
     @app.route('/visionadmin/marketing/reviewer-settings', methods=['GET'])
-    @app.route('/visonadmin/marketing/reviewer-settings', methods=['GET'])
     @app.route('/visionadmin/reviewer-settings', methods=['GET'])
-    @app.route('/visonadmin/reviewer-settings', methods=['GET'])
     @app.route('/visionadmin/settings', methods=['GET'])
     @app.route('/visionadmin/config', methods=['GET'])
-    @app.route('/visonadmin/settings', methods=['GET'])
-    @app.route('/visonadmin/config', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_settings():
         # Klever Settings > Blog Config (the blog "Reviewed By" expert card).
@@ -585,6 +560,27 @@ def register_visionadmin_routes(app):
         # Klever Settings > Auto Installer Sync: is the cron running, schedule, Run now, run history
         return render_template('visionadmin/installer_sync.html', page='installer_sync_config', section='klever_settings')
 
+    @app.route('/visionadmin/settings/sitemap', methods=['GET'])
+    @login_required_visionadmin
+    def visionadmin_sitemap_settings():
+        # Klever Settings > Sitemap: the physical sitemap files (written from the DB by siteapp/sitemap_xml.py),
+        # how many URLs each lists, Refresh now (POST /visionadmin/api/sitemap/refresh), the edit form
+        # (parts on/off, extra and excluded URLs: POST /visionadmin/api/sitemap/settings) and the robots.txt editor
+        # (POST /visionadmin/api/sitemap/robots).
+        from datetime import datetime
+        from siteapp import sitemap_xml
+        sitemap_xml.ensure_files()
+        parts = sitemap_xml.summary()
+        for p in parts:
+            p['written_at'] = datetime.fromtimestamp(p['written_at']) if p.get('written_at') else None
+        age = sitemap_xml.files_age()
+        return render_template('visionadmin/sitemap_settings.html', page='sitemap_config', section='klever_settings',
+                               robots_txt=sitemap_xml.read_robots(), parts=parts, settings=sitemap_xml.get_settings(),
+                               total=sum(p['count'] for p in parts if p['written']),
+                               images=sum(p['images'] for p in parts if p['written']), site_url=sitemap_xml.SITE_URL,
+                               written_at=datetime.fromtimestamp(time.time() - age) if age is not None else None,
+                               rebuild_minutes=sitemap_xml.REBUILD_SECONDS // 60)
+
     @app.route('/visionadmin/settings/customers', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_customers():
@@ -647,16 +643,12 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/enquiries', methods=['GET'])
     @app.route('/visionadmin/enquiry', methods=['GET'])
     @app.route('/visionadmin/leads', methods=['GET'])
-    @app.route('/visonadmin/enquiries', methods=['GET'])
-    @app.route('/visonadmin/enquiry', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_enquiries():
         return render_template('visionadmin/enquiries.html', page='enquiries')
 
     @app.route('/visionadmin/users', methods=['GET'])
     @app.route('/visionadmin/admin-users', methods=['GET'])
-    @app.route('/visonadmin/users', methods=['GET'])
-    @app.route('/visonadmin/admin-users', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_users():
         """Renders Admin Users Management Studio (Super Admin only)."""
@@ -677,9 +669,6 @@ def register_visionadmin_routes(app):
 
     @app.route('/visionadmin/catalog/products', methods=['GET'])
     @app.route('/visionadmin/products', methods=['GET'])
-    @app.route('/visonadmin/catalog/products', methods=['GET'])
-    @app.route('/visonadmin/products', methods=['GET'])
-    @app.route('/admin/products', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_products():
         sets = AttributeService.get_attribute_sets()
@@ -688,8 +677,6 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/catalog/products/new', methods=['GET'])
     @app.route('/visionadmin/products/new', methods=['GET'])
     @app.route('/visionadmin/products/create', methods=['GET'])
-    @app.route('/visonadmin/products/new', methods=['GET'])
-    @app.route('/visonadmin/products/create', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_products_create():
         sets = AttributeService.get_attribute_sets()
@@ -697,7 +684,6 @@ def register_visionadmin_routes(app):
 
     @app.route('/visionadmin/catalog/products/<int:product_id>/edit', methods=['GET'])
     @app.route('/visionadmin/products/<int:product_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/products/<int:product_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_products_edit(product_id):
         sets = AttributeService.get_attribute_sets()
@@ -705,8 +691,6 @@ def register_visionadmin_routes(app):
 
     @app.route('/visionadmin/catalog/brands', methods=['GET'])
     @app.route('/visionadmin/brands', methods=['GET'])
-    @app.route('/visonadmin/catalog/brands', methods=['GET'])
-    @app.route('/visonadmin/brands', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_brands():
         return render_template('visionadmin/brands.html', page='brands', is_catalog=True)
@@ -714,23 +698,18 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/catalog/brands/new', methods=['GET'])
     @app.route('/visionadmin/brands/new', methods=['GET'])
     @app.route('/visionadmin/brands/create', methods=['GET'])
-    @app.route('/visonadmin/brands/new', methods=['GET'])
-    @app.route('/visonadmin/brands/create', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_brands_create():
         return render_template('visionadmin/brand_form.html', page='brands', is_catalog=True, initial_mode='create')
 
     @app.route('/visionadmin/catalog/brands/<int:brand_id>/edit', methods=['GET'])
     @app.route('/visionadmin/brands/<int:brand_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/brands/<int:brand_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_brands_edit(brand_id):
         return render_template('visionadmin/brand_form.html', page='brands', is_catalog=True, initial_mode='edit', initial_brand_id=brand_id)
 
     @app.route('/visionadmin/catalog/categories', methods=['GET'])
     @app.route('/visionadmin/categories', methods=['GET'])
-    @app.route('/visonadmin/catalog/categories', methods=['GET'])
-    @app.route('/visonadmin/categories', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_categories():
         cat_id = request.args.get('id', type=int) or 2
@@ -739,23 +718,18 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/catalog/categories/new', methods=['GET'])
     @app.route('/visionadmin/categories/new', methods=['GET'])
     @app.route('/visionadmin/categories/create', methods=['GET'])
-    @app.route('/visonadmin/categories/new', methods=['GET'])
-    @app.route('/visonadmin/categories/create', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_categories_create():
         return render_template('visionadmin/category_form.html', page='categories', is_catalog=True, initial_mode='create')
 
     @app.route('/visionadmin/catalog/categories/<int:cat_id>/edit', methods=['GET'])
     @app.route('/visionadmin/categories/<int:cat_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/categories/<int:cat_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_categories_edit(cat_id):
         return render_template('visionadmin/category_form.html', page='categories', is_catalog=True, initial_mode='edit', initial_cat_id=cat_id)
 
     @app.route('/visionadmin/attributes', methods=['GET'])
     @app.route('/visionadmin/catalog/attributes', methods=['GET'])
-    @app.route('/visonadmin/attributes', methods=['GET'])
-    @app.route('/visonadmin/catalog/attributes', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_attributes():
         sets = AttributeService.get_attribute_sets()
@@ -765,15 +739,12 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/attributes/create', methods=['GET'])
     @app.route('/visionadmin/catalog/attributes/new', methods=['GET'])
     @app.route('/visionadmin/catalog/attributes/create', methods=['GET'])
-    @app.route('/visonadmin/attributes/new', methods=['GET'])
-    @app.route('/visonadmin/attributes/create', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_attributes_create():
         return render_template('visionadmin/attribute_form.html', page='attributes', initial_mode='create')
 
     @app.route('/visionadmin/attributes/<int:attr_id>/edit', methods=['GET'])
     @app.route('/visionadmin/catalog/attributes/<int:attr_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/attributes/<int:attr_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_attributes_edit(attr_id):
         return render_template('visionadmin/attribute_form.html', page='attributes', initial_mode='edit', initial_attr_id=attr_id)
@@ -782,8 +753,6 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/attribute-sets/create', methods=['GET'])
     @app.route('/visionadmin/catalog/attribute-sets/new', methods=['GET'])
     @app.route('/visionadmin/catalog/attribute-sets/create', methods=['GET'])
-    @app.route('/visonadmin/attribute-sets/new', methods=['GET'])
-    @app.route('/visonadmin/attribute-sets/create', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_attribute_sets_create():
         sets = AttributeService.get_attribute_sets()
@@ -791,7 +760,6 @@ def register_visionadmin_routes(app):
 
     @app.route('/visionadmin/attribute-sets/<int:set_id>/edit', methods=['GET'])
     @app.route('/visionadmin/catalog/attribute-sets/<int:set_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/attribute-sets/<int:set_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_attribute_sets_edit(set_id):
         sets = AttributeService.get_attribute_sets()
@@ -800,8 +768,6 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/attribute-sets/<int:set_id>/builder', methods=['GET'])
     @app.route('/visionadmin/attribute-sets/<int:set_id>/schema', methods=['GET'])
     @app.route('/visionadmin/catalog/attribute-sets/<int:set_id>/builder', methods=['GET'])
-    @app.route('/visonadmin/attribute-sets/<int:set_id>/builder', methods=['GET'])
-    @app.route('/visonadmin/attribute-sets/<int:set_id>/schema', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_attribute_sets_builder(set_id):
         sets = AttributeService.get_attribute_sets()
@@ -819,7 +785,6 @@ def register_visionadmin_routes(app):
     # ========================================================================
     @app.route('/visionadmin/storelocator', methods=['GET'])
     @app.route('/visionadmin/stores/locator', methods=['GET'])
-    @app.route('/visonadmin/storelocator', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_storelocator():
         return render_template('visionadmin/storelocator.html', page='storelocator', section='stores')
@@ -827,7 +792,6 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/storelocator/new', methods=['GET'])
     @app.route('/visionadmin/storelocator/create', methods=['GET'])
     @app.route('/visionadmin/stores/locator/new', methods=['GET'])
-    @app.route('/visonadmin/storelocator/new', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_storelocator_create():
         return render_template(
@@ -841,7 +805,6 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/storelocator/<int:locator_id>/edit', methods=['GET'])
     @app.route('/visionadmin/storelocator/edit/<int:locator_id>', methods=['GET'])
     @app.route('/visionadmin/stores/locator/<int:locator_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/storelocator/<int:locator_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_storelocator_edit(locator_id):
         return render_template(
@@ -862,15 +825,11 @@ def register_visionadmin_routes(app):
     @app.route('/visionadmin/scraper', methods=['GET'])
     @app.route('/visionadmin/scraper-dashboard', methods=['GET'])
     @app.route('/visionadmin/files', methods=['GET'])
-    @app.route('/visonadmin/scrapers', methods=['GET'])
-    @app.route('/visonadmin/scraper', methods=['GET'])
-    @app.route('/visonadmin/files', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_scrapers():
         return redirect('/tcsadmin/files')
 
     @app.route('/visionadmin/reports', methods=['GET'])
-    @app.route('/visonadmin/reports', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_reports():
         return redirect('/tcsadmin/reports')
@@ -880,9 +839,7 @@ def register_visionadmin_routes(app):
     # ========================================================================
 
     @app.route('/visionadmin/marketing/cart-price-rules', methods=['GET'])
-    @app.route('/visonadmin/marketing/cart-price-rules', methods=['GET'])
     @app.route('/visionadmin/cart-price-rules', methods=['GET'])
-    @app.route('/visonadmin/cart-price-rules', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_cart_price_rules_list():
         counts = CartPriceRuleService.get_counts()
@@ -928,9 +885,7 @@ def register_visionadmin_routes(app):
         return jsonify(res)
 
     @app.route('/visionadmin/marketing/cart-price-rules/new', methods=['GET'])
-    @app.route('/visonadmin/marketing/cart-price-rules/new', methods=['GET'])
     @app.route('/visionadmin/cart-price-rules/new', methods=['GET'])
-    @app.route('/visonadmin/cart-price-rules/new', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_cart_price_rules_create():
         lookups = CartPriceRuleService.get_lookups()
@@ -960,9 +915,7 @@ def register_visionadmin_routes(app):
             return jsonify({'success': False, 'error': str(e)}), 400
 
     @app.route('/visionadmin/marketing/cart-price-rules/<int:rule_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/marketing/cart-price-rules/<int:rule_id>/edit', methods=['GET'])
     @app.route('/visionadmin/cart-price-rules/<int:rule_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/cart-price-rules/<int:rule_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_cart_price_rules_edit(rule_id):
         rule = CartPriceRuleService.get_rule(rule_id)
@@ -1089,9 +1042,7 @@ def register_visionadmin_routes(app):
     # ========================================================================
 
     @app.route('/visionadmin/marketing/email-templates', methods=['GET'])
-    @app.route('/visonadmin/marketing/email-templates', methods=['GET'])
     @app.route('/visionadmin/email-templates', methods=['GET'])
-    @app.route('/visonadmin/email-templates', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_email_templates_list():
         counts = EmailTemplateService.get_counts()
@@ -1126,9 +1077,7 @@ def register_visionadmin_routes(app):
         return jsonify(res)
 
     @app.route('/visionadmin/marketing/email-templates/new', methods=['GET'])
-    @app.route('/visonadmin/marketing/email-templates/new', methods=['GET'])
     @app.route('/visionadmin/email-templates/new', methods=['GET'])
-    @app.route('/visonadmin/email-templates/new', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_email_templates_create():
         default_templates = EmailTemplateService.get_default_templates()
@@ -1144,9 +1093,7 @@ def register_visionadmin_routes(app):
         )
 
     @app.route('/visionadmin/marketing/email-templates/<int:template_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/marketing/email-templates/<int:template_id>/edit', methods=['GET'])
     @app.route('/visionadmin/email-templates/<int:template_id>/edit', methods=['GET'])
-    @app.route('/visonadmin/email-templates/<int:template_id>/edit', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_email_templates_edit(template_id):
         tmpl = EmailTemplateService.get_template_by_id(template_id)

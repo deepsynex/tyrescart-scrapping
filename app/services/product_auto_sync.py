@@ -7,20 +7,21 @@ server with the choices saved in Klever Settings > Auto Product Sync:
   2. compare with the local catalog
   3. import new products and update changed ones (only the chosen fields), via
      product_sync.import_rows, which re-fetches each SKU from Tyrescart before writing
-  4. delete products Tyrescart no longer lists, via product_sync.delete_products, which
-     re-checks every SKU on Tyrescart and keeps products used in orders
+  4. disable (status 'inactive') products Tyrescart no longer lists, via product_sync.disable_products,
+     which re-checks every SKU on Tyrescart first; nothing is deleted, so a product that comes back
+     on Tyrescart is enabled again by step 3 when the Enable Product field is ticked
 
 Safety:
   - One run at a time across processes (MySQL GET_LOCK), so runs never overlap.
-  - Deletes are skipped for a category when its fetch was incomplete or empty, or when more
-    products would be deleted than the configured limit; the run then reports a warning and
+  - Disabling is skipped for a category when its fetch was incomplete or empty, or when more
+    products would be disabled than the configured limit; the run then reports a warning and
     the admin reviews them in the manual Product Sync.
   - Products in Trash locally are never restored by an automatic run.
 
 Every run is recorded in product_sync_runs (trigger, status, counts, warnings, failures) and
 writes a CSV log with one row per product (logs/product_sync/Product_Sync_<UAE time>.csv):
 Sku, Item Code, Product Name, Category, old/new Price, Stock and Enabled, Status
-(New / Updated / Deleted / Skipped / Failed) and a Message saying why.
+(New / Updated / Disabled / Skipped / Failed) and a Message saying why.
 The scheduler is a daemon thread started with the app (start_scheduler); it checks every 30s
 whether a run is due. Set PRODUCT_AUTO_SYNC_SCHEDULER=0 to keep it from starting.
 
@@ -50,7 +51,7 @@ MIN_INTERVAL = 5
 MAX_INTERVAL = 24 * 60
 CHECK_EVERY = 30
 IMPORT_CHUNK = 100
-DELETE_CHUNK = 100
+DELETE_CHUNK = 100  # products disabled per batch (Tyrescart re-check)
 COMPARE_CHUNK = 2000
 MAX_LISTED_FAILURES = 50
 # The UAE has no daylight saving, so a fixed +04:00 is exact (and needs no tz database).
@@ -64,7 +65,7 @@ LOG_KEEP_FILES = 500
 _LOG_NAME_RE = re.compile(r'^Product_Sync_[0-9_-]+\.csv$')
 LOG_COLUMNS = ['Sku', 'Item Code', 'Product Name', 'Category', 'Old Price', 'New Price', 'Old Stock',
                'New Stock', 'Old Enabled', 'New Enabled', 'Status', 'Message']
-SUCCESS_STATUSES = ('New', 'Updated', 'Deleted')
+SUCCESS_STATUSES = ('New', 'Updated', 'Disabled', 'Deleted')
 FIELD_LABELS = dict(ps.COMPARE_FIELDS)
 RUN_STATUSES = ('running', 'success', 'partial', 'failed', 'interrupted')
 _TIME_RE = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)$')
@@ -584,11 +585,12 @@ def _sync_category(key, settings, run):
         return
     if not complete:
         if total == 0:
-            run.warn(f'{label}: Tyrescart returned no products, so nothing was deleted.')
+            run.warn(f'{label}: Tyrescart returned no products, so nothing was disabled.')
         else:
-            run.warn(f'{label}: only {len(items)} of {total} products came back from Tyrescart, so nothing was deleted.')
+            run.warn(f'{label}: only {len(items)} of {total} products came back from Tyrescart, so nothing was disabled.')
         return
-    missing = ps.find_missing(key, [it['sku'] for it in items])['items']
+    # Products already disabled here have nothing left to do; only the enabled ones are disabled.
+    missing = [m for m in ps.find_missing(key, [it['sku'] for it in items])['items'] if m.get('status') == 'active']
     cat['missing'] = len(missing)
     if not missing:
         return
@@ -598,36 +600,33 @@ def _sync_category(key, settings, run):
         run.add(m['sku'], '', m.get('name'), label, old, None, status, message)
 
     if len(missing) > settings['delete_limit']:
-        run.warn(f'{label}: {len(missing)} products are no longer on Tyrescart. That is more than the delete limit '
-                 f'of {settings["delete_limit"]}, so none were deleted. Review them in Catalog > Products > Product Sync.')
+        run.warn(f'{label}: {len(missing)} products are no longer on Tyrescart. That is more than the limit '
+                 f'of {settings["delete_limit"]}, so none were disabled. Review them in Catalog > Products > Product Sync.')
         for m in missing:
-            log_missing(m, 'Skipped', f"No longer on Tyrescart; not deleted (more than the delete limit of {settings['delete_limit']})")
+            log_missing(m, 'Skipped', f"No longer on Tyrescart; not disabled (more than the limit of {settings['delete_limit']})")
         return
     for i in range(0, len(missing), DELETE_CHUNK):
         chunk = missing[i:i + DELETE_CHUNK]
-        run.progress(f'{label}: deleting products {i + 1}-{i + len(chunk)} of {len(missing)}')
+        run.progress(f'{label}: disabling products {i + 1}-{i + len(chunk)} of {len(missing)}')
         if run.dry_run:
             cat['deleted'] += len(chunk)
             run.counts['deleted'] += len(chunk)
             for m in chunk:
-                log_missing(m, 'Deleted', 'Dry run: would be deleted (no longer on Tyrescart)')
+                log_missing(m, 'Disabled', 'Dry run: would be disabled (no longer on Tyrescart)')
             continue
-        res = ps.delete_products([m['id'] for m in chunk], user_id=run.user_id)
-        deleted, on_tc, in_orders = set(res['deleted']), set(res['kept_on_tyrescart']), set(res['kept_in_orders'])
-        cat['deleted'] += len(deleted)
-        run.counts['deleted'] += len(deleted)
-        run.counts['skipped'] += len(on_tc) + len(in_orders)
+        # Disabled, never deleted: the product and its order history stay (counted in the 'deleted' column).
+        res = ps.disable_products([m['id'] for m in chunk], user_id=run.user_id)
+        disabled, on_tc = set(res['disabled']), set(res['kept_on_tyrescart'])
+        cat['deleted'] += len(disabled)
+        run.counts['deleted'] += len(disabled)
+        run.counts['skipped'] += len(on_tc)
         for m in chunk:
-            if m['sku'] in deleted:
-                log_missing(m, 'Deleted', 'No longer on Tyrescart')
-            elif m['sku'] in in_orders:
-                log_missing(m, 'Skipped', 'No longer on Tyrescart; kept because it is used in orders')
+            if m['sku'] in disabled:
+                log_missing(m, 'Disabled', 'No longer on Tyrescart; disabled (not deleted)')
             elif m['sku'] in on_tc:
                 log_missing(m, 'Skipped', 'Listed on Tyrescart again; kept')
             else:
-                log_missing(m, 'Skipped', 'Not found here any more')
-        if in_orders:
-            run.warn(f'{label}: kept {len(in_orders)} products that appear in orders: ' + ', '.join(sorted(in_orders)[:10]))
+                log_missing(m, 'Skipped', 'Already disabled or not found here any more')
 
 
 def run_sync(trigger='auto', user_id=None, dry_run=False):
@@ -656,7 +655,7 @@ def run_sync(trigger='auto', user_id=None, dry_run=False):
             return run.id
         c = run.counts
         summary = (f"{'Dry run: would add' if dry_run else 'Added'} {c['created']}, updated {c['updated']}, "
-                   f"deleted {c['deleted']} of {c['fetched']} products fetched.")
+                   f"disabled {c['deleted']} of {c['fetched']} products fetched.")
         status = 'partial' if (c['failed'] or run.details['warnings']) else 'success'
         run.finish(status, summary)
         return run.id

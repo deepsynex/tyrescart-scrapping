@@ -763,6 +763,62 @@ def delete_products(product_ids, user_id=None):
     return result
 
 
+def disable_products(product_ids, user_id=None):
+    """
+    Disable (status 'inactive') products that Tyrescart no longer lists, instead of deleting them:
+    the product, its details and its order history stay, it just stops showing on the site.
+    Each SKU is re-checked against Tyrescart first; products still listed there are kept as they are.
+    Elasticsearch documents of disabled products are refreshed so the storefront drops them.
+    """
+    ids = sorted({int(i) for i in product_ids if str(i).strip().isdigit()})
+    result = {'disabled': [], 'kept_on_tyrescart': [], 'already_disabled': [], 'not_found': 0}
+    if not ids:
+        return result
+    ph = ', '.join(['%s'] * len(ids))
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT id, sku, status FROM products WHERE id IN ({ph}) AND deleted_at IS NULL", ids)
+            rows = {r['id']: ((r.get('sku') or '').strip().upper(), (r.get('status') or '').lower()) for r in cur.fetchall()}
+    finally:
+        conn.close()
+
+    result['not_found'] = len(ids) - len(rows)
+    still_listed = _skus_on_tyrescart([sku for sku, _ in rows.values() if sku])
+    to_disable = []
+    for pid, (sku, status) in rows.items():
+        if sku and sku in still_listed:
+            result['kept_on_tyrescart'].append(sku)
+        elif status != 'active':
+            result['already_disabled'].append(sku)
+        else:
+            to_disable.append(pid)
+    if not to_disable:
+        return result
+
+    dph = ', '.join(['%s'] * len(to_disable))
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(f"UPDATE products SET status = 'inactive', updated_by = %s, updated_at = NOW() "
+                        f"WHERE id IN ({dph}) AND status = 'active'", [user_id, *to_disable])
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+    result['disabled'] = [rows[pid][0] for pid in to_disable]
+    if es_service:
+        for pid in to_disable:
+            try:
+                es_service.index_single_product(pid)
+            except Exception as e:
+                logger.warning('Elasticsearch update failed for disabled product %s: %s', pid, e)
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Elasticsearch reindex, in batches the browser drives (no long request, works
 # across gunicorn workers, and search keeps serving while it runs)

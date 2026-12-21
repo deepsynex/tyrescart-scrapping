@@ -15,7 +15,8 @@
 
 {% block meta_description %}{{ page_desc }}{% endblock %}
 
-{% block canonical_url %}https://www.tyresvision.com/{{ slug or (page.slug if page else '') }}{% endblock %}
+{#- Routes with their own URL (e.g. /tyres/off-road-4x4) pass canonical_url; other CMS pages use /<slug> -#}
+{% block canonical_url %}{{ canonical_url if canonical_url else 'https://www.tyresvision.com/' ~ (slug or (page.slug if page else '')) }}{% endblock %}
 
 {% block extra_head %}
 <!-- Stylesheet for the dynamic CMS pages (replaces the <style> blocks and
