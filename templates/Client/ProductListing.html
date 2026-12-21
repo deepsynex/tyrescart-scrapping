@@ -165,8 +165,11 @@
 <div class="container-theme">
   <div class="flex gap-6 items-start min-[769px]:max-[1120px]:gap-4 max-[768px]:block">
     
+    {#- A listing with a single tyre has nothing to filter: no sidebar / mobile Filters button, the cards take the full width.
+        client.js shows them again once the results change to more (or no) tyres. -#}
+    {% set one_tyre = (total_count or 0) == 1 %}
     <!-- LEFT SIDEBAR FILTERS (Sticky Desktop & Off-Canvas Mobile Drawer) -->
-    <aside class="tv-filter-sidebar sticky top-[0.5rem] z-20 flex w-[16.875rem] shrink-0 flex-col self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ![overscroll-behavior:contain] [@media(min-width:48.0625rem)_and_(max-width:69.9375rem)]:top-5 [@media(min-width:48.0625rem)_and_(max-width:69.9375rem)]:w-[15rem] [@media_not_all_and_(min-width:48.0625rem)]:invisible [@media_not_all_and_(min-width:48.0625rem)]:fixed [@media_not_all_and_(min-width:48.0625rem)]:inset-y-0 [@media_not_all_and_(min-width:48.0625rem)]:left-0 [@media_not_all_and_(min-width:48.0625rem)]:z-[100005] [@media_not_all_and_(min-width:48.0625rem)]:h-screen [@media_not_all_and_(min-width:48.0625rem)]:max-h-[100vh] [@media_not_all_and_(min-width:48.0625rem)]:w-[20.625rem] [@media_not_all_and_(min-width:48.0625rem)]:max-w-[86vw] [@media_not_all_and_(min-width:48.0625rem)]:-translate-x-full [@media_not_all_and_(min-width:48.0625rem)]:rounded-none [@media_not_all_and_(min-width:48.0625rem)]:border-0 [@media_not_all_and_(min-width:48.0625rem)]:shadow-[0.875rem_0_3rem_rgba(0,0,0,0.26)] [@media_not_all_and_(min-width:48.0625rem)]:[transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] [@media_not_all_and_(min-width:48.0625rem)]:[&.open]:visible [@media_not_all_and_(min-width:48.0625rem)]:[&.open]:translate-x-0" id="tv-filter-sidebar" aria-label="Product Filters">
+    <aside{% if one_tyre %} data-one-tyre-hidden{% endif %} class="tv-filter-sidebar{% if one_tyre %} !hidden{% endif %} sticky top-[0.5rem] z-20 flex w-[16.875rem] shrink-0 flex-col self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ![overscroll-behavior:contain] [@media(min-width:48.0625rem)_and_(max-width:69.9375rem)]:top-5 [@media(min-width:48.0625rem)_and_(max-width:69.9375rem)]:w-[15rem] [@media_not_all_and_(min-width:48.0625rem)]:invisible [@media_not_all_and_(min-width:48.0625rem)]:fixed [@media_not_all_and_(min-width:48.0625rem)]:inset-y-0 [@media_not_all_and_(min-width:48.0625rem)]:left-0 [@media_not_all_and_(min-width:48.0625rem)]:z-[100005] [@media_not_all_and_(min-width:48.0625rem)]:h-screen [@media_not_all_and_(min-width:48.0625rem)]:max-h-[100vh] [@media_not_all_and_(min-width:48.0625rem)]:w-[20.625rem] [@media_not_all_and_(min-width:48.0625rem)]:max-w-[86vw] [@media_not_all_and_(min-width:48.0625rem)]:-translate-x-full [@media_not_all_and_(min-width:48.0625rem)]:rounded-none [@media_not_all_and_(min-width:48.0625rem)]:border-0 [@media_not_all_and_(min-width:48.0625rem)]:shadow-[0.875rem_0_3rem_rgba(0,0,0,0.26)] [@media_not_all_and_(min-width:48.0625rem)]:[transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] [@media_not_all_and_(min-width:48.0625rem)]:[&.open]:visible [@media_not_all_and_(min-width:48.0625rem)]:[&.open]:translate-x-0" id="tv-filter-sidebar" aria-label="Product Filters">
       <!-- Sidebar header: same purple bar as the site's table headers -->
       <div class="flex shrink-0 items-center justify-between gap-2 bg-theme-primary px-4 py-1.5 md:py-3 text-white">
         <div class="flex items-center gap-2.5">
@@ -610,7 +613,7 @@
         <div class="flex items-center gap-3 flex-[0_0_auto] max-[640px]:gap-[10px] max-[640px]:w-full">
 
           <!-- Mobile Filter Button (Visible on mobile/tablet) -->
-          <button type="button" class="hidden max-[768px]:inline-flex items-center justify-center gap-2 h-10 px-4 bg-white border-[1.5px] border-solid border-slate-300 text-theme-primary rounded-lg text-[0.92rem] font-semibold cursor-pointer [transition:all_0.15s_ease] shadow-[0_2px_8px_rgba(74,7,135,0.08)] hover:bg-brand-50 active:scale-[0.98] max-[640px]:flex-1 max-[640px]:h-9 max-[640px]:gap-1.5 max-[640px]:px-3 max-[640px]:text-[0.8125rem]" onclick="openMobileFilter()" aria-label="Open Filters">
+          <button type="button"{% if one_tyre %} data-one-tyre-hidden{% endif %} class="{% if one_tyre %}!hidden {% endif %}hidden max-[768px]:inline-flex items-center justify-center gap-2 h-10 px-4 bg-white border-[1.5px] border-solid border-slate-300 text-theme-primary rounded-lg text-[0.92rem] font-semibold cursor-pointer [transition:all_0.15s_ease] shadow-[0_2px_8px_rgba(74,7,135,0.08)] hover:bg-brand-50 active:scale-[0.98] max-[640px]:flex-1 max-[640px]:h-9 max-[640px]:gap-1.5 max-[640px]:px-3 max-[640px]:text-[0.8125rem]" onclick="openMobileFilter()" aria-label="Open Filters">
             <svg class="max-[640px]:h-[15px] max-[640px]:w-[15px]" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="21" x2="4" y2="14"></line>
               <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -678,7 +681,9 @@
       } %}
 
       <!-- 4-Column Product Cards Grid -->
-      <div class="grid grid-cols-4 gap-4 [align-items:end] max-[1440px]:grid-cols-3 min-[769px]:max-[1120px]:!grid-cols-2 min-[769px]:max-[1120px]:!gap-[14px] max-[768px]:grid-cols-2 max-[640px]:grid-cols-1 max-[640px]:gap-[14px]" id="products-grid-container">
+      {#- One-tyre page: the grid keeps the width it has next to the filter sidebar (sidebar + gap: 15rem + 1rem up to
+          1119px, 16.875rem + 1.5rem above), so the card is the same size as on any other listing. -#}
+      <div{% if one_tyre %} data-one-tyre-cls="min-[769px]:max-[1119px]:w-[calc(100%-16rem)] min-[1120px]:max-[1120px]:w-[calc(100%-17.875rem)] min-[1121px]:w-[calc(100%-18.375rem)]"{% endif %} class="{% if one_tyre %}min-[769px]:max-[1119px]:w-[calc(100%-16rem)] min-[1120px]:max-[1120px]:w-[calc(100%-17.875rem)] min-[1121px]:w-[calc(100%-18.375rem)] {% endif %}grid grid-cols-4 gap-4 [align-items:end] max-[1440px]:grid-cols-3 min-[769px]:max-[1120px]:!grid-cols-2 min-[769px]:max-[1120px]:!gap-[14px] max-[768px]:grid-cols-2 max-[640px]:grid-cols-1 max-[640px]:gap-[14px]" id="products-grid-container">
         {% if products|length == 0 %}
         <div class="col-span-full text-center py-[60px] px-5 bg-white rounded-2xl border border-dashed border-line">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" class="mt-0 mx-auto mb-4 block"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
@@ -1270,8 +1275,8 @@
         {% endfor %}
       </div>
 
-      <!-- 7. BOTTOM PAGINATION BAR -->
-      <div class="flex justify-between items-center mt-10 pt-6 border-t border-t-line flex-wrap gap-4 max-[640px]:flex-col max-[640px]:text-center max-[640px]:gap-3 max-[640px]:mt-5 max-[640px]:pt-4 max-[640px]:w-full">
+      <!-- 7. BOTTOM PAGINATION BAR (hidden when the listing has a single tyre; client.js toggles it after filtering) -->
+      <div id="tv-pagination-bar" class="{% if one_tyre %}!hidden {% endif %}flex justify-between items-center mt-10 pt-6 border-t border-t-line flex-wrap gap-4 max-[640px]:flex-col max-[640px]:text-center max-[640px]:gap-3 max-[640px]:mt-5 max-[640px]:pt-4 max-[640px]:w-full">
         <div class="text-[0.9rem] text-muted max-[640px]:text-[0.82rem]" id="pagination-info">
           {% if total_count == 0 %}
           Showing 0 tyres

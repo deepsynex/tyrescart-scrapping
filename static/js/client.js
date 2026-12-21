@@ -2438,6 +2438,22 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
     window.totalPages = data.total_pages || 1;
     window.totalCount = data.total || 0;
 
+    // No pagination bar for a single tyre (ProductListing.html #tv-pagination-bar)
+    document.getElementById('tv-pagination-bar')?.classList.toggle('!hidden', window.totalCount === 1);
+
+    // A one-tyre page loads without the filter sidebar / mobile Filters button (ProductListing.html one_tyre);
+    // bring them back once the results are no longer that single tyre.
+    if (window.totalCount !== 1) {
+      document.querySelectorAll('[data-one-tyre-hidden]').forEach(el => {
+        el.classList.remove('!hidden');
+        el.removeAttribute('data-one-tyre-hidden');
+      });
+      document.querySelectorAll('[data-one-tyre-cls]').forEach(el => {
+        el.classList.remove(...el.dataset.oneTyreCls.split(' '));
+        el.removeAttribute('data-one-tyre-cls');
+      });
+    }
+
     const container = document.getElementById('products-grid-container');
     if (!container) return;
 
