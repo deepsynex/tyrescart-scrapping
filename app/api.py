@@ -3764,43 +3764,6 @@ def register_visionadmin_api_routes(app):
             when = f" It runs every {saved['interval_minutes']} minutes."
         return jsonify({'success': True, 'settings': saved, 'message': 'Auto Installer Sync saved.' + when})
 
-    @app.route('/visionadmin/api/sitemap/refresh', methods=['POST'])
-    @require_csrf
-    def visionadmin_api_sitemap_refresh():
-        # Klever Settings > Sitemap > Refresh now: write sitemap.xml and its part files again from the database.
-        from siteapp import sitemap_xml
-        if session.get('role') not in ('SuperAdmin', 'Admin'):
-            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can refresh the sitemap.'}), 403
-        counts = sitemap_xml.write_files()
-        return jsonify({'success': True, 'message': f'sitemap.xml written: {sum(counts.values()):,} URLs in {len(counts)} files.'})
-
-    @app.route('/visionadmin/api/sitemap/settings', methods=['POST'])
-    @require_csrf
-    def visionadmin_api_sitemap_settings():
-        # Klever Settings > Sitemap > Save: parts on/off, extra URLs, excluded URLs (siteapp/sitemap_xml.py).
-        from siteapp import sitemap_xml
-        if session.get('role') not in ('SuperAdmin', 'Admin'):
-            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can edit the sitemap.'}), 403
-        try:
-            saved = sitemap_xml.save_settings(request.get_json(silent=True) or {})
-        except ValueError as e:
-            return jsonify({'success': False, 'error': str(e)}), 400
-        total = sum(p['count'] for p in sitemap_xml.summary() if p['written'])
-        return jsonify({'success': True, 'settings': saved, 'message': f'Sitemap saved and written: {total:,} URLs.'})
-
-    @app.route('/visionadmin/api/sitemap/robots', methods=['POST'])
-    @require_csrf
-    def visionadmin_api_sitemap_robots():
-        # Klever Settings > Sitemap > Save robots.txt: rewrites the physical robots.txt in the project root.
-        from siteapp import sitemap_xml
-        if session.get('role') not in ('SuperAdmin', 'Admin'):
-            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can edit robots.txt.'}), 403
-        try:
-            sitemap_xml.save_robots((request.get_json(silent=True) or {}).get('text', ''))
-        except ValueError as e:
-            return jsonify({'success': False, 'error': str(e)}), 400
-        return jsonify({'success': True, 'message': 'robots.txt saved.'})
-
     @app.route('/visionadmin/api/storelocator/sync/auto/run', methods=['POST'])
     @require_csrf
     def visionadmin_api_installer_auto_sync_run():

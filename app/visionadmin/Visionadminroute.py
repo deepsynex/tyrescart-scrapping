@@ -560,27 +560,6 @@ def register_visionadmin_routes(app):
         # Klever Settings > Auto Installer Sync: is the cron running, schedule, Run now, run history
         return render_template('visionadmin/installer_sync.html', page='installer_sync_config', section='klever_settings')
 
-    @app.route('/visionadmin/settings/sitemap', methods=['GET'])
-    @login_required_visionadmin
-    def visionadmin_sitemap_settings():
-        # Klever Settings > Sitemap: the physical sitemap files (written from the DB by siteapp/sitemap_xml.py),
-        # how many URLs each lists, Refresh now (POST /visionadmin/api/sitemap/refresh), the edit form
-        # (parts on/off, extra and excluded URLs: POST /visionadmin/api/sitemap/settings) and the robots.txt editor
-        # (POST /visionadmin/api/sitemap/robots).
-        from datetime import datetime
-        from siteapp import sitemap_xml
-        sitemap_xml.ensure_files()
-        parts = sitemap_xml.summary()
-        for p in parts:
-            p['written_at'] = datetime.fromtimestamp(p['written_at']) if p.get('written_at') else None
-        age = sitemap_xml.files_age()
-        return render_template('visionadmin/sitemap_settings.html', page='sitemap_config', section='klever_settings',
-                               robots_txt=sitemap_xml.read_robots(), parts=parts, settings=sitemap_xml.get_settings(),
-                               total=sum(p['count'] for p in parts if p['written']),
-                               images=sum(p['images'] for p in parts if p['written']), site_url=sitemap_xml.SITE_URL,
-                               written_at=datetime.fromtimestamp(time.time() - age) if age is not None else None,
-                               rebuild_minutes=sitemap_xml.REBUILD_SECONDS // 60)
-
     @app.route('/visionadmin/settings/customers', methods=['GET'])
     @login_required_visionadmin
     def visionadmin_customers():

@@ -8,7 +8,6 @@
     sitemap-sizes.xml          every tyre size with active tyres (same list as the /tyres/size directory)
     sitemap-cars.xml           car make and model pages (the makes/models of the SEO content map)
     sitemap-products.xml       active, visible tyres, with their image
-    sitemap-extra.xml          URLs added by hand in Klever Settings > Sitemap
 
 write_files() builds them all and writes each file atomically (temp file + rename), so a request never sees half a
 file. The routes serve the files; when sitemap.xml is missing or older than REBUILD_SECONDS it is written again
@@ -17,13 +16,6 @@ own database), so they are git-ignored and never deployed.
 
 Only URLs that are their own canonical are listed (no redirects, no filtered or paged listings), so every
 <loc> matches the page's <link rel="canonical">.
-
-Klever Settings > Sitemap (visionadmin) shows summary(), writes the files now (Refresh now) and saves
-get_settings()/save_settings() (settings table, key 'sitemap_settings'), which writes the files straight away:
-    disabled_parts   parts not written and left out of sitemap.xml
-    excluded_urls    paths taken out of every part (e.g. a page you don't want indexed)
-    extra_urls       paths added in sitemap-extra.xml (skipped when another part already lists them)
-It also edits robots.txt (read_robots()/save_robots()), the physical file in the project root.
 """
 import json
 import logging
@@ -31,13 +23,11 @@ import os
 import re
 import threading
 import time
-from urllib.parse import urlsplit
 from xml.sax.saxutils import escape
 
 from flask import abort, send_from_directory
 
 import db
-from models.setting import Setting
 from services import offer_banners as ob
 from services.seo_builder import SITE_URL
 from siteapp.clientroute import site_bp
@@ -47,26 +37,8 @@ logger = logging.getLogger(__name__)
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _SERVICES_DIR = os.path.join(ROOT_DIR, 'app', 'services')
 INDEX_FILE = 'sitemap.xml'
-ROBOTS_FILE = 'robots.txt'
 REBUILD_SECONDS = 3600
 _write_lock = threading.Lock()
-
-# What each part lists, for the admin page.
-PART_LABELS = {
-    'sitemap-pages.xml': ('Main pages', 'Home, tyre listing, brand / size / car directories, contact, blog and live offer pages'),
-    'sitemap-cms-pages.xml': ('CMS pages', 'Active pages from Content > Pages, at the URL each one is shown on'),
-    'sitemap-blogs.xml': ('Blog posts', 'Published blog posts'),
-    'sitemap-brands.xml': ('Brands', 'Brands with active tyres: brand page and the brand tyre listing'),
-    'sitemap-sizes.xml': ('Tyre sizes', 'Every tyre size with active tyres'),
-    'sitemap-cars.xml': ('Cars', 'Car make and model pages'),
-    'sitemap-products.xml': ('Tyres', 'Active, visible tyres with their image'),
-    'sitemap-extra.xml': ('Extra URLs', 'URLs added by hand below'),
-}
-
-SETTINGS_KEY = 'sitemap_settings'
-MAX_URL_LINES = 1000
-MAX_ROBOTS_BYTES = 50000
-_SITE_HOSTS = {urlsplit(SITE_URL).netloc.lower(), urlsplit(SITE_URL).netloc.lower().replace('www.', '', 1)}
 
 # Main pages that aren't CMS pages (CMS pages come from the pages table below).
 MAIN_PAGES = ['/', '/tyres', '/tyres/brands', '/tyres/size', '/tyres/cars', '/tyres/ev', '/special-offers',
@@ -181,81 +153,7 @@ PARTS = {
     'sitemap-sizes.xml': _sizes,
     'sitemap-cars.xml': _cars,
     'sitemap-products.xml': _products,
-    'sitemap-extra.xml': None,      # built from the settings in write_files()
 }
-
-
-# ---------------------------------------------------------------------------
-# Edit settings (Klever Settings > Sitemap)
-# ---------------------------------------------------------------------------
-
-def normalize_url(value):
-    """'/tyres/pirelli', 'https://www.tyresvision.com/tyres/pirelli/' -> '/tyres/pirelli'. ValueError when it isn't
-    a page of this site."""
-    v = (value or '').strip()
-    if not v:
-        raise ValueError('empty')
-    if any(ch.isspace() for ch in v) or '#' in v or len(v) > 2000:
-        raise ValueError('not a valid address')
-    if v.lower().startswith(('http://', 'https://')):
-        parts = urlsplit(v)
-        if parts.netloc.lower() not in _SITE_HOSTS:
-            raise ValueError(f'not on {SITE_URL}')
-        v = (parts.path or '/') + (f'?{parts.query}' if parts.query else '')
-    if not v.startswith('/') or v.startswith('//'):
-        raise ValueError('start it with / or https://www.tyresvision.com/')
-    if len(v) > 1 and v.endswith('/') and '?' not in v:
-        v = v.rstrip('/') or '/'
-    return v
-
-
-def _url_list(raw, label):
-    lines = raw.splitlines() if isinstance(raw, str) else list(raw or [])
-    out, bad = [], []
-    for n, line in enumerate(lines, 1):
-        if not str(line).strip():
-            continue
-        try:
-            u = normalize_url(str(line))
-        except ValueError as e:
-            bad.append(f'{label} line {n} ({str(line).strip()[:60]}): {e}')
-            continue
-        if u not in out:
-            out.append(u)
-    if len(out) > MAX_URL_LINES:
-        bad.append(f'{label}: at most {MAX_URL_LINES} URLs.')
-    return out, bad
-
-
-def clean_settings(data):
-    data = data or {}
-    disabled = [n for n in (data.get('disabled_parts') or []) if n in PARTS]
-    extra, bad1 = _url_list(data.get('extra_urls'), 'Extra URLs')
-    excluded, bad2 = _url_list(data.get('excluded_urls'), 'Exclude URLs')
-    if bad1 or bad2:
-        raise ValueError('; '.join((bad1 + bad2)[:8]))
-    return {'disabled_parts': disabled, 'extra_urls': extra, 'excluded_urls': excluded}
-
-
-def _default_settings():
-    return {'disabled_parts': [], 'extra_urls': [], 'excluded_urls': []}
-
-
-def get_settings():
-    try:
-        saved = Setting.get(SETTINGS_KEY, None)
-        return clean_settings(saved) if isinstance(saved, dict) else _default_settings()
-    except Exception:
-        logger.exception('sitemap: settings unreadable, using defaults')
-        return _default_settings()
-
-
-def save_settings(data):
-    """Validate, save and write the sitemap files with the new settings."""
-    clean = clean_settings(data)
-    Setting.set(SETTINGS_KEY, clean, group='sitemap')
-    write_files()
-    return clean
 
 
 # ---------------------------------------------------------------------------
@@ -292,29 +190,19 @@ def _write(name, text):
 
 
 def write_files():
-    """Build every part from the database and write sitemap.xml and the part files. Parts that are turned off, or
-    empty, get no file. Returns {part: url count} of the written parts."""
+    """Build every part from the database and write sitemap.xml and the part files. Empty parts get no file.
+    Returns {part: url count} of the written parts."""
     with _write_lock:
-        settings = get_settings()
-        excluded = set(settings['excluded_urls'])
-        built, seen = {}, set()
+        built = {}
         for name, source in PARTS.items():
-            if name in settings['disabled_parts']:
+            try:
+                urls = source()
+            except Exception:
+                logger.exception('sitemap: %s failed', name)
+                old = _read_part(name)      # keep the last good file rather than dropping the part
+                if old is not None:
+                    built[name] = old
                 continue
-            if source is None:
-                urls = [{'loc': u} for u in settings['extra_urls'] if u not in seen]
-            else:
-                try:
-                    urls = source()
-                except Exception:
-                    logger.exception('sitemap: %s failed', name)
-                    old = _read_part(name)      # keep the last good file rather than dropping the part
-                    if old is not None:
-                        built[name] = old
-                        continue
-                    urls = []
-            urls = [u for u in urls if u['loc'] not in excluded]
-            seen |= {u['loc'] for u in urls}
             if urls:
                 built[name] = _urlset(urls)
         for name, text in built.items():
@@ -366,51 +254,6 @@ def ensure_files():
             write_files()
         except Exception:
             logger.exception('sitemap: writing the files failed')
-
-
-def summary():
-    """[{name, label, about, enabled, written, written_at, count, images, lastmod, sample}] per part, read from the files."""
-    disabled = get_settings()['disabled_parts']
-    out = []
-    for name in PARTS:
-        text = _read_part(name) or ''
-        locs = re.findall(r'<loc>([^<]+)</loc>', text)
-        days = re.findall(r'<lastmod>([^<]+)</lastmod>', text)
-        label, about = PART_LABELS.get(name, (name, ''))
-        try:
-            written_at = os.path.getmtime(os.path.join(ROOT_DIR, name)) if text else None
-        except OSError:
-            written_at = None
-        out.append({'name': name, 'label': label, 'about': about, 'enabled': name not in disabled,
-                    'written': bool(text), 'written_at': written_at, 'count': len(locs), 'images': text.count('<image:loc>'),
-                    'lastmod': max(days) if days else None, 'sample': locs[:1]})
-    return out
-
-
-# ---------------------------------------------------------------------------
-# robots.txt (physical file, edited in Klever Settings > Sitemap)
-# ---------------------------------------------------------------------------
-
-def read_robots():
-    try:
-        with open(os.path.join(ROOT_DIR, ROBOTS_FILE), encoding='utf-8') as f:
-            return f.read()
-    except OSError:
-        return ''
-
-
-def save_robots(text):
-    text = (text or '').replace('\r\n', '\n').replace('\r', '\n').strip() + '\n'
-    if len(text.encode('utf-8')) > MAX_ROBOTS_BYTES:
-        raise ValueError('robots.txt is too long (at most 50 KB).')
-    if not re.search(r'(?im)^\s*user-agent\s*:', text):
-        raise ValueError('robots.txt needs at least one "User-agent:" line.')
-    bad = [ln for ln in text.split('\n') if ln.strip() and not ln.lstrip().startswith('#')
-           and not re.match(r'(?i)^\s*(user-agent|allow|disallow|sitemap|crawl-delay|host|clean-param|content-signal)\s*:', ln)]
-    if bad:
-        raise ValueError('Not a robots.txt rule: ' + '; '.join(b.strip()[:60] for b in bad[:5]))
-    _write(ROBOTS_FILE, text)
-    return text
 
 
 # ---------------------------------------------------------------------------
