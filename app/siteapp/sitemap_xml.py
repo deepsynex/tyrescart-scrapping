@@ -14,6 +14,9 @@ file. The routes serve the files; when sitemap.xml is missing or older than REBU
 first, so new or disabled tyres, brands and pages show up on their own. The files differ per server (each has its
 own database), so they are git-ignored and never deployed.
 
+SITEMAP_AUTO_REBUILD=0 in .env (live: the sitemap files are uploaded by hand) turns the hourly rewrite off: the
+files on disk are served as they are, and they are only built when sitemap.xml is missing.
+
 Only URLs that are their own canonical are listed (no redirects, no filtered or paged listings), so every
 <loc> matches the page's <link rel="canonical">.
 """
@@ -246,10 +249,16 @@ def files_age():
         return None
 
 
+def auto_rebuild():
+    """False when SITEMAP_AUTO_REBUILD is 0 / false / no / off in the environment (.env): keep the files on disk."""
+    return os.getenv('SITEMAP_AUTO_REBUILD', '1').strip().lower() not in ('0', 'false', 'no', 'off')
+
+
 def ensure_files():
-    """Write the files when sitemap.xml is missing or older than REBUILD_SECONDS (a failure keeps the old files)."""
+    """Write the files when sitemap.xml is missing, or older than REBUILD_SECONDS unless auto_rebuild() is off
+    (a failure keeps the old files)."""
     age = files_age()
-    if age is None or age > REBUILD_SECONDS:
+    if age is None or (auto_rebuild() and age > REBUILD_SECONDS):
         try:
             write_files()
         except Exception:
