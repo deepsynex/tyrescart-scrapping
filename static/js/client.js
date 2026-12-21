@@ -1169,7 +1169,7 @@ const TVC = {
   "ribbon": "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden",
   "ribbon_text": "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
   "head": "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]",
-  "brand_wrap": "inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85] hover:scale-[1.03]",
+  "brand_wrap": "inline-flex items-center max-h-[28px]",
   "brand_img": "tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block",
   "brand_fb": "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]",
   "badge_wrap": "inline-flex items-center",
@@ -1469,9 +1469,9 @@ function createStaggeredCombinedCardHTML(p) {
       <div class="tv-staggered-side tv-staggered-${sideKey} ${TVC.sg_side}">
         <!-- 1. Top Header Bar: Brand Logo (Left) & Category Badge (Right) -->
         <div class="${TVC.sg_head}">
-          <a href="/tyres/brands/${bSlug}" class="${TVC.brand_wrap}" title="View ${bName} brand page" onclick="event.stopPropagation();">
+          <span class="${TVC.brand_wrap}">
             ${brandImgHTML}
-          </a>
+          </span>
           ${tvCardCategoryBadgeHTML(itemCategory)}
         </div>
 
@@ -1779,9 +1779,9 @@ function createProductCardHTML(p) {
 
           <!-- 1. Top Header Bar: Brand Logo (Left) & Category Badge (Right) -->
           <div class="${TVC.head}">
-            <a href="/tyres/brands/${cardBrandSlug}" class="${TVC.brand_wrap}" title="View ${brandName} brand page" onclick="event.stopPropagation();">
+            <span class="${TVC.brand_wrap}">
               ${brandLogoHTML}
-            </a>
+            </span>
             ${tvCardCategoryBadgeHTML(categoryVal)}
           </div>
 

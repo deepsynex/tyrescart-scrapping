@@ -26,7 +26,8 @@
 {%- set c_ribbon = "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden" -%}
 {%- set c_ribbon_text = "text-[15px] font-bold tracking-[0.06em] uppercase leading-[1.2] whitespace-nowrap overflow-hidden text-ellipsis [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]" -%}
 {%- set c_head = "flex items-center justify-between mb-2 min-h-[28px] w-full pt-[10px] px-[10px] pb-0 box-border max-[640px]:pt-[14px]" -%}
-{%- set c_brand_wrap = "inline-flex items-center max-h-[28px] no-underline cursor-pointer [transition:opacity_0.2s_ease,transform_0.2s_ease] hover:opacity-[0.85] hover:scale-[1.03]" -%}
+{#- Brand logo on the card: not a link -#}
+{%- set c_brand_wrap = "inline-flex items-center max-h-[28px]" -%}
 {%- set c_brand_img = "tv-card-brand-img max-h-[50px] max-w-[110px] w-[110px] h-auto [aspect-ratio:auto_110/50] object-contain block" -%}
 {%- set c_brand_fb = "tv-card-brand-fallback text-[13px] font-extrabold text-ink uppercase tracking-[0.02em]" -%}
 {%- set c_badge_wrap = "inline-flex items-center" -%}
@@ -713,14 +714,14 @@
               <!-- 1. Top Header Bar: Brand Logo (Left) & Category Badge (Right) -->
               <div class="{{ sg_head }}">
                 {% set front_b_slug = p.front.brand_slug or (p.front.brand_name|lower|replace(' ', '-')) %}
-                <a href="/tyres/brands/{{ front_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.front.brand_name }} brand page" onclick="event.stopPropagation();">
+                <span class="{{ c_brand_wrap }}">
                   {% if p.front.brand_logo %}
                   <img src="{{ p.front.brand_logo }}" alt="{{ p.front.brand_name }}" class="{{ sg_brand_img }}" width="100" height="38" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
                   <span class="{{ c_brand_fb }} hidden">{{ p.front.brand_name }}</span>
                   {% else %}
                   <span class="{{ c_brand_fb }}">{{ p.front.brand_name }}</span>
                   {% endif %}
-                </a>
+                </span>
                 {% if p.front.tyres_category %}
                 <div class="{{ c_badge_wrap }}">
                   <span class="{{ c_badge }}" data-category="{{ (p.front.tyres_category|string|lower).strip() }}">
@@ -855,14 +856,14 @@
               <!-- 1. Top Header Bar: Brand Logo (Left) & Category Badge (Right) -->
               <div class="{{ sg_head }}">
                 {% set rear_b_slug = p.rear.brand_slug or (p.rear.brand_name|lower|replace(' ', '-')) %}
-                <a href="/tyres/brands/{{ rear_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.rear.brand_name }} brand page" onclick="event.stopPropagation();">
+                <span class="{{ c_brand_wrap }}">
                   {% if p.rear.brand_logo %}
                   <img src="{{ p.rear.brand_logo }}" alt="{{ p.rear.brand_name }}" class="{{ sg_brand_img }}" width="100" height="38" loading="lazy" onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');this.nextElementSibling.classList.add('inline-block');">
                   <span class="{{ c_brand_fb }} hidden">{{ p.rear.brand_name }}</span>
                   {% else %}
                   <span class="{{ c_brand_fb }}">{{ p.rear.brand_name }}</span>
                   {% endif %}
-                </a>
+                </span>
                 {% if p.rear.tyres_category %}
                 <div class="{{ c_badge_wrap }}">
                   <span class="{{ c_badge }}" data-category="{{ (p.rear.tyres_category|string|lower).strip() }}">
@@ -1064,14 +1065,14 @@
           <!-- 1. Top Header Bar: Brand Logo (Left) & Top Rated Badge (Right) -->
           <div class="{{ c_head }}">
             {% set card_b_slug = p.brand_slug or (p.brand_name|lower|replace(' ', '-')) %}
-            <a href="/tyres/brands/{{ card_b_slug }}" class="{{ c_brand_wrap }}" title="View {{ p.brand_name }} brand page" onclick="event.stopPropagation();">
+            <span class="{{ c_brand_wrap }}">
               {% if p.brand_logo %}
               <img src="{{ p.brand_logo }}" alt="{{ p.brand_name }}" class="{{ c_brand_img }}" width="110" height="50" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
               <span class="{{ c_brand_fb }} hidden">{{ p.brand_name }}</span>
               {% else %}
               <span class="{{ c_brand_fb }}">{{ p.brand_name }}</span>
               {% endif %}
-            </a>
+            </span>
 
             {% if p.tyres_category %}
             {% set cat_key = (p.tyres_category|string|lower).strip() %}
