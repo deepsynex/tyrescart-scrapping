@@ -691,10 +691,15 @@ def about_us():
         'Learn about TyresVision UAE: genuine tyre brands, upfront pricing, certified technicians, '
         'and professional mobile doorstep fitting across Dubai, Abu Dhabi and all Emirates.'
     )
-    seo = seo_builder.build_about_seo(
-        f"{seo_builder.SITE_URL}/about-us", title, description,
-        faqs=seo_builder.ABOUT_US_FAQS,
-    )
+    # Share tags and schema set in VisionAdmin -> SEO Manager win (app.py's inject_page_seo() serves them);
+    # the built ones are only the fallback, as for mobile-tyre-fitting.
+    if seo_builder.page_has_manual_seo('about-us'):
+        seo = {}
+    else:
+        seo = seo_builder.build_about_seo(
+            f"{seo_builder.SITE_URL}/about-us", title, description,
+            faqs=seo_builder.ABOUT_US_FAQS,
+        )
     resp = make_response(render_template('Client/AboutUs.html', page=page, slug='about-us', locale=locale, **seo))
     resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
     return resp
