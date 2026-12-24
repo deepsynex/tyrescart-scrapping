@@ -55,6 +55,9 @@
         }
         return list;
       },
+      /* The cards are server-rendered: place of a workshop in the current results (-1 = filtered out) and its distance. */
+      rank(id) { return this.results.findIndex(s => s.id === id); },
+      kmOf(id) { const s = this.results.find(s => s.id === id); return s ? s.km : undefined; },
       setCity(c) { this.city = c; this.active = null; },
       search() { this.applied = this.query; this.active = null; },
       focus(s) {
@@ -138,11 +141,11 @@
       </div>
       <div class="min-w-0 xl:pb-1">
         <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 sm:[&>button:first-of-type]:ms-auto sm:[&>button:last-of-type]:me-auto xl:pb-0" role="group" aria-label="Filter by emirate">
-          <template x-for="c in cities" :key="c">
-          <button type="button" @click="setCity(c)" :aria-pressed="(city === c).toString()" x-text="c"
-                  class="shrink-0 whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors md:text-[0.875rem]"
-                  :class="city === c ? 'border-theme-primary bg-theme-primary text-white' : 'border-slate-200 bg-white text-theme-primary hover:border-theme-secondary hover:text-theme-secondary'"></button>
-          </template>
+          {% for c in ['All'] + cities %}
+          <button type="button" data-city="{{ c }}" @click="setCity($el.dataset.city)" aria-pressed="{{ 'true' if loop.first else 'false' }}" :aria-pressed="(city === $el.dataset.city).toString()"
+                  class="shrink-0 whitespace-nowrap rounded-lg border px-3.5 py-1.5 text-[0.8125rem] font-semibold transition-colors md:text-[0.875rem] {{ 'border-theme-primary bg-theme-primary text-white' if loop.first else 'border-slate-200 bg-white text-theme-primary hover:border-theme-secondary hover:text-theme-secondary' }}"
+                  :class="{ 'border-theme-primary bg-theme-primary text-white': city === $el.dataset.city, 'border-slate-200 bg-white text-theme-primary hover:border-theme-secondary hover:text-theme-secondary': city !== $el.dataset.city }">{{ c }}</button>
+          {% endfor %}
         </div>
       </div>
     </div>
@@ -150,41 +153,42 @@
     <div class="mt-4">
       {# Installer grid: 1 column on phones, 2 on tablets and small laptops, 3 on desktop #}
       <ul class="m-0 grid list-none grid-cols-1 items-start gap-3 !p-0 md:grid-cols-2 xl:grid-cols-3 lg:gap-4" aria-live="polite">
-        <template x-for="s in results" :key="s.id">
-          <li class="[perspective:1200px]" @keydown.escape="openServices = null">
+        {#- Rendered here, so they show without waiting for JavaScript; Alpine only filters, sorts and flips them. -#}
+        {% for s in stores %}
+          <li class="[perspective:1200px]" x-show="rank({{ s.id }}) >= 0" :style="{ order: rank({{ s.id }}) }" @keydown.escape="openServices = null">
             {# Flip card: front = installer details, back = services list #}
             <div class="relative transition-transform duration-500 ease-[cubic-bezier(0.4,0.2,0.2,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
-                 :class="openServices === s.id ? '[transform:rotateY(180deg)]' : ''">
+                 :class="openServices === {{ s.id }} ? '[transform:rotateY(180deg)]' : ''">
               {#- Locator only: the card is not clickable (no installer selection / pickup date and time) -#}
               <div class="rounded-xl border-2 border-slate-200 bg-white px-2.5 pb-2.5 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-colors [backface-visibility:hidden] hover:border-brand-200"
-                   :inert="openServices === s.id">
+                   :inert="openServices === {{ s.id }}">
               <div class="flex items-start gap-3">
                 {#- Installer image icon removed from the card
                 <img src="{{ url_for('static', filename='assets/images/premium_installer.png') }}" alt="" width="56" height="56" loading="lazy" class="h-14 w-14 shrink-0 rounded-full object-contain">
                 -#}
                 <div class="min-w-0 flex-1">
-                  <h3 class="!m-0 text-[0.875rem] font-bold uppercase leading-snug tracking-[0.02em] text-brand-deep md:text-[0.9375rem]" x-text="s.name"></h3>
+                  <h3 class="!m-0 text-[0.875rem] font-bold uppercase leading-snug tracking-[0.02em] text-brand-deep md:text-[0.9375rem]">{{ s.name }}</h3>
                   <p class="!m-0 mt-1 flex items-start gap-1.5 text-[0.8125rem] leading-snug text-slate-600">
                     <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-theme-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span x-text="s.address"></span>
+                    <span>{{ s.address }}</span>
                   </p>
                   <p class="!m-0 mt-0.5 flex items-center gap-1.5 text-[0.8125rem] text-slate-600">
                     <svg class="h-3.5 w-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>
-                    <span x-text="s.city"></span>
-                    <span x-show="s.km !== undefined" x-cloak class="ms-1 font-semibold text-theme-secondary" x-text="s.km !== undefined ? '· ' + s.km.toFixed(1) + ' km' : ''"></span>
+                    <span>{{ s.city }}</span>
+                    <span x-show="kmOf({{ s.id }}) !== undefined" x-cloak class="ms-1 font-semibold text-theme-secondary" x-text="kmOf({{ s.id }}) !== undefined ? '· ' + kmOf({{ s.id }}).toFixed(1) + ' km' : ''"></span>
                   </p>
                 </div>
               </div>
               <div class="mt-2.5 flex flex-nowrap items-center gap-x-3 whitespace-nowrap border-t border-slate-200 pt-2 text-[0.75rem] font-medium text-brand-deep max-sm:[&_svg.tv-lnk-ico]:hidden sm:gap-x-4 sm:text-[0.8125rem]" @click.stop>
-                <a :href="whatsapp(s)" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 transition-colors hover:text-[#128C4B]">
+                <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text={{ ('Hi TyresVision, I would like to book tyre fitting at ' ~ s.name ~ ' (' ~ s.city ~ ').')|urlencode }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 transition-colors hover:text-[#128C4B]">
                   <svg class="tv-lnk-ico h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                   WhatsApp
                 </a>
-                <button type="button" x-show="s.services.length" @click="openServices = openServices === s.id ? null : s.id" :aria-expanded="(openServices === s.id).toString()"
+                {% if s.services %}<button type="button" @click="openServices = openServices === {{ s.id }} ? null : {{ s.id }}" :aria-expanded="(openServices === {{ s.id }}).toString()"
                         class="inline-flex items-center gap-1.5 transition-colors hover:text-theme-secondary">
                   <svg class="tv-lnk-ico h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
                   View Service
-                </button>
+                </button>{% endif %}
                 {#- Book Installer button removed (locator only)
                 <button type="button" @click="focus(s)" :aria-expanded="isActive(s).toString()"
                         class="order-last ms-auto inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[0.75rem] !font-[700] transition-colors sm:px-3"
@@ -193,7 +197,7 @@
                   <svg class="h-3 w-3 transition-transform rtl:rotate-180" :class="isActive(s) && 'rotate-90 rtl:rotate-90'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </button>
                 -#}
-                <a :href="directions(s)" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 transition-colors hover:text-theme-secondary">
+                <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ (s.name ~ ', ' ~ s.address ~ ', ' ~ s.city)|urlencode }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 transition-colors hover:text-theme-secondary">
                   <svg class="tv-lnk-ico h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>
                   Directions
                 </a>
@@ -232,11 +236,11 @@
                 -#}
               </div>
               <div class="absolute inset-0 flex flex-col rounded-xl border-2 border-slate-200 bg-white px-4 pb-3 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
-                   role="dialog" :aria-label="'Services at ' + s.name" :inert="openServices !== s.id" :aria-hidden="(openServices !== s.id).toString()" @click.stop>
+                   role="dialog" aria-label="Services at {{ s.name }}" inert aria-hidden="true" :inert="openServices !== {{ s.id }}" :aria-hidden="(openServices !== {{ s.id }}).toString()" @click.stop>
                 <div class="flex items-start justify-between gap-3">
                   <p class="!m-0 min-w-0 pe-6 text-[0.8125rem] font-bold uppercase leading-snug tracking-[0.02em] text-brand-deep">
                     <span class="block text-[0.6875rem] font-semibold tracking-[0.08em] text-slate-500">Services</span>
-                    <span class="block truncate" x-text="s.name"></span>
+                    <span class="block truncate">{{ s.name }}</span>
                   </p>
                   <button type="button" @click="openServices = null" aria-label="Close services"
                           class="group absolute end-2 top-2 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-brand-deep [transition:color_0.25s_ease] hover:text-theme-secondary">
@@ -247,20 +251,20 @@
                 <ul class="m-0 mt-2 grid min-h-0 flex-1 list-none content-start gap-x-4 gap-y-2 overflow-y-auto overscroll-contain !p-0 !pe-2 sm:grid-cols-2
                            [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-theme-secondary [&::-webkit-scrollbar-button]:hidden
                            supports-[-moz-appearance:none]:[scrollbar-width:thin] supports-[-moz-appearance:none]:[scrollbar-color:#9f13fb_#f1f5f9]">
-                  <template x-for="sv in s.services" :key="sv">
+                  {% for sv in s.services %}
                     <li class="flex items-center gap-2.5 text-[0.875rem] leading-snug text-slate-700">
                       <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#16A34A]/10 text-[#16A34A]">
                         <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                       </span>
-                      <span x-text="sv"></span>
+                      <span>{{ sv }}</span>
                     </li>
-                  </template>
+                  {% endfor %}
                 </ul>
               </div>
             </div>
           </li>
-        </template>
-        <li x-show="!results.length" x-cloak class="col-span-full rounded-xl border-2 border-dashed border-slate-200 bg-white px-6 py-10 text-center">
+        {% endfor %}
+        <li x-show="!results.length" {% if stores %}x-cloak {% endif %}class="col-span-full rounded-xl border-2 border-dashed border-slate-200 bg-white px-6 py-10 text-center">
           <p class="!m-0 text-[0.9375rem] font-bold text-brand-deep">No installers listed here yet</p>
           <p class="!m-0 mt-1 text-[0.8125rem] text-slate-500">Message us on WhatsApp and we will arrange fitting near you or send a mobile van.</p>
           <a href="https://wa.me/{{ compyinfo.whatsapp_number }}?text=Hi+TyresVision%2C+I+need+tyre+fitting+near+me." target="_blank" rel="noopener"

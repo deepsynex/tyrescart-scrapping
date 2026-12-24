@@ -7048,6 +7048,15 @@ def _service_list(text):
     return [s.strip() for s in re.split(r'[\n,;]+', re.sub(r'<[^>]+>', '\n', text)) if s.strip()]
 
 
+def _without_cloudflare_rewrites(html):
+    """Keep Cloudflare from slowing a page down: data-cfasync="false" makes Rocket Loader leave a script alone
+    (it otherwise holds back every script, Alpine included) and email_off stops the email hiding, with its
+    email-decode.min.js. Every script is marked, so they still run in their normal order."""
+    html = re.sub(r'<script(?![^>]*\bdata-cfasync=)', '<script data-cfasync="false"', html)
+    html = re.sub(r'(<body\b(?:"[^"]*"|[^">])*>)', r'\1<!--email_off-->', html, count=1)
+    return html.replace('</body>', '<!--/email_off--></body>')
+
+
 @site_bp.route('/storelocator')
 def storelocator():
     """Store Locator page: the fitting partner workshops from admin Store Locator (storelocator table, the
@@ -7092,7 +7101,8 @@ def storelocator():
     except Exception:
         logger.exception('Store locator page: fitting partners could not be loaded')
     cities = sorted({s['city'] for s in stores if s['city']})
-    return render_template('Client/storelocator.html', stores=stores, cities=cities, time_slots=TIME_SLOTS)
+    return _without_cloudflare_rewrites(render_template(
+        'Client/storelocator.html', stores=stores, cities=cities, time_slots=TIME_SLOTS))
 
 @site_bp.route('/contact')
 def contact():
