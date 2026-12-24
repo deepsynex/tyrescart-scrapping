@@ -1,6 +1,5 @@
 """The blog listing (published posts, search, category filter, pagination), shared by the public JSON API
-(/api/blogs, api.py) and the /blog page, which renders the first page into the HTML so it shows without an
-AJAX round trip ("Loading articles"); Blog.html only calls /api/blogs when the category or page changes."""
+(/api/blogs, api.py) and the /blog page, which renders it as plain HTML (Blog.html, no JavaScript)."""
 
 import logging
 import math

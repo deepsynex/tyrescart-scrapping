@@ -304,27 +304,24 @@ def blog_default():
     listing_title = translate('Tyre Care & Buying Guides | TyresVision Blog', code)
     listing_desc = translate('Straight answers on tyre sizing, maintenance, and buying the right set for UAE roads and heat — from the team behind TyresVision.', code)
 
-    # No ItemList node: the post grid on this page is loaded client-side via
-    # /api/blogs (see Blog.html), not rendered in the server HTML, and every
-    # schema fact must be visible on the page -- so this stays a plain
-    # CollectionPage + BreadcrumbList until that list is server-rendered.
+    # Plain CollectionPage + BreadcrumbList (no ItemList of the posts yet).
     seo = seo_builder.build_collection_page_seo(
         canonical_url, listing_title, listing_desc,
         breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Blog"}],
         list_items=[],
     )
 
-    # The first page of posts goes in the HTML (no "Loading articles" while /api/blogs answers);
-    # Blog.html only fetches when the category or page changes.
+    # The posts, category filter and page numbers are all rendered in the HTML (Blog.html uses no JavaScript).
     from services import blog_listing
-    blog_initial = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
-                                        category=selected_category, with_content=False)
+    posts = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
+                                 category=selected_category, with_content=False)
     resp = make_response(render_template(
         'Client/Blog.html',
         locale=code,
         categories=categories,
         selected_category=selected_category,
-        blog_initial=blog_initial,
+        blogs=posts['blogs'],
+        pagination=posts['pagination'],
         **seo
     ))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
@@ -347,27 +344,24 @@ def blog_locale(lang_code):
     listing_title = translate('Tyre Care & Buying Guides | TyresVision Blog', code)
     listing_desc = translate('Straight answers on tyre sizing, maintenance, and buying the right set for UAE roads and heat — from the team behind TyresVision.', code)
 
-    # No ItemList node: the post grid on this page is loaded client-side via
-    # /api/blogs (see Blog.html), not rendered in the server HTML, and every
-    # schema fact must be visible on the page -- so this stays a plain
-    # CollectionPage + BreadcrumbList until that list is server-rendered.
+    # Plain CollectionPage + BreadcrumbList (no ItemList of the posts yet).
     seo = seo_builder.build_collection_page_seo(
         canonical_url, listing_title, listing_desc,
         breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Blog"}],
         list_items=[],
     )
 
-    # The first page of posts goes in the HTML (no "Loading articles" while /api/blogs answers);
-    # Blog.html only fetches when the category or page changes.
+    # The posts, category filter and page numbers are all rendered in the HTML (Blog.html uses no JavaScript).
     from services import blog_listing
-    blog_initial = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
-                                        category=selected_category, with_content=False)
+    posts = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
+                                 category=selected_category, with_content=False)
     resp = make_response(render_template(
         'Client/Blog.html',
         locale=code,
         categories=categories,
         selected_category=selected_category,
-        blog_initial=blog_initial,
+        blogs=posts['blogs'],
+        pagination=posts['pagination'],
         **seo
     ))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
