@@ -10,7 +10,7 @@
    until CSS is applied. Preload it with high priority. Keep the URL (incl. ?v=)
    identical to the hero section's background-image below or it downloads twice. #}
 {% block preload_head %}
-<link rel="preload" as="image" href="/static/assets/images/main-banner-home.webp?v=7" fetchpriority="high">
+<link rel="preload" as="image" href="/static/assets/images/main-banner-home.webp?v=8" fetchpriority="high">
 {% endblock %}
 {% block content %}
 {# ---------------------------------------------------------------
@@ -520,14 +520,9 @@
 
 {# ---------------------------------------------------------------
    "Ready to buy" banner.
-   Mobile: stacked, image on top / Desktop (lg+): copy left, photo + 3 perks right.
+   Mobile: copy over the photo / Desktop (lg+): copy left, photo right.
    --------------------------------------------------------------- #}
 {% macro ready_to_buy(wa_url, wa_text, phone_url, phone_text) %}
-  {% set _loc_perks = [
-    {'label': 'Send Your|Tyre Size',  'icon': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>'},
-    {'label': 'Get Prices|In Minutes', 'icon': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/>'},
-    {'label': 'Or Call,|We Sort It',   'icon': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'}
-  ] %}
   <div id="ready-to-buy" class="bg-white py-5 md:py-10">
     <div class="container-theme">
       <div class="relative flex flex-col overflow-hidden rounded-2xl bg-brand-deep bg-cover bg-[position:75%_60%] shadow-sm lg:min-h-[160px] lg:flex-row lg:items-stretch" style="background-image:url('/static/assets/images/location-banner-1.webp?v=2')">
@@ -556,17 +551,6 @@
             </p>
           </div>
         </div>
-        {# Right: photo with three perks #}
-        <ul class="relative grid flex-1 grid-cols-3 items-center gap-2 bg-[linear-gradient(90deg,rgba(0,0,0,0)_0%,rgb(0_0_0/35%)_100%)] px-3 py-5 sm:px-6 lg:flex lg:justify-end lg:gap-8 lg:px-9 lg:py-0">
-          {% for k in _loc_perks %}
-          <li class="flex flex-col items-center gap-2 text-center">
-            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/50 backdrop-blur-sm lg:h-[52px] lg:w-[52px]">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ k.icon | safe }}</svg>
-            </span>
-            <span class="text-[0.8125rem] font-semibold leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9),0_2px_10px_rgba(0,0,0,0.8)]">{{ _(k.label) | replace('|', '<br>') | safe }}</span>
-          </li>
-          {% endfor %}
-        </ul>
       </div>
     </div>
   </div>
@@ -616,7 +600,7 @@
       </section>
     {% elif sec.section_type == 'hero' %}
       <!-- ================= 1. HERO ================= -->
-      <section id="section-{{ sec.id }}" class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/main-banner-home.webp?v=7')">
+      <section id="section-{{ sec.id }}" class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/main-banner-home.webp?v=8')">
         <div class="{{ home_hero_overlay_cls }}" aria-hidden="true"></div>
         <div class="{{ home_hero_grid_cls }}">
           {#- section_data.phone is stored as a bare number; without the tel: scheme it becomes a relative URL -#}
