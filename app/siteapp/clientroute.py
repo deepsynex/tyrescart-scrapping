@@ -405,6 +405,7 @@ def _strip_inline_styles(html):
 
 
 def _render_blog_detail(slug, locale):
+    from services import blog_listing   # small WebP copies for the prev/next and related-post thumbnails
     blog = Blog.find_by_slug(slug)
     if not blog:
         abort(404)
@@ -419,7 +420,7 @@ def _render_blog_detail(slug, locale):
         return {
             'title': b.get_title(locale),
             'slug': b.slug,
-            'cover_image_url': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
+            'cover_image_url': blog_listing.card_image_url(b.image) or '/static/assets/images/online-tyres-shop-dubai.webp',
             'url': f"/blog/{b.slug}"
         }
 
@@ -444,7 +445,7 @@ def _render_blog_detail(slug, locale):
         related_posts.append({
             'title': b.get_title(locale),
             'slug': b.slug,
-            'cover_image_url': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
+            'cover_image_url': blog_listing.card_image_url(b.image) or '/static/assets/images/online-tyres-shop-dubai.webp',
             'published_at': b.published_at.strftime('%d-%m-%Y') if b.published_at else '24-08-2026',
             'url': f"/blog/{b.slug}"
         })
@@ -3832,12 +3833,16 @@ def _render_product_detail(slug_or_id, locale=None):
                 tamara_widget = tw if tw and tw['product'] else None
             except Exception:
                 tamara_widget = None
+            # Fitment Guide: real cars on this size, from the Wheel-API index (services/vehicle_fitment.py)
+            from services import vehicle_fitment
+            fitment_vehicles = vehicle_fitment.for_size(product.get('tire_size_label'))
             resp = make_response(render_template(
                 'Client/ProductDetail.html',
                 product=product,
                 related_products=related_products,
                 locale=locale,
                 tamara_widget=tamara_widget,
+                fitment_vehicles=fitment_vehicles,
                 **seo
             ))
             resp.set_cookie('site_locale', locale, max_age=31536000, path='/')

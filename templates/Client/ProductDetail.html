@@ -33,12 +33,6 @@
 {%- set container = 'container-theme' -%}
 {%- set card_shadow = 'shadow-[0_4px_24px_-2px_rgba(15,23,42,0.03),0_1px_4px_rgba(15,23,42,0.02)]' -%}
 {%- set dirham = "!font-['UAEDirham',sans-serif] not-italic inline-block leading-none relative" -%}
-{%- set feat_item = 'flex flex-col items-center gap-2 rounded-xl border border-line bg-white px-2 py-3 text-center sm:flex-row sm:gap-3 sm:px-3 sm:text-left md:px-4 xl2:justify-center xl2:rounded-none xl2:border-0 xl2:border-r xl2:bg-transparent xl2:py-4 xl2:last:border-r-0' -%}
-{%- set feat_icon = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white bg-theme-primary ring-1 ring-black/5' -%}
-{%- set feat_icon_plain = feat_icon -%}
-{%- set feat_text = 'flex min-w-0 flex-col items-center sm:items-start' -%}
-{%- set feat_title = 'text-[0.875rem] font-bold leading-tight text-theme-primary md:text-[1rem]' -%}
-{%- set feat_sub = 'mt-1 text-[0.75rem] leading-snug text-slate-500 md:text-[0.8125rem]' -%}
 {%- set action_btn = 'flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-0 px-3 text-[0.875rem] font-semibold !text-white no-underline transition hover:-translate-y-px md:h-12 md:text-[1rem]' -%}
 {%- set pay_pill = 'text-black text-[0.75rem] font-black py-[3px] px-[9px] rounded-md inline-flex items-center tracking-[-0.02em] shadow-[0_1px_2px_rgba(0,0,0,0.06)]' -%}
 {%- set tab_btn = "tv-ref-tab-btn inline-flex h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-t-lg rounded-b-none border border-slate-200 bg-white px-4 text-[0.875rem] font-semibold text-slate-600 transition-colors [font-family:inherit] hover:border-purple-200 hover:bg-purple-50 hover:text-theme-primary [&.active]:border-theme-primary [&.active]:bg-theme-primary [&.active]:text-white [&.active]:shadow-md [&.active]:hover:bg-theme-primary [&.active]:hover:text-white" -%}
@@ -128,7 +122,7 @@
 
       <!-- LEFT COLUMN: Product image only -->
       <div class="mx-auto w-full min-w-0 max-w-xl md:sticky md:top-[0.5rem] md:mx-0 md:max-w-none">
-        <div class="relative overflow-hidden rounded-xl border border-line bg-white shadow-card">
+        <div class="relative overflow-hidden rounded-xl border border-line bg-[#f9f9f9] shadow-card">
           {% if product.offer_banner %}
           <!-- Offer ribbon (same as product list cards) -->
           <div class="relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden{% if 'ARRIVAL' in product.offer_banner.upper() %} tv-ribbon-green{% endif %}">
@@ -137,7 +131,7 @@
           {% endif %}
           <div class="p-2 md:p-3">
         <!-- Left: Tyre visual + Click to zoom -->
-        <div class="group/vis flex flex-col items-center justify-center rounded-xl bg-gradient-to-b from-brand-50 to-white [perspective:1000px]">
+        <div class="group/vis flex flex-col items-center justify-center rounded-xl">
           <div class="relative flex h-[18rem] w-full items-center justify-center p-4 sm:h-[22rem] md:h-[15rem] lg:h-[20rem] xl:h-[24rem]" id="ref-zoom-container">
             <img src="{{ product.image_path }}"
                  alt="{{ product.title }}"
@@ -173,7 +167,9 @@
                 <span class="text-[1.25rem] font-extrabold tracking-wide text-theme-secondary">{{ product.brand_name|upper }}.</span>
                 {% endif %}
               </div>
+              {# Product title under the brand logo, hidden for now (the page banner's <h1> already shows it):
               <h2 class="!m-0 !text-[1.25rem] font-extrabold leading-snug text-theme-primary sm:!text-[1.5rem] xl:!text-[1.8rem]">{{ product.display_name or product.title }}</h2>
+              #}
             </div>
             {% if product.is_runflat or product.run_flat == 'Yes' or product.runflat_text == 'Runflat' or product.is_ev or product.ev_text == 'EV' %}
             <div class="flex flex-wrap items-center gap-2">
@@ -307,38 +303,6 @@
           <script src="{{ tamara_widget.script }}" defer></script>
           {% endif %}
 
-            <!-- Features -->
-            <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl2:grid-cols-4 xl2:gap-0">
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon }}">{{ ic("leaf", "h-5 w-5") }}</div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Fuel Efficient</strong>
-                  <span class="{{ feat_sub }}">Lower rolling resistance</span>
-                </div>
-              </div>
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon }}">{{ ic("gauge", "h-5 w-5") }}</div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Superior Grip</strong>
-                  <span class="{{ feat_sub }}">Confident braking</span>
-                </div>
-              </div>
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon }}">{{ ic("volume", "h-5 w-5") }}</div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Quiet &amp; Comfortable</strong>
-                  <span class="{{ feat_sub }}">Smooth driving experience</span>
-                </div>
-              </div>
-              <div class="{{ feat_item }}">
-                <div class="{{ feat_icon }}">{{ ic("shield", "h-5 w-5") }}</div>
-                <div class="{{ feat_text }}">
-                  <strong class="{{ feat_title }}">Longer Tread Life</strong>
-                  <span class="{{ feat_sub }}">Built for durability</span>
-                </div>
-              </div>
-            </div>
-
             <!-- KEY SPECIFICATIONS (8 cards) -->
             <div>
               <div class="mb-3 flex items-center justify-between gap-2 md:mb-4">
@@ -376,21 +340,13 @@
               </div>
             </div>
 
-            <!-- Trust strip -->
-            <div class="grid grid-cols-3 divide-x divide-line rounded-xl bg-slate-50 border">
-              <div class="flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center text-[0.75rem] font-medium leading-tight text-theme-primary sm:flex-row sm:gap-2.5 sm:px-3 sm:py-3 sm:text-[0.875rem] md:text-[0.9375rem]">
-                <span class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary ring-1 ring-line">{{ ic("shield", "h-4 w-4 sm:h-5 sm:w-5") }}</span>
-                <span>Original Products</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center text-[0.75rem] font-medium leading-tight text-theme-primary sm:flex-row sm:gap-2.5 sm:px-3 sm:py-3 sm:text-[0.875rem] md:text-[0.9375rem]">
-                <span class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary ring-1 ring-line">{{ ic("lock", "h-4 w-4 sm:h-5 sm:w-5") }}</span>
-                <span>Secure Payment</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 text-center text-[0.75rem] font-medium leading-tight text-theme-primary sm:flex-row sm:gap-2.5 sm:px-3 sm:py-3 sm:text-[0.875rem] md:text-[0.9375rem]">
-                <span class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white text-theme-primary ring-1 ring-line">{{ ic("wrench", "h-4 w-4 sm:h-5 sm:w-5") }}</span>
-                <span>Expert Fitting</span>
-              </div>
-            </div>
+            <!-- Trust strip: the 4 pillars (moved up from below the tabs) -->
+            <ul class="m-0 grid grid-cols-2 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat !p-0 list-none md:grid-cols-2 lg:grid-cols-4" style="background-image:url('/static/assets/images/everything-bg.jpg')">
+              {% call pillar('Genuine Tyres', 'Fresh date codes & warranty', true) %}{{ ic("shield", "h-5 w-5") }}{% endcall %}
+              {% call pillar('Professional Fitting', 'Centres & mobile vans') %}{{ ic("clock", "h-5 w-5") }}{% endcall %}
+              {% call pillar('Expert Support', 'Talk to our tyre specialists') %}{{ ic("headset", "h-5 w-5") }}{% endcall %}
+              {% call pillar('Secure Payments', '100% safe & secure') %}{{ ic("lock", "h-5 w-5") }}{% endcall %}
+            </ul>
 
           </div>
       </div>
@@ -404,8 +360,10 @@
 
       <!-- Nav Tabs Bar -->
       <div class="flex items-center gap-2 mb-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0 max-[768px]:!hidden" role="tablist">
+        {# Product Details tab hidden for now (its panel is commented out below); Specifications opens first:
         <button type="button" class="{{ tab_btn }} active" role="tab" aria-selected="true" data-tab="tab-details" onclick="switchRefTab('tab-details', this)">Product Details</button>
-        <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-specs" onclick="switchRefTab('tab-specs', this)">Specifications</button>
+        #}
+        <button type="button" class="{{ tab_btn }} active" role="tab" aria-selected="true" data-tab="tab-specs" onclick="switchRefTab('tab-specs', this)">Specifications</button>
         <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-fitment" onclick="switchRefTab('tab-fitment', this)">Fitment Guide</button>
         {% if product.faqs and product.faqs|length > 0 %}
         <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-faqs" onclick="switchRefTab('tab-faqs', this)">FAQs</button>
@@ -415,6 +373,7 @@
       <!-- Tab Panes / Accordion Wrapper -->
       <div class="bg-white border border-line rounded-xl md:rounded-tl-none -mt-px py-8 px-9 {{ card_shadow }} max-[768px]:bg-transparent max-[768px]:border-none max-[768px]:rounded-none max-[768px]:p-0 max-[768px]:shadow-none max-[768px]:flex max-[768px]:flex-col max-[768px]:gap-3">
 
+        {# Product Details panel (About This Tyre + Why Choose brand) hidden for now; delete this line and the closing one to bring it back.
         <!-- SECTION 1: Product Details -->
         <div class="{{ acc_group }} is-open" data-tab-id="tab-details">
           <button type="button" class="{{ acc_header }} active" onclick="toggleRefAccordion('tab-details', this)" aria-expanded="true">
@@ -464,16 +423,17 @@
             </div>
           </div>
         </div>
+        #}
 
         <!-- SECTION 2: Specifications (Old Style Table) -->
-        <div class="{{ acc_group }}" data-tab-id="tab-specs">
-          <button type="button" class="{{ acc_header }}" onclick="toggleRefAccordion('tab-specs', this)" aria-expanded="false">
+        <div class="{{ acc_group }} is-open" data-tab-id="tab-specs">
+          <button type="button" class="{{ acc_header }} active" onclick="toggleRefAccordion('tab-specs', this)" aria-expanded="true">
             <span class="{{ acc_title }}">Specifications</span>
             <svg class="{{ acc_chevron }}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
-          <div id="tab-specs" class="{{ pane }}">
+          <div id="tab-specs" class="{{ pane }} active">
             <div class="pt-1 pb-4">
               <h3 class="!mt-0 !mb-5 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">Product Specifications</h3>
 
@@ -505,6 +465,7 @@
           </div>
         </div>
 
+        {# Write a Review (form) hidden for now; delete this line and the closing one to bring it back.
         <!-- SECTION 3: Review Insert Form Only -->
         <div class="{{ acc_group }}" data-tab-id="tab-reviews">
           <button type="button" class="{{ acc_header }}" onclick="toggleRefAccordion('tab-reviews', this)" aria-expanded="false">
@@ -561,6 +522,7 @@
             </div>
           </div>
         </div>
+        #}
 
         <!-- SECTION 4: Fitment Guide -->
         <div class="{{ acc_group }}" data-tab-id="tab-fitment">
@@ -572,12 +534,17 @@
           </button>
           <div id="tab-fitment" class="{{ pane }}">
             <h3 class="!mt-0 !mb-4 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">Vehicle Fitment &amp; Compatibility Guide</h3>
-            <p class="text-[0.9688rem] text-slate-600 mt-0 mb-4">This tyre size <strong>{{ product.tire_size_label }}</strong> is original equipment and compatible with the following popular vehicles:</p>
+            {#- fitment_vehicles: cars that use this size, from the Wheel-API (services/vehicle_fitment.py) -#}
+            {%- if fitment_vehicles %}
+            <p class="text-[0.9688rem] text-slate-600 mt-0 mb-4">The tyre size <strong>{{ product.tire_size_label }}</strong> fits these vehicles:</p>
             <div class="grid grid-cols-[repeat(3,1fr)] gap-3 mb-[18px] max-[768px]:grid-cols-[1fr]">
-              {%- for make, models in [('Toyota', 'Yaris, Corolla, Passo'), ('Nissan', 'Sunny, Micra, Note'), ('Hyundai', 'Accent, i10, i20'), ('Kia', 'Picanto, Rio, Pegas'), ('Honda', 'City, Civic, Jazz'), ('Suzuki', 'Swift, Dzire, Celerio')] %}
-              <div class="bg-slate-50 border border-slate-100 rounded-lg py-3 px-[14px] text-[0.9375rem] text-body"><strong class="text-theme-primary font-extrabold">{{ make }}</strong> {{ models }}</div>
+              {%- for v in fitment_vehicles %}
+              <div class="bg-slate-50 border border-slate-100 rounded-lg py-3 px-[14px] text-[0.9375rem] text-body"><strong class="text-theme-primary font-extrabold">{{ v.make }}</strong> {{ v.models|join(', ') }}</div>
               {%- endfor %}
             </div>
+            {%- else %}
+            <p class="text-[0.9688rem] text-slate-600 mt-0 mb-4">Tyre size <strong>{{ product.tire_size_label }}</strong>. Use the vehicle search to find the right size for your car.</p>
+            {%- endif %}
             <div class="flex items-center gap-2 text-[0.875rem] text-slate-500 bg-brand-50 rounded-lg py-[10px] px-[14px]">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9f13fb" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               <span>Always verify your vehicle manufacturer's door jamb placard or current tyre sidewall marking before ordering.</span>
@@ -609,22 +576,6 @@
         {% endif %}
 
       </div>
-    </div>
-  </section>
-
-  <!-- 4. 4 PILLARS TRUST STRIP (Exact same as Reference Image) -->
-  <section class="pb-5 md:pb-10">
-    <div class="{{ container }}">
-      <ul class="m-0 grid grid-cols-2 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat !p-0 list-none md:grid-cols-2 lg:grid-cols-4" style="background-image:url('/static/assets/images/everything-bg.jpg')">
-        <!-- 1. Genuine Tyres -->
-        {% call pillar('Genuine Tyres', 'Fresh date codes & warranty', true) %}{{ ic("shield", "h-5 w-5") }}{% endcall %}
-        <!-- 2. Professional Fitting -->
-        {% call pillar('Professional Fitting', 'Centres & mobile vans') %}{{ ic("clock", "h-5 w-5") }}{% endcall %}
-        <!-- 3. Expert Support -->
-        {% call pillar('Expert Support', 'Talk to our tyre specialists') %}{{ ic("headset", "h-5 w-5") }}{% endcall %}
-        <!-- 4. Secure Payments -->
-        {% call pillar('Secure Payments', '100% safe & secure') %}{{ ic("lock", "h-5 w-5") }}{% endcall %}
-      </ul>
     </div>
   </section>
 

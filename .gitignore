@@ -85,3 +85,6 @@ templates/Client/sample-shop-page.html
 /sitemap.xml
 /sitemap-*.xml
 /sitemap*.xml.*.tmp
+
+# Fitment Guide index, built on each server from the Wheel-API (app/services/vehicle_fitment.py)
+instance/vehicle_fitment.json*
