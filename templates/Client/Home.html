@@ -10,7 +10,7 @@
    until CSS is applied. Preload it with high priority. Keep the URL (incl. ?v=)
    identical to the hero section's background-image below or it downloads twice. #}
 {% block preload_head %}
-<link rel="preload" as="image" href="/static/assets/images/main-banner.webp?v=7" fetchpriority="high">
+<link rel="preload" as="image" href="/static/assets/images/main-banner-home.webp?v=7" fetchpriority="high">
 {% endblock %}
 {% block content %}
 {# ---------------------------------------------------------------
@@ -616,7 +616,7 @@
       </section>
     {% elif sec.section_type == 'hero' %}
       <!-- ================= 1. HERO ================= -->
-      <section id="section-{{ sec.id }}" class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/main-banner.webp?v=7')">
+      <section id="section-{{ sec.id }}" class="{{ home_hero_section_cls }}" style="background-image:url('/static/assets/images/main-banner-home.webp?v=7')">
         <div class="{{ home_hero_overlay_cls }}" aria-hidden="true"></div>
         <div class="{{ home_hero_grid_cls }}">
           {#- section_data.phone is stored as a bare number; without the tel: scheme it becomes a relative URL -#}
