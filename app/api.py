@@ -5767,96 +5767,17 @@ def register_client_api_routes(app):
         search, and category filtering.
         """
         locale = request.args.get('locale') or request.args.get('lang') or get_locale()
-        query = (request.args.get('q') or '').strip().lower()
-        cat_filter = (request.args.get('category') or '').strip().lower()
-
-        try:
-            page_num = max(1, int(request.args.get('page', 1)))
-        except (ValueError, TypeError):
-            page_num = 1
-
-        try:
-            per_page = int(request.args.get('per_page', request.args.get('limit', 12)))
-            if per_page not in (4, 6, 8, 12, 16, 24):
-                per_page = 12
-        except (ValueError, TypeError):
-            per_page = 12
-
-        db_blogs = Blog.published()
-        formatted_blogs = []
-
-        if db_blogs:
-            for b in db_blogs:
-                title = b.get_title(locale)
-                short_desc = b.get_short_desc(locale)
-                content = b.get_content(locale)
-
-                cat_name = b.get_category_name(locale) or translate('Blog', locale)
-
-                prefix = f'/{locale}' if locale and locale != 'en' else ''
-                blog_url = f'{prefix}/blog/{b.slug}'
-
-                formatted_blogs.append({
-                    'id': b.id,
-                    'slug': b.slug,
-                    'title': title,
-                    'short_description': short_desc or '',
-                    'excerpt': short_desc or '',
-                    'content': content or '',
-                    'image': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'cover_image_url': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'published_at': b.published_at.strftime('%d-%m-%Y') if b.published_at else (b.created_at.strftime('%d-%m-%Y') if b.created_at else '2026'),
-                    'published_at_raw': b.published_at.isoformat() if b.published_at else (b.created_at.isoformat() if b.created_at else None),
-                    'category': cat_name,
-                    'thumb_class': 't-buying' if 'choose' in (b.slug or '') else 't-maint',
-                    'read_time': translate('4 min read', locale),
-                    'url': blog_url
-                })
-
-        # Filter by search keyword
-        if query:
-            formatted_blogs = [
-                b for b in formatted_blogs
-                if query in b['title'].lower() or query in b['short_description'].lower()
-            ]
-
-        # Filter by category
-        if cat_filter:
-            formatted_blogs = [
-                b for b in formatted_blogs
-                if cat_filter == (b.get('category') or '').strip().lower()
-                or cat_filter in (b.get('category') or '').strip().lower()
-                or cat_filter == Blog.slugify(b.get('category') or '')
-            ]
-
-        total_count = len(formatted_blogs)
-        num_pages = max(1, math.ceil(total_count / per_page))
-        if page_num > num_pages:
-            page_num = num_pages
-
-        start_idx = (page_num - 1) * per_page
-        end_idx = min(start_idx + per_page, total_count)
-        page_blogs = formatted_blogs[start_idx:end_idx]
-
-        pagination = {
-            'page': page_num,
-            'per_page': per_page,
-            'total': total_count,
-            'num_pages': num_pages,
-            'start': start_idx + 1 if total_count > 0 else 0,
-            'end': end_idx,
-            'has_prev': page_num > 1,
-            'has_next': page_num < num_pages,
-            'prev_num': page_num - 1,
-            'next_num': page_num + 1
-        }
-
+        from services import blog_listing   # same listing the /blog page renders server-side
+        data = blog_listing.listing(
+            locale, page=request.args.get('page', 1),
+            per_page=request.args.get('per_page', request.args.get('limit', blog_listing.DEFAULT_PER_PAGE)),
+            query=request.args.get('q'), category=request.args.get('category'))
         return jsonify({
             'success': True,
             'locale': locale,
-            'blogs': page_blogs,
-            'count': len(page_blogs),
-            'pagination': pagination
+            'blogs': data['blogs'],
+            'count': len(data['blogs']),
+            'pagination': data['pagination']
         })
 
     @app.route('/api/blogs/<slug>', methods=['GET'])

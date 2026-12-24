@@ -11,6 +11,8 @@
 {% block canonical_url %}{{ canonical_url or 'https://www.tyresvision.com/blog' }}{% endblock %}
 
 {% block content %}
+{#- First page of posts, rendered by the server (services/blog_listing.py): shown at once, no loading state. -#}
+<script type="application/json" id="blog-initial">{{ (blog_initial or {})|tojson }}</script>
 <div id="blog-listing-root" data-items-fmt="{{ _('Items {start} to {end} of {total} total') }}" x-data="blogListing({ locale: '{{ locale or 'en' }}', category: '{{ selected_category or '' }}' })" x-init="init()">
   <span id="top"></span>
 
@@ -52,12 +54,6 @@
 
         <div class="bg-white pt-4">
 
-      <!-- Loading State -->
-      <div x-show="loading && blogs.length === 0" class="rounded-xl border border-slate-200 bg-slate-50/70 p-6 text-center md:p-8">
-        <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary">{{ _('Loading Articles') }}</p>
-        <p class="!m-0 mt-1 text-[0.875rem] md:text-[0.938rem] text-slate-600">{{ _('Fetching latest tyre guides from the API...') }}</p>
-      </div>
-
       <!-- Error State -->
       <div x-show="error" x-cloak class="rounded-xl border border-slate-200 bg-slate-50/70 p-6 text-center md:p-8">
         <p class="!m-0 text-[0.75rem] font-bold uppercase tracking-wider text-theme-primary">{{ _('Notice') }}</p>
@@ -77,11 +73,10 @@
       <!-- Card Grid (Alpine-powered) -->
       <ul x-ref="grid" x-show="!error && blogs.length > 0" x-cloak :class="loading ? 'pointer-events-none opacity-40' : 'opacity-100'" class="m-0 grid grid-cols-1 gap-3 !p-0 list-none transition-opacity duration-300 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         <template x-for="(blog, index) in blogs" :key="renderKey + '-' + (blog.id || blog.slug)">
-          <li class="flex transition duration-500 ease-out" x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 40 + index * 70)"
-              :class="shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'">
+          <li class="flex">
             <div class="relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg">
               <div class="relative aspect-video w-full overflow-hidden bg-[#eef3fb]">
-                <img :src="blog.cover_image_url || blog.image || '/static/assets/images/online-tyres-shop-dubai.webp'" :alt="blog.title" loading="lazy" class="block h-full w-full object-cover">
+                <img :src="blog.cover_image_url || blog.image || '/static/assets/images/online-tyres-shop-dubai.webp'" :alt="blog.title" class="block h-full w-full object-cover">
                 <span class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-brand-deep/60 to-transparent" aria-hidden="true"></span>
                 <template x-if="blog.badge || (blog.slug && blog.slug.includes('air'))">
                   <span class="absolute left-3 top-3 z-10 rounded-full bg-blue-600 px-2.5 py-1 text-[0.625rem] font-bold uppercase leading-none tracking-wider text-white shadow-sm" x-text="blog.badge || 'AIR'"></span>
@@ -138,7 +133,7 @@ document.addEventListener('alpine:init', () => {
     locale: config.locale || 'en',
     currentCategory: config.category || '',
     currentPage: 1,
-    loading: true,
+    loading: false,
     error: false,
     blogs: [],
     renderKey: 0,
@@ -155,7 +150,16 @@ document.addEventListener('alpine:init', () => {
       const urlParams = new URLSearchParams(window.location.search);
       this.currentCategory = urlParams.get('category') || config.category || '';
       this.currentPage = parseInt(urlParams.get('page') || '1', 10);
-      this.loadBlogs(this.currentPage, this.currentCategory);
+      // The server already put this page's posts in the HTML (#blog-initial): show them, no first fetch.
+      let initial = null;
+      try { initial = JSON.parse(document.getElementById('blog-initial').textContent || 'null'); } catch (e) { initial = null; }
+      if (initial && Array.isArray(initial.blogs)) {
+        this.blogs = initial.blogs;
+        this.pagination = initial.pagination || null;
+        if (this.pagination) this.currentPage = this.pagination.page;
+      } else {
+        this.loadBlogs(this.currentPage, this.currentCategory);
+      }
 
       window.addEventListener('popstate', () => {
         const p = new URLSearchParams(window.location.search);

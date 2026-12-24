@@ -51,6 +51,14 @@ def promo_key(text):
     return re.sub(r'[^a-z0-9]+', '_', (text or '').strip().lower()).strip('_')
 
 
+@site_bp.app_template_filter('internal_links')
+def _internal_links_filter(html):
+    """{{ text|internal_links|safe }}: brand names and tyre sizes become links to their pages
+    (services/internal_links.py); never a link to the page being shown."""
+    from services import internal_links
+    return internal_links.add_links(html, exclude=internal_links.exclude_for_path(request.path))
+
+
 @site_bp.app_context_processor
 def _checkout_type():
     """Klever Settings > Checkout Config for the storefront (layout.html -> window.TV_CHECKOUT_TYPE):
@@ -306,11 +314,17 @@ def blog_default():
         list_items=[],
     )
 
+    # The first page of posts goes in the HTML (no "Loading articles" while /api/blogs answers);
+    # Blog.html only fetches when the category or page changes.
+    from services import blog_listing
+    blog_initial = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
+                                        category=selected_category, with_content=False)
     resp = make_response(render_template(
         'Client/Blog.html',
         locale=code,
         categories=categories,
         selected_category=selected_category,
+        blog_initial=blog_initial,
         **seo
     ))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
@@ -343,11 +357,17 @@ def blog_locale(lang_code):
         list_items=[],
     )
 
+    # The first page of posts goes in the HTML (no "Loading articles" while /api/blogs answers);
+    # Blog.html only fetches when the category or page changes.
+    from services import blog_listing
+    blog_initial = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
+                                        category=selected_category, with_content=False)
     resp = make_response(render_template(
         'Client/Blog.html',
         locale=code,
         categories=categories,
         selected_category=selected_category,
+        blog_initial=blog_initial,
         **seo
     ))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
@@ -5288,6 +5308,12 @@ def _listing_category_texts(args, locale, is_staggered=False, is_ev=False):
     # FAQs of that brand / size, else of the main /tyres page (page_faqs table), rendered here so client.js can
     # swap them like the texts.
     faq = seo_content.faq_block(seo_content.page_faqs(*faq_key)) if faq_key else None
+    if texts.get('description'):
+        # Internal links (brands / sizes), never to the brand / size this listing shows
+        from services import internal_links
+        texts = dict(texts, description=internal_links.add_links(
+            texts['description'], exclude=internal_links.exclude_for_filters(brands, sizes)
+            | internal_links.exclude_for_path(request.path)))
     texts = dict(texts, faq_html=render_template('Client/components/page_faq.html', faq=faq) if faq else '')
     return texts
 
@@ -5368,10 +5394,14 @@ def _render_size_page(locale):
         breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Tyres", "url": "/tyres"}, {"label": "Tyre Size"}],
         list_items=[{'name': s['display'], 'url': f"{prefix}/tyres/size/{s['slug']}"} for s in sizes],
     )
+    category_texts = _category_texts('tyre-size', locale)
+    if category_texts.get('description'):
+        from services import internal_links   # brands / sizes in the text become links to their pages
+        category_texts['description'] = internal_links.add_links(category_texts['description'], exclude={'/tyres/size'})
     resp = make_response(render_template('Client/TyreSize.html', sizes=sizes, rims=rims, size_prefix=f"{prefix}/tyres/size",
                                          total_tyres=sum(s['count'] for s in sizes), locale=locale,
                                          page_title=title, page_description=description,
-                                         category_texts=_category_texts('tyre-size', locale), **seo))
+                                         category_texts=category_texts, **seo))
     resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
     return resp
 

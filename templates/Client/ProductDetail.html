@@ -428,7 +428,7 @@
               <!-- Left: About This Tyre -->
               <div>
                 <h3 class="!mt-0 !mb-3 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">About This Tyre</h3>
-                <div class="text-[1rem] leading-[1.7] text-slate-600 mt-0 mb-0 md:mb-[22px] whitespace-pre-line">{%- if product.description -%}{{ product.description|safe|trim }}{%- else -%}{{ product.title }}{%- endif -%}</div>
+                <div class="text-[1rem] leading-[1.7] text-slate-600 mt-0 mb-0 md:mb-[22px] whitespace-pre-line">{%- if product.description -%}{{ product.description|trim|internal_links|safe }}{%- else -%}{{ product.title }}{%- endif -%}</div>
               </div>
 
               <!-- Right: Why Choose Brand? -->
