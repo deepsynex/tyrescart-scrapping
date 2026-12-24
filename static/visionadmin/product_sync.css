@@ -239,6 +239,10 @@
 .psync-btn.is-danger { border: 0; background: var(--ps-err); color: #fff; }
 .psync-btn.is-danger:hover:not(:disabled) { background: #9f1239; }
 .psync-bar-fill.is-danger { background: var(--ps-err); }
+/* Bulk disable */
+.psync-btn.is-warn { border: 0; background: var(--ps-warn); color: #fff; }
+.psync-btn.is-warn:hover:not(:disabled) { background: #92400e; }
+.psync-bar-fill.is-warn { background: var(--ps-warn); }
 .psync-reindex { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; }
 .psync-reindex.is-running { color: var(--ps-brand); }
 .psync-reindex.is-done { color: var(--ps-ok); }

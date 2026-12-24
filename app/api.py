@@ -5174,6 +5174,33 @@ def register_visionadmin_api_routes(app):
                          old_values={'skus': result['deleted']}, user_id=user_id)
         return jsonify({'success': True, **result})
 
+    @app.route('/visionadmin/api/products/sync/disable', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_product_sync_disable():
+        """
+        Body: {"ids": [...]} (max 100). Disables (status 'inactive') products Tyrescart no longer
+        lists: they stop showing on the site but keep their details and order history.
+        SKUs still on Tyrescart are left as they are.
+        """
+        from services import product_sync
+        ids = (request.get_json(silent=True) or {}).get('ids')
+        if not isinstance(ids, list) or not ids:
+            return jsonify({'success': False, 'error': 'Body must be {"ids": [...]} with at least one id.'}), 400
+        if len(ids) > 100:
+            return jsonify({'success': False, 'error': 'Send at most 100 ids per request.'}), 400
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        try:
+            result = product_sync.disable_products(ids, user_id=user_id)
+        except product_sync.SyncError as e:
+            return jsonify({'success': False, 'error': str(e)}), 502
+        except Exception as e:
+            app.logger.exception(f"Product sync disable failed: {e}")
+            return jsonify({'success': False, 'error': f'Disable failed: {e}'}), 500
+        if result['disabled']:
+            log_activity(entity_type='product', entity_id=0, action='sync_disable',
+                         old_values={'skus': result['disabled']}, user_id=user_id)
+        return jsonify({'success': True, **result})
+
     @app.route('/visionadmin/api/products/sync/reindex', methods=['POST'])
     @require_csrf
     def visionadmin_api_product_sync_reindex():
