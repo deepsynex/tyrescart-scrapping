@@ -12,6 +12,7 @@ Tyrescart (Magento) API. Code: `app/services/graphql_api.py`, `app/siteapp/graph
 | Method | `POST` with JSON `{"query": "...", "variables": {...}}` |
 | Login | HTTP Basic (username + password), **or** the `X-Klever-Api-Key: <key>` header. One is enough; sending both is fine |
 | Same login for | products and vehicle fitment |
+| QA only | the whole QA site is behind its own site login (HTTP Basic). Send that login as Basic auth **and** our key as `X-Klever-Api-Key` |
 | IP whitelist | none in the application |
 | Rate limit | none enforced; please stay under 60 requests a minute and keep the 5-minute cache |
 
