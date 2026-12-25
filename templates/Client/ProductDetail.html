@@ -191,6 +191,43 @@
 
           <div class="flex flex-col gap-5 md:gap-6">
 
+            <!-- KEY SPECIFICATIONS (8 cards) -->
+            <div>
+              <div class="mb-3 flex items-center justify-between gap-2 md:mb-4">
+                <h3 class="!m-0 !text-[1rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.1rem]">Key Specifications</h3>
+                <a href="#tab-specs" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary hover:text-theme-secondary md:text-[1rem]" onclick="switchRefTab('tab-specs')">
+                  <span>View All Specifications</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              </div>
+              {%- set spec_svg = 'h-5 w-5' %}
+              <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+            <!-- 1. WIDTH -->
+            {% call spec_box('WIDTH', product.width ~ (' mm' if 'mm' not in (product.width|string)|lower else '')) %}{{ ic("hmove", spec_svg) }}{% endcall %}
+
+            <!-- 2. PROFILE -->
+            {% call spec_box('PROFILE', product.profile) %}{{ ic("vmove", spec_svg) }}{% endcall %}
+
+            <!-- 3. RIM SIZE -->
+            {% call spec_box('RIM SIZE', product.rim_size) %}{{ ic("rim", spec_svg) }}{% endcall %}
+
+            <!-- 4. LOAD/SPEED -->
+            {% call spec_box('LOAD/SPEED', product.load_speed) %}{{ ic("gauge", spec_svg) }}{% endcall %}
+
+            <!-- 5. BRAND -->
+            {% call spec_box('BRAND', product.brand_name) %}{{ ic("tag", spec_svg) }}{% endcall %}
+
+            <!-- 6. PATTERN -->
+            {% call spec_box('PATTERN', product.pattern_name) %}{{ ic("layers", spec_svg) }}{% endcall %}
+
+            <!-- 7. SIZE -->
+            {% call spec_box('SIZE', product.tire_size_label or (product.width ~ '/' ~ product.profile ~ ' ' ~ product.rim_size)) %}{{ ic("ruler", spec_svg) }}{% endcall %}
+
+            <!-- 8. YEAR -->
+            {% call spec_box('YEAR', product.year) %}{{ ic("calendar", spec_svg) }}{% endcall %}
+              </div>
+            </div>
+
             <!-- Price (left) | Quantity + actions (right) -->
             <div class="grid gap-3 md:gap-4 xl2:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
               <!-- Price panel -->
@@ -302,43 +339,6 @@
           <script>window.tamaraWidgetConfig = { lang: 'en', country: 'AE', publicKey: document.getElementById('pdp-tamara-widget').getAttribute('data-public-key') };</script>
           <script src="{{ tamara_widget.script }}" defer></script>
           {% endif %}
-
-            <!-- KEY SPECIFICATIONS (8 cards) -->
-            <div>
-              <div class="mb-3 flex items-center justify-between gap-2 md:mb-4">
-                <h3 class="!m-0 !text-[1rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.1rem]">Key Specifications</h3>
-                <a href="#tab-specs" class="group inline-flex shrink-0 items-center gap-1.5 text-[0.9rem] font-semibold text-theme-primary hover:text-theme-secondary md:text-[1rem]" onclick="switchRefTab('tab-specs')">
-                  <span>View All Specifications</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </a>
-              </div>
-              {%- set spec_svg = 'h-5 w-5' %}
-              <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-            <!-- 1. WIDTH -->
-            {% call spec_box('WIDTH', product.width ~ (' mm' if 'mm' not in (product.width|string)|lower else '')) %}{{ ic("hmove", spec_svg) }}{% endcall %}
-
-            <!-- 2. PROFILE -->
-            {% call spec_box('PROFILE', product.profile) %}{{ ic("vmove", spec_svg) }}{% endcall %}
-
-            <!-- 3. RIM SIZE -->
-            {% call spec_box('RIM SIZE', product.rim_size) %}{{ ic("rim", spec_svg) }}{% endcall %}
-
-            <!-- 4. LOAD/SPEED -->
-            {% call spec_box('LOAD/SPEED', product.load_speed) %}{{ ic("gauge", spec_svg) }}{% endcall %}
-
-            <!-- 5. BRAND -->
-            {% call spec_box('BRAND', product.brand_name) %}{{ ic("tag", spec_svg) }}{% endcall %}
-
-            <!-- 6. PATTERN -->
-            {% call spec_box('PATTERN', product.pattern_name) %}{{ ic("layers", spec_svg) }}{% endcall %}
-
-            <!-- 7. SIZE -->
-            {% call spec_box('SIZE', product.tire_size_label or (product.width ~ '/' ~ product.profile ~ ' ' ~ product.rim_size)) %}{{ ic("ruler", spec_svg) }}{% endcall %}
-
-            <!-- 8. YEAR -->
-            {% call spec_box('YEAR', product.year) %}{{ ic("calendar", spec_svg) }}{% endcall %}
-              </div>
-            </div>
 
             <!-- Trust strip: the 4 pillars (moved up from below the tabs) -->
             <ul class="m-0 grid grid-cols-2 overflow-hidden rounded-xl border border-slate-300 bg-cover bg-center bg-no-repeat !p-0 list-none md:grid-cols-2 lg:grid-cols-4" style="background-image:url('/static/assets/images/everything-bg.jpg')">
