@@ -567,6 +567,8 @@ def diff(local, remote):
             if current and ((rv and rv != current) or (not rv and remote.get('image_downloadable'))):
                 changes[key] = [current, rv or 'Download from Tyrescart']
             continue
+        if key == 'visibility' and lv and lv != 'visible':
+            continue   # Search / Catalog / Not Visible was chosen here in the admin: the sync never resets it
         if _norm_for_compare(key, lv) != _norm_for_compare(key, rv):
             changes[key] = [lv, rv]
     return changes

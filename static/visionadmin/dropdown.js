@@ -33,6 +33,42 @@
       .replace(/'/g, '&#39;');
   }
 
+  /* The open menu goes in the browser's top layer (popover) with a fixed position, so a card or table with
+     overflow-hidden cannot cut it off. Browsers without popover keep the plain absolute menu. */
+  const TOP_LAYER = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
+
+  // Under the field, or above it when there is more room there.
+  function placeMenu(menu) {
+    const trigger = menu.parentElement?.querySelector('.va-custom-dropdown-trigger');
+    if (!TOP_LAYER || !trigger) return;
+    const r = trigger.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > window.innerHeight) { closeMenu(menu); return; }   // field scrolled away or hidden
+    const vw = document.documentElement.clientWidth;
+    const below = window.innerHeight - r.bottom - 16;
+    const above = r.top - 16;
+    const need = Math.min(menu.scrollHeight + 2, 288);
+    const up = below < need && above > below;
+    const width = Math.min(Math.max(r.width, 200), vw - 16);
+    Object.assign(menu.style, {
+      position: 'fixed', margin: '0', right: 'auto', width: width + 'px',
+      left: Math.max(8, Math.min(r.left, vw - width - 8)) + 'px',
+      top: up ? 'auto' : (r.bottom + 8) + 'px',
+      bottom: up ? (window.innerHeight - r.top + 8) + 'px' : 'auto',
+      maxHeight: Math.max(96, Math.min(288, up ? above : below)) + 'px',
+      overflowY: 'auto'
+    });
+  }
+
+  function closeMenu(menu) {
+    menu.classList.add('hidden');
+    if (TOP_LAYER && menu.matches(':popover-open')) menu.hidePopover();
+    const t = menu.parentElement?.querySelector('.va-custom-dropdown-trigger');
+    if (t) {
+      t.setAttribute('aria-expanded', 'false');
+      t.querySelector('.va-custom-dropdown-chevron')?.classList.remove('rotate-180');
+    }
+  }
+
   function enhanceSelect(select) {
     if (!select || select.dataset.vaDropdownInit === 'true') return;
     if (select.classList.contains('no-custom-dropdown') || select.classList.contains('hidden') || select.dataset.vaSkip === 'true') return;
@@ -81,6 +117,8 @@
     // Dropdown floating menu card
     const menu = document.createElement('div');
     menu.className = 'va-custom-dropdown-menu hidden absolute left-0 right-0 top-full mt-2 min-w-[200px] bg-white rounded-2xl shadow-[0_12px_36px_-8px_rgba(0,0,0,0.15)] border border-slate-100 p-1.5 z-50 transform origin-top transition-all duration-200 max-h-72 overflow-y-auto';
+
+    if (TOP_LAYER) menu.setAttribute('popover', 'manual');
 
     const optionsList = document.createElement('div');
     optionsList.className = 'va-custom-dropdown-options-list space-y-0.5';
@@ -158,26 +196,21 @@
     function openDropdown() {
       // Close all other dropdowns first
       document.querySelectorAll('.va-custom-dropdown-menu:not(.hidden)').forEach(m => {
-        if (m !== menu) {
-          m.classList.add('hidden');
-          const t = m.parentElement?.querySelector('.va-custom-dropdown-trigger');
-          if (t) {
-            t.setAttribute('aria-expanded', 'false');
-            t.querySelector('.va-custom-dropdown-chevron')?.classList.remove('rotate-180');
-          }
-        }
+        if (m !== menu) closeMenu(m);
       });
 
       renderOptions();
       menu.classList.remove('hidden');
+      if (TOP_LAYER) {
+        if (!menu.matches(':popover-open')) menu.showPopover();
+        placeMenu(menu);
+      }
       trigger.setAttribute('aria-expanded', 'true');
       chevron?.classList.add('rotate-180');
     }
 
     function closeDropdown() {
-      menu.classList.add('hidden');
-      trigger.setAttribute('aria-expanded', 'false');
-      chevron?.classList.remove('rotate-180');
+      closeMenu(menu);
     }
 
     function toggleDropdown(e) {
@@ -224,26 +257,25 @@
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.va-custom-dropdown-wrap')) {
       document.querySelectorAll('.va-custom-dropdown-menu:not(.hidden)').forEach(m => {
-        m.classList.add('hidden');
-        const t = m.parentElement?.querySelector('.va-custom-dropdown-trigger');
-        if (t) {
-          t.setAttribute('aria-expanded', 'false');
-          t.querySelector('.va-custom-dropdown-chevron')?.classList.remove('rotate-180');
-        }
+        closeMenu(m);
       });
     }
   });
+
+  // Keep the open menu at its field while the page (or a panel in it) scrolls or resizes
+  function followField(e) {
+    document.querySelectorAll('.va-custom-dropdown-menu:not(.hidden)').forEach(m => {
+      if (!(e.target instanceof Node && m.contains(e.target))) placeMenu(m);
+    });
+  }
+  window.addEventListener('scroll', followField, true);
+  window.addEventListener('resize', followField);
 
   // Global Escape key listener
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       document.querySelectorAll('.va-custom-dropdown-menu:not(.hidden)').forEach(m => {
-        m.classList.add('hidden');
-        const t = m.parentElement?.querySelector('.va-custom-dropdown-trigger');
-        if (t) {
-          t.setAttribute('aria-expanded', 'false');
-          t.querySelector('.va-custom-dropdown-chevron')?.classList.remove('rotate-180');
-        }
+        closeMenu(m);
       });
     }
   });

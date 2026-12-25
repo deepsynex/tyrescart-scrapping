@@ -40,12 +40,17 @@
     }
     return scripts[src];
   }
+  var tabbyCards = 0;
   function tabbyCard(el, m, total) {
-    if (!el.id) el.id = 'tvTabbyCard';
     loadScript('https://checkout.tabby.ai/tabby-card.js').then(function () {
-      if (!window.TabbyCard) return;
+      if (!window.TabbyCard || !el.isConnected) return;
+      // A new element each time: Tabby draws nothing when it is started again in one it already used
+      // (the box went blank after a quantity change).
+      var box = document.createElement('div');
+      box.id = 'tvTabbyCard' + (++tabbyCards);
       el.innerHTML = '';
-      new window.TabbyCard({ selector: '#' + el.id, currency: 'AED', lang: 'en', price: total.toFixed(2),
+      el.appendChild(box);
+      new window.TabbyCard({ selector: '#' + box.id, currency: 'AED', lang: 'en', price: total.toFixed(2),
                              size: 'wide', theme: m.theme || 'black', header: false,
                              publicKey: m.public_key || '', merchantCode: m.merchant_code || '' });
     }).catch(function () { el.textContent = m.note || ''; });
@@ -798,8 +803,121 @@
 
     /* Installer network in the cart drawer: pick Install at Outlet / Mobile Van / Shipping and,
        for the first two, a partner from /api/store-locator. The choice is kept in $store.cart.fitting. */
+    /* Searchable dropdowns (macros pick_button / pick_panel in cart_checkout.html). A card's fields share one panel:
+       a search box over the list. The card's own data says what is in it:
+         pickItems(kind)   rows [{name, slug, group?, find?, starts?}]: find = texts searched instead of the name,
+                           starts = same, but only from their beginning; group = heading shown over the rows
+         pickChosen(kind)  slug of the chosen row       pickShown(kind)  text on the closed field
+         pickReady(kind)   false = field switched off   pickSet(kind, row)  row picked (slug '' = cleared) */
+    function pickNorm(v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+    function searchPick(data) {
+      return Object.defineProperties(data, Object.getOwnPropertyDescriptors({
+        pickOpen: '',        // which field is open
+        pickQuery: '',
+        pickActive: -1,      // marked row
+        pickBtn: null,
+        pickStyle: '',
+        pickListStyle: '',
+
+        /* Rows for the text typed. Spaces, dashes and accents don't matter ("3series" finds "3-Series"); names
+           starting with the text come first. With no text, the first row clears the choice. */
+        get pickRows() {
+          if (!this.pickOpen) return [];
+          var list = this.pickItems(this.pickOpen), q = pickNorm(this.pickQuery);
+          if (!q) {
+            if (this.pickQuery.trim()) return [];
+            return this.pickChosen(this.pickOpen) ? [{ name: 'Clear ' + this.pickOpen, slug: '' }].concat(list) : list;
+          }
+          var first = [], rest = [];
+          list.forEach(function (o) {
+            if (o.starts) {
+              if (o.starts.some(function (x) { return pickNorm(x).indexOf(q) === 0; })) first.push(o);
+              return;
+            }
+            var at = (o.find || [o.name]).map(function (x) { return pickNorm(x).indexOf(q); });
+            if (Math.max.apply(null, at) < 0) return;
+            (o.group || at[0] === 0 ? first : rest).push(o);   // grouped rows stay under their heading
+          });
+          return first.concat(rest);
+        },
+        pickToggle: function (kind, btn) {
+          if (this.pickOpen === kind) { this.pickShut(); return; }
+          var self = this;
+          this.pickOpen = kind; this.pickBtn = btn; this.pickQuery = '';
+          var at = this.pickChosen(kind);
+          this.pickActive = this.pickRows.findIndex(function (o) { return o.slug === at; });
+          this.pickPlace();
+          this.$nextTick(function () {
+            if (!self.pickOpen) return;
+            var p = self.$refs.pickPanel;
+            // Top layer where the browser has it, so no card or drawer cuts the list off.
+            if (p.showPopover && !p.matches(':popover-open')) p.showPopover();
+            self.$refs.pickSearch.focus({ preventScroll: true });
+            self.pickReveal();
+          });
+        },
+        pickShut: function (refocus) {
+          if (!this.pickOpen) return;
+          var p = this.$refs.pickPanel;
+          this.pickOpen = '';
+          if (p.hidePopover && p.matches(':popover-open')) p.hidePopover();
+          if (refocus && this.pickBtn) this.pickBtn.focus({ preventScroll: true });
+        },
+        pickOutside: function (e) {
+          if (!this.pickOpen || this.$refs.pickPanel.contains(e.target)) return;
+          var btn = e.target.closest && e.target.closest('[data-pick-btn]');
+          if (!btn || !this.$root.contains(btn)) this.pickShut();   // this card's own fields switch the panel themselves
+        },
+        /* Under the field, or above it when there is more room there. */
+        pickPlace: function () {
+          if (!this.pickOpen || !this.pickBtn) return;
+          var r = this.pickBtn.getBoundingClientRect();
+          var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+          var vw = document.documentElement.clientWidth;
+          var below = vh - r.bottom - 12;
+          var up = below < 240 && r.top - 12 > below;
+          var w = Math.min(Math.max(r.width, 220), vw - 24);
+          var left = Math.max(12, Math.min(r.left, vw - w - 12));
+          // Opened upwards the list keeps its height, so the search box stays put while the rows get fewer.
+          this.pickListStyle = (up ? 'height:' : 'max-height:') + Math.max(110, Math.min(260, (up ? r.top - 12 : below) - 66)) + 'px';
+          this.pickStyle = 'position:fixed;right:auto;width:' + w + 'px;left:' + left + 'px;' +
+            (up ? 'top:auto;bottom:' + (window.innerHeight - r.top + 4) + 'px' : 'bottom:auto;top:' + (r.bottom + 4) + 'px');
+        },
+        pickReveal: function () {
+          var self = this;
+          this.$nextTick(function () {
+            var row = self.$refs.pickList.querySelectorAll('[role="option"]')[self.pickActive];
+            if (row) row.scrollIntoView({ block: 'nearest' });
+          });
+        },
+        pickKey: function (e) {
+          var n = this.pickRows.length;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (n) this.pickActive = e.key === 'ArrowDown' ? (this.pickActive + 1) % n : (this.pickActive < 1 ? n : this.pickActive) - 1;
+            this.pickReveal();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (this.pickRows[this.pickActive]) this.pickChoose(this.pickRows[this.pickActive]);
+          } else if (e.key === 'Escape') {
+            e.preventDefault(); e.stopPropagation();   // closes the list, not the cart drawer
+            this.pickShut(true);
+          } else if (e.key === 'Tab') {
+            this.pickShut(true);   // the browser then moves on from the field itself
+          }
+        },
+        pickChoose: function (o) {
+          var kind = this.pickOpen;
+          this.pickShut(true);
+          this.pickSet(kind, o);
+        }
+      }));
+    }
+
     Alpine.data('tvInstallers', function () {
-      return {
+      return searchPick({
         open: true,
         loading: false,
         loaded: false,
@@ -1009,8 +1127,64 @@
             self.locating = false;
             self.locateMsg = 'Location access is off. Type your area or city instead.';
           }, { timeout: 10000, maximumAge: 300000 });
+        },
+
+        // Hooks for the searchable dropdowns (searchPick): location / date / time
+        pickReady: function (kind) {
+          if (kind === 'location') return !this.loading && this.partners.length > 0;
+          if (kind === 'date') return !!this.chosenPartner && this.dates.length > 0;
+          return this.daySlots.length > 0;
+        },
+        pickItems: function (kind) {
+          var self = this;
+          if (kind === 'location') {
+            var rows = [];
+            this.partnerGroups.forEach(function (g) {
+              g.items.forEach(function (p) {
+                rows.push({ slug: String(p.id), name: self.partnerLabel(p), group: g.city, find: [p.name, p.city, p.address] });
+              });
+            });
+            return rows;
+          }
+          if (kind === 'date') return this.dates.map(function (d) {
+            var n = d.value.split('-').map(Number), day = new Date(n[0], n[1] - 1, n[2]);
+            var part = function (o) { return day.toLocaleDateString('en-GB', o); };
+            // "28", "mon", "28 dec", "december" and "28/12" all find Mon, 28 Dec 2026
+            return { slug: d.value, name: d.label, starts: [d.label, part({ weekday: 'long' }), n[2] + ' ' + part({ month: 'long' }),
+                     n[2] + ' ' + part({ month: 'short' }) + ' ' + n[0], part({ month: 'long' }) + ' ' + n[2], part({ month: 'short' }) + ' ' + n[2],
+                     n[2] + '/' + n[1] + '/' + n[0], d.value.split('-').reverse().join('/')] };
+          });
+          return this.daySlots.map(function (s) {
+            // "9", "9am", "09:00" and "am" find 09:00 AM - 11:00 AM
+            var m = /^0?(\d+):(\d+)\s*([AP]M)/i.exec(s);
+            return { slug: s, name: s, starts: m ? [s, s.replace(/^0/, ''), m[1] + m[3], m[3]] : [s] };
+          });
+        },
+        pickChosen: function (kind) {
+          var c = this.$store.cart.contact;
+          return (kind === 'location' ? this.chosenId : kind === 'date' ? c.date : c.slot) || '';
+        },
+        pickShown: function (kind) {
+          var c = this.$store.cart.contact;
+          if (kind === 'location') {
+            return this.loading ? 'Loading locations…' : !this.partners.length ? 'No locations available'
+              : this.chosenPartner ? this.partnerLabel(this.chosenPartner) : 'Select Location';
+          }
+          if (this.loading) return 'Loading…';
+          if (kind === 'date') {
+            var d = this.dates.find(function (x) { return x.value === c.date; });
+            return d ? d.label : !this.chosenPartner ? 'Select a location first' : this.dates.length ? 'Select a Date' : 'No dates available';
+          }
+          return !c.date ? 'Select a date first' : c.slot || 'Select Time Slot';
+        },
+        pickSet: function (kind, o) {
+          var c = this.$store.cart.contact;
+          if (kind === 'location') { this.chooseById(o.slug); return; }
+          this.$store.cart.stepError = '';
+          if (kind === 'date') { if (c.date !== o.slug) c.slot = ''; c.date = o.slug; }
+          else c.slot = o.slug;
         }
-      };
+      });
     });
 
     /* Sign in / Create an Account / Forgot password, shown inside the checkout's Contact Information box. */
@@ -1164,7 +1338,7 @@
     });
 
     Alpine.data('tvVehicle', function () {
-      return {
+      return searchPick({
         makes: [],
         models: [],
         years: [],
@@ -1219,8 +1393,27 @@
           c.year = '';
           this.years = [];
           if (slug) this.loadYears();
+        },
+
+        // Hooks for the searchable dropdowns (searchPick): make / model / year
+        pickReady: function (kind) { return kind === 'make' || this[kind + 's'].length > 0; },
+        pickItems: function (kind) { return this[kind + 's']; },
+        pickChosen: function (kind) {
+          var c = this.$store.cart.contact;
+          if (kind !== 'year') return c[kind + 'Slug'] || '';
+          var y = this.years.find(function (x) { return x.name === c.year; });
+          return y ? y.slug : '';
+        },
+        pickShown: function (kind) {
+          if (this.loading === kind + 's' || (kind === 'make' && !this.makes.length)) return 'Loading…';
+          return this.$store.cart.contact[kind] || 'Select ' + kind.charAt(0).toUpperCase() + kind.slice(1);
+        },
+        pickSet: function (kind, o) {
+          if (kind === 'make') this.pickMake(o.slug);
+          else if (kind === 'model') this.pickModel(o.slug);
+          else this.$store.cart.contact.year = o.slug ? o.name : '';
         }
-      };
+      });
     });
   });
 })();

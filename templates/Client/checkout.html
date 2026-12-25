@@ -78,9 +78,10 @@
           <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[12px] font-medium text-white" x-text="$store.cart.items.reduce((n, i) => n + i.qty, 0) + ' tyres'"></span>
         </div>
 
-        {# Tyres, breakdown and the Tabby / Tamara box scroll together when the screen is short. #}
-        <div class="min-h-0 shrink overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <ul class="m-0 list-none px-6 py-0 max-sm:px-4">
+        {# Only the tyres scroll; the breakdown stays in view. The list always keeps room for one tyre: on a screen too
+           short even for that, this wrapper scrolls instead, so the button below is never cut off. #}
+        <div class="flex min-h-0 shrink flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul data-co-items class="m-0 min-h-[117px] shrink list-none overflow-y-auto overscroll-contain px-6 py-0 [scrollbar-width:none] max-sm:px-4 [&::-webkit-scrollbar]:hidden">
           <template x-for="item in $store.cart.items" :key="item.key">
             <li class="flex items-center gap-3 border-b border-line py-4">
               <span class="flex h-[84px] w-[76px] shrink-0 items-center justify-center">
@@ -109,7 +110,7 @@
           </template>
         </ul>
 
-        <dl class="m-0 flex shrink-0 flex-col gap-2.5 px-6 pt-4 max-sm:px-4 {{ ptxt }}">
+        <dl class="m-0 flex shrink-0 flex-col gap-2.5 px-6 pt-4 max-sm:px-4 lg:[@media(max-height:760px)]:gap-1 lg:[@media(max-height:760px)]:pt-2 {{ ptxt }}">
           <div class="flex items-baseline justify-between font-semibold text-body">
             <dt>Subtotal <span class="font-medium text-slate-500">(excl. tax)</span></dt>
             <dd class="m-0 flex items-baseline gap-1">{{ dirham|safe }}<span x-text="$store.cart.fmt($store.cart.subtotalExTax)"></span></dd>
@@ -137,7 +138,7 @@
       </div>
 
       {# Always visible: grand total, messages, the button, trust #}
-      <div class="shrink-0 px-6 pb-5 pt-4 max-sm:px-4 max-sm:pb-4 max-sm:pt-3">
+      <div class="shrink-0 px-6 pb-5 pt-4 max-sm:px-4 max-sm:pb-4 max-sm:pt-3 lg:[@media(max-height:760px)]:pb-3 lg:[@media(max-height:760px)]:pt-2">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <span class="text-[1rem] font-bold text-theme-primary md:text-[1.125rem]">Grand Total</span>
@@ -157,10 +158,10 @@
              class="mt-3 rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-[13px] font-semibold text-[#92400E]"></div>
 
         {# Order Comment (from lg; below lg it lives in the Contact column, cart_checkout.html) #}
-        <div class="mt-4 border-t border-line pt-3 max-lg:hidden">
+        <div class="mt-4 border-t border-line pt-3 max-lg:hidden [@media(max-height:760px)]:mt-2 [@media(max-height:760px)]:pt-2">
           <label for="tvCoNotesSide" class="mb-1.5 block text-[0.8125rem] font-bold text-theme-primary">Order Comment <span class="font-medium text-slate-500">(optional)</span></label>
           <textarea id="tvCoNotesSide" rows="3" placeholder="Anything we should know?" x-model="$store.cart.contact.notes"
-                    class="box-border block w-full resize-y rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] leading-[1.45] text-ink placeholder:text-[#9AA3B5] [outline:none] transition-colors focus:border-brand-500"></textarea>
+                    class="box-border block w-full resize-y [@media(max-height:760px)]:h-[38px] rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] leading-[1.45] text-ink placeholder:text-[#9AA3B5] [outline:none] transition-colors focus:border-brand-500"></textarea>
         </div>
         <label x-show="$store.cart.step === 4" class="mt-3 flex cursor-pointer items-center gap-2 whitespace-nowrap text-[0.8125rem] text-body max-[360px]:items-start max-[360px]:whitespace-normal">
           <input type="checkbox" x-model="$store.cart.contact.terms" @change="$store.cart.stepError = ''" class="h-4 w-4 shrink-0 cursor-pointer accent-theme-primary max-[360px]:mt-0.5">
@@ -172,7 +173,7 @@
           <span x-text="$store.cart.stepError"></span>
         </div>
 
-        <div class="mt-4 flex gap-2 max-sm:mt-3">
+        <div class="mt-4 flex gap-2 max-sm:mt-3 lg:[@media(max-height:760px)]:mt-2">
           <button type="button" x-show="$store.cart.step > $store.cart.firstStep()" @click="$store.cart.back()" aria-label="Back"
                   class="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-black text-white shadow-md shadow-black/20 transition-colors hover:bg-theme-primary md:h-[52px] md:w-[52px]">
             {{ ci.ico('back', 'h-[18px] w-[18px] [stroke-width:2.5]') }}

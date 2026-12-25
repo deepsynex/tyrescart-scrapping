@@ -311,6 +311,41 @@
           </div>
         </div>
       {% endset %}
+      {# Searchable dropdown: a button that looks like the other fields (pick_button) and, once per card, the panel its
+         fields share (pick_panel): a search box over the list. Logic: searchPick in static/js/cart.js. #}
+      {% macro pick_button(kind, id, miss='') -%}
+                <div class="relative">
+                  <button type="button" id="{{ id }}" data-pick-btn aria-haspopup="listbox" :aria-expanded="pickOpen === '{{ kind }}'" aria-labelledby="{{ id }}Label {{ id }}"
+                          @click="pickToggle('{{ kind }}', $el)" @keydown.down.prevent="pickOpen || pickToggle('{{ kind }}', $el)" :disabled="!pickReady('{{ kind }}')"
+                          class="{{ field_input }} {{ field_border if not miss }} block cursor-pointer truncate pr-9 text-left"{% if miss %}
+                          :class="missing('{{ miss }}') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('{{ miss }}')"{% endif %} x-text="pickShown('{{ kind }}')"></button>
+                  {{ co_chev|safe }}
+                </div>
+      {%- endmacro %}
+      {% macro pick_panel(id) -%}
+            <div x-ref="pickPanel" popover="manual" x-show="pickOpen" x-cloak :style="pickStyle"
+                 @pointerdown.window="pickOutside($event)" @resize.window="pickPlace()" @scroll.window.capture="pickPlace()"
+                 class="z-[100000] m-0 overflow-hidden rounded-[12px] border border-line bg-white p-0 text-ink shadow-[0_14px_30px_-20px_rgba(30,15,60,0.45)]">
+              <div class="border-b border-line p-2">
+                <input x-ref="pickSearch" type="text" x-model="pickQuery" @input="pickActive = pickRows.length ? 0 : -1" @keydown="pickKey($event)"
+                       :placeholder="'Search ' + pickOpen + '…'" :aria-label="'Search ' + pickOpen" :inputmode="pickOpen === 'year' ? 'numeric' : 'text'"
+                       autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="{{ id }}List"
+                       aria-expanded="true" :aria-activedescendant="pickActive > -1 ? '{{ id }}Opt' + pickActive : null"
+                       class="{{ field_input }} {{ field_border }}">
+              </div>
+              <ul id="{{ id }}List" x-ref="pickList" role="listbox" :aria-label="pickOpen" class="m-0 list-none overflow-y-auto overscroll-contain p-1" :style="pickListStyle">
+                <template x-for="(o, i) in pickRows" :key="o.slug">
+                  <li role="presentation">
+                    <div x-show="o.group && (i === 0 || pickRows[i - 1].group !== o.group)" x-text="o.group" class="px-3 pb-1 pt-2 text-[12px] font-bold text-muted"></div>
+                    <div :id="'{{ id }}Opt' + i" role="option" :aria-selected="o.slug === pickChosen(pickOpen)" :title="o.name" @mousedown.prevent @click="pickChoose(o)" @mousemove="pickActive = i"
+                         class="cursor-pointer truncate rounded-[9px] px-3 py-[9px] text-[13px]"
+                         :class="[pickActive === i ? 'bg-[#F5F0FF]' : 'bg-transparent', o.slug === pickChosen(pickOpen) ? 'font-bold' : '', o.slug ? 'text-ink' : 'text-muted']" x-text="o.name"></div>
+                  </li>
+                </template>
+                <li x-show="!pickRows.length" role="presentation" class="px-3 py-[9px] text-[13px] text-muted" x-text="pickQuery ? 'Nothing found' : 'Loading…'"></li>
+              </ul>
+            </div>
+      {%- endmacro %}
       {# Vehicle Information: on the Contact step in the drawer; under Select Installer on the checkout page. #}
       {% set vehicle_card %}
         <div x-data="tvVehicle" class="{{ co_card }}">
@@ -321,31 +356,14 @@
                 <label class="{{ field_label }}" for="tvCoPlate">Vehicle Plate</label>
                 <input id="tvCoPlate" type="text" placeholder="e.g. Dubai A 12345" x-model="$store.cart.contact.plate" class="{{ field_input }} {{ field_border }}">
               </div>
+              {% for kind, id, label in [('make', 'tvCoMake', 'Make'), ('model', 'tvCoModel', 'Model'), ('year', 'tvCoYear', 'Year')] %}
               <div class="min-w-0">
-                <label class="{{ field_label }}" for="tvCoMake">Make</label>
-                {% if page %}<div class="relative">{% endif %}<select id="tvCoMake" class="{{ field_input }}{{ ' cursor-pointer appearance-none pr-9' if page }} {{ field_border }}" @change="pickMake($event.target.value)"
-                        x-effect="makes.length; $nextTick(() => { $el.value = $store.cart.contact.makeSlug })">
-                  <option value="" x-text="makes.length ? 'Select Make' : 'Loading…'"></option>
-                  <template x-for="m in makes" :key="m.slug"><option :value="m.slug" x-text="m.name"></option></template>
-                </select>{% if page %}{{ co_chev|safe }}</div>{% endif %}
+                <label class="{{ field_label }}" id="{{ id }}Label" for="{{ id }}">{{ label }}</label>
+                {{ pick_button(kind, id) }}
               </div>
-              <div class="min-w-0">
-                <label class="{{ field_label }}" for="tvCoModel">Model</label>
-                {% if page %}<div class="relative">{% endif %}<select id="tvCoModel" class="{{ field_input }}{{ ' cursor-pointer appearance-none pr-9' if page }} {{ field_border }}" @change="pickModel($event.target.value)" :disabled="!models.length"
-                        x-effect="models.length; $nextTick(() => { $el.value = $store.cart.contact.modelSlug })">
-                  <option value="" x-text="loading === 'models' ? 'Loading…' : 'Select Model'"></option>
-                  <template x-for="m in models" :key="m.slug"><option :value="m.slug" x-text="m.name"></option></template>
-                </select>{% if page %}{{ co_chev|safe }}</div>{% endif %}
-              </div>
-              <div class="min-w-0">
-                <label class="{{ field_label }}" for="tvCoYear">Year</label>
-                {% if page %}<div class="relative">{% endif %}<select id="tvCoYear" class="{{ field_input }}{{ ' cursor-pointer appearance-none pr-9' if page }} {{ field_border }}" x-model="$store.cart.contact.year" :disabled="!years.length"
-                        x-effect="years.length; $nextTick(() => { $el.value = $store.cart.contact.year })">
-                  <option value="" x-text="loading === 'years' ? 'Loading…' : 'Select Year'"></option>
-                  <template x-for="y in years" :key="y.slug"><option :value="y.name" x-text="y.name"></option></template>
-                </select>{% if page %}{{ co_chev|safe }}</div>{% endif %}
-              </div>
+              {% endfor %}
             </div>
+            {{ pick_panel('tvVeh') }}
           </div>
         </div>
       {% endset %}
@@ -396,21 +414,8 @@
 
             <!-- Service Location (outlet / van) -->
             <div x-show="mode !== 'shipping'" class="min-w-0">
-              <label class="{{ field_label }}" for="tvFitLocation">Select Service Location{{ fit_req|safe }}</label>
-              <div class="relative">
-                <select id="tvFitLocation" :value="chosenId" @change="chooseById($event.target.value)" :disabled="loading || !partners.length"
-                        class="{{ fit_select }}" :class="missing('location') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('location')">
-                  <option value="" x-text="loading ? 'Loading locations…' : (partners.length ? 'Select Location' : 'No locations available')"></option>
-                  <template x-for="g in partnerGroups" :key="g.city">
-                    <optgroup :label="g.city">
-                      <template x-for="p in g.items" :key="p.id">
-                        <option :value="String(p.id)" :selected="String(p.id) === chosenId" x-text="partnerLabel(p)"></option>
-                      </template>
-                    </optgroup>
-                  </template>
-                </select>
-                {{ fit_chev|safe }}
-              </div>
+              <label class="{{ field_label }}" id="tvFitLocationLabel" for="tvFitLocation">Select Service Location{{ fit_req|safe }}</label>
+              {{ pick_button('location', 'tvFitLocation', 'location') }}
             </div>
 
             <!-- Pickup Location (van only): where the van comes -->
@@ -446,35 +451,18 @@
 
             <!-- Preferred Date -->
             <div x-show="mode !== 'shipping'" class="min-w-0">
-              <label class="{{ field_label }}" for="tvFitDate">Preferred Date{{ fit_req|safe }}</label>
-              <div class="relative">
-                <select id="tvFitDate" x-model="$store.cart.contact.date" @change="$store.cart.stepError = ''; $store.cart.contact.slot = ''"
-                        :disabled="!chosenPartner || !dates.length"
-                        class="{{ fit_select }}" :class="missing('date') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('date')">
-                  <option value="" x-text="loading ? 'Loading…' : !chosenPartner ? 'Select a location first' : dates.length ? 'Select a Date' : 'No dates available'"></option>
-                  <template x-for="d in dates" :key="d.value">
-                    <option :value="d.value" :selected="d.value === $store.cart.contact.date" x-text="d.label"></option>
-                  </template>
-                </select>
-                {{ fit_chev|safe }}
-              </div>
+              <label class="{{ field_label }}" id="tvFitDateLabel" for="tvFitDate">Preferred Date{{ fit_req|safe }}</label>
+              {{ pick_button('date', 'tvFitDate', 'date') }}
             </div>
 
             <!-- Time -->
             <div x-show="mode !== 'shipping'" class="min-w-0">
-              <label class="{{ field_label }}" for="tvFitSlot">Time{{ fit_req|safe }}</label>
-              <div class="relative">
-                <select id="tvFitSlot" x-model="$store.cart.contact.slot" @change="$store.cart.stepError = ''" :disabled="!daySlots.length"
-                        class="{{ fit_select }}" :class="missing('slot') ? 'border-[#DC2626]' : '{{ field_border }}'" :aria-invalid="missing('slot')">
-                  <option value="" x-text="loading ? 'Loading…' : !$store.cart.contact.date ? 'Select a date first' : 'Select Time Slot'"></option>
-                  <template x-for="t in daySlots" :key="t">
-                    <option :value="t" :selected="t === $store.cart.contact.slot" x-text="t"></option>
-                  </template>
-                </select>
-                {{ fit_chev|safe }}
-              </div>
+              <label class="{{ field_label }}" id="tvFitSlotLabel" for="tvFitSlot">Time{{ fit_req|safe }}</label>
+              {{ pick_button('time', 'tvFitSlot', 'slot') }}
             </div>
           </div>
+
+          {{ pick_panel('tvFitPick') }}
 
           <!-- Messages under the row -->
           <div x-show="mode !== 'shipping' && failed && !loading" class="mt-3 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted">
@@ -555,30 +543,19 @@
                 <p x-show="$store.cart.fieldError('phone')" class="{{ field_err }}">Enter a UAE mobile number, e.g. 05XXXXXXXX.</p>
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
-              <div class="min-w-0">
-                <label class="{{ field_label }}" for="tvCoCountry">Country{{ req|safe }}</label>
-                <div class="relative">
-                  <select id="tvCoCountry" class="{{ co_select }} {{ field_border }}" aria-describedby="tvCoCountryNote">
-                    <option value="AE" selected>United Arab Emirates</option>
-                  </select>
-                  {{ co_chev|safe }}
-                </div>
-                <span id="tvCoCountryNote" class="sr-only">We deliver within the UAE only.</span>
+            {# No Country field: orders are for the UAE only #}
+            <div class="min-w-0">
+              <label class="{{ field_label }}" for="tvCoCity">City{{ req|safe }}</label>
+              <div class="relative">
+                <select id="tvCoCity" x-model="$store.cart.contact.city" class="{{ co_select }}" aria-required="true"
+                        x-effect="$nextTick(() => { $el.value = $store.cart.contact.city })"
+                        :class="$store.cart.fieldError('city') ? 'border-[#DC2626]' : '{{ field_border }}'">
+                  <option value="">Select City</option>
+                  <template x-for="c in $store.cart.cities" :key="c"><option :value="c" x-text="c"></option></template>
+                </select>
+                {{ co_chev|safe }}
               </div>
-              <div class="min-w-0">
-                <label class="{{ field_label }}" for="tvCoCity">City{{ req|safe }}</label>
-                <div class="relative">
-                  <select id="tvCoCity" x-model="$store.cart.contact.city" class="{{ co_select }}" aria-required="true"
-                          x-effect="$nextTick(() => { $el.value = $store.cart.contact.city })"
-                          :class="$store.cart.fieldError('city') ? 'border-[#DC2626]' : '{{ field_border }}'">
-                    <option value="">Select City</option>
-                    <template x-for="c in $store.cart.cities" :key="c"><option :value="c" x-text="c"></option></template>
-                  </select>
-                  {{ co_chev|safe }}
-                </div>
-                <p x-show="$store.cart.fieldError('city')" x-text="$store.cart.fieldError('city')" class="{{ field_err }}"></p>
-              </div>
+              <p x-show="$store.cart.fieldError('city')" x-text="$store.cart.fieldError('city')" class="{{ field_err }}"></p>
             </div>
             {% else %}
             <div class="grid grid-cols-2 gap-3 max-[420px]:grid-cols-1">
@@ -660,6 +637,7 @@
           <h3 class="{{ co_head }}"{{ co_toggle }}>Payment Method</h3>
           <div class="{{ pay_list }}" role="radiogroup" aria-label="Payment method">
             <template x-for="m in $store.cart.paymentMethods" :key="m.id">
+              {% if part %}<div>{% endif %}
               <label class="{{ pay_item }}"{% if page %} :class="$store.cart.contact.payment === m.id ? 'bg-soft' : 'bg-white hover:bg-soft'"{% endif %}>
                 <input type="radio" name="tvPayment" :value="m.id" x-model="$store.cart.contact.payment" class="h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#4B237B]">
                 <span class="min-w-0 flex-1 {{ 'text-[0.875rem] leading-[1.3]' if page else 'text-[13px]' }} font-semibold text-ink"><span x-text="m.label"></span>
@@ -669,13 +647,26 @@
                 <span x-show="!m.logo && m.badge === 'tabby'" class="shrink-0 rounded-md bg-[#3EEDBF] px-2 py-[3px] text-[12px] font-black text-black">tabby</span>
                 <span x-show="!m.logo && m.badge === 'tamara'" class="shrink-0 rounded-md bg-[linear-gradient(90deg,#FFC9A8_0%,#FFB3C7_50%,#D6B7FF_100%)] px-2 py-[3px] text-[12px] font-black text-black">tamara</span>
               </label>
+              {% if part %}
+              {# Checkout page: the chosen Tabby / Tamara method opens its own widget (Tabby PromoCard / Tamara summary)
+                 right under its row, or its note when no widget is set. #}
+              <template x-if="$store.cart.contact.payment === m.id && ['tabby', 'tamara'].includes(m.id)">
+                <div class="px-3 py-2" data-pay-widget>
+                  <div x-show="(m.id === 'tabby' && m.description === 'promocard') || (m.id === 'tamara' && m.widget)"
+                       x-effect="$store.cart.payWidget($el, m)" class="min-h-[20px]"></div>
+                  <p x-show="m.note && !(m.id === 'tabby' && m.description === 'promocard') && !(m.id === 'tamara' && m.widget)"
+                     x-text="m.note" class="m-0 rounded-[10px] bg-soft px-3 py-2 text-[12px] font-semibold text-body"></p>
+                </div>
+              </template>
+              </div>
+              {% endif %}
             </template>
             <p x-show="!$store.cart.paymentsLoaded" class="{{ pay_full }} m-0 px-2 py-[10px] text-[12.5px] font-semibold text-muted">Loading payment methods…</p>
             <p x-show="$store.cart.paymentsLoaded && !$store.cart.paymentMethods.length" class="{{ pay_full }} m-0 px-2 py-[10px] text-[12.5px] font-semibold text-[#B45309]">No payment method is available for this order. Please contact us on WhatsApp.</p>
             <p x-show="$store.cart.paymentMethod && $store.cart.paymentMethod.instructions" x-text="$store.cart.paymentMethod && $store.cart.paymentMethod.instructions"
                class="{{ pay_full }} mx-2 mb-1 mt-1 rounded-[10px] bg-soft px-3 py-2 text-[12px] text-body"></p>
             {# Tabby (Description type: PromoCard widget / text) and Tamara (cart widget) under the chosen method.
-               The checkout page shows them in their own card below the payment note instead. #}
+               The checkout page shows them right under the chosen row instead (inside the loop above). #}
             {% if not part %}
             <template x-if="$store.cart.paymentMethod && ['tabby', 'tamara'].includes($store.cart.paymentMethod.id)">
               <div class="{{ pay_full }} mx-2 mb-1 mt-1">
@@ -692,18 +683,6 @@
 
         {% if page %}
         {% if part %}
-        {# Tabby / Tamara: the provider's own widget (Tabby PromoCard / Tamara summary) for the chosen method, or its
-           note when no widget is set. #}
-        <template x-if="$store.cart.paymentMethod && ['tabby', 'tamara'].includes($store.cart.paymentMethod.id)">
-          <div class="{{ co_card }}" data-pay-widget>
-            <div class="px-3 py-2">
-              <div x-show="($store.cart.paymentMethod.id === 'tabby' && $store.cart.paymentMethod.description === 'promocard') || ($store.cart.paymentMethod.id === 'tamara' && $store.cart.paymentMethod.widget)"
-                   x-effect="$store.cart.payWidget($el, $store.cart.paymentMethod)" class="min-h-[20px]"></div>
-              <p x-show="$store.cart.paymentMethod.note && !($store.cart.paymentMethod.id === 'tabby' && $store.cart.paymentMethod.description === 'promocard') && !($store.cart.paymentMethod.id === 'tamara' && $store.cart.paymentMethod.widget)"
-                 x-text="$store.cart.paymentMethod.note" class="m-0 rounded-[10px] bg-soft px-3 py-2 text-[12px] font-semibold text-body"></p>
-            </div>
-          </div>
-        </template>
         {# Order Comment: on the drawer's Review step. On the checkout page it is here below lg; from lg it sits
            under the Order Summary instead (checkout.html). #}
         <div class="{{ co_card }} lg:hidden">
