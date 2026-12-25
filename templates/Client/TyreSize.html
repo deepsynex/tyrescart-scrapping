@@ -141,7 +141,7 @@
 
   // "205/55 R16", "205 55 16" and "2055516" all find 205/55 R16 (the card's data-key is "2055516").
   function norm(v) { return String(v || '').toLowerCase().replace(/r/g, '').replace(/[^0-9a-z.]/g, ''); }
-
+  
   function applyFilters() {
     var raw = (searchInput.value || '').trim();
     var query = norm(raw);
