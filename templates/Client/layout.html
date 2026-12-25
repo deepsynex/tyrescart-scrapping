@@ -2,6 +2,8 @@
 <html id="tv" lang="{{ current_language or locale or 'en' }}" dir="{{ current_direction or ('rtl' if is_rtl(current_language or locale) else 'ltr') }}">
 <head>
 <meta charset="utf-8">
+{# The host adds Referrer-Policy: same-origin, which hides our address from Tabby: its widget then answers 400. This line overrides it. #}
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {# Per-page LCP image preloads go here (before any CSS/JS) so the browser fetches them first. #}
 {% block preload_head %}{% endblock %}

@@ -13,7 +13,7 @@
 
 {# LCP banner preload: keep href identical to the .page-banner background-image URL below #}
 {% block preload_head %}
-<link rel="preload" as="image" href="/static/assets/images/new-list-page-banner.webp" fetchpriority="high">
+<link rel="preload" as="image" href="{{ hero_image }}" fetchpriority="high">
 {% endblock %}
 
 {% block extra_head %}
@@ -122,7 +122,7 @@
 <!-- 1. HERO BANNER -->
 
 <div class="page-banner 121313 relative overflow-hidden bg-cover bg-no-repeat py-8 text-white bg-[position:center_left_62%] lg:bg-center lg:py-12"
-      style="background-image: url('/static/assets/images/new-list-page-banner.webp?v=1');">
+      style="background-image: url('{{ hero_image }}');">
   <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/65 lg:from-white/80 lg:via-white/55 lg:via-35% lg:to-white/0 lg:to-100%"></div>
   <div class="container-theme relative">
     <nav class="mb-6 flex min-w-0 items-center justify-center gap-2 whitespace-nowrap text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb" id="tv-cat-breadcrumb">

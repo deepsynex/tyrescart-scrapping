@@ -3233,6 +3233,19 @@ def _parse_filter_path(filter_path):
     return args
 
 
+# Top banner of the listing pages, by URL (without the language prefix); every other listing keeps the default one.
+LISTING_HERO_IMAGES = {
+    '/tyres': '/static/assets/images/car-tyre.webp',
+    '/tyres/ev': '/static/assets/images/ev-car-tyres.webp',
+}
+LISTING_HERO_DEFAULT = '/static/assets/images/new-list-page-banner.webp?v=1'
+
+
+def _listing_hero_image(path):
+    path = re.sub(r'^/[a-z]{2}(?=/)', '', path.lower()).rstrip('/')
+    return LISTING_HERO_IMAGES.get(path, LISTING_HERO_DEFAULT)
+
+
 def _render_product_listing(locale, filter_path=None):
     """Renders the dedicated product listing catalog with data and sidebar filters from MySQL database."""
     from werkzeug.datastructures import MultiDict
@@ -3477,6 +3490,7 @@ def _render_product_listing(locale, filter_path=None):
 
     resp = make_response(render_template(
         'Client/ProductListing.html',
+        hero_image=_listing_hero_image(request.path),
         category_texts=category_texts,
         products=products,
         listing_title=listing_title,
