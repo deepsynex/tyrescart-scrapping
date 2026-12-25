@@ -105,7 +105,7 @@
       <nav class="mb-6 flex flex-wrap items-center justify-center gap-2 text-[0.875rem] md:text-[0.938rem] font-semibold text-theme-primary/80 lg:justify-start" aria-label="Breadcrumb">
         <a href="/" class="transition-colors hover:text-theme-secondary">Home</a>
         <span class="text-theme-primary/40">/</span>
-        <a href="/tyres/brand-{{ product.brand_name|lower }}" class="transition-colors hover:text-theme-secondary">{{ product.brand_name }}</a>
+        <a href="/tyres?brand={{ product.brand_name|lower|urlencode }}" class="transition-colors hover:text-theme-secondary">{{ product.brand_name }}</a>
         <span class="text-theme-primary/40">/</span>
         <span class="text-theme-secondary">{{ product.title }}</span>
       </nav>

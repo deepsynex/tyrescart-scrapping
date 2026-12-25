@@ -2292,30 +2292,48 @@ function renderPaginationControls(totalP, curP) {
   controls.innerHTML = html;
 }
 
-function buildFilterPath(page = 1) {
-  let currentPath = window.location.pathname;
-  let basePath = '/tyres';
-  const pathParts = currentPath.split('/').filter(Boolean);
-  
-  // If user is on a dedicated sub-catalog route (e.g. /tyres/brands/michelin, /tyres/size/225-45-17, /tyres/cars/toyota, /tyres/ev, /tyres/off-road-4x4), preserve that canonical route
-  if (pathParts.length >= 2 && pathParts[0].toLowerCase() === 'tyres') {
-    const p1 = pathParts[1].toLowerCase();
-    const isSize = /^(?:size-)?\d{2,3}[-/ ]+\d{2}[-/ ]+r?\d{2}(?:\.\d+)?$/i.test(p1);
-    if (['brands', 'cars', 'size', 'ev', 'off-road-4x4'].includes(p1) || isSize) {
-      basePath = '/' + pathParts.join('/');
-    } else {
-      basePath = '/tyres';
+/* Address of the listing for the current filters, as parameters:
+   /tyres?brand=vredestein&offer=buy-3-get-1-free&page=2
+   The page's own filter stays in the path while it is still ticked: /tyres/ev?brand=x, /tyres/size/225-45-17?brand=x.
+   A brand or year page (/tyres/vredestein, /tyres/2026) keeps its path only while that is the one filter. */
+function buildListingUrl(params) {
+  const q = new URLSearchParams(params);
+  q.delete('per_page');
+  if ((parseInt(q.get('page'), 10) || 1) <= 1) q.delete('page');
+  if (q.get('sort') === 'price-asc') q.delete('sort');
+  const offers = q.getAll('promotion');
+  q.delete('promotion');
+  offers.forEach(o => q.append('offer', o.replace(/_/g, '-')));
+
+  const parts = window.location.pathname.split('/').filter(Boolean).map(s => decodeURIComponent(s).toLowerCase());
+  let path = '/tyres';
+  if (parts[0] === 'tyres' && parts.length > 1) {
+    const own = parts[1];
+    const sizeKey = s => (s || '').toLowerCase().replace(/[\/\s_]+/g, '-').replace(/-none-/, '-').replace(/-r(\d+)/, '-$1');
+    const pathSizes = own === 'size' ? parts.slice(2) : (/^\d{2,3}-/.test(own) ? parts.slice(1) : []);
+    if (own === 'ev') {
+      if (q.has('ev_tyre')) {
+        path = '/tyres/ev';
+        q.delete('ev_tyre');
+      }
+    } else if (pathSizes.length) {
+      const sizes = q.getAll('size');
+      if (sizes.length === 1 && sizeKey(sizes[0]) === sizeKey(pathSizes[0]) && sizeKey(q.get('rear')) === sizeKey(pathSizes[1])) {
+        path = '/' + parts.join('/');
+        q.delete('size');
+        q.delete('rear');
+      }
+    } else if (parts.length === 2) {
+      const key = /^\d{4}$/.test(own) ? 'year' : 'brand';
+      const only = Array.from(q.keys()).filter(k => k !== 'page' && k !== 'sort');
+      if (only.length === 1 && only[0] === key && q.get(key).toLowerCase() === own) {
+        path = '/tyres/' + own;
+        q.delete(key);
+      }
     }
-  } else {
-    basePath = '/tyres';
   }
-
-  // Ensure absolutely no trailing slash after /tyres
-  if (basePath.endsWith('/') && basePath.length > 1) {
-    basePath = basePath.slice(0, -1);
-  }
-
-  return basePath;
+  const qs = q.toString();
+  return path + (qs ? '?' + qs : '');
 }
 
 async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
@@ -2443,20 +2461,26 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
     params.set('max_price', maxPrice);
   }
 
-  // Preserve search query (?search=... or ?q=...) and vehicle/custom query params
-  const preservedParams = new URLSearchParams();
+  // Parameters of the current URL that are not filters on this page (vehicle, utm...) stay. A filter's own
+  // parameter (and its older names) does not: the ticked boxes above say what is selected.
   const facetKeys = new Set([
-    'page', 'per_page', 'sort', 'rear', 'size', 'brand', 'brands', 'pattern', 'patterns',
-    'marking', 'markings', 'tyre_marking', 'tyre_markings', 'oem', 'oems', 'warranty', 'warranties',
-    'origin', 'origins', 'vehicle', 'vehicle_type', 'type', 'tire_type', 'types',
-    'promotion', 'promotions', 'runflat', 'ev', 'ev_tyre', 'min_price', 'max_price',
-    'category', 'tyres_category'
+    'page', 'per_page', 'sort', 'sort_by', 'format', 'rear', 'size', 'sizes', 'brand', 'brands', 'pattern', 'patterns',
+    'marking', 'markings', 'tyre_marking', 'tyre_markings', 'oem', 'oems', 'oem_tyres',
+    'warranty', 'warranties', 'warranty_period', 'origin', 'origins', 'country',
+    'promotion', 'promotions', 'offer', 'offers', 'runflat', 'run_flat', 'is_runflat',
+    'ev', 'ev_tyre', 'is_ev', 'ev_rated', 'category', 'tyres_category', 'tyres-category', 'tyre_category', 'tyres_categories',
+    'search', 'q'
   ]);
-  for (const [key, val] of currentUrlParams.entries()) {
-    if (!facetKeys.has(key.toLowerCase())) {
-      preservedParams.append(key, val);
-    }
+  // With a vehicle in the URL, 'year' is the car's year, not the tyre year filter
+  if (!['make', 'model', 'trim', 'modification', 'car_year', 'vehicle_year'].some(k => currentUrlParams.get(k))) {
+    facetKeys.add('year');
+    facetKeys.add('years');
   }
+  // These have no control on some pages; a value from the URL is dropped only when the page has the control
+  if (minPriceSlider) facetKeys.add('min_price');
+  if (maxPriceSlider) facetKeys.add('max_price');
+  if (document.querySelector('input[name="vehicle_type"]')) ['vehicle', 'vehicles', 'vehicle_type'].forEach(k => facetKeys.add(k));
+  if (document.querySelector('input[name="tire_type"]')) ['type', 'types', 'tire_type'].forEach(k => facetKeys.add(k));
 
   const searchInputEl = document.getElementById('tv-product-search-input');
   const searchQuery = searchInputEl ? searchInputEl.value.trim() : (currentUrlParams.get('search') || currentUrlParams.get('q') || '');
@@ -2464,20 +2488,16 @@ async function fetchProducts(page = 1, scrollUp = true, isLoadMore = false) {
     params.set('search', searchQuery);
   }
 
-  for (const [k, v] of preservedParams.entries()) {
-    if (!params.has(k)) {
-      params.append(k, v);
+  Array.from(new Set(currentUrlParams.keys())).forEach(k => {
+    if (!facetKeys.has(k.toLowerCase()) && !params.has(k)) {
+      currentUrlParams.getAll(k).forEach(v => params.append(k, v));
     }
-  }
+  });
 
-  // Update browser URL: do not show filters on the URL, keep clean URL like https://www.tyresvision.com/tyres/ (or /tyres/?page=2)
-  const cleanBasePath = buildFilterPath(page);
-  let targetUrl = cleanBasePath;
-  if (page > 1) {
-    targetUrl += `?page=${page}`;
-  }
+  // Show the filters in the address, so a filtered list can be shared, reloaded and bookmarked
+  const targetUrl = buildListingUrl(params);
   if (window.location.pathname + window.location.search !== targetUrl) {
-    window.history.replaceState({ page: page, path: cleanBasePath }, '', targetUrl);
+    window.history.replaceState({ page: page }, '', targetUrl);
   }
 
   try {
@@ -3036,6 +3056,8 @@ function clearAllFilters() {
   if (window.syncCustomSortUI) {
     window.syncCustomSortUI('price-asc');
   }
+  // Also drops what only the URL holds (search, vehicle)
+  window.history.replaceState(window.history.state, '', window.location.pathname);
   updateActiveFilterBadges();
   fetchProducts(1, true);
 }
@@ -3205,6 +3227,10 @@ function removeFilter(type, value) {
       if (topSearchInput) topSearchInput.value = '';
       const clearBtn = document.getElementById('tv-product-search-clear');
       if (clearBtn) clearBtn.style.display = 'none';
+      const url = new URL(window.location.href);
+      url.searchParams.delete('search');
+      url.searchParams.delete('q');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search);
       filterProducts();
     }
     return;
@@ -3296,12 +3322,14 @@ function renderAppliedFilters() {
 
   // 3. Top search
   const searchInputEl = document.getElementById('tv-product-search-input');
-  if (searchInputEl && searchInputEl.value.trim()) {
+  const urlParams = new URLSearchParams(window.location.search);
+  const searchText = (searchInputEl ? searchInputEl.value : (urlParams.get('search') || urlParams.get('q') || '')).trim();
+  if (searchText) {
     activeFilters.push({
       type: 'search',
-      val: searchInputEl.value.trim(),
+      val: searchText,
       facetLabel: 'Search',
-      displayVal: `"${searchInputEl.value.trim()}"`
+      displayVal: `"${searchText}"`
     });
   }
 
@@ -3360,11 +3388,8 @@ function initProductCatalog(config) {
 
     // Clean up any legacy page-X segment or unwanted trailing slash after /tyres from the browser URL
     if (window.location.pathname.match(/\/page-\d+/i) || (window.location.pathname.endsWith('/') && window.location.pathname.length > 1)) {
-      const cleanInitPath = buildFilterPath(window.currentPage || 1);
-      const targetInitUrl = (window.currentPage && window.currentPage > 1) ? `${cleanInitPath}?page=${window.currentPage}` : cleanInitPath;
-      if (window.location.pathname + window.location.search !== targetInitUrl) {
-        window.history.replaceState({ page: window.currentPage || 1, path: cleanInitPath }, '', targetInitUrl);
-      }
+      const cleanInitPath = window.location.pathname.replace(/\/page-\d+(?:-\d+)?/gi, '').replace(/\/+$/, '') || '/';
+      window.history.replaceState({ page: window.currentPage || 1 }, '', cleanInitPath + window.location.search);
     }
 
     // Immediately resolve shimmer loading state for any already-cached images
@@ -3439,7 +3464,7 @@ window.openFittedPriceModal = openFittedPriceModal;
 window.closeFittedPriceModal = closeFittedPriceModal;
 window.handleFittedModalBackdrop = handleFittedModalBackdrop;
 window.renderPaginationControls = renderPaginationControls;
-window.buildFilterPath = buildFilterPath;
+window.buildListingUrl = buildListingUrl;
 window.fetchProducts = fetchProducts;
 window.goToPage = goToPage;
 window.filterProducts = filterProducts;

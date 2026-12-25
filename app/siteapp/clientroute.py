@@ -3233,6 +3233,34 @@ def _parse_filter_path(filter_path):
     return args
 
 
+def _filter_path_to_query_url(prefix, filter_path):
+    """The parameter URL of an old path-style filter URL, else None when the path is a page of its own.
+    /tyres/brand-vredestein/offer-buy-3-get-1-free -> /tyres?brand=vredestein&offer=buy-3-get-1-free
+    Own pages, kept as they are: /tyres/<brand>, /tyres/<year>, /tyres/<size>, /tyres/<front>/<rear>."""
+    from urllib.parse import urlencode
+    segments = [s for s in (filter_path or '').split('/') if s.strip()]
+    args = _parse_filter_path(filter_path)
+    if not args:
+        return None
+    if len(segments) == 1:
+        seg = segments[0].strip().lower()
+        if seg.startswith('size-') and ',' not in seg:
+            return f"{prefix}/size/{seg[5:]}"
+        if re.match(r'^\d', seg) or _brand_slug_for(seg):
+            return None
+    elif set(args) <= {'size', 'rear'}:
+        return None
+
+    base = prefix
+    if args.get('ev_tyre'):
+        base = f"{prefix}/ev"
+        args.poplist('ev_tyre')
+    pairs = [('offer' if k == 'promotion' else k, v.lower()) for k, v in args.items(multi=True)]
+    names = {k for k, _ in pairs}
+    pairs += [(k, v) for k, v in request.args.items(multi=True) if k not in names]
+    return f"{base}?{urlencode(pairs)}" if pairs else base
+
+
 # Top banner of the listing pages, by URL (without the language prefix); every other listing keeps the default one.
 LISTING_HERO_IMAGES = {
     '/tyres': '/static/assets/images/car-tyre.webp',
@@ -3258,7 +3286,10 @@ def _render_product_listing(locale, filter_path=None):
     # Check if client requested JSON via query param or header
     if combined_args.get('format') == 'json' or request.headers.get('Accept') == 'application/json':
         data = _fetch_catalog_products(combined_args, locale)
-        return jsonify(data)
+        resp = jsonify(data)
+        # Same URL as the page: without this Cloudflare stores the JSON and serves it to visitors
+        resp.headers['Cache-Control'] = 'private, no-store, max-age=0'
+        return resp
 
     catalog_data = _fetch_catalog_products(combined_args, locale)
     products = catalog_data['products']
@@ -5438,6 +5469,9 @@ def tyre_size_directory_locale(lang_code):
 def tyre_size_listing(size_slug):
     locale = _get_locale()
     clean_size = (size_slug or '').strip('/').lower()
+    query_url = _filter_path_to_query_url('/tyres', f"size-{clean_size}") if '/' in clean_size else None
+    if query_url:
+        return redirect(query_url, code=301)
     return _render_product_listing(locale, filter_path=f"size-{clean_size}")
 
 
@@ -5446,6 +5480,9 @@ def tyre_size_listing_locale(lang_code, size_slug):
     code = lang_code.lower()
     session['site_locale'] = code
     clean_size = (size_slug or '').strip('/').lower()
+    query_url = _filter_path_to_query_url(f'/{code}/tyres', f"size-{clean_size}") if '/' in clean_size else None
+    if query_url:
+        return redirect(query_url, code=301)
     return _render_product_listing(code, filter_path=f"size-{clean_size}")
 
 
@@ -5521,6 +5558,9 @@ def car_tyres_listing_slug(filter_path):
         prefix = '/tyres'
         query_str = f"?{request.query_string.decode('utf-8')}" if request.query_string else ""
         return redirect(f"{prefix}/{clean_path.lower()}{query_str}", code=301)
+    query_url = _filter_path_to_query_url('/tyres', clean_path)
+    if query_url:
+        return redirect(query_url, code=301)
     locale = _get_locale()
     return _render_product_listing(locale, filter_path=clean_path)
 
@@ -5598,6 +5638,9 @@ def car_tyres_listing_locale_slug(lang_code, filter_path):
         query_str = f"?{request.query_string.decode('utf-8')}" if request.query_string else ""
         return redirect(f"{prefix}/{clean_path.lower()}{query_str}", code=301)
 
+    query_url = _filter_path_to_query_url(f'/{code}/tyres', clean_path)
+    if query_url:
+        return redirect(query_url, code=301)
     return _render_product_listing(code, filter_path=clean_path)
 
 
@@ -6424,7 +6467,7 @@ def api_brand_size_products():
                     'url': f"/tyres/{p['slug']}"
                 })
 
-            catalog_url = f"/tyres/brand-{brand_slug_res}/size-{width}-{profile}-{rim_with_r}"
+            catalog_url = f"/tyres?brand={brand_slug_res}&size={width}-{profile}-{rim_with_r}".lower()
             return jsonify({
                 'status': 'success',
                 'data': products,
