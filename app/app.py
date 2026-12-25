@@ -222,6 +222,8 @@ def add_performance_headers(response):
 
 register_tcsadmin_routes(app)
 register_visionadmin_routes(app)
+from siteapp.graphql_routes import graphql_bp
+app.register_blueprint(graphql_bp)      # before site_bp: its /<slug> route takes every one-word path
 app.register_blueprint(site_bp)
 app.register_blueprint(account_bp)
 app.register_blueprint(checkout_bp)
