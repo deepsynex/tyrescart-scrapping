@@ -56,6 +56,8 @@
            ('fitting', 'pin', 'Fitting & Delivery', 'Fit at a partner outlet, by a mobile van at your place, or have them delivered.'),
            ('contact', 'user', 'Contact & Delivery Details', 'Your contact details, vehicle and how you want to pay.')] %}
       <section aria-label="{{ title }}" x-show="{{ 'true' if part == 'fitting' else '$store.cart.items.length' }}"
+               {% if part == 'fitting' %}{# Empty cart: the message is centred on the whole page, not in the left column #}
+               :class="$store.cart.items.length ? '' : 'xl:col-span-2'"{% endif %}
                class="flex shrink-0 min-w-0 flex-col xl:min-h-0 xl:overflow-hidden">
         <div class="pb-1 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {% with page = True %}{% include 'Client/components/cart_checkout.html' %}{% endwith %}
