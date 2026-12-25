@@ -3236,7 +3236,7 @@ def _parse_filter_path(filter_path):
 # Top banner of the listing pages, by URL (without the language prefix); every other listing keeps the default one.
 LISTING_HERO_IMAGES = {
     '/tyres': '/static/assets/images/car-tyre.webp',
-    '/tyres/ev': '/static/assets/images/ev-car-tyres.webp',
+    '/tyres/ev': '/static/assets/images/ev-car-tyres.webp?v=2',
 }
 LISTING_HERO_DEFAULT = '/static/assets/images/new-list-page-banner.webp?v=1'
 
