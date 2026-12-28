@@ -41,8 +41,6 @@ TIME_SLOTS = fitting_schedule.TIME_SLOTS   # the dates / slots each outlet / van
 STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded']
 STATUS_LABELS = {'pending': 'Pending', 'confirmed': 'Confirmed', 'processing': 'Processing', 'shipped': 'Shipped',
                  'delivered': 'Delivered', 'cancelled': 'Cancelled', 'refunded': 'Refunded'}
-PAYMENT_LABELS = {'cod': 'Cash on Delivery', 'tamara': 'Tamara - Pay in 4', 'tabby': 'Tabby - Pay in 4',
-                  'stripe': 'Credit/Debit Card', 'totalpay': 'Credit/Debit Card'}
 GATEWAY_NAMES = {'cod': 'Cash on Delivery', 'tamara': 'Tamara', 'tabby': 'Tabby', 'stripe': 'Stripe', 'totalpay': 'TotalPay'}
 ONLINE = {'tamara', 'tabby', 'stripe', 'totalpay'}   # online gateways (services/online_payments.py)
 INSTALMENT_METHODS = {'tamara', 'tabby'}
@@ -335,13 +333,13 @@ def place(payload, customer_id=None, ip=None):
     methods = {m['id']: m for m in payment_config.public_methods(goods, d['mode'], d['city'], [l['sku'] for l in lines])}
     method = methods.get(pay)
     if not method:
-        name = PAYMENT_LABELS.get(pay, 'This payment method')
+        name = payment_config.title(pay) or 'This payment method'
         raise OrderError(f'{name} is not available for this order. Choose another payment method, or contact us on WhatsApp.',
                          field='payment')
     if pay in ONLINE:
         from services import online_payments
         if not online_payments.configured(pay):
-            raise OrderError(f'{PAYMENT_LABELS[pay]} is not available right now. Please choose another payment method.',
+            raise OrderError(f'{method["label"]} is not available right now. Please choose another payment method.',
                              field='payment')
     fee = money(method.get('fee') or 0)
     # Outlet / mobile van price from storelocator.shipping_amount (looked up in _partner, VAT-inclusive);
@@ -352,9 +350,9 @@ def place(payload, customer_id=None, ip=None):
     if pay == 'cod':
         status = payment_config.get('cod', 'cod_checkout', 'order_status') or 'pending'
         status = status if status in STATUSES else 'pending'
-        placed_note = 'Order placed. Payment: Cash on Delivery.'
+        placed_note = f'Order placed. Payment: {method["label"]}.'
     else:   # the configured status is set once the payment goes through (mark_paid)
-        status, placed_note = 'pending', f'Order placed. Waiting for the {PAYMENT_LABELS[pay]} payment.'
+        status, placed_note = 'pending', f'Order placed. Waiting for the {method["label"]} payment.'
 
     billing = {'first_name': d['first_name'], 'last_name': d['last_name'], 'email': d['email'], 'phone': d['phone'],
                'city': d['city'], 'address': d['address'], 'company_name': d['company_name'], 'trn': d['trn'],
@@ -448,7 +446,7 @@ def _serialize(o, items, history):
         'id': o['id'], 'number': o['order_number'], 'status': o['status'],
         'status_label': STATUS_LABELS.get(o['status'], o['status'].title()),
         'payment_status': o['payment_status'], 'payment_method': o['payment_method'],
-        'payment_label': PAYMENT_LABELS.get(o['payment_method'], (o['payment_method'] or '').title()),
+        'payment_label': payment_config.title(o['payment_method']) or (o['payment_method'] or '').title(),
         'payment_reference': o.get('payment_reference') or '', 'payment_url': o.get('payment_url') or '',
         'online': o['payment_method'] in ONLINE, 'gateway_name': GATEWAY_NAMES.get(o['payment_method'], ''),
         'instalments': o['payment_method'] in INSTALMENT_METHODS,
@@ -614,7 +612,7 @@ def mark_paid(order, gateway_status=''):
     status = order_status_for(method)
     status = status if status in STATUSES else 'pending'
     name = GATEWAY_NAMES.get(method, method)
-    note = f"Paid with {PAYMENT_LABELS.get(method, method)} ({name} reference {order['payment_reference']}"
+    note = f"Paid with {payment_config.title(method) or method} ({name} reference {order['payment_reference']}"
     note += f", {gateway_status})." if gateway_status else ').'
     # 'failed' too: a customer who cancelled can still finish paying on the gateway's page later; the payment wins.
     return _settle(order['id'], 'paid', status, note, True, from_statuses=('pending', 'failed'))

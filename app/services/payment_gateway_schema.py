@@ -16,6 +16,9 @@ YES_NO = [('1', 'Yes'), ('0', 'No')]
 MODES = [('test', 'Test (Sandbox)'), ('live', 'Live (Production)')]
 ORDER_STATUS = [('pending', 'Pending'), ('processing', 'Processing')]
 COUNTRIES = [('all', 'All Allowed Countries'), ('specific', 'Specific Countries')]
+# The method's name at checkout: only ever the saved value (payment_config adds the first one to the table).
+TITLE_FIELD = {'key': 'title', 'label': 'Title', 'scope': 'store view', 'type': 'text', 'default': '', 'required': True,
+               'hint': 'The name customers see at checkout and on their order.'}
 LOGO_FIELD = {'key': 'logo', 'label': 'Payment Logo', 'scope': 'store view', 'type': 'image', 'default': '',
               'accept': 'image/png,image/jpeg,image/webp,image/svg+xml', 'max_kb': 1024,
               'hint': 'PNG, JPG, WebP or SVG, up to 1 MB. Shown next to the method title at checkout.'}
@@ -37,11 +40,11 @@ def _mode_fields(creds):
     return out
 
 
-def _checkout_group(gid, title, method_title, sort_order, enabled='0', extra=None):
+def _checkout_group(gid, title, sort_order, enabled='0', extra=None):
     """The usual payment-method fields of a checkout group (Magento style)."""
     fields = [
         {'key': 'enabled', 'label': 'Enabled', 'scope': 'store view', 'type': 'select', 'options': YES_NO, 'default': enabled},
-        {'key': 'title', 'label': 'Title', 'scope': 'store view', 'type': 'text', 'default': method_title},
+        dict(TITLE_FIELD),
         dict(LOGO_FIELD),
     ]
     fields += extra or []
@@ -64,7 +67,7 @@ def _checkout_group(gid, title, method_title, sort_order, enabled='0', extra=Non
 GATEWAYS = [
     {'id': 'cod', 'name': 'Cash on Delivery', 'about': 'Customer pays the driver or the fitting outlet.',
      'groups': [
-         _checkout_group('cod', 'Cash on Delivery', 'Cash on Delivery', 1, enabled='1', extra=[
+         _checkout_group('cod', 'Cash on Delivery', 1, enabled='1', extra=[
              {'key': 'instructions', 'label': 'Instructions', 'scope': 'store view', 'type': 'textarea', 'default': '',
               'hint': 'Shown to the customer under the method at checkout.'},
          ]),
@@ -115,7 +118,7 @@ GATEWAYS = [
              {'key': 'statement_descriptor', 'label': 'Statement Descriptor', 'scope': 'website', 'type': 'text', 'default': 'TYRESVISION',
               'hint': 'What appears on the customer\'s card statement, up to 22 characters.'},
          ]},
-         _checkout_group('stripe', 'Stripe Checkout - Card', 'Credit/Debit Card - Online Payment', 2),
+         _checkout_group('stripe', 'Stripe Checkout - Card', 2),
      ]},
 
     {'id': 'totalpay', 'name': 'TotalPay', 'about': 'Card, Apple Pay and Google Pay through TotalPay.',
@@ -134,7 +137,7 @@ GATEWAYS = [
              {'key': 'applepay', 'label': 'Apple Pay', 'scope': 'website', 'type': 'select', 'options': YES_NO, 'default': '1'},
              {'key': 'googlepay', 'label': 'Google Pay', 'scope': 'website', 'type': 'select', 'options': YES_NO, 'default': '1'},
          ]},
-         _checkout_group('totalpay', 'TotalPay Checkout - Card', 'Credit/Debit Card - Online Payment', 2),
+         _checkout_group('totalpay', 'TotalPay Checkout - Card', 2),
      ]},
 
     {'id': 'tabby', 'name': 'Tabby', 'about': 'Split the payment into instalments with Tabby.',
@@ -158,7 +161,7 @@ GATEWAYS = [
          ]},
          {'id': 'tabby_split4', 'title': 'Tabby Checkout - Split in 4', 'fields': [
              {'key': 'enabled', 'label': 'Enabled', 'scope': 'store view', 'type': 'select', 'options': YES_NO, 'default': '0'},
-             {'key': 'title', 'label': 'Title', 'scope': 'store view', 'type': 'text', 'default': 'Tabby - Pay in installments'},
+             dict(TITLE_FIELD),
              dict(LOGO_FIELD),
              {'key': 'description_type', 'label': 'Description type', 'scope': 'store view', 'type': 'select', 'default': 'promocard',
               'options': [('promocard', 'PromoCard'), ('text', 'Text description'), ('none', 'No description')]},
@@ -185,7 +188,7 @@ GATEWAYS = [
              {'key': 'widget_product', 'label': 'Show widget on product pages', 'scope': 'store view', 'type': 'select', 'options': YES_NO, 'default': '0'},
              {'key': 'widget_cart', 'label': 'Show widget on shopping cart', 'scope': 'store view', 'type': 'select', 'options': YES_NO, 'default': '0'},
          ]},
-         _checkout_group('tamara', 'Tamara Checkout - Pay in 4', 'Tamara - Pay in 4 installments', 4),
+         _checkout_group('tamara', 'Tamara Checkout - Pay in 4', 4),
      ]},
 ]
 
