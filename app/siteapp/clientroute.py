@@ -221,6 +221,56 @@ def _visibility_sql(args=None, alias='p'):
     return f"{alias + '.' if alias else ''}visibility NOT IN ({', '.join(repr(v) for v in _hidden_visibility(args))})"
 
 
+LISTING_CATEGORY_SLUG = 'tyres'   # the tyre list shows the products of this category and its subcategories
+_LISTING_CATEGORY_TTL = 60
+_listing_category_cache = {'at': 0.0, 'ids': []}
+
+
+def _listing_category_ids():
+    """Ids of the Tyres category and everything below it, cached briefly. A product is listed by its main category
+    (products.category_id), so one with no category is left out. [] when the category cannot be read: no category
+    rule then, rather than an empty shop."""
+    if _listing_category_cache['ids'] and time.time() - _listing_category_cache['at'] < _LISTING_CATEGORY_TTL:
+        return _listing_category_cache['ids']
+    try:
+        from db import get_connection
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT id, parent_id, slug FROM categories WHERE deleted_at IS NULL ORDER BY id")
+                rows = cur.fetchall()
+        finally:
+            conn.close()
+        children = {}
+        for r in rows:
+            children.setdefault(r['parent_id'], []).append(int(r['id']))
+        todo, ids = [int(r['id']) for r in rows if r['slug'] == LISTING_CATEGORY_SLUG][:1], set()
+        while todo:
+            cid = todo.pop()
+            if cid not in ids:
+                ids.add(cid)
+                todo.extend(children.get(cid, []))
+        _listing_category_cache.update(at=time.time(), ids=sorted(ids))
+    except Exception as err:
+        logger.warning("Listing category could not be read: %s", err)
+    return _listing_category_cache['ids']
+
+
+def _listed_sql(args=None, alias='p'):
+    """Which products a tyre list may show, as a SQL condition: Visibility and the Tyres category (no parameters)."""
+    ids = _listing_category_ids()
+    sql = _visibility_sql(args, alias)
+    if ids:
+        sql += f" AND {alias + '.' if alias else ''}category_id IN ({', '.join(map(str, ids))})"
+    return sql
+
+
+def _listed_es_filters():
+    """The Tyres category rule for Elasticsearch."""
+    ids = _listing_category_ids()
+    return [{"terms": {"category_id": ids}}] if ids else []
+
+
 def _get_featured_products(locale, limit=12):
     """Products starred (is_featured) in the visionadmin product catalog, for the
     home page "Popular Tyres" carousel. In-stock first, then sort_order, newest first."""
@@ -1452,7 +1502,7 @@ def _get_base_sidebar_filters(locale='en'):
             meta = _get_base_static_metadata()
             es_body = {
                 "size": 0,
-                "query": {"bool": {"filter": [{"term": {"status": "active"}}],
+                "query": {"bool": {"filter": [{"term": {"status": "active"}}] + _listed_es_filters(),
                                    "must_not": [{"terms": {"visibility": list(_hidden_visibility())}}]}},
                 "aggs": {
                     "total": {"value_count": {"field": "id"}},
@@ -1539,14 +1589,15 @@ def _get_base_sidebar_filters(locale='en'):
     from db import get_connection
     conn = get_connection()
     try:
+        listed, listed_p = _listed_sql(alias=''), _listed_sql()
         with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) as total FROM products WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search') AND website_id = 1")
+            cur.execute(f"SELECT COUNT(*) as total FROM products WHERE deleted_at IS NULL AND status = 'active' AND {listed} AND website_id = 1")
             total_count = cur.fetchone()['total']
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT DISTINCT COALESCE(tyres_category, JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.tyres_category'))) as tc, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND (tyres_category IS NOT NULL OR JSON_EXTRACT(attributes_json, '$.tyres_category') IS NOT NULL)
                 GROUP BY tc
                 ORDER BY FIELD(tc, 'Budget', 'Quality', 'Premium'), cnt DESC
@@ -1556,10 +1607,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall() if r.get('tc')]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT b.id, b.name, b.slug, b.logo, COUNT(p.id) as cnt
                 FROM brands b
-                LEFT JOIN products p ON p.brand_id = b.id AND p.deleted_at IS NULL AND p.status = 'active' AND p.visibility NOT IN ('not_visible', 'search')
+                LEFT JOIN products p ON p.brand_id = b.id AND p.deleted_at IS NULL AND p.status = 'active' AND {listed_p}
                 WHERE b.status = 'active'
                 GROUP BY b.id, b.name, b.slug, b.logo
                 ORDER BY cnt DESC, b.name ASC
@@ -1579,10 +1630,10 @@ def _get_base_sidebar_filters(locale='en'):
                     'count': b.get('cnt', 0)
                 })
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT tire_pattern as pattern, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND tire_pattern IS NOT NULL AND tire_pattern != '' AND tire_pattern != 'None'
                 GROUP BY tire_pattern
                 ORDER BY cnt DESC, tire_pattern ASC
@@ -1593,10 +1644,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.tyre_marking')) as tm, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND JSON_EXTRACT(attributes_json, '$.tyre_marking') IS NOT NULL
                   AND JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.tyre_marking')) NOT IN ('', 'None', 'Standard', '0')
                 GROUP BY tm
@@ -1608,10 +1659,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall() if r.get('tm')]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT oem_brand as oem, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND oem_brand IS NOT NULL AND oem_brand != '' AND oem_brand != 'None' AND oem_brand != '0'
                 GROUP BY oem_brand
                 ORDER BY cnt DESC, oem_brand ASC
@@ -1622,7 +1673,7 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT war as warranty, COUNT(*) as cnt
                 FROM (
                     SELECT CASE 
@@ -1630,7 +1681,7 @@ def _get_base_sidebar_filters(locale='en'):
                         ELSE COALESCE(JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.warranty')), JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.warranty_period')), CONCAT(warranty_months, ' Months Warranty'))
                     END as war
                     FROM products
-                    WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                    WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                 ) t
                 WHERE war IS NOT NULL AND war != '' AND war != 'None'
                 GROUP BY war
@@ -1641,10 +1692,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT year, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND year IS NOT NULL AND year != '0000'
                 GROUP BY year
                 ORDER BY year DESC
@@ -1654,10 +1705,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT country_of_origin as origin, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND country_of_origin IS NOT NULL AND country_of_origin != '' AND country_of_origin != 'None'
                 GROUP BY country_of_origin
                 ORDER BY cnt DESC, country_of_origin ASC
@@ -1668,11 +1719,11 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search') AND run_flat = 1")
+            cur.execute(f"SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND {listed} AND run_flat = 1")
             rf_res = cur.fetchone()
             run_flat_cnt = rf_res['cnt'] if rf_res else 0
 
-            cur.execute("SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search') AND ev_rated = 1")
+            cur.execute(f"SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND {listed} AND ev_rated = 1")
             ev_res = cur.fetchone()
             ev_tyre_cnt = ev_res['cnt'] if ev_res else 0
 
@@ -1702,17 +1753,17 @@ def _get_base_sidebar_filters(locale='en'):
                 cur.execute(f"""
                     SELECT {PROMO_KEY_SQL} AS pkey, COUNT(*) AS cnt
                     FROM products p
-                    WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.visibility NOT IN ('not_visible', 'search') AND p.website_id = 1
+                    WHERE p.deleted_at IS NULL AND p.status = 'active' AND {listed_p} AND p.website_id = 1
                     GROUP BY pkey
                 """)
                 promo_counts = {r['pkey']: int(r['cnt']) for r in cur.fetchall() if r.get('pkey')}
                 for pr in filter_promotions:
                     pr['count'] = promo_counts.get(pr['key'], 0)
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT MIN(price) as min_p, MAX(price) as max_p
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
             """)
             pr_row = cur.fetchone()
             min_price = int(pr_row['min_p']) if pr_row and pr_row['min_p'] is not None else 100
@@ -1790,7 +1841,7 @@ def _fetch_catalog_products_es(args, locale='en'):
         except (ValueError, TypeError):
             per_page = 16
 
-        base_filters = [{"term": {"status": "active"}}]
+        base_filters = [{"term": {"status": "active"}}] + _listed_es_filters()
         must_clauses = []
         facet_filters = {}
 
@@ -2129,7 +2180,7 @@ def _fetch_catalog_products(args, locale='en'):
                 fitment_conds = [
                     "p1.deleted_at IS NULL", "p1.status = 'active'", "p1.website_id = 1",
                     "p2.deleted_at IS NULL", "p2.status = 'active'", "p2.website_id = 1",
-                    _visibility_sql(args, 'p1'), _visibility_sql(args, 'p2'),
+                    _listed_sql(args, 'p1'), _listed_sql(args, 'p2'),
                     "p1.brand_id = p2.brand_id",
                     "(p1.tire_pattern = p2.tire_pattern OR p1.tire_pattern IS NULL OR p2.tire_pattern IS NULL OR p1.tire_pattern = '' OR p2.tire_pattern = '')"
                 ]
@@ -2770,7 +2821,7 @@ def _fetch_catalog_products(args, locale='en'):
                     clauses['search'][1].extend([s_term, s_term, s_term])
 
             # Build combined WHERE clause for the primary catalog query
-            all_where = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1", _visibility_sql(args)]
+            all_where = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1", _listed_sql(args)]
             all_params = []
             for k, (c_list, p_list) in clauses.items():
                 all_where.extend(c_list)
@@ -2846,7 +2897,7 @@ def _fetch_catalog_products(args, locale='en'):
             else:
                 # Dynamic Facets Calculation (disjunctive multi-select counts)
                 def get_where_except(exclude_key):
-                    w = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1", _visibility_sql(args)]
+                    w = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1", _listed_sql(args)]
                     pm = []
                     for k, (c_list, p_list) in clauses.items():
                         if k == exclude_key:
@@ -3972,12 +4023,12 @@ def _render_brand_page(locale):
     conn = db.get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("""
+            cur.execute(f"""
                 SELECT b.id, b.name, b.slug, b.logo, b.is_featured, b.sort_order, b.country,
                        COUNT(p.id) as tyre_count
                 FROM brands b
                 LEFT JOIN products p ON p.brand_id = b.id AND p.deleted_at IS NULL AND (p.status = 'active' OR p.status = 1 OR p.status IS NULL)
-                     AND p.visibility NOT IN ('not_visible', 'search')
+                     AND {_listed_sql()}
                 WHERE b.deleted_at IS NULL AND (b.status = 'active' OR b.status = 1 OR b.status IS NULL)
                 GROUP BY b.id, b.name, b.slug, b.logo, b.is_featured, b.sort_order, b.country
                 -- Brands without any tyres are not listed (their tyre listing would be empty)
