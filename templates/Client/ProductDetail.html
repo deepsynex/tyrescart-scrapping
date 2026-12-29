@@ -575,6 +575,13 @@
     </div>
   </section>
 
+  <!-- 4. FAQs (services/product_description.py faqs(), or the product's own FAQs) -->
+  {%- if product_faq and product_faq['items'] %}
+  <section id="product-faq" class="border-t" aria-label="Frequently asked questions">
+    {%- with faq = product_faq, title = 'Frequently asked questions' %}{% include 'Client/components/page_faq.html' %}{% endwith %}
+  </section>
+  {%- endif %}
+
   <!-- 5. YOU MAY ALSO LIKE (Tailwind slider: 1 / md 2 / lg 3 / xl 4 / 2xl 5 cards per row) -->
 {%- set r_card = "tv-product-card group/card relative flex h-full w-full min-w-0 cursor-default flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white p-0 transition-colors duration-200 hover:!border-theme-secondary [&.has-offer]:border-[#C4B0EE]" -%}
 {%- set r_ribbon = "relative flex items-center justify-center gap-[6px] m-0 py-[7px] px-3 min-h-[36px] overflow-hidden bg-[linear-gradient(135deg,#3A1960_0%,#5B21B6_55%,#7C3AED_100%)] text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(58,25,96,0.35)] [&.tv-ribbon-green]:bg-[linear-gradient(135deg,#065F46_0%,#059669_55%,#10B981_100%)] [&.tv-ribbon-green]:shadow-[inset_0_-1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(6,95,70,0.35)] after:content-[''] after:absolute after:top-0 after:-left-[60%] after:w-[40%] after:h-full after:bg-[linear-gradient(100deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:[transform:skewX(-20deg)] after:[animation:tvRibbonShine_3.2s_ease-in-out_infinite] after:pointer-events-none motion-reduce:after:[animation:none] motion-reduce:after:hidden" -%}

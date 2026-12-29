@@ -98,6 +98,23 @@ def for_size(tire_size):
         return []
 
 
+def stock_cars(tire_size, limit=5):
+    """['Toyota RAV4', 'Nissan X-Trail', ...]: cars with this factory size, popular makes first, one model per make.
+    Optional sizes are not included. [] when unknown."""
+    try:
+        data = _load() or {}
+        rows = (data.get('sizes', {}).get(size_key(tire_size)) or {}).get('stock') or []
+        names, order, found = data.get('makes', {}), {slug: i for i, slug in enumerate(_POPULAR)}, {}
+        for make_slug, model in rows:
+            found.setdefault(make_slug, model)
+        picked = sorted(found, key=lambda s: (order.get(s, len(order)), names.get(s, s)))[:limit]
+        makes = {s: names.get(s, s.replace('-', ' ').title()) for s in picked}
+        return [found[s] if found[s].lower().startswith(makes[s].lower()) else f'{makes[s]} {found[s]}' for s in picked]
+    except Exception:
+        log.exception('vehicle fitment lookup failed for %r', tire_size)
+        return []
+
+
 # ---------------------------------------------------------------- building
 
 def _ensure_fresh():

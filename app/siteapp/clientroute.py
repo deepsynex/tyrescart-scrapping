@@ -3783,6 +3783,13 @@ def _render_product_detail(slug_or_id, locale=None):
             is_ev_mark = bool(re.search(r'(?:\bEV\b|\bELECT\b|\biON\b|E-V\b|EV-Ready|\bEVT\b)', tm_val, re.IGNORECASE))
             is_ev = is_ev_attr or is_ev_name or is_ev_mark
 
+            # No description of its own (the sync sends only the product name): build one from the product's facts
+            from services import product_description
+            own_text = _clean_multilingual_text(p_row.get('description') or raw_attrs.get('description'), locale)
+            if product_description.is_only_name(own_text, p_row.get('display_name'), p_row.get('name'), brand_name,
+                                                pattern_name, size_label, load_speed, p_row.get('year')):
+                desc = product_description.build(p_row, run_flat=is_rf, ev=is_ev) or desc
+
             product = {
                 'id': p_row['id'],
                 'slug': p_row['slug'],
@@ -3950,8 +3957,18 @@ def _render_product_detail(slug_or_id, locale=None):
             # Fitment Guide: real cars on this size, from the Wheel-API index (services/vehicle_fitment.py)
             from services import vehicle_fitment
             fitment_vehicles = vehicle_fitment.for_size(product.get('tire_size_label'))
+            # FAQ section above You May Also Like: the product's own FAQs, else questions built from its facts
+            own_faqs = [{'question': str(f.get('question') or f.get('q') or '').strip(),
+                         'answer': str(f.get('answer') or f.get('a') or '').strip()}
+                        for f in product['faqs'] if isinstance(f, dict)]
+            own_faqs = [f for f in own_faqs if f['question'] and f['answer']]
+            if own_faqs:
+                product['faqs'] = []       # shown in the section, not a second time in the FAQs tab
+            product_faq = seo_content.faq_block(
+                own_faqs or product_description.faqs(p_row, run_flat=is_rf, ev=is_ev))
             resp = make_response(render_template(
                 'Client/ProductDetail.html',
+                product_faq=product_faq,
                 product=product,
                 related_products=related_products,
                 locale=locale,
