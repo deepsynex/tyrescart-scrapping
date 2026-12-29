@@ -360,10 +360,8 @@
 
       <!-- Nav Tabs Bar -->
       <div class="flex items-center gap-2 mb-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0 max-[768px]:!hidden" role="tablist">
-        {# Product Details tab hidden for now (its panel is commented out below); Specifications opens first:
         <button type="button" class="{{ tab_btn }} active" role="tab" aria-selected="true" data-tab="tab-details" onclick="switchRefTab('tab-details', this)">Product Details</button>
-        #}
-        <button type="button" class="{{ tab_btn }} active" role="tab" aria-selected="true" data-tab="tab-specs" onclick="switchRefTab('tab-specs', this)">Specifications</button>
+        <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-specs" onclick="switchRefTab('tab-specs', this)">Specifications</button>
         <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-fitment" onclick="switchRefTab('tab-fitment', this)">Fitment Guide</button>
         {% if product.faqs and product.faqs|length > 0 %}
         <button type="button" class="{{ tab_btn }}" role="tab" aria-selected="false" data-tab="tab-faqs" onclick="switchRefTab('tab-faqs', this)">FAQs</button>
@@ -373,7 +371,6 @@
       <!-- Tab Panes / Accordion Wrapper -->
       <div class="bg-white border border-line rounded-xl md:rounded-tl-none -mt-px py-8 px-9 {{ card_shadow }} max-[768px]:bg-transparent max-[768px]:border-none max-[768px]:rounded-none max-[768px]:p-0 max-[768px]:shadow-none max-[768px]:flex max-[768px]:flex-col max-[768px]:gap-3">
 
-        {# Product Details panel (About This Tyre + Why Choose brand) hidden for now; delete this line and the closing one to bring it back.
         <!-- SECTION 1: Product Details -->
         <div class="{{ acc_group }} is-open" data-tab-id="tab-details">
           <button type="button" class="{{ acc_header }} active" onclick="toggleRefAccordion('tab-details', this)" aria-expanded="true">
@@ -423,17 +420,16 @@
             </div>
           </div>
         </div>
-        #}
 
         <!-- SECTION 2: Specifications (Old Style Table) -->
-        <div class="{{ acc_group }} is-open" data-tab-id="tab-specs">
-          <button type="button" class="{{ acc_header }} active" onclick="toggleRefAccordion('tab-specs', this)" aria-expanded="true">
+        <div class="{{ acc_group }}" data-tab-id="tab-specs">
+          <button type="button" class="{{ acc_header }}" onclick="toggleRefAccordion('tab-specs', this)" aria-expanded="false">
             <span class="{{ acc_title }}">Specifications</span>
             <svg class="{{ acc_chevron }}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
-          <div id="tab-specs" class="{{ pane }} active">
+          <div id="tab-specs" class="{{ pane }}">
             <div class="pt-1 pb-4">
               <h3 class="!mt-0 !mb-5 !text-[1.375rem] font-bold leading-tight tracking-[-0.01em] text-theme-primary md:!text-[1.625rem]">Product Specifications</h3>
 
