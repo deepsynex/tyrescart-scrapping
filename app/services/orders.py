@@ -625,8 +625,10 @@ def mark_payment_failed(order, reason):
 
 # ---------------------------------------------------------------------------- email
 
-def items_html(order):
-    """The order lines as a small HTML table for the {{var order.items_html}} email placeholder."""
+def items_html(order, with_fitting=True):
+    """The order lines as a small HTML table for the {{var order.items_html}} email placeholder.
+    with_fitting=False ({{var order.items_table_html}}): without the Fitting / Payment lines below the table, for a
+    template that shows them in its own blocks (email_details)."""
     from markupsafe import escape
     # Styled to match templates/Client/email-desing/new-order-confirmation (dark header row, #444 Montserrat text).
     font = 'font-family:Montserrat,arial,tahoma;font-size:14px;line-height:1.5;color:#444444;'
@@ -655,6 +657,8 @@ def items_html(order):
         extra += total_row('Discount', f'<td style="{td}text-align:right;white-space:nowrap">-AED&nbsp;{order["discount"]:,.2f}</td>')
     if order.get('shipping_fee'):
         extra += total_row(f'Shipping fee ({escape(order["shipping_fee_label"])})', money_cell(order['shipping_fee']))
+    else:
+        extra += total_row('Shipping &amp; Handling', money_cell(0))
     if order['fee']:
         extra += total_row(escape(order['fee_label'] or 'COD fee'), money_cell(order['fee']))
     extra += total_row('VAT (5%, included)', money_cell(order['tax']))
@@ -668,16 +672,52 @@ def items_html(order):
     if ship.get('lat') and ship.get('lng'):
         fitting += (f'<br><strong>Pickup point:</strong> <a href="https://www.google.com/maps?q={ship["lat"]},{ship["lng"]}">'
                     'Open in Google Maps</a>')
-    return ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+    table = ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
             'style="width:100%;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background-color:#ffffff;">'
             '<thead><tr bgcolor="#2c2c34" style="background-color:#2c2c34;">'
             f'<th scope="col" style="{th}text-align:left;">Items</th>'
             f'<th scope="col" style="{th}text-align:center;">Price</th>'
             f'<th scope="col" style="{th}text-align:center;">Qty</th>'
             f'<th scope="col" style="{th}text-align:right;">Total</th></tr></thead>'
-            f'<tbody>{rows}</tbody><tfoot>{extra}</tfoot></table>'
+            f'<tbody>{rows}</tbody><tfoot>{extra}</tfoot></table>')
+    if not with_fitting:
+        return table
+    return (table +
             f'<p style="{font}margin:12px 0 0 0;color:#555555;"><strong style="color:#111111;">Fitting:</strong> {fitting}<br>'
             f'<strong style="color:#111111;">Payment:</strong> {escape(order["payment_label"])}</p>')
+
+
+def email_details(order):
+    """The Billing / Shipping / Payment / Vehicle blocks and the order date of the order email -> render context.
+    Everything a customer typed is escaped here."""
+    from markupsafe import escape
+    link = 'font-family:Montserrat,arial,tahoma;color:#170147;font-weight:700;text-decoration:underline;'
+    country = 'United Arab Emirates'
+
+    def tel(v):
+        return f'T: <a href="tel:{escape(re.sub(r"[^0-9+]", "", v))}" style="{link}">{escape(v)}</a>' if v else ''
+
+    def lines(*parts):
+        return '<br>'.join(str(x) for x in parts if x)
+
+    b, ship, partner = order['billing'], order.get('shipping') or {}, order['partner'] or {}
+    billing = lines(escape(f"{b.get('first_name', '')} {b.get('last_name', '')}".strip()), escape(b.get('company_name') or ''),
+                    f"TRN: {escape(b['trn'])}" if b.get('trn') else '', escape(b.get('address') or ''),
+                    escape(b.get('city') or ''), country, tel(b.get('phone') or order['phone'] or ''))
+    pickup = ''
+    if ship.get('lat') and ship.get('lng'):
+        pickup = f'<a href="https://www.google.com/maps?q={ship["lat"]},{ship["lng"]}" style="{link}">Open pickup point in Google Maps</a>'
+    appointment = ', '.join(x for x in (order['date'], order['slot']) if x)
+    shipping = lines(escape(order['fitting_label']), escape(partner.get('name') or ''), escape(ship.get('address') or ''),
+                     escape(ship.get('city') or ''), country, tel(partner.get('phone') or ''), pickup,
+                     f'Appointment: {escape(appointment)}' if appointment else '')
+    v = order.get('vehicle') or {}
+    vehicle = lines(*(f'{label}: {escape(v[k])}' for k, label in
+                      (('plate', 'Plate'), ('make', 'Make'), ('model', 'Model'), ('year', 'Year')) if v.get(k)))
+    created = datetime.fromisoformat(order['created_raw']) if order.get('created_raw') else None
+    return {'order_date': f'{created:%b} {created.day}, {created.year}, {created.hour % 12 or 12}:{created:%M:%S %p}' if created else '',
+            'order_billing_html': billing, 'order_shipping_html': shipping,
+            'order_payment_method': str(escape(order['payment_label'])), 'order_vehicle_html': vehicle or 'Not provided'}
 
 
 def send_confirmation(order, base_url):
@@ -690,7 +730,8 @@ def send_confirmation(order, base_url):
             'sales_order_new',
             context={'customer_name': name, 'customer_email': order['email'], 'customer_phone': order['phone'],
                      'order_id': order['number'], 'order_total': f"AED {order['total']:,.2f}",
-                     'order_items_html': items_html(order), 'base_url': base_url, 'assets_url': base_url},
+                     'order_items_html': items_html(order), 'order_items_table_html': items_html(order, with_fitting=False),
+                     **email_details(order), 'base_url': base_url, 'assets_url': base_url},
             default_subject=f"Your TyresVision order {order['number']}")
         send_email(order['email'], subject, html)
     except Exception:
