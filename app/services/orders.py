@@ -688,8 +688,8 @@ def items_html(order, with_fitting=True):
 
 
 def email_details(order):
-    """The Billing / Shipping / Payment / Vehicle blocks and the order date of the order email -> render context.
-    Everything a customer typed is escaped here."""
+    """{name: value} for every ORDER_VARIABLES entry of the order email (services/email_template_service.py), e.g.
+    {{var order.vehicle_plate}}. A detail the order doesn't have is ''. Everything a customer typed is escaped here."""
     from markupsafe import escape
     link = 'font-family:Montserrat,arial,tahoma;color:#170147;font-weight:700;text-decoration:underline;'
     country = 'United Arab Emirates'
@@ -715,9 +715,20 @@ def email_details(order):
     vehicle = lines(*(f'{label}: {escape(v[k])}' for k, label in
                       (('plate', 'Plate'), ('make', 'Make'), ('model', 'Model'), ('year', 'Year')) if v.get(k)))
     created = datetime.fromisoformat(order['created_raw']) if order.get('created_raw') else None
-    return {'order_date': f'{created:%b} {created.day}, {created.year}, {created.hour % 12 or 12}:{created:%M:%S %p}' if created else '',
-            'order_billing_html': billing, 'order_shipping_html': shipping,
-            'order_payment_method': str(escape(order['payment_label'])), 'order_vehicle_html': vehicle or 'Not provided'}
+    text = {
+        'billing_name': f"{b.get('first_name', '')} {b.get('last_name', '')}".strip(), 'billing_company': b.get('company_name'),
+        'billing_trn': b.get('trn'), 'billing_address': b.get('address'), 'billing_city': b.get('city'),
+        'billing_phone': b.get('phone') or order['phone'], 'billing_email': b.get('email') or order['email'],
+        'shipping_method': order['fitting_label'], 'installer_name': partner.get('name'),
+        'installer_phone': partner.get('phone'), 'shipping_address': ship.get('address'), 'shipping_city': ship.get('city'),
+        'appointment_date': order['date'], 'appointment_time': order['slot'], 'payment_method': order['payment_label'],
+        **{f'vehicle_{key}': v.get(key) for key in ('plate', 'make', 'model', 'year')}, 'notes': order.get('notes'),
+        **{key: f"AED {order.get(key) or 0:,.2f}" for key in ('subtotal', 'discount', 'shipping_fee', 'tax')},
+    }
+    return {**{key: str(escape(value or '')) for key, value in text.items()},
+            'created_at': f'{created:%b} {created.day}, {created.year}, {created.hour % 12 or 12}:{created:%M:%S %p}' if created else '',
+            'billing_html': billing, 'shipping_html': shipping, 'vehicle_html': vehicle or 'Not provided',
+            'items_table_html': items_html(order, with_fitting=False)}
 
 
 def send_confirmation(order, base_url):
@@ -730,8 +741,8 @@ def send_confirmation(order, base_url):
             'sales_order_new',
             context={'customer_name': name, 'customer_email': order['email'], 'customer_phone': order['phone'],
                      'order_id': order['number'], 'order_total': f"AED {order['total']:,.2f}",
-                     'order_items_html': items_html(order), 'order_items_table_html': items_html(order, with_fitting=False),
-                     **email_details(order), 'base_url': base_url, 'assets_url': base_url},
+                     'order_items_html': items_html(order), 'order_vars': email_details(order),
+                     'base_url': base_url, 'assets_url': base_url},
             default_subject=f"Your TyresVision order {order['number']}")
         send_email(order['email'], subject, html)
     except Exception:

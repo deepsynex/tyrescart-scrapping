@@ -1530,6 +1530,24 @@ def seed_customer_welcome_email(cursor):
     """, ('Welcome to TyresVision - Customer Account Created', 'Welcome to {{var store.name}}! Your account is ready', content))
 
 
+def seed_order_email_variables(cursor):
+    """The order email's variables in the admin editor's list (Email Templates). Only missing ones are added, so a
+    variable an admin changed, switched off or deleted stays that way."""
+    from services.email_template_service import ORDER_VARIABLES
+    cursor.execute("SHOW TABLES LIKE 'email_template_variables'")
+    if not cursor.fetchone():
+        return
+    for n, (name, label, example) in enumerate(ORDER_VARIABLES):
+        code = '{{var order.%s}}' % name
+        cursor.execute("SELECT id FROM email_template_variables WHERE variable_code = %s LIMIT 1", (code,))
+        if not cursor.fetchone():
+            cursor.execute("""
+                INSERT INTO email_template_variables (variable_code, label, description, `group`, example_value, sort_order,
+                                                      status, created_at, updated_at)
+                VALUES (%s, %s, %s, 'Order Information', %s, %s, 'active', NOW(), NOW())
+            """, (code, label, f'{label} of the order (order email only)', example, 300 + n))
+
+
 def main():
     conn = get_connection()
     try:
@@ -1555,6 +1573,7 @@ def main():
             seed_default_about_us_sections(cursor)
             seed_default_home_sections(cursor)
             seed_customer_welcome_email(cursor)
+            seed_order_email_variables(cursor)
             # Offer Banners & Offer Pages (banner, banner_display_page): services/offer_banners.py
             from services.offer_banners import create_tables as create_offer_banner_tables
             create_offer_banner_tables(cursor)

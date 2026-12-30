@@ -26,6 +26,42 @@ def _serialize_row(row):
     return res
 
 
+# One variable per order detail, for {{var order.<name>}} in the order email: (name, label, example for the preview).
+# Filled by email_details() in services/orders.py; listed in the admin editor by seed_order_email_variables (init_db.py).
+ORDER_VARIABLES = (
+    ('created_at', 'Order Date', 'Nov 26, 2026, 3:16:36 PM'),
+    ('billing_name', 'Billing Name', 'Ahmed Al Mansoori'),
+    ('billing_company', 'Billing Company', 'Sample Trading LLC'),
+    ('billing_trn', 'Billing TRN', '100000000000000'),
+    ('billing_address', 'Billing Address', 'Al Quoz Industrial Area 4'),
+    ('billing_city', 'Billing City', 'Dubai'),
+    ('billing_phone', 'Billing Phone', '+971 55 385 9285'),
+    ('billing_email', 'Billing Email', 'ahmed@example.com'),
+    ('shipping_method', 'Shipping Method', 'Install at Outlet'),
+    ('installer_name', 'Installer Name', 'Sample Auto Care - Dubai'),
+    ('installer_phone', 'Installer Phone', '+971 55 385 9285'),
+    ('shipping_address', 'Shipping / Installer Address', 'Al Quoz Industrial Area 4'),
+    ('shipping_city', 'Shipping / Installer City', 'Dubai'),
+    ('appointment_date', 'Appointment Date', 'Mon 30 Nov 2026'),
+    ('appointment_time', 'Appointment Time', '10:00 AM - 11:00 AM'),
+    ('payment_method', 'Payment Method', 'Cash On Delivery'),
+    ('vehicle_plate', 'Vehicle Plate', '100'),
+    ('vehicle_make', 'Vehicle Make', 'BMW'),
+    ('vehicle_model', 'Vehicle Model', 'I4'),
+    ('vehicle_year', 'Vehicle Year', '2026'),
+    ('subtotal', 'Subtotal', 'AED 1,480.00'),
+    ('discount', 'Discount', 'AED 0.00'),
+    ('shipping_fee', 'Shipping Fee', 'AED 0.00'),
+    ('tax', 'VAT (included)', 'AED 70.48'),
+    ('notes', 'Customer Notes', 'Please call before arriving'),
+    ('billing_html', 'Billing Block', 'Ahmed Al Mansoori<br>Dubai<br>United Arab Emirates<br>T: +971 55 385 9285'),
+    ('shipping_html', 'Shipping Block', 'Install at Outlet<br>Sample Auto Care - Dubai<br>Al Quoz Industrial Area 4<br>'
+                                        'Dubai<br>United Arab Emirates<br>Appointment: Mon 30 Nov 2026, 10:00 AM - 11:00 AM'),
+    ('vehicle_html', 'Vehicle Block', 'Plate: 100<br>Make: BMW<br>Model: I4<br>Year: 2026'),
+    ('items_table_html', 'Order Items Table', '4x Michelin Primacy 4 225/55 R17'),
+)
+
+
 class EmailTemplateService:
 
     @staticmethod
@@ -333,9 +369,13 @@ class EmailTemplateService:
             "{{var store.country}}": ctx.get('store_country', 'United Arab Emirates'),
             "{{var store.region}}": ctx.get('store_region', 'Dubai'),
             "{{var store.postal_code}}": ctx.get('store_postcode', '00000'),
+            "{{var store.postcode}}": ctx.get('store_postcode', '00000'),
             "{{var store.city}}": ctx.get('store_city', 'Dubai'),
             "{{var store.street_address}}": ctx.get('store_street', 'Al Quoz Industrial Area 3'),
             "{{var store.street_address_2}}": ctx.get('store_street_2', 'Behind Times Square Center'),
+            # the names the admin variable list shows for the two address lines
+            "{{var store.street}}": ctx.get('store_street', 'Al Quoz Industrial Area 3'),
+            "{{var store.street_line2}}": ctx.get('store_street_2', 'Behind Times Square Center'),
             "{{var store.vat_number}}": ctx.get('vat_number', '100234567890003'),
             "{{var trans_email.ident_general.name}}": general_name,
             "{{var trans_email.ident_general.email}}": general_email,
@@ -347,12 +387,7 @@ class EmailTemplateService:
             "{{var order.grand_total}}": order_total,
             "{{var order.total}}": order_total,
             "{{var order.items_html}}": order_items,
-            "{{var order.items_table_html}}": ctx.get('order_items_table_html') or order_items,
-            "{{var order.created_at}}": ctx.get('order_date') or '',
-            "{{var order.billing_html}}": ctx.get('order_billing_html') or '',
-            "{{var order.shipping_html}}": ctx.get('order_shipping_html') or '',
-            "{{var order.payment_method}}": ctx.get('order_payment_method') or '',
-            "{{var order.vehicle_html}}": ctx.get('order_vehicle_html') or '',
+            **{"{{var order.%s}}" % name: (ctx.get('order_vars') or {}).get(name) or '' for name, _, _ in ORDER_VARIABLES},
             # Also handle simple Jinja placeholders if present in raw content
             "{{ user_name }}": user_name,
             "{{ user_email }}": user_email,
@@ -453,12 +488,7 @@ class EmailTemplateService:
             'order_total': 'AED 1,480.00',
             'order_items': '4x Michelin Primacy 4 225/55 R17',
             'order_items_html': '4x Michelin Primacy 4 225/55 R17',
-            'order_date': 'Nov 26, 2026, 3:16:36 PM',
-            'order_billing_html': 'Ahmed Al Mansoori<br>Dubai<br>United Arab Emirates<br>T: +971 55 385 9285',
-            'order_shipping_html': 'Install at Outlet<br>Sample Auto Care - Dubai<br>Al Quoz Industrial Area 4<br>Dubai<br>'
-                                   'United Arab Emirates<br>Appointment: Mon 30 Nov 2026, 10:00 AM - 11:00 AM',
-            'order_payment_method': 'Cash On Delivery',
-            'order_vehicle_html': 'Plate: 100<br>Make: BMW<br>Model: I4<br>Year: 2026',
+            'order_vars': {name: example for name, _, example in ORDER_VARIABLES},
             'store_hours': 'Mon - Sat: 8:00 AM - 10:00 PM',
             'store_country': 'United Arab Emirates',
             'store_region': 'Dubai',
