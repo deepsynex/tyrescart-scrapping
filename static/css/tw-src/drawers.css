@@ -26,6 +26,13 @@
   .tv-drawer-shell.open {
     transition: visibility 0s;
   }
+  /* Quick view is the widest drawer (880px), so it opens slower and starts gently. */
+  #tv-quickview-modal.open > .tv-drawer-panel {
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.6s ease, visibility 0s;
+  }
+  #tv-quickview-modal.open > .tv-drawer-backdrop {
+    transition: opacity 0.6s ease, visibility 0s;
+  }
   /* Ordinary page columns (not drawers) above these widths: no motion when the window is resized. */
   @media (min-width: 48.0625rem) {
     #tv-filter-sidebar { transition: none; }

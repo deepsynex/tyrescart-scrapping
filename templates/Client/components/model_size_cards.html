@@ -1,0 +1,46 @@
+{#- Tyre size cards of one car model (services/model_sizes.py with_stock()): /tyres/cars/<make>/<model>.
+    Rendered with the page, or by /api/vehicle-search/model-sizes the first time a model is visited.
+    Opening a card is plain <details>, so it needs no script. [&_span]:!transform-none: client.css turns the
+    spans of an open summary (its FAQ plus sign). -#}
+{%- macro dim(t) -%}{{ t.base }} <span class="text-theme-secondary">{{ t.rim }}</span>{%- endmacro -%}
+<p class="!mb-3 !mt-0 text-[0.875rem] text-slate-500 md:text-[0.938rem]">{{ sizes|length }} size{{ '' if sizes|length == 1 else 's' }}</p>
+<div class="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+  {% for s in sizes %}
+  <details class="group/sz overflow-hidden rounded-xl border border-b-4 border-slate-200 border-b-theme-primary bg-white shadow-sm transition-shadow hover:shadow-md">
+    <summary class="block cursor-pointer list-none [&_span]:!transform-none [&::-webkit-details-marker]:hidden">
+      <div class="px-4 pb-3 pt-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="!m-0 min-w-0 !text-[1.25rem] font-bold leading-tight text-brand-deep">
+            {%- if s.rear %}<span class="block"><span class="text-[0.75rem] font-semibold text-slate-500">Front</span> {{ dim(s.front) }}</span><span class="mt-1 block"><span class="text-[0.75rem] font-semibold text-slate-500">Rear</span> {{ dim(s.rear) }}</span>
+            {%- else %}{{ dim(s.front) }}{% endif -%}
+          </h3>
+          {% if s.stock %}
+          <span class="inline-flex shrink-0 items-center rounded-full border border-brand-200 bg-brand-100 px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-brand-500">OE size</span>
+          {% else %}
+          <span class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600">Optional</span>
+          {% endif %}
+        </div>
+        <p class="!mb-0 !mt-1.5 text-[0.875rem] text-slate-500">Years : <strong class="font-bold text-brand-deep">{{ s.years }}</strong></p>
+      </div>
+      <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-[0.875rem] font-bold text-theme-primary transition-colors group-hover/sz:text-theme-secondary">
+        <span class="group-open/sz:hidden">View details</span><span class="hidden group-open/sz:inline">Hide details</span>
+        <svg class="h-4 w-4 shrink-0 transition-transform group-open/sz:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </summary>
+    <div class="border-t border-slate-100 px-4 py-3">
+      <ul class="!m-0 flex list-none flex-col gap-2 !p-0">
+        {% for e in s.engines %}
+        <li class="flex items-baseline justify-between gap-3 text-[0.8125rem]">
+          <span class="min-w-0"><strong class="font-bold text-brand-deep">{{ e.name }}</strong>{% if e.engine %} <span class="text-slate-500">{{ e.engine }}</span>{% endif %}</span>
+          <span class="shrink-0 text-slate-500">{{ e.years }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {#- Shop button only for a size that is in stock -#}
+      {% for t in ([s.front, s.rear] if s.rear else [s.front]) if t.in_stock %}
+      <a href="{{ t.url }}" aria-label="Shop this size: {{ t.label }}" class="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">Shop This {% if s.rear %}{{ 'Front' if t == s.front else 'Rear' }} {% endif %}Size</a>
+      {% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+</div>

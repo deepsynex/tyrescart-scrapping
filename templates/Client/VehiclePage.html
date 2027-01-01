@@ -331,11 +331,54 @@
 
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-6 xl2:grid-cols-8 border-t pt-4">
         {% for yr in years %}
-        <a href="/tyres/cars/{{ make.slug }}/{{ model.slug }}/{{ yr }}" class="group break-words rounded-lg border border-slate-200 bg-white p-3 text-center text-[0.875rem] font-bold leading-snug text-brand-deep shadow-sm transition-shadow hover:text-theme-secondary hover:shadow-md md:text-[0.938rem]">{{ yr }}</a>
+        <a href="/tyres/cars/{{ make.slug }}/{{ model.slug }}/{{ yr }}" data-finder-year="{{ yr }}" aria-haspopup="dialog" class="group break-words rounded-lg border border-slate-200 bg-white p-3 text-center text-[0.875rem] font-bold leading-snug text-brand-deep shadow-sm transition-shadow hover:text-theme-secondary hover:shadow-md md:text-[0.938rem]">{{ yr }}</a>
         {% endfor %}
       </div>
     </div>
   </div>
+
+  {# A year opens the tyre finder drawer with make, model and year chosen. The link itself stays for new tabs and search engines. #}
+  {% with finder_drawer_only = true %}{% include 'Client/components/hero_search_widget.html' %}{% endwith %}
+  <script>
+    document.getElementById('year-selection').addEventListener('click', function (e) {
+      var link = e.target.closest('[data-finder-year]');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      tvHeroOpenModal('vehicle', 'car-tyres', {
+        makeSlug: {{ make.slug|tojson }}, makeName: {{ make.name|tojson }},
+        modelSlug: {{ model.slug|tojson }}, modelName: {{ model.name|tojson }},
+        year: link.dataset.finderYear
+      });
+    });
+  </script>
+
+  {# Tyre sizes of the model (services/model_sizes.py). model_sizes is none until the model's first visit has collected them. #}
+  {% if years and (model_sizes is none or model_sizes) %}
+  <div id="model-sizes" class="scroll-mt-24 bg-white pt-5 md:pt-10">
+    <div class="container-theme">
+      <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ make.name }} {{ model.name }} Tyre Sizes</h2>
+      <div id="modelSizeCards" class="mt-1" aria-live="polite">
+        {% if model_sizes %}
+        {% with sizes = model_sizes %}{% include 'Client/components/model_size_cards.html' %}{% endwith %}
+        {% else %}
+        <p class="!mb-3 !mt-0 text-[0.875rem] text-slate-500 md:text-[0.938rem]">Loading tyre sizes…</p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+          {% for _ in range(4) %}<div class="h-[9.25rem] animate-pulse rounded-xl border border-slate-200 bg-slate-50"></div>{% endfor %}
+        </div>
+        <script>
+          fetch('/api/vehicle-search/model-sizes?make={{ make.slug|urlencode }}&model={{ model.slug|urlencode }}')
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+            .then(function (html) {
+              if (!html.trim()) throw new Error('no sizes');
+              document.getElementById('modelSizeCards').innerHTML = html;
+            })
+            .catch(function () { document.getElementById('model-sizes').remove(); });
+        </script>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
 
   {# Factory sizes #}
   {% if model_stats.front_size or model_stats.rear_size %}

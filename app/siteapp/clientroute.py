@@ -5069,8 +5069,7 @@ def _render_vehicle_page(slug_path, locale):
         breadcrumbs.append({"label": trim_info['trim'], "url": f"{base_prefix}/{make_slug}/{model_slug}/{year}/{trim_slug}"})
 
         try:
-            params = {'make': make_slug, 'model': model_slug, 'year': year, 'modification': trim_slug}
-            raw = _vs_wheel_get('search/by_model/', params)
+            raw = {'data': _vs_version_items(make_slug, model_slug, year, trim_slug)}
             if not raw.get('data'):
                 raw = _vs_wheel_get('search/by_model/', {'make': make_slug, 'model': model_slug, 'year': year})
 
@@ -5203,9 +5202,16 @@ def _render_vehicle_page(slug_path, locale):
         canonical_url, vp_title, vp_desc, breadcrumbs, vp_list_items, car_about=car_about,
     )
 
+    model_size_cards = None
+    if level == 2:
+        from services import model_sizes
+        stored = model_sizes.cached(make_slug, model_slug)
+        model_size_cards = model_sizes.with_stock(stored) if stored is not None else None
+
     resp = make_response(render_template(
         'Client/VehiclePage.html',
         level=level,
+        model_sizes=model_size_cards,
         vp_content=vp_content,
         make=make_info,
         model=model_info,
@@ -6597,6 +6603,24 @@ def _vs_wheel_get(path, params=None, timeout=8):
     return data
 
 
+def _vs_version_items(make, model, year, modification):
+    """search/by_model items of an engine version. In a changeover year the Wheel-API lists the same version twice,
+    once per generation, on different tyre sizes (2021 Acura MDX 3.5i); the engine lists show it once, so the sizes
+    of every version with the same trim and engine are returned together."""
+    car = {'make': make, 'model': model, 'year': year}
+    slugs = [modification]
+    try:
+        mods = _vs_wheel_get('modifications.php', car).get('data') or []
+        same = lambda m: ((m.get('trim') or m.get('name') or '').strip(), json.dumps(m.get('engine') or {}, sort_keys=True))
+        chosen = next((m for m in mods if m.get('slug') == modification), None)
+        if chosen:
+            slugs += [m['slug'] for m in mods if m.get('slug') and m['slug'] != modification and same(m) == same(chosen)]
+    except Exception as e:
+        current_app.logger.warning(f"_vs_version_items {make}/{model}/{year}: {e}")
+    return [item for slug in slugs
+            for item in _vs_wheel_get('search/by_model/', {**car, 'modification': slug}).get('data') or []]
+
+
 @site_bp.route('/api/vehicle-search/makes')
 def vs_makes():
     try:
@@ -6676,6 +6700,22 @@ def vs_engines():
         return jsonify({'status': 'error', 'message': str(e)}), 502
 
 
+@site_bp.route('/api/vehicle-search/model-sizes')
+def vs_model_sizes():
+    """The size cards of a model as HTML, for a model whose sizes are not in memory yet (services/model_sizes.py)."""
+    from services import model_sizes
+    make = request.args.get('make', '').strip().lower()
+    model = request.args.get('model', '').strip().lower()
+    try:
+        sizes = model_sizes.with_stock(model_sizes.get(make, model))
+    except Exception as e:
+        current_app.logger.warning(f"vs_model_sizes {make}/{model}: {e}")
+        return '', 502
+    resp = make_response(render_template('Client/components/model_size_cards.html', sizes=sizes) if sizes else '')
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
 @site_bp.route('/api/vehicle-search/tyres')
 def vs_tyres():
     """Return tyre size options for make + model + year + modification from Wheel-API search/by_model."""
@@ -6686,11 +6726,10 @@ def vs_tyres():
     if not make or not model or not year:
         return jsonify({'status': 'error', 'message': 'make, model and year required'}), 400
     try:
-        params = {'make': make, 'model': model, 'year': year}
         if modification:
-            params['modification'] = modification
-        raw = _vs_wheel_get('search/by_model/', params)
-        items = raw.get('data', [])
+            items = _vs_version_items(make, model, year, modification)
+        else:
+            items = _vs_wheel_get('search/by_model/', {'make': make, 'model': model, 'year': year}).get('data', [])
         if not items and modification:
             params_fallback = {'make': make, 'model': model, 'year': year}
             raw = _vs_wheel_get('search/by_model/', params_fallback)
@@ -6699,7 +6738,7 @@ def vs_tyres():
         if not items:
             return jsonify({'status': 'success', 'data': []})
 
-        wheels = items[0].get('wheels', [])
+        wheels = [w for item in items for w in item.get('wheels') or []]
         options = []
         seen = set()
 

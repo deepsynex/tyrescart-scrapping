@@ -2,7 +2,8 @@
    HERO SEARCH WIDGET
    Cards open a slide-in modal overlay (no dropdowns, chip/card-based)
    Styled with Tailwind utilities. The modal content is built in JS below from the
-   class strings in TVHM (not TVC: client.js already declares a global const TVC); the @keyframes it uses live in static/css/tw-src/home.css.
+   class strings in TVHM (not TVC: client.js already declares a global const TVC); its open / close motion is tv-drawer-* in static/css/tw-src/drawers.css.
+   finder_drawer_only = true: only the drawer and its script, without the home page card (VehiclePage.html, year links).
    ========================================================================= #}
 {%- set hs_grid = 'grid gap-[8px] max-[1180px]:gap-[10px] max-[480px]:gap-[8px]' -%}
 {%- set hs_card = 'group/opt flex items-center gap-[6px] px-[8px] py-[12px] bg-white border-[1.5px] border-solid border-line rounded-[14px] no-underline text-inherit [transition:all_0.25s_cubic-bezier(0.16,1,0.3,1)] cursor-pointer min-w-0 overflow-hidden hover:border-theme-secondary hover:shadow-[0_0_0_3px_rgba(159,19,251,0.12)] hover:-translate-y-[2px] hover:bg-brand-50 max-[480px]:py-[10px]' -%}
@@ -43,6 +44,7 @@
   </div>
 </div>
 
+{% if not finder_drawer_only %}
 {# ── Tyre finder card (Tailwind) ──
    Tab 1 "Search Car Tyres": Size / Vehicle open the existing #tvHeroModal flow,
    Brands / EV link to their listing pages.
@@ -130,6 +132,7 @@
   </div>
 </div>
 </div>
+{% endif %}
 
 <script>
 /* ══════════════════════════════════════════════════════
@@ -272,7 +275,9 @@ var _allBrandsCache = null;
 /* ══════════════════════════════════════════════════════
    OPEN MODAL
 ══════════════════════════════════════════════════════ */
-function tvHeroOpenModal(type, tab) {
+/* preset (optional): _tvState values already chosen, e.g. { makeSlug, makeName, modelSlug, modelName, year }
+   opens the vehicle search at the engine step. */
+function tvHeroOpenModal(type, tab, preset) {
   if (type === 'brands') {
     window.location.href = '/brands';
     return;
@@ -285,6 +290,7 @@ function tvHeroOpenModal(type, tab) {
                makeSlug: null, makeName: null, modelSlug: null, modelName: null, year: null,
                engineSlug: null, engineTrim: null,
                brandSlug: null, brandName: null, brandLogo: null };
+  Object.assign(_tvState, preset || {});
   var modal = document.getElementById('tvHeroModal');
   var panel = document.getElementById('tvhmPanel');
   modal.classList.add('open');
