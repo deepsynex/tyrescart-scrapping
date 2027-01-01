@@ -35,10 +35,13 @@
         </li>
         {% endfor %}
       </ul>
-      {#- Shop button only for a size that is in stock -#}
-      {% for t in ([s.front, s.rear] if s.rear else [s.front]) if t.in_stock %}
-      <a href="{{ t.url }}" aria-label="Shop this size: {{ t.label }}" class="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">Shop This {% if s.rear %}{{ 'Front' if t == s.front else 'Rear' }} {% endif %}Size</a>
-      {% endfor %}
+      {#- Different front and rear tyres: always one button to the sets of both. Other cars: a button when the size is in stock. -#}
+      {% if s.set_url %}
+      <a href="{{ s.set_url }}" aria-label="Shop front {{ s.front.label }} and rear {{ s.rear.label }} sets" class="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">Shop Front &amp; Rear Set</a>
+      {% elif s.front.in_stock %}
+      {% set t = s.front %}
+      <a href="{{ t.url }}" aria-label="Shop this size: {{ t.label }}" class="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">Shop This Size</a>
+      {% endif %}
     </div>
   </details>
   {% endfor %}

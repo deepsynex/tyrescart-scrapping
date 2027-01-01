@@ -156,6 +156,8 @@ def with_stock(sizes):
                 'in_stock': key in in_stock}
 
     return [{
+        # Different front and rear tyres: the listing of front + rear sets, also when no set is in stock.
+        'set_url': f"/tyres/{s['front']}/{s['rear']}" if s['rear'] else None,
         'stock': s['stock'], 'front': tyre(s['front']), 'rear': tyre(s['rear']) if s['rear'] else None,
         'years': year_text(s['years']),
         'engines': [{**e, 'years': year_text(e['years'])} for e in s['engines']],
