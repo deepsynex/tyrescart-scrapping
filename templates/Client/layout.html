@@ -300,8 +300,9 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
 <!-- ================= OWNERSHIP / NON-ASSOCIATION NOTICE (MODAL) ================= -->
 {#- Right-side drawer, same shell as components/fitted_price_modal.html.
     Opened/closed by window.openNotice / window.closeNotice in static/js/client.js (toggles .open). -#}
-<div id="noticeModal" class="group/nm pointer-events-none fixed inset-0 z-[100000] flex items-stretch justify-end bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[8px] ![overscroll-behavior:none] ![touch-action:none] [transition:opacity_0.25s_cubic-bezier(0.16,1,0.3,1)] [&.open]:pointer-events-auto [&.open]:opacity-100" role="dialog" aria-modal="true" aria-labelledby="notice-title">
-  <div class="relative flex h-[100dvh] max-h-[100dvh] w-[min(560px,100vw)] translate-x-full flex-col overflow-hidden bg-white [transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] group-[.open]/nm:translate-x-0 group-[.open]/nm:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]">
+<div id="noticeModal" class="group/nm pointer-events-none fixed inset-0 z-[100000] flex items-stretch justify-end invisible ![overscroll-behavior:none] ![touch-action:none] tv-drawer-shell [&.open]:pointer-events-auto [&.open]:visible" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+  <div class="tv-drawer-backdrop pointer-events-none absolute inset-0 bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[8px] group-[.open]/nm:opacity-100" aria-hidden="true"></div>
+  <div class="relative flex h-[100dvh] max-h-[100dvh] w-[min(560px,100vw)] translate-x-full flex-col overflow-hidden bg-white tv-drawer-panel group-[.open]/nm:translate-x-0 group-[.open]/nm:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]">
 
     <!-- Header -->
     <div class="flex shrink-0 items-center gap-3 border-b-[1.5px] border-b-slate-200 px-5 py-2 max-[640px]:px-4 max-[640px]:py-3">
@@ -477,10 +478,10 @@ height="0" width="0" class="hidden invisible"></iframe></noscript>
   <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ wa_icon }}</svg>
 </a>
 <!-- Mobile Navigation Drawer Overlay & Backdrop (Alpine-controlled) -->
-<div class="pointer-events-none invisible fixed inset-0 z-[99998] h-screen w-screen bg-[rgba(14,17,8,0.65)] opacity-0 !overscroll-none !touch-none backdrop-blur-[6px] will-change-[opacity,visibility] [transition:opacity_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease] [&.open]:pointer-events-auto [&.open]:visible [&.open]:opacity-100" id="mobileNavBackdrop" :class="{ 'open': mobileNavOpen }" @click="mobileNavOpen = false" aria-hidden="true"></div>
+<div class="pointer-events-none invisible fixed inset-0 z-[99998] h-screen w-screen bg-[rgba(14,17,8,0.65)] opacity-0 !overscroll-none !touch-none backdrop-blur-[6px] will-change-[opacity,visibility] tv-drawer-backdrop [&.open]:pointer-events-auto [&.open]:visible [&.open]:opacity-100" id="mobileNavBackdrop" :class="{ 'open': mobileNavOpen }" @click="mobileNavOpen = false" aria-hidden="true"></div>
 
 <!-- Mobile Navigation Drawer Panel (Floating Modal Overlay - Alpine-controlled) -->
-<aside class="pointer-events-none invisible fixed bottom-0 left-0 right-auto top-0 z-[99999] flex h-dvh w-[320px] max-w-[85vw] -translate-x-full flex-col overflow-hidden bg-white !overscroll-contain shadow-[0_0_50px_rgba(0,0,0,0.15)] will-change-[transform,visibility] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease,box-shadow_0.35s_ease] rtl:left-auto rtl:right-0 rtl:translate-x-full [&.open]:pointer-events-auto [&.open]:visible [&.open]:translate-x-0 [&.open]:shadow-[0_0_60px_rgba(0,0,0,0.35)]" id="mobileNavDrawer" :class="{ 'open': mobileNavOpen }" aria-label="Mobile Navigation" aria-hidden="true">
+<aside class="pointer-events-none invisible fixed bottom-0 left-0 right-auto top-0 z-[99999] flex h-dvh w-[320px] max-w-[85vw] -translate-x-full flex-col overflow-hidden bg-white !overscroll-contain shadow-[0_0_50px_rgba(0,0,0,0.15)] will-change-[transform,visibility] tv-drawer-panel rtl:left-auto rtl:right-0 rtl:translate-x-full [&.open]:pointer-events-auto [&.open]:visible [&.open]:translate-x-0 [&.open]:shadow-[0_0_60px_rgba(0,0,0,0.35)]" id="mobileNavDrawer" :class="{ 'open': mobileNavOpen }" aria-label="Mobile Navigation" aria-hidden="true">
   {# Header, rows and footer follow the listing page's Filters drawer #}
   <div class="flex shrink-0 items-center justify-between gap-2 bg-theme-primary px-4 py-3 text-white">
     <a class="inline-flex items-center no-underline rtl:[direction:ltr]" href="/" aria-label="TyresVision home">

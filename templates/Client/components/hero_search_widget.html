@@ -23,8 +23,9 @@
 {%- endmacro %}
 
 {# ── Modal overlay ── #}
-<div id="tvHeroModal" class="tyrefinder-sidebar mt-[0.1px] hidden fixed inset-0 z-[9000] bg-[rgba(15,23,42,0.6)] backdrop-blur-[8px] animate-[tvhm-bd-in_0.22s_ease] [&.open]:flex [&.open]:items-stretch [&.open]:justify-end [&.open]:p-0" aria-modal="true" role="dialog" onclick="tvHeroModalClose(event)">
-  <div class="w-[min(660px,100vw)] h-[100dvh] max-h-[100dvh] bg-white flex flex-col overflow-hidden animate-[tvhm-slide-left_0.32s_cubic-bezier(0.16,1,0.3,1)] origin-right relative max-[640px]:w-[100vw] max-[640px]:max-w-[100vw] max-[640px]:rounded-none max-[640px]:border-l-0 max-[640px]:animate-[tvhm-slide-left_0.28s_cubic-bezier(0.16,1,0.3,1)]" id="tvhmPanel">
+<div id="tvHeroModal" class="tyrefinder-sidebar group/hm tv-drawer-shell pointer-events-none invisible fixed inset-0 z-[9000] mt-[0.1px] flex items-stretch justify-end p-0 [&.open]:pointer-events-auto [&.open]:visible" aria-modal="true" role="dialog" onclick="tvHeroModalClose(event)">
+  <div class="tv-drawer-backdrop pointer-events-none absolute inset-0 bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[8px] group-[.open]/hm:opacity-100" aria-hidden="true"></div>
+  <div class="tv-drawer-panel translate-x-full group-[.open]/hm:translate-x-0 w-[min(660px,100vw)] h-[100dvh] max-h-[100dvh] bg-white flex flex-col overflow-hidden relative max-[640px]:w-[100vw] max-[640px]:max-w-[100vw] max-[640px]:rounded-none max-[640px]:border-l-0" id="tvhmPanel">
     <div class="flex items-center gap-[12px] py-2 px-[20px] border-b-[1.5px] border-solid border-b-slate-200 shrink-0 max-[640px]:pt-[14px] max-[640px]:px-[16px] max-[640px]:pb-[12px]">
       <div class="flex items-center justify-center w-[44px] h-[44px] rounded-[50%] bg-brand-100 text-theme-primary shrink-0 max-[640px]:w-[38px] max-[640px]:h-[38px]" id="tvhmHeaderIcon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -271,8 +272,6 @@ var _allBrandsCache = null;
 /* ══════════════════════════════════════════════════════
    OPEN MODAL
 ══════════════════════════════════════════════════════ */
-var _tvScrollY = 0;
-
 function tvHeroOpenModal(type, tab) {
   if (type === 'brands') {
     window.location.href = '/brands';
@@ -293,30 +292,8 @@ function tvHeroOpenModal(type, tab) {
     panel.classList.toggle('tvhm-panel--vehicle', type === 'vehicle');
   }
 
-  // Lock the background page in place. Just setting overflow:hidden on
-  // body isn't enough -- iOS Safari still lets a touch-drag scroll the
-  // page underneath a fixed overlay. Pinning body to its current scroll
-  // offset via position:fixed is what actually stops that, and we
-  // restore the exact scroll position on close.
-  //
-  // Switching body to position:fixed also removes the page's scrollbar,
-  // which makes body (and the sticky header inside it) a few pixels
-  // wider than a moment ago -- that's the layout/content jump. Adding
-  // that same width back as padding-right keeps body's content box the
-  // exact same size across the lock, so nothing shifts.
-  // With `scrollbar-gutter: stable` on html (client.css) the scrollbar's space stays
-  // reserved while locked, so no padding compensation is needed.
-  var gutterStable = (getComputedStyle(document.documentElement).scrollbarGutter || '').indexOf('stable') !== -1;
-  var scrollbarWidth = gutterStable ? 0 : window.innerWidth - document.documentElement.clientWidth;
-  _tvScrollY = window.scrollY || window.pageYOffset || 0;
-  document.body.style.position = 'fixed';
-  document.body.style.top = (-_tvScrollY) + 'px';
-  document.body.style.left = '0';
-  document.body.style.right = '0';
-  document.body.style.overflow = 'hidden';
-  if (scrollbarWidth > 0) {
-    document.body.style.paddingRight = scrollbarWidth + 'px';
-  }
+  // Same page scroll lock as every other drawer (static/js/client.js).
+  if (window.lockMainPageScroll) window.lockMainPageScroll('hero-modal');
 
   _tvRenderModal();
 }
@@ -324,13 +301,7 @@ function tvHeroOpenModal(type, tab) {
 function tvHeroModalClose(e, force) {
   if (force || (e && e.target === document.getElementById('tvHeroModal'))) {
     document.getElementById('tvHeroModal').classList.remove('open');
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.left = '';
-    document.body.style.right = '';
-    document.body.style.overflow = '';
-    document.body.style.paddingRight = '';
-    window.scrollTo(0, _tvScrollY);
+    if (window.unlockMainPageScroll) window.unlockMainPageScroll('hero-modal');
   }
 }
 

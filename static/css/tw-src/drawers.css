@@ -1,2 +1,36 @@
 /* drawers pages: only CSS that Tailwind utilities cannot express (keyframes, rich text from the CMS or blog body, third-party widgets). Wrap rules in @layer components { } unless they must always be emitted. */
 
+/* Open / close motion shared by every side drawer on the customer site. Change the speed here only.
+   The rules without .open / .is-open apply while closing, the ones with it while opening.
+   visibility waits for the slide to finish on close, so the panel never vanishes halfway.
+   tv-drawer-panel: the sliding panel. tv-drawer-backdrop: the dimmed layer behind it.
+   tv-drawer-shell: full-screen wrapper that holds both (quick view, fitted price, notice, tyre finder). */
+@layer components {
+  .tv-drawer-panel {
+    transition: transform 0.36s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.36s ease, visibility 0s linear 0.36s;
+  }
+  .tv-drawer-backdrop {
+    transition: opacity 0.36s ease, visibility 0s linear 0.36s;
+  }
+  .tv-drawer-shell {
+    transition: visibility 0s linear 0.36s;
+  }
+  .tv-drawer-panel:is(.open, .is-open),
+  .open > .tv-drawer-panel {
+    transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.42s ease, visibility 0s;
+  }
+  .tv-drawer-backdrop:is(.open, .is-open, .active),
+  .open > .tv-drawer-backdrop {
+    transition: opacity 0.42s ease, visibility 0s;
+  }
+  .tv-drawer-shell.open {
+    transition: visibility 0s;
+  }
+  /* Ordinary page columns (not drawers) above these widths: no motion when the window is resized. */
+  @media (min-width: 48.0625rem) {
+    #tv-filter-sidebar { transition: none; }
+  }
+  @media (min-width: 1024px) {
+    #tvAccountMenu { transition: none; }
+  }
+}

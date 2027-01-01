@@ -136,6 +136,7 @@
       /* The drawer's contents (components/cart_drawer.html) are only built on first open: keeps ~500
          hidden elements out of every page's initial DOM. Stays true afterwards so closing animates. */
       rendered: false,
+      opening: false,
       /* On the full checkout page (/checkout, templates/Client/checkout.html) the steps are part of the page:
          there is no drawer to open (show() / hide() do nothing). That page is fixed to the screen by its own
          CSS and only its step panel scrolls, so the drawer's scroll lock is never used there. */
@@ -465,11 +466,24 @@
         this.notice = '';
         // The checkout page has no drawer and never scrolls: its steps are already on screen.
         if (this.pageMode) return;
-        this.rendered = true;
-        this.isOpen = true;
+        if (this.rendered) {
+          this.isOpen = true;
+        } else {
+          // First open: let the browser draw the new contents first, then slide, so the motion does not stutter.
+          var self = this;
+          this.rendered = true;
+          this.opening = true;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if (self.opening) self.isOpen = true;
+              self.opening = false;
+            });
+          });
+        }
         if (typeof window.lockMainPageScroll === 'function') window.lockMainPageScroll('cart-drawer');
       },
       hide: function () {
+        this.opening = false;
         this.isOpen = false;
         if (this.pageMode) return;
         if (typeof window.unlockMainPageScroll === 'function') window.unlockMainPageScroll('cart-drawer');

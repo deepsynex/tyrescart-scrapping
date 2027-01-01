@@ -21,8 +21,9 @@
                 </div>
               </div>
 {%- endmacro -%}
-<div id="tv-quickview-modal" class="tv-qv-modal-overlay group/qv pointer-events-none fixed inset-0 z-[99999] flex items-stretch justify-end bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[8px] [transition:opacity_0.28s_cubic-bezier(0.16,1,0.3,1)] [&.open]:pointer-events-auto [&.open]:opacity-100" onclick="handleQuickViewBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-qv-modal-title">
-  <div class="relative flex h-[100dvh] max-h-[100dvh] w-[min(880px,100vw)] translate-x-full flex-col overflow-hidden bg-white [transition:transform_0.32s_cubic-bezier(0.16,1,0.3,1)] group-[.open]/qv:translate-x-0 group-[.open]/qv:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" onclick="event.stopPropagation()">
+<div id="tv-quickview-modal" class="tv-qv-modal-overlay group/qv pointer-events-none fixed inset-0 z-[99999] flex items-stretch justify-end invisible tv-drawer-shell [&.open]:pointer-events-auto [&.open]:visible" onclick="handleQuickViewBackdrop(event)" role="dialog" aria-modal="true" aria-labelledby="tv-qv-modal-title">
+  <div class="tv-drawer-backdrop pointer-events-none absolute inset-0 bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[8px] group-[.open]/qv:opacity-100" aria-hidden="true"></div>
+  <div class="relative flex h-[100dvh] max-h-[100dvh] w-[min(880px,100vw)] translate-x-full flex-col overflow-hidden bg-white tv-drawer-panel group-[.open]/qv:translate-x-0 group-[.open]/qv:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" onclick="event.stopPropagation()">
 
     <!-- Header (same as the tyre finder sidebar header) -->
     <div class="flex shrink-0 items-center gap-3 border-b-[1.5px] border-b-slate-200 px-5 py-2 max-[640px]:px-4 max-[640px]:py-3">

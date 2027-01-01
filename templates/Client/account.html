@@ -68,13 +68,13 @@
         </script>
 
         <!-- Tablet / mobile: backdrop for the menu drawer -->
-        <div class="pointer-events-none invisible fixed inset-0 z-[99998] bg-[rgba(14,17,8,0.65)] opacity-0 backdrop-blur-[6px] [transition:opacity_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease] lg:hidden [&.open]:pointer-events-auto [&.open]:visible [&.open]:opacity-100"
+        <div class="pointer-events-none invisible fixed inset-0 z-[99998] bg-[rgba(14,17,8,0.65)] opacity-0 backdrop-blur-[6px] tv-drawer-backdrop lg:hidden [&.open]:pointer-events-auto [&.open]:visible [&.open]:opacity-100"
              :class="{ 'open': menuOpen }" @click="menuOpen = false" aria-hidden="true"></div>
 
         <!-- Side menu: customer header (like the cart drawer header) + sections + sign out -->
         <aside id="tvAccountMenu" aria-label="Account menu"
                class="{{ card }} {{ card_bar }} min-w-0 overflow-hidden !p-0 lg:sticky lg:top-24
-                      max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-[99999] max-lg:flex max-lg:h-dvh max-lg:w-[320px] max-lg:max-w-[85vw] max-lg:-translate-x-full max-lg:flex-col max-lg:!rounded-none max-lg:!border-0 max-lg:!shadow-[0_0_60px_rgba(0,0,0,0.35)] max-lg:[transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),visibility_0.35s_ease] max-lg:[&.open]:visible max-lg:[&.open]:translate-x-0"
+                      max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-[99999] max-lg:flex max-lg:h-dvh max-lg:w-[320px] max-lg:max-w-[85vw] max-lg:-translate-x-full max-lg:flex-col max-lg:!rounded-none max-lg:!border-0 max-lg:!shadow-[0_0_60px_rgba(0,0,0,0.35)] tv-drawer-panel max-lg:[&.open]:visible max-lg:[&.open]:translate-x-0"
                :class="{ 'open': menuOpen }">
           <div class="flex items-center gap-3 bg-theme-primary px-4 py-4 text-white">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-[15px] font-bold uppercase"
