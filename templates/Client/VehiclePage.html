@@ -357,7 +357,7 @@
   <div id="model-sizes" class="scroll-mt-24 bg-white pt-5 md:pt-10">
     <div class="container-theme">
       <h2 class="!m-0 !text-[1.25rem] font-bold leading-tight tracking-[-0.01em] text-brand-deep md:!text-[1.5rem]">{{ make.name }} {{ model.name }} Tyre Sizes</h2>
-      <div id="modelSizeCards" class="mt-1" aria-live="polite">
+      <div id="modelSizeCards" class="mt-4" aria-live="polite">
         {% if model_sizes %}
         {% with sizes = model_sizes %}{% include 'Client/components/model_size_cards.html' %}{% endwith %}
         {% else %}

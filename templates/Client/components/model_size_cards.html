@@ -3,7 +3,6 @@
     Opening a card is plain <details>, so it needs no script. [&_span]:!transform-none: client.css turns the
     spans of an open summary (its FAQ plus sign). -#}
 {%- macro dim(t) -%}{{ t.base }} <span class="text-theme-secondary">{{ t.rim }}</span>{%- endmacro -%}
-<p class="!mb-3 !mt-0 text-[0.875rem] text-slate-500 md:text-[0.938rem]">{{ sizes|length }} size{{ '' if sizes|length == 1 else 's' }}</p>
 <div class="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
   {% for s in sizes %}
   <details class="group/sz overflow-hidden rounded-xl border border-b-4 border-slate-200 border-b-theme-primary bg-white shadow-sm transition-shadow hover:shadow-md">
