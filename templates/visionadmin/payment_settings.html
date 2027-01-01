@@ -31,7 +31,7 @@
 
   <p class="rounded-2xl bg-amber-50 border border-amber-200/80 p-4 text-xs text-amber-900 font-semibold leading-relaxed">
     These are the payment methods of the store checkout (the cart). The Quick Order Payment pages are separate and keep their own settings.
-    Keys are stored encrypted and never shown again after saving: leave a key empty to keep the saved one.
+    Keys are stored encrypted. Admin and Super Admin users can click the eye to see a saved key (each view is noted in the Audit Trail). Leave a key empty to keep the saved one.
   </p>
   <p x-show="loadError" x-text="loadError" class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm font-bold text-rose-800"></p>
   <p x-show="loaded && !canEdit" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs font-bold text-slate-600">Only Admin and Super Admin users can change payment settings.</p>
@@ -84,11 +84,11 @@
                     </template>
                     <template x-if="f.type === 'secret'">
                       <div class="space-y-1.5" x-data="{ show: false }">
-                        {# Eye button: shows / hides what is typed. Saved keys are never sent to the browser (only masked). #}
+                        {# Eye button: shows / hides the key. A saved key is only sent when it is clicked (toggleKey), not with the page. #}
                         <div class="relative w-full max-w-[520px]">
                           <input :id="fid(grp, f)" :type="show ? 'text' : 'password'" autocomplete="new-password" spellcheck="false" :placeholder="secretPlaceholder(grp, f)"
                                  x-model="form[grp.id][f.key]" :disabled="clear[grp.id] && clear[grp.id][f.key]" class="{{ ctl }} font-mono pr-10">
-                          <button type="button" @click="show = !show" :aria-label="show ? 'Hide key' : 'Show key'" :title="show ? 'Hide key' : 'Show key'"
+                          <button type="button" @click="show = await toggleKey(grp, f, show)" :aria-label="show ? 'Hide key' : 'Show key'" :title="show ? 'Hide key' : 'Show key'"
                                   :aria-pressed="show.toString()" :aria-controls="fid(grp, f)"
                                   class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#6b6b6b] hover:text-[#303030] focus:outline-none focus-visible:text-[#007bdb]">
                             <svg x-show="!show" class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -139,5 +139,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/visionadmin/klever_settings.js?v=20261211a"></script>
+<script src="/static/visionadmin/klever_settings.js?v=20270101a"></script>
 {% endblock %}

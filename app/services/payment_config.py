@@ -6,8 +6,8 @@ app/services/payment_config.py - Klever Settings > Payment Gateways storage, in 
   scope         'default' (with scope_id 0) for now; the columns are there for website / store view values
   value         TEXT; secret fields are Fernet-encrypted (is_encrypted = 1)
 
-Fields, defaults and validation come from services/payment_gateway_schema.py. Secret fields are only
-ever returned masked; logos are stored as files in static/uploads/payment_logos/.
+Fields, defaults and validation come from services/payment_gateway_schema.py. Secret fields are
+returned masked; reveal() gives one saved key to an Admin who clicks its eye button. Logos are stored as files in static/uploads/payment_logos/.
 The encryption key is PAYMENT_CONFIG_KEY from the environment, or instance/payment_config.key
 (created on first use, kept out of git). Losing it means the saved keys must be entered again.
 
@@ -15,6 +15,7 @@ This is the store checkout only; the Quick Order Payment pages keep reading .env
 
   admin_values()               {group_id: {field: value | {'set', 'masked'} for secrets}}
   save(values, clear, user_id) validate, store, return (admin_values, changed paths)
+  reveal(group, field)         (path, saved key) of one secret field, for the admin page's eye button
   get(gateway, group, field)   one plain value (decrypted), with the schema default
   credentials(gateway)         {'mode': 'test'|'live', key: value} - the API keys of the chosen API Mode
   public_methods(total, fitting, city, skus)   enabled checkout methods for the cart, no keys
@@ -222,6 +223,18 @@ def admin_values():
         out[group_id] = {k: ({'set': bool(v), 'masked': _mask(v)} if fields[k]['type'] == 'secret' else v)
                          for k, v in vals.items()}
     return out
+
+
+def reveal(group_id, key):
+    """(setting path, saved key) of one secret field. ValueError when it isn't a secret field or nothing is saved."""
+    gid, fields = _field_index().get(str(group_id), (None, {}))
+    f = fields.get(str(key))
+    if not f or f['type'] != 'secret':
+        raise ValueError('Unknown key.')
+    value = get(gid, group_id, key)
+    if not value:
+        raise ValueError(f"{f['label']}: no key is saved.")
+    return _path(gid, group_id, key), value
 
 
 _SVG_BAD = re.compile(r'<script|javascript:|\son\w+\s*=|<foreignObject|<iframe|<embed|<object', re.I)

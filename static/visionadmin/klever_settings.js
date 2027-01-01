@@ -666,6 +666,8 @@ function paymentConfigPage(gateways) {
     return { saved, clear };
   }
 
+  const revealed = {};   // field id -> saved key shown by the eye button, until it is hidden again
+
   return {
     gateways,
     loaded: false, loadError: '', canEdit: false, saving: false,
@@ -715,6 +717,31 @@ function paymentConfigPage(gateways) {
     secretPlaceholder(grp, f) {
       const s = (this.saved[grp.id] || {})[f.key];
       return s && s.set ? `Saved ${s.masked}, leave empty to keep` : 'Not set';
+    },
+    // Eye button: returns whether the field is now readable. An empty field with a saved key gets that key from
+    // the server (Admin / Super Admin only); hiding it empties the field again unless it was edited.
+    async toggleKey(grp, f, shown) {
+      const id = this.fid(grp, f), vals = this.form[grp.id];
+      if (shown) {
+        if (revealed[id] && vals[f.key] === revealed[id]) vals[f.key] = '';
+        delete revealed[id];
+        return false;
+      }
+      if (vals[f.key] || !this.isSet(grp, f)) return true;
+      try {
+        const res = await fetch(`${API}/reveal`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': kleverCsrfToken() },
+          body: JSON.stringify({ group: grp.id, field: f.key }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.error || `Could not show the key (HTTP ${res.status}).`);
+        vals[f.key] = revealed[id] = data.value;
+        return true;
+      } catch (err) {
+        kleverToast(err.message, true);
+        return false;
+      }
     },
     isSet(grp, f) { const s = (this.saved[grp.id] || {})[f.key]; return !!(s && s.set); },
     // A gateway counts as enabled when the "Enabled" field of its checkout group is Yes.

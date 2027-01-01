@@ -5306,6 +5306,28 @@ def register_visionadmin_api_routes(app):
         return jsonify({'success': True, 'values': values,
                         'message': f'Saved {len(changed)} change{"s" if len(changed) != 1 else ""}.' if changed else 'No changes to save.'})
 
+    @app.route('/visionadmin/api/settings/payments/reveal', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_payment_config_reveal():
+        """One saved gateway key, for the eye button. Admin / Super Admin only; each view is in the Audit Trail."""
+        from services import payment_config
+        if session.get('role') not in ('SuperAdmin', 'Admin'):
+            return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can see the gateway keys.'}), 403
+        body = request.get_json(silent=True) or {}
+        try:
+            path, value = payment_config.reveal(body.get('group'), body.get('field'))
+        except ValueError as e:
+            return jsonify({'success': False, 'error': str(e)}), 400
+        except Exception as e:
+            app.logger.exception(f"Payment key could not be read: {e}")
+            return jsonify({'success': False, 'error': 'Could not read the saved key.'}), 500
+        # The setting's path only, never the key.
+        log_activity(entity_type='setting', entity_id=0, action='view', new_values={'payment_gateway_key_viewed': path},
+                     user_id=session.get('admin_user_id') or session.get('user_id'))
+        res = jsonify({'success': True, 'value': value})
+        res.headers['Cache-Control'] = 'no-store'
+        return res
+
     # Klever Settings > Auto Product Sync: the same sync on a timer, plus "Run now".
     @app.route('/visionadmin/api/products/sync/auto', methods=['GET'])
     def visionadmin_api_product_auto_sync_status():
