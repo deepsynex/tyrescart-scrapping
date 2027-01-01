@@ -60,8 +60,8 @@ document.addEventListener('alpine:init', function () {
      x-effect="if ($store.cart && ($store.cart.step === 4 || $store.cart.pageMode)) $store.terms.load()">
   <!-- Backdrop -->
   <div
-    class="fixed inset-0 z-[100010] h-screen w-screen bg-[rgba(15,23,42,0.45)] !touch-none !overscroll-none [transition:opacity_0.3s_cubic-bezier(0.16,1,0.3,1)]"
-    :class="$store.terms.open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'"
+    class="fixed inset-0 z-[100010] h-screen w-screen bg-[rgba(15,23,42,0.45)] !touch-none !overscroll-none tv-drawer-backdrop"
+    :class="$store.terms.open ? 'open pointer-events-auto visible opacity-100' : 'pointer-events-none invisible opacity-0'"
     @click="$store.terms.hide()"
     aria-hidden="true"
   ></div>
@@ -69,8 +69,8 @@ document.addEventListener('alpine:init', function () {
   <!-- Panel -->
   <div
     id="tvTermsPanel"
-    class="fixed bottom-0 left-auto right-0 top-0 z-[100015] flex h-[100dvh] w-[520px] max-w-[95vw] flex-col overflow-hidden bg-white !overscroll-contain [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease,visibility_0.35s_ease]"
-    :class="$store.terms.open ? 'pointer-events-auto visible translate-x-0 shadow-[-14px_0_48px_rgba(0,0,0,0.26)]' : 'pointer-events-none invisible translate-x-full shadow-none'"
+    class="fixed bottom-0 left-auto right-0 top-0 z-[100015] flex h-[100dvh] w-[520px] max-w-[95vw] flex-col overflow-hidden bg-white !overscroll-contain tv-drawer-panel"
+    :class="$store.terms.open ? 'open pointer-events-auto visible translate-x-0 shadow-[-14px_0_48px_rgba(0,0,0,0.26)]' : 'pointer-events-none invisible translate-x-full shadow-none'"
     role="dialog"
     aria-modal="true"
     aria-labelledby="tvTermsTitle"

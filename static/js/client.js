@@ -23,7 +23,7 @@ var WA = window.WA;
       '#mobileNavDrawer.open',
       '#mobileNavBackdrop.open',
       '#item-size.is-open',
-      '#item-size-overlay:not(.hidden)',
+      '#item-size-overlay.is-open',
       '#tv-filter-sidebar.open',
       '#tv-filter-backdrop.active',
       '#tv-fitted-price-modal.open',
@@ -3500,7 +3500,7 @@ window.initProductCatalog = initProductCatalog;
       modal.classList.add("translate-x-full", "-translate-x-full", "translate-y-full");
       modal.classList.remove("is-open");
     }
-    if (overlay) overlay.classList.add("hidden");
+    if (overlay) overlay.classList.remove("is-open");
     document.body.classList.remove("overflow-hidden");
     unlockMainPageScroll('vehicle-modal');
   }
@@ -3716,7 +3716,7 @@ window.initProductCatalog = initProductCatalog;
       modal.classList.remove("translate-x-full", "-translate-x-full", "translate-y-full");
       modal.classList.add("is-open");
     }
-    if (overlay) overlay.classList.remove("hidden");
+    if (overlay) overlay.classList.add("is-open");
     document.body.classList.add("overflow-hidden");
     lockMainPageScroll('vehicle-modal');
 
@@ -3794,7 +3794,7 @@ window.initProductCatalog = initProductCatalog;
     setTimeout(function() {
       var nameInput = document.getElementById('tvContactName');
       if (nameInput) nameInput.focus({ preventScroll: true });
-    }, 250);
+    }, 450); // after the slide-in, so the phone keyboard does not interrupt it
   }
 
   function closeContactDrawer() {
@@ -4079,7 +4079,7 @@ window.initProductCatalog = initProductCatalog;
     setTimeout(function() {
       var nameInput = document.getElementById('tvPeName');
       if (nameInput) nameInput.focus({ preventScroll: true });
-    }, 250);
+    }, 450); // after the slide-in, so the phone keyboard does not interrupt it
   }
 
   function closeProductEnquiryDrawer() {

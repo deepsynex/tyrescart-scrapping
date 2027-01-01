@@ -3,12 +3,12 @@
     brand scrollbar, footer with a black and a secondary-colour button. The product card and the vehicle
     cards (built in renderWheelApiVehicleItems) follow the quick view drawer.
     JS hooks: #item-size gets .is-open (and translate-x-full / -translate-x-full / translate-y-full while closed);
-    #item-size-overlay, #item-size-loader and #item-size-summary toggle .hidden; .tyre-popup-content,
+    #item-size-overlay gets .is-open too; #item-size-loader and #item-size-summary toggle .hidden; .tyre-popup-content,
     .product-name, #item-size-search, .tv-vehicle-make-card and .tv-vehicle-model-chip are queried. -#}
 {%- set vs_scroll = '[overscroll-behavior:contain] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-button]:h-0 [&::-webkit-scrollbar-track]:my-1 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-theme-secondary [&::-webkit-scrollbar-thumb:hover]:bg-theme-primary [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin] [@supports_not_selector(::-webkit-scrollbar)]:[scrollbar-color:#9f13fb_#f1f5f9]' -%}
 <div>
   <!-- Panel (closed = off-screen right, whatever translate classes the JS leaves on it) -->
-  <div id="item-size" class="translate-x-full pointer-events-none invisible fixed inset-y-0 left-auto right-0 z-[99999] flex h-[100dvh] w-[640px] max-w-[95vw] flex-col overflow-hidden bg-white shadow-none !overscroll-contain ![transform:translateX(100%)] [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease,visibility_0.35s_ease] [&.is-open]:pointer-events-auto [&.is-open]:visible [&.is-open]:![transform:translateX(0)] [&.is-open]:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" role="dialog" aria-modal="true" aria-labelledby="item-size-title">
+  <div id="item-size" class="translate-x-full pointer-events-none invisible fixed inset-y-0 left-auto right-0 z-[99999] flex h-[100dvh] w-[640px] max-w-[95vw] flex-col overflow-hidden bg-white shadow-none !overscroll-contain ![transform:translateX(100%)] tv-drawer-panel [&.is-open]:pointer-events-auto [&.is-open]:visible [&.is-open]:![transform:translateX(0)] [&.is-open]:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" role="dialog" aria-modal="true" aria-labelledby="item-size-title">
 
     <!-- 1. Header: purple bar like "MY CART" -->
     <div class="shrink-0 border-b-[1.5px] border-[#F1F5F9] bg-white">
@@ -72,5 +72,5 @@
   </div>
 
   <!-- Backdrop (same as the cart drawer) -->
-  <div id="item-size-overlay" onclick="ItemSizeClose()" class="hidden fixed inset-0 z-[99998] bg-[rgba(15,23,42,0.55)] backdrop-blur-[2px] !touch-none !overscroll-none"></div>
+  <div id="item-size-overlay" onclick="ItemSizeClose()" class="tv-drawer-backdrop pointer-events-none invisible fixed inset-0 z-[99998] bg-[rgba(15,23,42,0.55)] opacity-0 [&.is-open]:pointer-events-auto [&.is-open]:visible [&.is-open]:opacity-100 backdrop-blur-[2px] !touch-none !overscroll-none"></div>
 </div>

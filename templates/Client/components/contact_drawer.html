@@ -10,7 +10,7 @@
 <!-- ── Backdrop Overlay ── -->
 <div 
   id="tvContactDrawerBackdrop" 
-  class="pointer-events-none fixed inset-0 z-[99990] h-screen w-screen bg-[rgba(15,23,42,0.6)] opacity-0 backdrop-blur-[4px] [transition:opacity_0.3s_cubic-bezier(0.16,1,0.3,1)] [&.is-open]:pointer-events-auto [&.is-open]:opacity-100" 
+  class="pointer-events-none fixed inset-0 z-[99990] h-screen w-screen bg-[rgba(15,23,42,0.6)] invisible opacity-0 backdrop-blur-[4px] tv-drawer-backdrop [&.is-open]:visible [&.is-open]:pointer-events-auto [&.is-open]:opacity-100" 
   onclick="closeContactDrawer()" 
   aria-hidden="true"
 ></div>
@@ -18,7 +18,7 @@
 <!-- ── Contact Drawer Panel (Right-to-Left Slide) ── -->
 <div 
   id="tvContactDrawerPanel" 
-  class="pointer-events-none invisible fixed bottom-0 left-auto right-0 top-0 z-[99999] flex h-[100dvh] w-[480px] max-w-[94vw] translate-x-full flex-col overflow-hidden rounded-l-[24px] border-l-[5px] border-l-[#8D25EB] bg-white shadow-none [transition:transform_0.35s_cubic-bezier(0.16,1,0.3,1),box-shadow_0.35s_ease,visibility_0.35s_ease] [&.is-open]:pointer-events-auto [&.is-open]:visible [&.is-open]:translate-x-0 [&.is-open]:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" 
+  class="pointer-events-none invisible fixed bottom-0 left-auto right-0 top-0 z-[99999] flex h-[100dvh] w-[480px] max-w-[94vw] translate-x-full flex-col overflow-hidden rounded-l-[24px] border-l-[5px] border-l-[#8D25EB] bg-white shadow-none tv-drawer-panel [&.is-open]:pointer-events-auto [&.is-open]:visible [&.is-open]:translate-x-0 [&.is-open]:shadow-[-14px_0_48px_rgba(0,0,0,0.26)]" 
   role="dialog" 
   aria-modal="true" 
   aria-labelledby="tvContactDrawerTitle"
