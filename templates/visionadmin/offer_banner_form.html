@@ -1,0 +1,316 @@
+{% extends "visionadmin/base.html" %}
+{# Marketing > Offer Banners > New / Edit Banner. Posts the whole form (multipart, with the image files) to
+   /visionadmin/api/offer-banners[/<id>]; the server validates again (services/offer_banners.BannerForm)
+   and its field errors are shown under each field. #}
+{% block title %}{{ 'Edit Banner' if mode == 'edit' else 'New Banner' }} - VisionAdmin{% endblock %}
+
+{% macro field_error(name) -%}
+<p x-show="errors.{{ name }}" x-cloak x-text="errors.{{ name }}" class="mt-1 text-xs font-semibold text-rose-600" role="alert"></p>
+{%- endmacro %}
+{% set label_cls = 'mb-1 block text-xs font-bold text-slate-700' %}
+{% set input_cls = 'h-10 w-full rounded-xl border px-3 text-sm focus:border-[#4B237B] focus:outline-none focus:ring-0' %}
+{% set note_cls = 'mt-1 text-[11px] font-medium text-slate-400' %}
+
+{% block content %}
+<form class="space-y-6" x-data="offerBannerForm()" x-init="init()" @submit.prevent="save(false)" novalidate enctype="multipart/form-data">
+
+  {# Title bar + buttons #}
+  <div class="sticky top-0 z-30 flex flex-col gap-4 rounded-3xl border border-[#E8EDE4] bg-white/95 p-5 shadow-xs backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+        <span>Marketing</span><span>/</span><a href="/visionadmin/marketing/offer-banners" class="hover:text-slate-700">Offer Banners</a>
+      </nav>
+      <h1 class="mt-1 text-xl font-black tracking-tight text-[#0E1108]" x-text="f.id ? 'Edit Banner: ' + (initial.name || '') : 'New Banner'">{{ 'Edit Banner' if mode == 'edit' else 'New Banner' }}</h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="/visionadmin/marketing/offer-banners" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Back</a>
+      <button type="button" x-show="f.id" @click="deleteOpen = true" class="rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">Delete</button>
+      <button type="button" @click="reset()" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Reset</button>
+      <button type="button" @click="save(true)" :disabled="busy" class="rounded-xl border border-[#4B237B] px-4 py-2 text-xs font-bold text-[#4B237B] hover:bg-[#f7f4fd] disabled:opacity-50">Save and Continue Edit</button>
+      <button type="submit" :disabled="busy" class="rounded-xl bg-[#4B237B] px-5 py-2 text-xs font-bold text-white hover:bg-[#381a5c] disabled:opacity-50" x-text="busy ? 'Saving…' : 'Save'">Save</button>
+    </div>
+  </div>
+
+  <div x-show="flash.text" x-cloak class="rounded-2xl border p-4 text-sm font-semibold"
+       :class="flash.error ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'" role="status">
+    <p x-text="flash.text"></p>
+    <template x-for="w in flash.warnings" :key="w"><p class="mt-1 font-medium text-amber-700" x-text="'Warning: ' + w"></p></template>
+  </div>
+
+  {# ── Banner Information ── #}
+  <section class="rounded-3xl border border-[#E8EDE4] bg-white p-6 shadow-xs">
+    <h2 class="mb-5 text-base font-black text-slate-900">Banner Information</h2>
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div>
+        <label for="ob_name" class="{{ label_cls }}">Name <span class="text-rose-600">*</span></label>
+        <input id="ob_name" name="name" type="text" maxlength="255" x-model="f.name" class="{{ input_cls }}" :class="errors.name ? 'border-rose-400' : 'border-slate-200'">
+        <p class="{{ note_cls }}">For admin use only. Never shown on the site.</p>
+        {{ field_error('name') }}
+      </div>
+      <input type="hidden" name="store_code" :value="f.store_code">
+      <div>
+        <label for="ob_url_key" class="{{ label_cls }}">Page URL</label>
+        <input id="ob_url_key" name="url_key" type="text" maxlength="255" x-model="f.url_key" :placeholder="nameSlug() || 'built from Name'" class="{{ input_cls }}" :class="errors.url_key ? 'border-rose-400' : 'border-slate-200'">
+        <p class="{{ note_cls }}">Offer page: <span class="font-bold text-slate-500" x-text="'/special-offers/' + ((f.url_key ? slug(f.url_key) : nameSlug()) || '…')"></span>. Leave empty to build it from Name.</p>
+        {{ field_error('url_key') }}
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="ob_status" class="{{ label_cls }}">Status</label>
+          <select id="ob_status" name="status" x-model="f.status" class="{{ input_cls }} border-slate-200">
+            <option value="1">Enable</option><option value="0">Disable</option>
+          </select>
+        </div>
+        <div>
+          <label for="ob_type" class="{{ label_cls }}">Type</label>
+          <select id="ob_type" name="type" x-model="f.type" class="{{ input_cls }}" :class="errors.type ? 'border-rose-400' : 'border-slate-200'">
+            {% for value, label in types.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          </select>
+          {{ field_error('type') }}
+        </div>
+      </div>
+
+      <div>
+        <label for="ob_title" class="{{ label_cls }}">Banner title</label>
+        <input id="ob_title" name="title" type="text" maxlength="255" x-model="f.title" class="{{ input_cls }}" :class="errors.title ? 'border-rose-400' : 'border-slate-200'">
+        <p class="{{ note_cls }}">The offer page H1 and the image alt text.</p>
+        {{ field_error('title') }}
+      </div>
+      {# Images (Type = Image) #}
+      <template x-for="img in [{key: 'image', label: 'Upload Image Desktop', required: true}, {key: 'image_mobile', label: 'Upload Image Mobile', required: false}]" :key="img.key">
+        <div x-show="f.type === '0'">
+          <label :for="'ob_' + img.key" class="{{ label_cls }}"><span x-text="img.label"></span> <span x-show="img.required" class="text-rose-600">*</span></label>
+          <div class="flex items-start gap-4">
+            <div class="flex h-24 w-40 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+              <img x-show="preview(img.key)" :src="preview(img.key)" alt="" class="h-full w-full object-cover">
+              <span x-show="!preview(img.key)" class="px-2 text-center text-[10px] font-bold uppercase text-slate-400" x-text="img.key === 'image_mobile' && preview('image') ? 'Uses desktop image' : 'No image'"></span>
+            </div>
+            <div class="min-w-0 flex-1 space-y-2">
+              <input :id="'ob_' + img.key" :name="img.key" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"
+                     @change="pick(img.key, $event)" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f7f4fd] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[#4B237B]">
+              <label x-show="f[img.key + '_path'] && !newFile[img.key]" class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                <input type="checkbox" :name="'remove_' + img.key" value="1" x-model="remove[img.key]" class="rounded"> Remove current image
+              </label>
+              <p class="{{ note_cls }}" x-show="f[img.key + '_path']" x-text="'Current file: ' + f[img.key + '_path']"></p>
+              <p class="{{ note_cls }}">{{ image_types }}, up to {{ max_upload_mb }} MB.<span x-show="img.key === 'image_mobile'"> Optional: falls back to the desktop image.</span></p>
+              <p x-show="errors[img.key]" x-cloak x-text="errors[img.key]" class="text-xs font-semibold text-rose-600" role="alert"></p>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <div>
+        <label for="ob_link" class="{{ label_cls }}">Banner Link</label>
+        <input id="ob_link" name="url_banner" type="text" maxlength="500" x-model="f.url_banner" placeholder="/tyres or https://…" class="{{ input_cls }}" :class="errors.url_banner || linkError() ? 'border-rose-400' : 'border-slate-200'">
+        <p class="{{ note_cls }}">A path such as /tyres keeps shoppers on this store. The "Shop Now" button on the offer page goes here.</p>
+        <p x-show="linkError()" x-cloak x-text="linkError()" class="mt-1 text-xs font-semibold text-rose-600"></p>
+        <p x-show="!linkError() && linkWarning()" x-cloak x-text="linkWarning()" class="mt-1 text-xs font-semibold text-amber-600"></p>
+        {{ field_error('url_banner') }}
+      </div>
+      <div>
+        <label for="ob_newtab" class="{{ label_cls }}">Open new tab after click</label>
+        <select id="ob_newtab" name="newtab" x-model="f.newtab" class="{{ input_cls }} border-slate-200">
+          <option value="1">Enable</option><option value="0">Disable</option>
+        </select>
+      </div>
+      <div>
+        <label for="ob_sort" class="{{ label_cls }}">Sort Order</label>
+        <input id="ob_sort" name="sort_order" type="number" step="1" x-model="f.sort_order" class="{{ input_cls }}" :class="errors.sort_order ? 'border-rose-400' : 'border-slate-200'">
+        <p class="{{ note_cls }}">Lower numbers show first.</p>
+        {{ field_error('sort_order') }}
+      </div>
+
+      <div class="lg:col-span-2" x-show="f.type === '1'">
+        <label for="ob_content" class="{{ label_cls }}">Content <span class="text-rose-600">*</span></label>
+        <textarea id="ob_content" name="content" rows="8" class="w-full rounded-xl border border-slate-200 p-3 text-sm" x-text="initial.content"></textarea>
+        <p class="{{ note_cls }}">HTML shown in place of an image for an Advanced banner.</p>
+        {{ field_error('content') }}
+      </div>
+
+      <div>
+        <span class="{{ label_cls }}">Display on Page</span>
+        <div class="grid grid-cols-1 gap-2 rounded-xl border p-3 sm:grid-cols-2" :class="errors.display_pages ? 'border-rose-400' : 'border-slate-200'" role="group" aria-label="Display on Page">
+          {% for code, label in page_codes.items() %}
+          <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            <input type="checkbox" name="display_pages" value="{{ code }}" x-model="f.display_pages" class="rounded"> {{ label }}
+          </label>
+          {% endfor %}
+        </div>
+        {{ field_error('display_pages') }}
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="ob_from" class="{{ label_cls }}">Display From</label>
+          <input id="ob_from" name="display_from" type="date" x-model="f.display_from" class="{{ input_cls }}" :class="errors.display_from ? 'border-rose-400' : 'border-slate-200'">
+          {{ field_error('display_from') }}
+        </div>
+        <div>
+          <label for="ob_to" class="{{ label_cls }}">Display To</label>
+          <input id="ob_to" name="display_to" type="date" x-model="f.display_to" :min="f.display_from" class="{{ input_cls }}" :class="errors.display_to ? 'border-rose-400' : 'border-slate-200'">
+          {{ field_error('display_to') }}
+        </div>
+        <p class="{{ note_cls }} col-span-2 !mt-0">Optional. Whole days, UAE time. Empty = no limit.</p>
+      </div>
+    </div>
+  </section>
+
+  {# ── Page Content ── #}
+  <section class="rounded-3xl border border-[#E8EDE4] bg-white p-6 shadow-xs">
+    <h2 class="mb-1 text-base font-black text-slate-900">Page Content</h2>
+    <p class="mb-4 text-xs font-medium text-slate-500">Shown on the offer page under the banner. Headings (H2, H3), paragraphs, bold, italic, lists and links only; anything else is removed on save.</p>
+    <textarea id="ob_page_content" name="page_content" rows="10" class="w-full rounded-xl border border-slate-200 p-3 text-sm" x-text="initial.page_content"></textarea>
+    {{ field_error('page_content') }}
+  </section>
+
+  {# ── Search Engine Optimization ── #}
+  <section class="rounded-3xl border border-[#E8EDE4] bg-white p-6 shadow-xs">
+    <h2 class="mb-5 text-base font-black text-slate-900">Search Engine Optimization</h2>
+    <div class="grid grid-cols-1 gap-5">
+      <div>
+        <label for="ob_meta_title" class="{{ label_cls }}">Meta Title</label>
+        <input id="ob_meta_title" name="meta_title" type="text" maxlength="255" x-model="f.meta_title" :placeholder="(f.title || f.name).trim()" class="{{ input_cls }}" :class="errors.meta_title ? 'border-rose-400' : 'border-slate-200'">
+        <p class="mt-1 text-[11px] font-semibold" :class="f.meta_title.length > {{ meta_title_limit }} ? 'text-amber-600' : 'text-slate-400'">
+          <span x-text="f.meta_title.length"></span> characters. {{ meta_title_limit }} or fewer recommended. Empty = Banner title, then Name.
+        </p>
+        {{ field_error('meta_title') }}
+      </div>
+      <div>
+        <label for="ob_meta_description" class="{{ label_cls }}">Meta Description</label>
+        <textarea id="ob_meta_description" name="meta_description" rows="3" maxlength="500" x-model="f.meta_description" class="w-full rounded-xl border p-3 text-sm focus:border-[#4B237B] focus:outline-none focus:ring-0" :class="errors.meta_description ? 'border-rose-400' : 'border-slate-200'"></textarea>
+        <p class="mt-1 text-[11px] font-semibold" :class="f.meta_description.length > {{ meta_description_limit }} ? 'text-amber-600' : 'text-slate-400'">
+          <span x-text="f.meta_description.length"></span> characters. {{ meta_description_limit }} or fewer recommended. Empty = one is written from the Banner title.
+        </p>
+        {{ field_error('meta_description') }}
+      </div>
+    </div>
+  </section>
+
+  {# Delete confirmation #}
+  <div x-show="deleteOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" @keydown.escape.window="deleteOpen = false">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="obDeleteTitle">
+      <h2 id="obDeleteTitle" class="text-lg font-black text-slate-900">Delete this banner?</h2>
+      <p class="mt-2 text-sm text-slate-600">The banner, its offer page and any image no other banner uses will be deleted. This cannot be undone.</p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700" @click="deleteOpen = false">Cancel</button>
+        <button type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50" :disabled="busy" @click="destroy()">Delete</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+{{ ckeditor.load() }}
+<script>
+function offerBannerForm() {
+  const initial = {{ banner | tojson }};
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  return {
+    initial, f: JSON.parse(JSON.stringify(initial)), errors: {}, busy: false, deleteOpen: false,
+    flash: { text: '', warnings: [], error: false },
+    newFile: { image: null, image_mobile: null }, remove: { image: false, image_mobile: false },
+    init() {
+      const saved = sessionStorage.getItem('offerBannerFlash');
+      if (saved) { this.flash = JSON.parse(saved); sessionStorage.removeItem('offerBannerFlash'); }
+      this.startEditors();
+    },
+    startEditors(tries = 0) {
+      if (!window.CKEDITOR) { if (tries < 50) setTimeout(() => this.startEditors(tries + 1), 100); return; }
+      const toolbar = [['Format', 'Bold', 'Italic'], ['NumberedList', 'BulletedList'], ['Link', 'Unlink'], ['RemoveFormat', 'Source']];
+      if (!CKEDITOR.instances.ob_page_content) {
+        CKEDITOR.replace('ob_page_content', {
+          toolbar, format_tags: 'p;h2;h3', height: 260, removePlugins: 'image', versionCheck: false,
+          allowedContent: 'h2 h3 p strong em ul ol li br; a[!href,title,target]',
+          coreStyles_bold: { element: 'strong' }, coreStyles_italic: { element: 'em' },
+        });
+      }
+      if (!CKEDITOR.instances.ob_content) CKEDITOR.replace('ob_content', { height: 240, allowedContent: true, versionCheck: false });
+    },
+    /* Page URL from Name, without a Magento-style "- en special_offers" suffix (services/offer_banners.py) */
+    nameSlug() { return this.slug((this.f.name || '').replace(/\s*[-\u2013\u2014|]\s*(en|ar|base)(\s+(homepage|special[_ ]offers|services|home[_ ]usp|offers?|usp))*\s*$/i, '')); },
+    slug(s) { return (s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); },
+    preview(key) {
+      if (this.newFile[key]) return this.newFile[key];
+      return this.remove[key] ? '' : this.f[key + '_url'];
+    },
+    pick(key, ev) {
+      const file = ev.target.files[0];
+      if (this.newFile[key]) URL.revokeObjectURL(this.newFile[key]);
+      this.newFile[key] = file ? URL.createObjectURL(file) : null;
+      delete this.errors[key];
+    },
+    linkError() {
+      const v = (this.f.url_banner || '').trim();
+      if (!v || (v.startsWith('/') && !v.startsWith('//'))) return '';
+      return /^https?:\/\/[^\s/]+/i.test(v) ? '' : 'Enter a full http(s):// URL or a path that starts with "/".';
+    },
+    linkWarning() {
+      const v = (this.f.url_banner || '').trim(), m = v.match(/^https?:\/\/([^/?#]+)/i);
+      const bare = h => h.toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '');
+      if (m && bare(m[1]) !== bare(location.host)) return 'This link goes to ' + m[1] + ', not this store (' + location.host + '). Use a path such as /tyres to keep shoppers on the current store.';
+      return '';
+    },
+    checkInBrowser() {
+      const e = {};
+      if (!this.f.name.trim()) e.name = 'Name is required.';
+      if (!(this.f.url_key ? this.slug(this.f.url_key) : this.nameSlug())) e.url_key = 'Enter a Page URL (a-z, 0-9 and hyphens).';
+      if (this.f.type === '0' && !this.newFile.image && (!this.f.image_path || this.remove.image)) e.image = 'Upload a desktop image.';
+      if (this.f.type === '1' && !(CKEDITOR.instances.ob_content?.getData() || '').trim()) e.content = 'Content is required for an Advanced banner.';
+      if (this.linkError()) e.url_banner = this.linkError();
+      if (this.f.display_from && this.f.display_to && this.f.display_to < this.f.display_from) e.display_to = 'Display To must be on or after Display From.';
+      if (this.f.sort_order !== '' && !/^-?\d+$/.test(String(this.f.sort_order))) e.sort_order = 'Sort Order must be a whole number.';
+      return e;
+    },
+    async save(stay) {
+      if (window.CKEDITOR) Object.values(CKEDITOR.instances).forEach(ed => ed.updateElement());
+      this.errors = this.checkInBrowser();
+      if (Object.keys(this.errors).length) { this.showErrors(); return; }
+      this.busy = true;
+      try {
+        const res = await fetch('/visionadmin/api/offer-banners' + (this.f.id ? '/' + this.f.id : ''), {
+          method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: new FormData(this.$root),
+        });
+        const data = await res.json().catch(() => ({ success: false, message: 'The server did not answer. Please try again.' }));
+        if (!data.success) {
+          this.errors = data.errors || {};
+          this.flash = { text: data.message || 'The banner could not be saved.', warnings: [], error: true };
+          this.showErrors();
+          return;
+        }
+        sessionStorage.setItem('offerBannerFlash', JSON.stringify({ text: data.message, warnings: data.warnings || [], error: false }));
+        location.href = stay ? data.edit_url : data.list_url;
+      } finally { this.busy = false; }
+    },
+    showErrors() {
+      if (!this.flash.error) this.flash = { text: 'Please fix the highlighted fields.', warnings: [], error: true };
+      this.$nextTick(() => {
+        const first = this.$root.querySelector('[role="alert"]:not([style*="display: none"])');
+        (first?.closest('div') || this.$root).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    },
+    reset() {
+      this.f = JSON.parse(JSON.stringify(this.initial));
+      this.errors = {}; this.flash = { text: '', warnings: [], error: false };
+      this.remove = { image: false, image_mobile: false };
+      Object.keys(this.newFile).forEach(k => { if (this.newFile[k]) URL.revokeObjectURL(this.newFile[k]); this.newFile[k] = null; });
+      this.$root.querySelectorAll('input[type=file]').forEach(i => { i.value = ''; });
+      /* the admin's custom dropdowns (static/visionadmin/dropdown.js) redraw when the select's attributes change */
+      this.$nextTick(() => this.$root.querySelectorAll('select').forEach(s => s.setAttribute('data-synced', Date.now())));
+      if (window.CKEDITOR) {
+        CKEDITOR.instances.ob_content?.setData(this.initial.content || '');
+        CKEDITOR.instances.ob_page_content?.setData(this.initial.page_content || '');
+      }
+    },
+    async destroy() {
+      this.busy = true;
+      try {
+        const res = await fetch('/visionadmin/api/offer-banners/' + this.f.id + '/delete', { method: 'POST', headers: { 'X-CSRF-Token': csrf } });
+        const data = await res.json();
+        if (data.success) {
+          sessionStorage.setItem('offerBannerFlash', JSON.stringify({ text: data.message, warnings: [], error: false }));
+          location.href = data.list_url;
+        } else { this.flash = { text: data.message, warnings: [], error: true }; this.deleteOpen = false; }
+      } finally { this.busy = false; }
+    },
+  };
+}
+</script>
+{% endblock %}

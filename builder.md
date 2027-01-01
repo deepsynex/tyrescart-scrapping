@@ -122,7 +122,7 @@ Every section edit modal includes the following standard top-level fields:
 | **Section Image** | `form-image-url` | Text Input + File Upload | Image URL path or upload button. |
 | **Image Alignment** | `image_position` | Radio (`left` / `right`) | Positions image on left or right in 2-column layouts. |
 | **Button Text** | `form-btn-text-en`, `form-btn-text-ar` | Text Input | CTA label (e.g. `WhatsApp us`). |
-| **Button URL** | `form-btn-url` | Text Input | Destination link (e.g. `https://wa.me/971505069575`). |
+| **Button URL** | `form-btn-url` | Text Input | Destination link (e.g. `https://wa.me/971553859285`). |
 | **Sort Order** | `form-sort-order` | Number Input (1–99) | Numerical ordering on the page. |
 | **Enable Section** | `form-is-active` | Checkbox Toggle | When checked, section renders on the live storefront. |
 
@@ -474,8 +474,8 @@ Every section edit modal includes the following standard top-level fields:
 - **Extended Fields (`section_data`)**:
   ```json
   {
-    "call_button_text": { "en": "Call +971 50 506 9575", "ar": "اتصل بنا: 9575 506 50 971+" },
-    "call_button_url": "tel:+971505069575",
+    "call_button_text": { "en": "Call +971 55 385 9285", "ar": "اتصل بنا: 9575 506 50 971+" },
+    "call_button_url": "tel:+971553859285",
     "footer_note": {
       "en": "Open daily — call or message any time and we’ll come back to you fast.",
       "ar": "مفتوح يومياً — اتصل أو راسلنا في أي وقت وسنرد عليك بسرعة فائقة."
@@ -753,12 +753,12 @@ To maintain 100% backward compatibility with existing hardcoded sections while e
       "buttons": [
         {
           "text": { "en": "WhatsApp Expert", "ar": "تواصل عبر واتساب" },
-          "url": "https://wa.me/971505069575",
+          "url": "https://wa.me/971553859285",
           "variant": "whatsapp"
         },
         {
           "text": { "en": "Call Support", "ar": "اتصال هاتف" },
-          "url": "tel:+971505069575",
+          "url": "tel:+971553859285",
           "variant": "phone"
         }
       ]

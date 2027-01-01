@@ -176,6 +176,10 @@
       confirmText: '',
       deleteProgress: { done: 0, total: 0 },
       deleteResult: null,
+
+      confirmDisableOpen: false,
+      disableProgress: { done: 0, total: 0 },
+      disableResult: null,
       reindex: { state: 'idle', done: 0, total: 0, removed: 0, error: '' },
 
       importProgress: { done: 0, total: 0 },
@@ -225,7 +229,7 @@
         return this.phase === 'review' && (this.counts.new + this.counts.update) > 0;
       },
 
-      get busy() { return this.phase === 'importing' || this.phase === 'deleting'; },
+      get busy() { return this.phase === 'importing' || this.phase === 'deleting' || this.phase === 'disabling'; },
 
       async openModal() {
         this.open = true;
@@ -247,6 +251,7 @@
         selected.clear();
         this.importResult = null;
         this.deleteResult = null;
+        this.disableResult = null;
         this.search = '';
         this.pageNo = 1;
         this.refresh();
@@ -502,6 +507,51 @@
         if (result.deleted.length) {
           this.toast(`Deleted ${result.deleted.length} product${result.deleted.length === 1 ? '' : 's'} permanently.`, 'success');
           this.runReindex();
+        }
+      },
+
+      // ---- bulk disable (Not on Tyrescart) ------------------------------
+      // Sets the ticked products to inactive: hidden from the site, nothing deleted.
+      openDisableConfirm() {
+        if (!this.selectedMissing || this.busy) return;
+        this.confirmDisableOpen = true;
+      },
+
+      async disableSelected() {
+        this.confirmDisableOpen = false;
+        const idBySku = Object.fromEntries(diff.missing.map((m) => [m.sku, m.id]));
+        const ids = [...selected].filter((k) => k.startsWith('m:')).map((k) => idBySku[k.slice(2)]).filter(Boolean);
+        if (!ids.length) return;
+
+        this.phase = 'disabling';
+        this.error = '';
+        this.disableResult = null;
+        this.deleteResult = null;
+        this.disableProgress = { done: 0, total: ids.length };
+        const result = { disabled: [], kept_on_tyrescart: [], already_disabled: [] };
+        try {
+          for (let i = 0; i < ids.length; i += DELETE_CHUNK) {
+            const res = await postJson('/visionadmin/api/products/sync/disable', { ids: ids.slice(i, i + DELETE_CHUNK) });
+            result.disabled.push(...res.disabled);
+            result.kept_on_tyrescart.push(...res.kept_on_tyrescart);
+            result.already_disabled.push(...res.already_disabled);
+            this.disableProgress.done = Math.min(ids.length, i + DELETE_CHUNK);
+          }
+        } catch (e) {
+          this.error = `Disable stopped: ${e.message} Products disabled before this point stay disabled.`;
+        }
+
+        // Disabled (or already inactive) products show as Inactive; untick them.
+        const off = new Set([...result.disabled, ...result.already_disabled]);
+        diff.missing.forEach((m) => { if (off.has(m.sku)) m.status = 'inactive'; });
+        [...selected].forEach((k) => { if (k.startsWith('m:') && off.has(k.slice(2))) selected.delete(k); });
+        await idb.setMeta('diff', diff);
+        this.disableResult = result;
+        this.phase = 'review';
+        this.refresh();
+        window.dispatchEvent(new CustomEvent('products-synced'));
+        if (result.disabled.length) {
+          this.toast(`Disabled ${result.disabled.length} product${result.disabled.length === 1 ? '' : 's'}.`, 'success');
         }
       },
 

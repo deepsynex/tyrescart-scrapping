@@ -22,6 +22,8 @@ from models.page import Page
 from models.page_section import PageSection
 from models.setting import Setting
 from services import seo_builder
+from services import seo_meta
+from services import seo_content
 
 from i18n import (
     get_locale as _get_locale,
@@ -49,6 +51,14 @@ def promo_key(text):
     return re.sub(r'[^a-z0-9]+', '_', (text or '').strip().lower()).strip('_')
 
 
+@site_bp.app_template_filter('internal_links')
+def _internal_links_filter(html):
+    """{{ text|internal_links|safe }}: brand names and tyre sizes become links to their pages
+    (services/internal_links.py); never a link to the page being shown."""
+    from services import internal_links
+    return internal_links.add_links(html, exclude=internal_links.exclude_for_path(request.path))
+
+
 @site_bp.app_context_processor
 def _checkout_type():
     """Klever Settings > Checkout Config for the storefront (layout.html -> window.TV_CHECKOUT_TYPE):
@@ -59,11 +69,13 @@ def _checkout_type():
         from models.setting import Setting
         cfg = Setting.get_checkout_settings()
         # Pickup Location map (cart.js tvPickup): the admin's key, else GOOGLE_MAPS_API_KEY from .env.
+        # product_button: cart / whatsapp / enquiry / both - which button(s) product cards and pages show.
         return {'checkout_type': cfg['checkout_type'],
-                'google_maps_key': cfg['google_maps_key'] or os.environ.get('GOOGLE_MAPS_API_KEY', '').strip()}
+                'google_maps_key': cfg['google_maps_key'] or os.environ.get('GOOGLE_MAPS_API_KEY', '').strip(),
+                'product_button': cfg['product_button']}
     except Exception:
         logger.exception('checkout settings unavailable')
-        return {'checkout_type': 'drawer', 'google_maps_key': ''}
+        return {'checkout_type': 'drawer', 'google_maps_key': '', 'product_button': 'cart'}
 
 
 @site_bp.app_context_processor
@@ -135,41 +147,14 @@ def _force_english_storefront():
 # --- SEO: robots.txt / sitemap.xml ---
 # These are plain files sitting at the project root (not under static/), so
 # without an explicit route the catch-all page_detail('/<slug>') route below
-# intercepts /robots.txt and /sitemap.xml first, finds no matching CMS page
+# intercepts /robots.txt first, finds no matching CMS page
 # or blog, and 404s -- even though the files exist on disk.
 @site_bp.route('/robots.txt')
 def robots_txt():
     return send_from_directory(BASE_DIR, 'robots.txt', mimetype='text/plain')
 
 
-@site_bp.route('/sitemap.xml')
-def sitemap_xml():
-    return send_from_directory(BASE_DIR, 'sitemap.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-cms-pages.xml')
-def sitemap_cms_pages_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-cms-pages.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-blogs.xml')
-def sitemap_blogs_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-blogs.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-brands.xml')
-def sitemap_brands_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-brands.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-products.xml')
-def sitemap_products_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-products.xml', mimetype='application/xml')
-
-
-@site_bp.route('/sitemap-cars.xml')
-def sitemap_cars_xml():
-    return send_from_directory(BASE_DIR, 'sitemap-cars.xml', mimetype='application/xml')
+# /sitemap.xml and its parts are built from the database in siteapp/sitemap_xml.py.
 
 
 @site_bp.route('/favicon.ico')
@@ -217,6 +202,75 @@ def _service_pages(slugs):
 CARE_SERVICE_SLUGS = ('mobile-tyre-fitting', 'wheel-alignment', 'wheel-balancing', 'car-battery-replacement', 'oil-change')
 
 
+def _hidden_visibility(args=None):
+    """Product Visibility values left out of a tyre list (admin > product > Visibility). The product page itself
+    opens for every active product.
+      browsing (all tyres, brand / category / other filters):  Search and Not Visible
+      search by tyre size (hero search, size and car pages):   Not Visible
+      text search (?q= / ?search=):                            Catalog and Not Visible"""
+    if args is not None:
+        if (args.get('search') or args.get('q') or '').strip():
+            return ('not_visible', 'catalog')
+        if any((s or '').strip() for s in args.getlist('size') + args.getlist('sizes') + args.getlist('rear')):
+            return ('not_visible',)
+    return ('not_visible', 'search')
+
+
+def _visibility_sql(args=None, alias='p'):
+    """The same rule as a SQL condition (fixed words only, no parameters)."""
+    return f"{alias + '.' if alias else ''}visibility NOT IN ({', '.join(repr(v) for v in _hidden_visibility(args))})"
+
+
+LISTING_CATEGORY_SLUG = 'tyres'   # the tyre list shows the products of this category and its subcategories
+_LISTING_CATEGORY_TTL = 60
+_listing_category_cache = {'at': 0.0, 'ids': []}
+
+
+def _listing_category_ids():
+    """Ids of the Tyres category and everything below it, cached briefly. A product is listed by its main category
+    (products.category_id), so one with no category is left out. [] when the category cannot be read: no category
+    rule then, rather than an empty shop."""
+    if _listing_category_cache['ids'] and time.time() - _listing_category_cache['at'] < _LISTING_CATEGORY_TTL:
+        return _listing_category_cache['ids']
+    try:
+        from db import get_connection
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT id, parent_id, slug FROM categories WHERE deleted_at IS NULL ORDER BY id")
+                rows = cur.fetchall()
+        finally:
+            conn.close()
+        children = {}
+        for r in rows:
+            children.setdefault(r['parent_id'], []).append(int(r['id']))
+        todo, ids = [int(r['id']) for r in rows if r['slug'] == LISTING_CATEGORY_SLUG][:1], set()
+        while todo:
+            cid = todo.pop()
+            if cid not in ids:
+                ids.add(cid)
+                todo.extend(children.get(cid, []))
+        _listing_category_cache.update(at=time.time(), ids=sorted(ids))
+    except Exception as err:
+        logger.warning("Listing category could not be read: %s", err)
+    return _listing_category_cache['ids']
+
+
+def _listed_sql(args=None, alias='p'):
+    """Which products a tyre list may show, as a SQL condition: Visibility and the Tyres category (no parameters)."""
+    ids = _listing_category_ids()
+    sql = _visibility_sql(args, alias)
+    if ids:
+        sql += f" AND {alias + '.' if alias else ''}category_id IN ({', '.join(map(str, ids))})"
+    return sql
+
+
+def _listed_es_filters():
+    """The Tyres category rule for Elasticsearch."""
+    ids = _listing_category_ids()
+    return [{"terms": {"category_id": ids}}] if ids else []
+
+
 def _get_featured_products(locale, limit=12):
     """Products starred (is_featured) in the visionadmin product catalog, for the
     home page "Popular Tyres" carousel. In-stock first, then sort_order, newest first."""
@@ -231,6 +285,7 @@ def _get_featured_products(locale, limit=12):
                     LEFT JOIN brands b ON p.brand_id = b.id
                     WHERE p.is_featured = 1 AND p.deleted_at IS NULL
                       AND p.status = 'active' AND p.website_id = 1
+                      AND p.visibility NOT IN ('not_visible', 'search')
                     ORDER BY (p.stock_status = 'in_stock') DESC, p.sort_order ASC, p.id DESC
                     LIMIT %s
                 """, (limit,))
@@ -319,21 +374,24 @@ def blog_default():
     listing_title = translate('Tyre Care & Buying Guides | TyresVision Blog', code)
     listing_desc = translate('Straight answers on tyre sizing, maintenance, and buying the right set for UAE roads and heat — from the team behind TyresVision.', code)
 
-    # No ItemList node: the post grid on this page is loaded client-side via
-    # /api/blogs (see Blog.html), not rendered in the server HTML, and every
-    # schema fact must be visible on the page -- so this stays a plain
-    # CollectionPage + BreadcrumbList until that list is server-rendered.
+    # Plain CollectionPage + BreadcrumbList (no ItemList of the posts yet).
     seo = seo_builder.build_collection_page_seo(
         canonical_url, listing_title, listing_desc,
         breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Blog"}],
         list_items=[],
     )
 
+    # The posts, category filter and page numbers are all rendered in the HTML (Blog.html uses no JavaScript).
+    from services import blog_listing
+    posts = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
+                                 category=selected_category, with_content=False)
     resp = make_response(render_template(
         'Client/Blog.html',
         locale=code,
         categories=categories,
         selected_category=selected_category,
+        blogs=posts['blogs'],
+        pagination=posts['pagination'],
         **seo
     ))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
@@ -356,21 +414,24 @@ def blog_locale(lang_code):
     listing_title = translate('Tyre Care & Buying Guides | TyresVision Blog', code)
     listing_desc = translate('Straight answers on tyre sizing, maintenance, and buying the right set for UAE roads and heat — from the team behind TyresVision.', code)
 
-    # No ItemList node: the post grid on this page is loaded client-side via
-    # /api/blogs (see Blog.html), not rendered in the server HTML, and every
-    # schema fact must be visible on the page -- so this stays a plain
-    # CollectionPage + BreadcrumbList until that list is server-rendered.
+    # Plain CollectionPage + BreadcrumbList (no ItemList of the posts yet).
     seo = seo_builder.build_collection_page_seo(
         canonical_url, listing_title, listing_desc,
         breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Blog"}],
         list_items=[],
     )
 
+    # The posts, category filter and page numbers are all rendered in the HTML (Blog.html uses no JavaScript).
+    from services import blog_listing
+    posts = blog_listing.listing(code, page=request.args.get('page', 1), per_page=12,
+                                 category=selected_category, with_content=False)
     resp = make_response(render_template(
         'Client/Blog.html',
         locale=code,
         categories=categories,
         selected_category=selected_category,
+        blogs=posts['blogs'],
+        pagination=posts['pagination'],
         **seo
     ))
     resp.set_cookie('site_locale', code, max_age=31536000, path='/')
@@ -408,6 +469,7 @@ def _strip_inline_styles(html):
 
 
 def _render_blog_detail(slug, locale):
+    from services import blog_listing   # small WebP copies for the prev/next and related-post thumbnails
     blog = Blog.find_by_slug(slug)
     if not blog:
         abort(404)
@@ -415,35 +477,31 @@ def _render_blog_detail(slug, locale):
     all_published = Blog.published() or []
     other_blogs = [b for b in all_published if b.slug != slug]
 
-    # Find prev and next blogs
+    # Find prev and next blogs. The list wraps around, so the newest post
+    # still offers a "previous" and the oldest a "next" -- but never the same
+    # post in both slots, and never the post you are already reading.
+    def _nav_card(b):
+        return {
+            'title': b.get_title(locale),
+            'slug': b.slug,
+            'cover_image_url': blog_listing.card_image_url(b.image) or '/static/assets/images/online-tyres-shop-dubai.webp',
+            'url': f"/blog/{b.slug}"
+        }
+
     prev_post = None
     next_post = None
-    for idx, b in enumerate(all_published):
-        if b.slug == slug:
-            if idx > 0:
-                prev_post = {
-                    'title': all_published[idx - 1].get_title(locale),
-                    'slug': all_published[idx - 1].slug,
-                    'cover_image_url': all_published[idx - 1].image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'url': f"/blog/{all_published[idx - 1].slug}"
-                }
-            if idx < len(all_published) - 1:
-                next_post = {
-                    'title': all_published[idx + 1].get_title(locale),
-                    'slug': all_published[idx + 1].slug,
-                    'cover_image_url': all_published[idx + 1].image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'url': f"/blog/{all_published[idx + 1].slug}"
-                }
+    total = len(all_published)
+    if total > 1:
+        for idx, b in enumerate(all_published):
+            if b.slug != slug:
+                continue
+            prev_post = _nav_card(all_published[idx - 1] if idx > 0 else all_published[-1])
+            next_post = _nav_card(all_published[idx + 1] if idx < total - 1 else all_published[0])
             break
 
-    # If no other blogs in DB, create fallback prev/next
-    if not prev_post and other_blogs:
-        prev_post = {
-            'title': other_blogs[0].get_title(locale),
-            'slug': other_blogs[0].slug,
-            'cover_image_url': other_blogs[0].image or '/static/assets/images/online-tyres-shop-dubai.webp',
-            'url': f"/blog/{other_blogs[0].slug}"
-        }
+    # With only two posts the wrap puts the same one on both sides; show it once.
+    if prev_post and next_post and prev_post['slug'] == next_post['slug']:
+        next_post = None
 
     # Related posts for sidebar
     related_posts = []
@@ -451,7 +509,7 @@ def _render_blog_detail(slug, locale):
         related_posts.append({
             'title': b.get_title(locale),
             'slug': b.slug,
-            'cover_image_url': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
+            'cover_image_url': blog_listing.card_image_url(b.image) or '/static/assets/images/online-tyres-shop-dubai.webp',
             'published_at': b.published_at.strftime('%d-%m-%Y') if b.published_at else '24-08-2026',
             'url': f"/blog/{b.slug}"
         })
@@ -560,7 +618,6 @@ def _build_about_us_context(page, locale=None):
     loc = locale or _get_locale()
     page_title = page.get_title(loc) if page else None
     page_meta = page.get_meta_desc(loc) if page else None
-    page_banner = page.banner_image if (page and page.banner_image) else None
     page_content = page.get_content(loc) if page else None
 
     parsed_json = {}
@@ -586,7 +643,7 @@ def _build_about_us_context(page, locale=None):
         ),
         'cta_text': localize_value(parsed_json.get('hero_cta_text'), loc) or translate('Our Journey & Story', loc),
         'cta_link': parsed_json.get('hero_cta_link') or '#our-story',
-        'image': page_banner or parsed_json.get('hero_image') or '/static/assets/images/online-tyres-shop-dubai.webp'
+        'image': parsed_json.get('hero_image') or '/static/assets/images/online-tyres-shop-dubai.webp'
     }
 
     # STORY SECTION
@@ -717,10 +774,15 @@ def about_us():
         'Learn about TyresVision UAE: genuine tyre brands, upfront pricing, certified technicians, '
         'and professional mobile doorstep fitting across Dubai, Abu Dhabi and all Emirates.'
     )
-    seo = seo_builder.build_about_seo(
-        f"{seo_builder.SITE_URL}/about-us", title, description,
-        faqs=seo_builder.ABOUT_US_FAQS,
-    )
+    # Share tags and schema set in VisionAdmin -> SEO Manager win (app.py's inject_page_seo() serves them);
+    # the built ones are only the fallback, as for mobile-tyre-fitting.
+    if seo_builder.page_has_manual_seo('about-us'):
+        seo = {}
+    else:
+        seo = seo_builder.build_about_seo(
+            f"{seo_builder.SITE_URL}/about-us", title, description,
+            faqs=seo_builder.ABOUT_US_FAQS,
+        )
     resp = make_response(render_template('Client/AboutUs.html', page=page, slug='about-us', locale=locale, **seo))
     resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
     return resp
@@ -1044,40 +1106,59 @@ def _clean_multilingual_text(val, locale='en'):
 
 _BRAND_LOGOS_MAP = {}
 _BRAND_LOGOS_MAP_TIMESTAMP = 0
+_BRAND_LOGOS_LOCK = threading.Lock()
+
+
+def _refresh_brand_logos_map():
+    """Reload the brand-logo map from MySQL.
+
+    Uses a dedicated (non-pooled) connection on purpose: get_brand_logo() is
+    called from code that is already holding a pooled connection, and taking a
+    second pooled connection there is what deadlocked the pool and froze the site.
+    """
+    global _BRAND_LOGOS_MAP, _BRAND_LOGOS_MAP_TIMESTAMP
+    from db import get_direct_connection
+    conn = get_direct_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, name, slug, logo FROM brands WHERE status = 'active' AND logo IS NOT NULL")
+            rows = cur.fetchall()
+    finally:
+        conn.close()
+    new_map = {}
+    for r in rows:
+        logo = (r.get('logo') or '').strip()
+        if logo:
+            if logo.lower().endswith(('.png', '.jpg', '.jpeg')):
+                base, _ = os.path.splitext(logo)
+                logo = base + '.webp'
+            if r.get('slug'):
+                new_map[r['slug'].lower()] = logo
+                new_map[r['slug'].lower().replace('-', '')] = logo
+            if r.get('id'):
+                new_map[r['id']] = logo
+                new_map[str(r['id'])] = logo
+            if r.get('name'):
+                new_map[r['name'].lower()] = logo
+                new_map[r['name'].lower().replace(' ', '')] = logo
+                new_map[r['name'].lower().replace('-', '')] = logo
+    _BRAND_LOGOS_MAP = new_map
+    _BRAND_LOGOS_MAP_TIMESTAMP = time.time()
+
 
 def get_brand_logo(b_slug=None, b_id=None, b_name=None):
     """Fast in-memory cache to resolve any tyre brand to its WebP logo path."""
-    global _BRAND_LOGOS_MAP, _BRAND_LOGOS_MAP_TIMESTAMP
-    now = time.time()
-    if not _BRAND_LOGOS_MAP or (now - _BRAND_LOGOS_MAP_TIMESTAMP > 300):
-        try:
-            from db import get_connection
-            conn = get_connection()
-            with conn.cursor() as cur:
-                cur.execute("SELECT id, name, slug, logo FROM brands WHERE status = 'active' AND logo IS NOT NULL")
-                rows = cur.fetchall()
-                new_map = {}
-                for r in rows:
-                    logo = (r.get('logo') or '').strip()
-                    if logo:
-                        if logo.lower().endswith(('.png', '.jpg', '.jpeg')):
-                            base, _ = os.path.splitext(logo)
-                            logo = base + '.webp'
-                        if r.get('slug'):
-                            new_map[r['slug'].lower()] = logo
-                            new_map[r['slug'].lower().replace('-', '')] = logo
-                        if r.get('id'):
-                            new_map[r['id']] = logo
-                            new_map[str(r['id'])] = logo
-                        if r.get('name'):
-                            new_map[r['name'].lower()] = logo
-                            new_map[r['name'].lower().replace(' ', '')] = logo
-                            new_map[r['name'].lower().replace('-', '')] = logo
-                _BRAND_LOGOS_MAP = new_map
-                _BRAND_LOGOS_MAP_TIMESTAMP = now
-            conn.close()
-        except Exception as e:
-            logger.warning("Could not refresh brand logos map: %s", e)
+    if not _BRAND_LOGOS_MAP or (time.time() - _BRAND_LOGOS_MAP_TIMESTAMP > 300):
+        # Only one thread refreshes; others keep using the existing (stale) map
+        # instead of piling up. If the map is still empty, wait for the refresh.
+        if _BRAND_LOGOS_LOCK.acquire(blocking=not _BRAND_LOGOS_MAP):
+            try:
+                if not _BRAND_LOGOS_MAP or (time.time() - _BRAND_LOGOS_MAP_TIMESTAMP > 300):
+                    _refresh_brand_logos_map()
+            except Exception as e:
+                logger.warning("Could not refresh brand logos map: %s", e)
+            finally:
+                _BRAND_LOGOS_LOCK.release()
 
     if b_slug:
         slug_clean = str(b_slug).lower().strip()
@@ -1421,7 +1502,8 @@ def _get_base_sidebar_filters(locale='en'):
             meta = _get_base_static_metadata()
             es_body = {
                 "size": 0,
-                "query": {"term": {"status": "active"}},
+                "query": {"bool": {"filter": [{"term": {"status": "active"}}] + _listed_es_filters(),
+                                   "must_not": [{"terms": {"visibility": list(_hidden_visibility())}}]}},
                 "aggs": {
                     "total": {"value_count": {"field": "id"}},
                     "categories": {"terms": {"field": "tyres_category", "size": 10}},
@@ -1507,14 +1589,15 @@ def _get_base_sidebar_filters(locale='en'):
     from db import get_connection
     conn = get_connection()
     try:
+        listed, listed_p = _listed_sql(alias=''), _listed_sql()
         with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) as total FROM products WHERE deleted_at IS NULL AND status = 'active' AND website_id = 1")
+            cur.execute(f"SELECT COUNT(*) as total FROM products WHERE deleted_at IS NULL AND status = 'active' AND {listed} AND website_id = 1")
             total_count = cur.fetchone()['total']
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT DISTINCT COALESCE(tyres_category, JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.tyres_category'))) as tc, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active'
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND (tyres_category IS NOT NULL OR JSON_EXTRACT(attributes_json, '$.tyres_category') IS NOT NULL)
                 GROUP BY tc
                 ORDER BY FIELD(tc, 'Budget', 'Quality', 'Premium'), cnt DESC
@@ -1524,10 +1607,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall() if r.get('tc')]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT b.id, b.name, b.slug, b.logo, COUNT(p.id) as cnt
                 FROM brands b
-                LEFT JOIN products p ON p.brand_id = b.id AND p.deleted_at IS NULL AND p.status = 'active'
+                LEFT JOIN products p ON p.brand_id = b.id AND p.deleted_at IS NULL AND p.status = 'active' AND {listed_p}
                 WHERE b.status = 'active'
                 GROUP BY b.id, b.name, b.slug, b.logo
                 ORDER BY cnt DESC, b.name ASC
@@ -1547,10 +1630,10 @@ def _get_base_sidebar_filters(locale='en'):
                     'count': b.get('cnt', 0)
                 })
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT tire_pattern as pattern, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active'
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND tire_pattern IS NOT NULL AND tire_pattern != '' AND tire_pattern != 'None'
                 GROUP BY tire_pattern
                 ORDER BY cnt DESC, tire_pattern ASC
@@ -1561,10 +1644,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.tyre_marking')) as tm, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active'
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND JSON_EXTRACT(attributes_json, '$.tyre_marking') IS NOT NULL
                   AND JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.tyre_marking')) NOT IN ('', 'None', 'Standard', '0')
                 GROUP BY tm
@@ -1576,10 +1659,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall() if r.get('tm')]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT oem_brand as oem, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active'
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND oem_brand IS NOT NULL AND oem_brand != '' AND oem_brand != 'None' AND oem_brand != '0'
                 GROUP BY oem_brand
                 ORDER BY cnt DESC, oem_brand ASC
@@ -1590,7 +1673,7 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT war as warranty, COUNT(*) as cnt
                 FROM (
                     SELECT CASE 
@@ -1598,7 +1681,7 @@ def _get_base_sidebar_filters(locale='en'):
                         ELSE COALESCE(JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.warranty')), JSON_UNQUOTE(JSON_EXTRACT(attributes_json, '$.warranty_period')), CONCAT(warranty_months, ' Months Warranty'))
                     END as war
                     FROM products
-                    WHERE deleted_at IS NULL AND status = 'active'
+                    WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                 ) t
                 WHERE war IS NOT NULL AND war != '' AND war != 'None'
                 GROUP BY war
@@ -1609,10 +1692,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT year, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active'
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND year IS NOT NULL AND year != '0000'
                 GROUP BY year
                 ORDER BY year DESC
@@ -1622,10 +1705,10 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT country_of_origin as origin, COUNT(*) as cnt
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active'
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
                   AND country_of_origin IS NOT NULL AND country_of_origin != '' AND country_of_origin != 'None'
                 GROUP BY country_of_origin
                 ORDER BY cnt DESC, country_of_origin ASC
@@ -1636,11 +1719,11 @@ def _get_base_sidebar_filters(locale='en'):
                 'count': r['cnt']
             } for r in cur.fetchall()]
 
-            cur.execute("SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND run_flat = 1")
+            cur.execute(f"SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND {listed} AND run_flat = 1")
             rf_res = cur.fetchone()
             run_flat_cnt = rf_res['cnt'] if rf_res else 0
 
-            cur.execute("SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND ev_rated = 1")
+            cur.execute(f"SELECT COUNT(*) as cnt FROM products WHERE deleted_at IS NULL AND status = 'active' AND {listed} AND ev_rated = 1")
             ev_res = cur.fetchone()
             ev_tyre_cnt = ev_res['cnt'] if ev_res else 0
 
@@ -1670,17 +1753,17 @@ def _get_base_sidebar_filters(locale='en'):
                 cur.execute(f"""
                     SELECT {PROMO_KEY_SQL} AS pkey, COUNT(*) AS cnt
                     FROM products p
-                    WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.website_id = 1
+                    WHERE p.deleted_at IS NULL AND p.status = 'active' AND {listed_p} AND p.website_id = 1
                     GROUP BY pkey
                 """)
                 promo_counts = {r['pkey']: int(r['cnt']) for r in cur.fetchall() if r.get('pkey')}
                 for pr in filter_promotions:
                     pr['count'] = promo_counts.get(pr['key'], 0)
 
-            cur.execute("""
+            cur.execute(f"""
                 SELECT MIN(price) as min_p, MAX(price) as max_p
                 FROM products
-                WHERE deleted_at IS NULL AND status = 'active'
+                WHERE deleted_at IS NULL AND status = 'active' AND {listed}
             """)
             pr_row = cur.fetchone()
             min_price = int(pr_row['min_p']) if pr_row and pr_row['min_p'] is not None else 100
@@ -1758,7 +1841,7 @@ def _fetch_catalog_products_es(args, locale='en'):
         except (ValueError, TypeError):
             per_page = 16
 
-        base_filters = [{"term": {"status": "active"}}]
+        base_filters = [{"term": {"status": "active"}}] + _listed_es_filters()
         must_clauses = []
         facet_filters = {}
 
@@ -1800,6 +1883,18 @@ def _fetch_catalog_products_es(args, locale='en'):
                     size_terms.append(f"{w}/{p} R{r}")
                     size_terms.append(f"{w}-{p}-R{r}")
                     size_terms.append(f"{w}-{p}-r{r}")
+                else:
+                    # Aspect-less commercial sizes arrive as "750-16" (from the
+                    # "750-none-16" slug) but are stored as "750 R16" / "195 R15C".
+                    m_no_aspect = re.match(r'^(\d{2,3})[-/ ]+r?(\d{2}(?:\.\d+)?)(c?)$',
+                                           s_clean, re.IGNORECASE)
+                    if m_no_aspect:
+                        w, r, suffix = m_no_aspect.groups()
+                        suffix = suffix.upper()
+                        size_terms.append(f"{w} R{r}{suffix}")
+                        size_terms.append(f"{w}R{r}{suffix}")
+                        size_terms.append(f"{w}-R{r}{suffix}")
+                        size_terms.append(f"{w}-r{r}{suffix.lower()}")
             if size_terms:
                 facet_filters["sizes"] = {"terms": {"tire_size_label": size_terms}}
 
@@ -1913,6 +2008,8 @@ def _fetch_catalog_products_es(args, locale='en'):
 
         base_query = {"bool": {
             "filter": base_filters,
+            # Products indexed before visibility was added have no value: they count as visible
+            "must_not": [{"terms": {"visibility": list(_hidden_visibility(args))}}],
             "must": must_clauses if must_clauses else [{"match_all": {}}]
         }}
 
@@ -2083,6 +2180,7 @@ def _fetch_catalog_products(args, locale='en'):
                 fitment_conds = [
                     "p1.deleted_at IS NULL", "p1.status = 'active'", "p1.website_id = 1",
                     "p2.deleted_at IS NULL", "p2.status = 'active'", "p2.website_id = 1",
+                    _listed_sql(args, 'p1'), _listed_sql(args, 'p2'),
                     "p1.brand_id = p2.brand_id",
                     "(p1.tire_pattern = p2.tire_pattern OR p1.tire_pattern IS NULL OR p2.tire_pattern IS NULL OR p1.tire_pattern = '' OR p2.tire_pattern = '')"
                 ]
@@ -2723,7 +2821,7 @@ def _fetch_catalog_products(args, locale='en'):
                     clauses['search'][1].extend([s_term, s_term, s_term])
 
             # Build combined WHERE clause for the primary catalog query
-            all_where = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1"]
+            all_where = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1", _listed_sql(args)]
             all_params = []
             for k, (c_list, p_list) in clauses.items():
                 all_where.extend(c_list)
@@ -2799,7 +2897,7 @@ def _fetch_catalog_products(args, locale='en'):
             else:
                 # Dynamic Facets Calculation (disjunctive multi-select counts)
                 def get_where_except(exclude_key):
-                    w = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1"]
+                    w = ["p.deleted_at IS NULL", "p.status = 'active'", "p.website_id = 1", _listed_sql(args)]
                     pm = []
                     for k, (c_list, p_list) in clauses.items():
                         if k == exclude_key:
@@ -2990,6 +3088,30 @@ def _fetch_catalog_products(args, locale='en'):
 
 
 # # --- PRODUCT CATALOG / CAR TYRES LISTING ---
+_BRAND_SLUGS = set()
+_BRAND_SLUGS_TIMESTAMP = 0
+
+
+def _brand_slug_for(segment):
+    """Return the brand slug when a bare /tyres/<segment> is an active brand (e.g. /tyres/nexen), else ''."""
+    global _BRAND_SLUGS, _BRAND_SLUGS_TIMESTAMP
+    if not _BRAND_SLUGS or time.time() - _BRAND_SLUGS_TIMESTAMP > 300:
+        try:
+            from db import get_direct_connection
+            conn = get_direct_connection()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT slug FROM brands WHERE status = 'active' AND slug IS NOT NULL AND slug <> ''")
+                    _BRAND_SLUGS = {r['slug'].strip().lower() for r in cur.fetchall()}
+            finally:
+                conn.close()
+            _BRAND_SLUGS_TIMESTAMP = time.time()
+        except Exception as e:
+            logger.warning("Could not load brand slugs: %s", e)
+    seg = (segment or '').strip().lower()
+    return seg if seg in _BRAND_SLUGS else ''
+
+
 def _parse_filter_path(filter_path):
     """Parses clean SEO slug filter segments (e.g. /page-2-16/brand-pirelli/size-225-40-R18/max_price-5693) into request args."""
     from werkzeug.datastructures import MultiDict
@@ -3021,6 +3143,24 @@ def _parse_filter_path(filter_path):
         m_pure_size = re.match(r'^(?:size-)?(\d{2,3})[-/ ]+(\d{2})[-/ ]+r?(\d{2}(?:\.\d+)?)$', seg, re.IGNORECASE)
         if m_pure_size:
             formatted_size = f"{m_pure_size.group(1)}-{m_pure_size.group(2)}-{m_pure_size.group(3)}"
+            if not args.getlist('size'):
+                args.add('size', formatted_size)
+            elif not args.getlist('rear'):
+                args.setlistdefault('rear', []).append(formatted_size)
+            else:
+                args.add('size', formatted_size)
+            continue
+
+        # Aspect-less commercial / van sizes, e.g. "750 R16" or "195 R15C".
+        # These have no profile, so their slug carries a "none" placeholder
+        # ("750-none-16") which the three-part pattern above cannot match.
+        # Normalise to "WIDTH-RIM", the form the size SQL already matches
+        # against tire_size_label with the "r" stripped out.
+        m_no_aspect = re.match(
+            r'^(?:size-)?(\d{2,3})[-/ ]+(?:none|na|null|nil)?[-/ ]*r?(\d{2}(?:\.\d+)?c?)$',
+            seg, re.IGNORECASE)
+        if m_no_aspect:
+            formatted_size = f"{m_no_aspect.group(1)}-{m_no_aspect.group(2).lower()}"
             if not args.getlist('size'):
                 args.add('size', formatted_size)
             elif not args.getlist('rear'):
@@ -3076,6 +3216,11 @@ def _parse_filter_path(filter_path):
             for y in m_year.group(1).split(','):
                 if y.strip():
                     args.add('year', y.strip())
+            continue
+
+        # A bare year: /tyres/2026 shows the 2026 tyres (same as /tyres/year-2026)
+        if re.match(r'^(?:199\d|20\d{2})$', seg):
+            args.add('year', seg)
             continue
 
         m_origin = re.match(r'^(?:origin|country)-(.+)$', seg, re.IGNORECASE)
@@ -3154,7 +3299,54 @@ def _parse_filter_path(filter_path):
             args.setlistdefault('search', []).append(m_q.group(1))
             continue
 
+        # A bare brand slug: /tyres/nexen shows Nexen tyres (same as /tyres/brand-nexen)
+        bare_brand = _brand_slug_for(seg)
+        if bare_brand:
+            args.add('brand', bare_brand)
+            continue
+
     return args
+
+
+def _filter_path_to_query_url(prefix, filter_path):
+    """The parameter URL of an old path-style filter URL, else None when the path is a page of its own.
+    /tyres/brand-vredestein/offer-buy-3-get-1-free -> /tyres?brand=vredestein&offer=buy-3-get-1-free
+    Own pages, kept as they are: /tyres/<brand>, /tyres/<year>, /tyres/<size>, /tyres/<front>/<rear>."""
+    from urllib.parse import urlencode
+    segments = [s for s in (filter_path or '').split('/') if s.strip()]
+    args = _parse_filter_path(filter_path)
+    if not args:
+        return None
+    if len(segments) == 1:
+        seg = segments[0].strip().lower()
+        if seg.startswith('size-') and ',' not in seg:
+            return f"{prefix}/size/{seg[5:]}"
+        if re.match(r'^\d', seg) or _brand_slug_for(seg):
+            return None
+    elif set(args) <= {'size', 'rear'}:
+        return None
+
+    base = prefix
+    if args.get('ev_tyre'):
+        base = f"{prefix}/ev"
+        args.poplist('ev_tyre')
+    pairs = [('offer' if k == 'promotion' else k, v.lower()) for k, v in args.items(multi=True)]
+    names = {k for k, _ in pairs}
+    pairs += [(k, v) for k, v in request.args.items(multi=True) if k not in names]
+    return f"{base}?{urlencode(pairs)}" if pairs else base
+
+
+# Top banner of the listing pages, by URL (without the language prefix); every other listing keeps the default one.
+LISTING_HERO_IMAGES = {
+    '/tyres': '/static/assets/images/car-tyre.webp',
+    '/tyres/ev': '/static/assets/images/ev-car-tyres.webp?v=2',
+}
+LISTING_HERO_DEFAULT = '/static/assets/images/new-list-page-banner.webp?v=1'
+
+
+def _listing_hero_image(path):
+    path = re.sub(r'^/[a-z]{2}(?=/)', '', path.lower()).rstrip('/')
+    return LISTING_HERO_IMAGES.get(path, LISTING_HERO_DEFAULT)
 
 
 def _render_product_listing(locale, filter_path=None):
@@ -3169,7 +3361,10 @@ def _render_product_listing(locale, filter_path=None):
     # Check if client requested JSON via query param or header
     if combined_args.get('format') == 'json' or request.headers.get('Accept') == 'application/json':
         data = _fetch_catalog_products(combined_args, locale)
-        return jsonify(data)
+        resp = jsonify(data)
+        # Same URL as the page: without this Cloudflare stores the JSON and serves it to visitors
+        resp.headers['Cache-Control'] = 'private, no-store, max-age=0'
+        return resp
 
     catalog_data = _fetch_catalog_products(combined_args, locale)
     products = catalog_data['products']
@@ -3283,6 +3478,17 @@ def _render_product_listing(locale, filter_path=None):
         if 'oems' in facets:
             for o in filter_oem_tyres:
                 o['count'] = facets['oems'].get(o['oem'], 0)
+        # The base Pattern / Tyre Marking / OEM lists are only the site-wide top 40 / 35 / 25, so a listing
+        # whose tyres have other values showed no option for them (a one-tyre page lost its Pattern filter).
+        # Add the values this listing has; base_filters is a deep copy, so the cache is not changed.
+        for facet_key, items, field in (('patterns', filter_patterns, 'pattern'),
+                                         ('tyre_markings', filter_tyre_markings, 'marking'),
+                                         ('oems', filter_oem_tyres, 'oem')):
+            listed = {str(it[field]).strip().lower() for it in items}
+            for val, cnt in (facets.get(facet_key) or {}).items():
+                if val and cnt and str(val).strip().lower() not in listed:
+                    items.append({field: val, 'count': int(cnt)})
+                    listed.add(str(val).strip().lower())
         if 'warranties' in facets:
             for w in filter_warranties:
                 w['count'] = facets['warranties'].get(w['warranty'], 0)
@@ -3321,11 +3527,47 @@ def _render_product_listing(locale, filter_path=None):
     elif active_brand_name:
         listing_title = f"Buy {active_brand_name} tyres online. Fitted locally in UAE. | TyresVision"
         listing_desc = f"Looking for {active_brand_name} tyres in Dubai and Abu Dhabi? Shop online from a wide selection of tyre sizes with fast delivery throughout the UAE."
-        canonical_url = f"{seo_builder.SITE_URL}/tyres/brand/{active_brand_slug}"
+        # /tyres/<brand> is the brand listing URL (/tyres/brand/<brand> only redirects to the brand detail page)
+        canonical_url = f"{seo_builder.SITE_URL}/tyres/{active_brand_slug}"
     else:
         listing_title = 'Buy Tyres Online in UAE with Top Brands & Best Prices| TyresVision'
         listing_desc = 'Shop premium SUV and 4x4 tyres online in Dubai, Abu Dhabi, and across the UAE. Filter by size, brand, or price, buy genuine tyres, and enjoy free doorstep mobile fitting.'
         canonical_url = f"{seo_builder.SITE_URL}/tyres"
+
+    # Meta Title / Meta Description of the brand or tyre-size category (admin Catalog > Categories) win over the
+    # defaults above. Only for a plain brand or size page: extra sidebar filters or a later page keep the defaults.
+    listing_h1 = ''
+    category_seo = {'kind': None}
+    plain_filters = {k for k in combined_args.keys() if combined_args.get(k)} <= {'brand', 'brands', 'size', 'sizes'}
+    if plain_filters:
+        category_seo = _listing_category_seo(combined_args, locale, is_staggered, active_ev_tyre)
+    if category_seo.get('title'):
+        listing_title = category_seo['title']
+    if category_seo.get('description'):
+        listing_desc = category_seo['description']
+    # A plain size page (/tyres/size/<size>) is its own canonical, also for a size without a size category
+    # (e.g. off-road 31X/10.5 R15), so it isn't pointed at /tyres.
+    size_path = (filter_path or '').strip('/').lower()
+    if plain_filters and size_path.startswith('size-') and '/' not in size_path:
+        size_prefix = f"/{locale}" if locale and locale != 'en' else ''
+        canonical_url = f"{seo_builder.SITE_URL}{size_prefix}/tyres/size/{size_path[5:]}"
+    if category_seo.get('kind') == 'size':
+        if category_seo.get('name'):
+            # Off-road sizes are named like '31X/10.5 R15' in the catalogue; shown as '31x10.5 R15'.
+            listing_h1 = f"{category_seo['name'].replace('X/', 'x')} Tyres"
+
+    # Main pages: plain /tyres takes the main 'Tyres' category's Meta Title / Description, plain /tyres/ev the
+    # SEO fields of the 'ev-tyres' page (admin Pages). Empty fields keep the defaults above.
+    page_filters = {k for k in combined_args.keys() if combined_args.get(k)} - {'page', 'per_page', 'sort'}
+    if active_ev_tyre and page_filters <= {'ev_tyre', 'ev', 'is_ev', 'ev_rated'}:
+        ev_page = Page.find_by_slug('ev-tyres')
+        if ev_page:
+            listing_title = ev_page.get_seo_title(locale) or listing_title
+            listing_desc = ev_page.get_meta_desc(locale) or listing_desc
+    elif not page_filters and not is_staggered:
+        main_seo = _category_seo('tyres', locale, 'default-category')
+        listing_title = main_seo.get('title') or listing_title
+        listing_desc = main_seo.get('description') or listing_desc
 
     breadcrumb_items = [{"label": "Home", "url": "/"}]
     if active_ev_tyre:
@@ -3348,11 +3590,18 @@ def _render_product_listing(locale, filter_path=None):
         canonical_url, listing_title, listing_desc, breadcrumb_items, listing_items,
     )
 
+    # Category texts (admin Catalog > Categories) for the current brand / size filter, else the main 'Tyres'
+    # category: Short Description under the heading, Description (HTML) below the products.
+    category_texts = _listing_category_texts(combined_args, locale, is_staggered, active_ev_tyre)
+
     resp = make_response(render_template(
         'Client/ProductListing.html',
+        hero_image=_listing_hero_image(request.path),
+        category_texts=category_texts,
         products=products,
         listing_title=listing_title,
         listing_desc=listing_desc,
+        listing_h1=listing_h1,
         **seo,
         total_count=total_count,
         current_page=current_page,
@@ -3409,6 +3658,10 @@ def api_products():
     """Client storefront AJAX product catalog pagination and live filter endpoint."""
     locale = _get_locale()
     data = _fetch_catalog_products(request.args, locale)
+    # The listing page swaps its category texts to match the new filters
+    data['category_texts'] = _listing_category_texts(
+        request.args, locale, data.get('is_staggered'),
+        bool(request.args.get('ev_tyre') or request.args.get('ev')))
     return jsonify(data)
 
 
@@ -3530,6 +3783,13 @@ def _render_product_detail(slug_or_id, locale=None):
             is_ev_mark = bool(re.search(r'(?:\bEV\b|\bELECT\b|\biON\b|E-V\b|EV-Ready|\bEVT\b)', tm_val, re.IGNORECASE))
             is_ev = is_ev_attr or is_ev_name or is_ev_mark
 
+            # No description of its own (the sync sends only the product name): build one from the product's facts
+            from services import product_description
+            own_text = _clean_multilingual_text(p_row.get('description') or raw_attrs.get('description'), locale)
+            if product_description.is_only_name(own_text, p_row.get('display_name'), p_row.get('name'), brand_name,
+                                                pattern_name, size_label, load_speed, p_row.get('year')):
+                desc = product_description.build(p_row, run_flat=is_rf, ev=is_ev) or desc
+
             product = {
                 'id': p_row['id'],
                 'slug': p_row['slug'],
@@ -3583,7 +3843,7 @@ def _render_product_detail(slug_or_id, locale=None):
                 SELECT p.*, b.name as brand_name, b.slug as brand_slug, b.logo as brand_logo
                 FROM products p
                 LEFT JOIN brands b ON p.brand_id = b.id
-                WHERE p.deleted_at IS NULL AND p.status = 'active'
+                WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.visibility NOT IN ('not_visible', 'search')
                   AND p.id != %s
                   AND p.tire_size_label = %s
                   AND (p.brand_id != %s OR %s IS NULL)
@@ -3612,7 +3872,7 @@ def _render_product_detail(slug_or_id, locale=None):
                     SELECT p.*, b.name as brand_name, b.slug as brand_slug, b.logo as brand_logo
                     FROM products p
                     LEFT JOIN brands b ON p.brand_id = b.id
-                    WHERE p.deleted_at IS NULL AND p.status = 'active'
+                    WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.visibility NOT IN ('not_visible', 'search')
                       AND p.id != %s
                       AND p.tire_size_label LIKE %s
                       AND (p.brand_id != %s OR %s IS NULL)
@@ -3632,7 +3892,7 @@ def _render_product_detail(slug_or_id, locale=None):
                     SELECT p.*, b.name as brand_name, b.slug as brand_slug, b.logo as brand_logo
                     FROM products p
                     LEFT JOIN brands b ON p.brand_id = b.id
-                    WHERE p.deleted_at IS NULL AND p.status = 'active'
+                    WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.visibility NOT IN ('not_visible', 'search')
                       AND p.id != %s
                       AND (p.brand_id != %s OR %s IS NULL)
                     ORDER BY p.price ASC, p.id ASC
@@ -3694,12 +3954,26 @@ def _render_product_detail(slug_or_id, locale=None):
                 tamara_widget = tw if tw and tw['product'] else None
             except Exception:
                 tamara_widget = None
+            # Fitment Guide: real cars on this size, from the Wheel-API index (services/vehicle_fitment.py)
+            from services import vehicle_fitment
+            fitment_vehicles = vehicle_fitment.for_size(product.get('tire_size_label'))
+            # FAQ section above You May Also Like: the product's own FAQs, else questions built from its facts
+            own_faqs = [{'question': str(f.get('question') or f.get('q') or '').strip(),
+                         'answer': str(f.get('answer') or f.get('a') or '').strip()}
+                        for f in product['faqs'] if isinstance(f, dict)]
+            own_faqs = [f for f in own_faqs if f['question'] and f['answer']]
+            if own_faqs:
+                product['faqs'] = []       # shown in the section, not a second time in the FAQs tab
+            product_faq = seo_content.faq_block(
+                own_faqs or product_description.faqs(p_row, run_flat=is_rf, ev=is_ev))
             resp = make_response(render_template(
                 'Client/ProductDetail.html',
+                product_faq=product_faq,
                 product=product,
                 related_products=related_products,
                 locale=locale,
                 tamara_widget=tamara_widget,
+                fitment_vehicles=fitment_vehicles,
                 **seo
             ))
             resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
@@ -3766,13 +4040,16 @@ def _render_brand_page(locale):
     conn = db.get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("""
+            cur.execute(f"""
                 SELECT b.id, b.name, b.slug, b.logo, b.is_featured, b.sort_order, b.country,
                        COUNT(p.id) as tyre_count
                 FROM brands b
                 LEFT JOIN products p ON p.brand_id = b.id AND p.deleted_at IS NULL AND (p.status = 'active' OR p.status = 1 OR p.status IS NULL)
+                     AND {_listed_sql()}
                 WHERE b.deleted_at IS NULL AND (b.status = 'active' OR b.status = 1 OR b.status IS NULL)
                 GROUP BY b.id, b.name, b.slug, b.logo, b.is_featured, b.sort_order, b.country
+                -- Brands without any tyres are not listed (their tyre listing would be empty)
+                HAVING tyre_count > 0
                 ORDER BY 
                     b.is_featured DESC,
                     CASE 
@@ -3818,6 +4095,11 @@ def _render_brand_page(locale):
             canonical_url = f"{seo_builder.SITE_URL}/{locale}/tyres/brands" if locale and locale != 'en' else f"{seo_builder.SITE_URL}/tyres/brands"
             title = 'Shop Tyres by Brand in Dubai & Abu Dhabi | TyresVision'
             description = 'Shop tyres by brand, from Michelin, Bridgestone and Pirelli to Hankook and Giti. Pick a brand to see its tyres and buy online with free fitting at a centre.'
+            # SEO fields of the 'tyre-brands' page (admin Pages) win over the defaults above.
+            hub_page = Page.find_by_slug('tyre-brands')
+            if hub_page:
+                title = hub_page.get_seo_title(locale) or title
+                description = hub_page.get_meta_desc(locale) or description
             seo = seo_builder.build_collection_page_seo(
                 canonical_url, title, description,
                 breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Tyres", "url": "/tyres"}, {"label": "Brands"}],
@@ -3826,6 +4108,8 @@ def _render_brand_page(locale):
             resp = make_response(render_template(
                 'Client/brand.html',
                 brands=brands,
+                hub_title=title,
+                hub_desc=description,
                 total_brands=len(brands),
                 total_tyres=total_tyres,
                 locale=locale,
@@ -3903,14 +4187,14 @@ def _render_brand_detail(slug, locale):
             cur.execute("""
                 SELECT COUNT(*) AS cnt, MIN(price) AS min_price
                 FROM products
-                WHERE brand_id = %s AND deleted_at IS NULL AND status = 'active' AND stock_status = 'in_stock'
+                WHERE brand_id = %s AND deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search') AND stock_status = 'in_stock'
             """, (brand_row['id'],))
             stats_row = cur.fetchone() or {}
 
             cur.execute("""
                 SELECT DISTINCT tyres_category
                 FROM products
-                WHERE brand_id = %s AND deleted_at IS NULL AND status = 'active'
+                WHERE brand_id = %s AND deleted_at IS NULL AND status = 'active' AND visibility NOT IN ('not_visible', 'search')
                       AND stock_status = 'in_stock' AND tyres_category IS NOT NULL AND tyres_category != ''
             """, (brand_row['id'],))
             categories = [r['tyres_category'] for r in cur.fetchall()]
@@ -3928,7 +4212,7 @@ def _render_brand_detail(slug, locale):
                                ORDER BY p.price ASC
                            ) AS rn
                     FROM products p
-                    WHERE p.brand_id = %s AND p.deleted_at IS NULL AND p.status = 'active' AND p.stock_status = 'in_stock'
+                    WHERE p.brand_id = %s AND p.deleted_at IS NULL AND p.status = 'active' AND p.visibility NOT IN ('not_visible', 'search') AND p.stock_status = 'in_stock'
                 ),
                 counts AS (
                     SELECT pattern_key,
@@ -4027,6 +4311,8 @@ def _render_brand_detail(slug, locale):
         breadcrumbs=breadcrumbs,
         meta_title=meta_title,
         meta_desc=meta_desc,
+        # The brand's FAQs (page_faqs table), the same ones as on its tyre listing /tyres/<brand>
+        faq=seo_content.faq_block(seo_content.page_faqs('brand', brand_row['slug'])),
         locale=locale,
         **seo,
     ))
@@ -4267,6 +4553,11 @@ def _render_car_brands(locale):
 
     title = 'Shop Tyres by Car Make in Dubai & Abu Dhabi | TyresVision'
     description = 'Choose your car make, such as Toyota, Nissan, BMW or Mercedes-Benz, then your model to find tyres that fit. Buy online with free fitting at a partner centre.'
+    # SEO fields of the 'tyres-by-car' page (admin Pages) win over the defaults above.
+    hub_page = Page.find_by_slug('tyres-by-car')
+    if hub_page:
+        title = hub_page.get_seo_title(locale) or title
+        description = hub_page.get_meta_desc(locale) or description
     canonical_url = f"{seo_builder.SITE_URL}/{locale}/tyres/cars" if locale and locale != 'en' else f"{seo_builder.SITE_URL}/tyres/cars"
     cars_url_prefix = f"/{locale}/tyres/cars" if locale and locale != 'en' else "/tyres/cars"
     seo = seo_builder.build_collection_page_seo(
@@ -4278,6 +4569,8 @@ def _render_car_brands(locale):
     resp = make_response(render_template(
         'Client/CarBrands.html',
         makes=makes,
+        hub_title=title,
+        hub_desc=description,
         total_makes=len(makes),
         locale=locale,
         **seo
@@ -4648,6 +4941,30 @@ def _render_vehicle_page(slug_path, locale):
                     )
                     cur.execute(q, tuple(params))
                     model_stats['sample_products'] = cur.fetchall() or []
+
+                # For the SEO description (services/seo_meta.py): rim sizes of the model's fitments, and the tyre
+                # brands with the most in-stock tyres in those sizes, most first.
+                size_patterns = []
+                rims = set()
+                for size in front_sizes + rear_sizes:
+                    m_s = re.search(r'(\d+)[/\s](\d+)\s*(?:[A-Za-z]+)?\s*(\d+)', size)
+                    if m_s:
+                        rims.add(int(m_s.group(3)))
+                        patt = f"%{m_s.group(1)}/{m_s.group(2)}%{m_s.group(3)}%"
+                        if patt not in size_patterns:
+                            size_patterns.append(patt)
+                model_stats['rims'] = sorted(rims)
+                model_stats['brands'] = []
+                if size_patterns:
+                    cur.execute(
+                        "SELECT b.name AS brand_name, COUNT(p.id) AS cnt FROM products p "
+                        "JOIN brands b ON p.brand_id = b.id "
+                        f"WHERE ({' OR '.join(['p.tire_size_label LIKE %s'] * len(size_patterns))}) "
+                        "AND p.stock_status = 'in_stock' "
+                        "GROUP BY b.name ORDER BY cnt DESC, b.name LIMIT 3",
+                        tuple(size_patterns)
+                    )
+                    model_stats['brands'] = [r['brand_name'] for r in (cur.fetchall() or []) if r.get('brand_name')]
         except Exception as e:
             current_app.logger.warning(f"Error fetching model stats for {make_slug}/{model_slug}: {e}")
 
@@ -4829,6 +5146,8 @@ def _render_vehicle_page(slug_path, locale):
     canonical_url = canonical_url.rstrip('/')
 
     trim_label = (trim_info.get('display') or trim_info.get('trim')) if trim_info else None
+    page_content = None   # make / model texts of the SEO content map (H1, text under it, long description)
+    faq_key = None        # (page_type, page_key) of the page's FAQs in page_faqs
     if level == 4:
         vp_title = f"{make_info['name']} {model_info['name']} {year} {trim_label} Tyres | TyresVision"
         vp_desc = f"Find official tyre sizes and prices for {make_info['name']} {model_info['name']} {year} ({trim_label}) in UAE. Genuine tyres with doorstep fitting in Dubai & Abu Dhabi."
@@ -4836,11 +5155,27 @@ def _render_vehicle_page(slug_path, locale):
         vp_title = f"{make_info['name']} {model_info['name']} {year} Tyres & Fitment | TyresVision"
         vp_desc = f"Select your {make_info['name']} {model_info['name']} {year} engine or trim to view certified tyre sizes, OEM markings, and verified prices in UAE."
     elif level == 2:
-        vp_title = f"{make_info['name']} {model_info['name']} Tyres & Models | TyresVision"
-        vp_desc = f"Explore all production years and tyre sizes for {make_info['name']} {model_info['name']}. Compare Michelin, Pirelli, Continental and more at TyresVision."
+        # Car models are not database rows, so their SEO text follows a fixed rule (services/seo_meta.py).
+        seo_make = seo_meta.car_make_name(make_slug, make_info['name'])
+        vp_title = seo_meta.car_model_title(seo_make, model_info['name'])
+        vp_desc = seo_meta.car_model_description(
+            seo_make, model_info['name'],
+            rims=model_stats.get('rims') or (), brands=model_stats.get('brands') or (),
+        )
+        # The model's own row of the SEO content map (seo_car_models.json) wins over the rule.
+        page_content = seo_meta.car_model_meta(make_slug, model_slug)
+        if page_content:
+            vp_title, vp_desc = page_content['title'], page_content['description']
+        faq_key = ('car_model', f"{make_slug}/{model_slug}")
     elif level == 1:
         vp_title = f"{make_info['name']} Tyres Shop | Buy Tyres for {make_info['name']} in UAE | TyresVision"
         vp_desc = f"Find tyres for your {make_info['name']} in the UAE. Select your {make_info['name']} model to view certified tyre sizes, verified prices, and mobile fitting at your doorstep."
+        # Approved text for the make pages (car makes have no database row to hold it).
+        make_seo = seo_meta.car_make_meta(make_slug)
+        if make_seo:
+            vp_title, vp_desc = make_seo['title'], make_seo['description']
+        page_content = make_seo
+        faq_key = ('car_make', make_slug)
     else:
         vp_title = 'Vehicle Tyres Fitment Guide | TyresVision'
         vp_desc = 'Official vehicle tyre fitment guide for cars in the UAE.'
@@ -4857,6 +5192,13 @@ def _render_vehicle_page(slug_path, locale):
     if level >= 2 and make_info:
         car_about = {'make': make_info['name'], 'model': model_info.get('name') if model_info else None}
 
+    vp_content = {
+        'h1': (page_content or {}).get('h1') or '',
+        'small': (page_content or {}).get('small') or '',
+        'long_html': seo_content.text_to_html((page_content or {}).get('long') or ''),
+        'faq': seo_content.faq_block(seo_content.page_faqs(*faq_key)) if faq_key else None,
+    }
+
     seo = seo_builder.build_vehicle_seo(
         canonical_url, vp_title, vp_desc, breadcrumbs, vp_list_items, car_about=car_about,
     )
@@ -4864,6 +5206,7 @@ def _render_vehicle_page(slug_path, locale):
     resp = make_response(render_template(
         'Client/VehiclePage.html',
         level=level,
+        vp_content=vp_content,
         make=make_info,
         model=model_info,
         year=year,
@@ -5001,12 +5344,227 @@ def legacy_off_road_tyres_redirect_locale(lang_code):
 
 
 # ============================================================================
+# TYRES BY SIZE DIRECTORY (/tyres/size): every size we sell, from the products table
+# ============================================================================
+_SIZE_LABEL_RE = re.compile(r'^(\d{2,4})(X)?(?:\s*/\s*(\d{1,2}(?:\.\d+)?))?\s*R\s*(\d{2}(?:\.\d+)?)(C)?$', re.IGNORECASE)
+
+
+def size_slug(label):
+    """The /tyres/size/<slug> for a size label, keeping the R: '185/70 R13' -> '185-70-r13',
+    '195 R15C' -> '195-r15c', '215/60 R16C' -> '215-60-r16c', '33X/12.5 R17' -> '33x-12.5-r17'."""
+    s = re.sub(r'\s*/\s*', '/', (label or '').strip().lower())
+    s = re.sub(r'(?<=\d)r(?=\d)', ' r', s)            # '185/70r13' -> '185/70 r13'
+    return re.sub(r'-+', '-', s.replace('/', '-').replace(' ', '-')).strip('-')
+
+
+def _load_size_directory():
+    """[{'label', 'display', 'slug', 'rim', 'key', 'count'}] for every active product size, sorted by width, profile,
+    rim (off-road sizes such as 33X12.5 R17 last)."""
+    import db
+    conn = db.get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT TRIM(tire_size_label) AS label, COUNT(*) AS n FROM products
+                           WHERE deleted_at IS NULL AND status = 'active'
+                             AND tire_size_label IS NOT NULL AND TRIM(tire_size_label) <> ''
+                           GROUP BY TRIM(tire_size_label)""")
+            rows = cur.fetchall()
+    finally:
+        conn.close()
+    sizes = []
+    for r in rows:
+        m = _SIZE_LABEL_RE.match(r['label'])
+        if not m:
+            continue                     # not a tyre size we can link to
+        width, is_x, profile, rim, c = m.groups()
+        display = (f"{width}X{profile}" if is_x else f"{width}/{profile}" if profile else width) + f" R{rim}{(c or '').upper()}"
+        sizes.append({'label': r['label'], 'display': display, 'slug': size_slug(r['label']), 'rim': rim,
+                      'key': re.sub(r'[^0-9a-z.]', '', display.lower().replace('r', '')),   # for the search box
+                      'count': int(r['n']), '_key': (bool(is_x), float(width), float(profile or 0), float(rim), bool(c))})
+    sizes.sort(key=lambda s: s.pop('_key'))
+    return sizes
+
+
+def _category_texts(slug, locale, parent_slug=None):
+    """A category's admin texts (Catalog > Categories) in the page language:
+    {'short': Short Description (plain text), 'description': Description (HTML from CKEditor)}, '' when empty.
+    parent_slug limits the lookup to one branch (e.g. 'brand' or 'tyre-size')."""
+    import db
+    from i18n import get_translated_value, parse_json_dict
+    out = {'short': '', 'description': ''}
+    try:
+        conn = db.get_connection()
+        try:
+            with conn.cursor() as cur:
+                if parent_slug:
+                    cur.execute("""SELECT c.short_description, c.description FROM categories c
+                                   JOIN categories p ON p.id = c.parent_id AND p.slug = %s
+                                   WHERE c.slug = %s AND c.deleted_at IS NULL LIMIT 1""", [parent_slug, slug])
+                else:
+                    cur.execute("""SELECT short_description, description FROM categories
+                                   WHERE slug = %s AND deleted_at IS NULL LIMIT 1""", [slug])
+                row = cur.fetchone()
+        finally:
+            conn.close()
+        for key, col in (('short', 'short_description'), ('description', 'description')):
+            value = parse_json_dict(row[col]) if row and row.get(col) else {}
+            if isinstance(value, dict) and value:
+                out[key] = (get_translated_value(value, locale) or get_translated_value(value, 'en') or '').strip()
+    except Exception:
+        logger.exception('Texts of category %s could not be read', slug)
+    return out
+
+
+_SIZE_ARG_RE = re.compile(r'^(\d{2,3})[-/ ]*(\d{2})?[-/ ]*r?(\d{2}(?:\.\d)?)(c?)$', re.IGNORECASE)
+
+
+def _listing_category_texts(args, locale, is_staggered=False, is_ev=False):
+    """Category texts for the tyres listing, following its filters (URL or sidebar):
+    one brand -> that brand's category (Catalog > Categories > Tyres > Brand > <brand>),
+    otherwise one size -> that size's category (Tyres > Tyre Size > e.g. 19565-r15),
+    otherwise, or when that category has no text, the main 'Tyres' category.
+    Staggered (front + rear) results and EV tyres show none."""
+    empty = {'short': '', 'description': ''}
+    if is_staggered or is_ev or args.getlist('rear'):
+        return empty
+    brands = {b.strip().lower() for b in (args.getlist('brand') or args.getlist('brands')) if b and b.strip()}
+    sizes = {s.strip().lower() for s in (args.getlist('size') or args.getlist('sizes')) if s and s.strip()}
+    texts = empty
+    faq_key = None
+    if len(brands) == 1:
+        texts = _category_texts(next(iter(brands)), locale, 'brand')
+        faq_key = ('brand', next(iter(brands)))
+    elif len(sizes) == 1 and not brands:
+        slug = _size_category_slug(next(iter(sizes)))
+        if slug:
+            texts = _category_texts(slug, locale, 'tyre-size')
+            faq_key = ('size', slug)
+    if not (texts['short'] or texts['description']):
+        texts = _category_texts('tyres', locale)
+        faq_key = ('page', 'tyres')
+    # FAQs of that brand / size, else of the main /tyres page (page_faqs table), rendered here so client.js can
+    # swap them like the texts.
+    faq = seo_content.faq_block(seo_content.page_faqs(*faq_key)) if faq_key else None
+    if texts.get('description'):
+        # Internal links (brands / sizes), never to the brand / size this listing shows
+        from services import internal_links
+        texts = dict(texts, description=internal_links.add_links(
+            texts['description'], exclude=internal_links.exclude_for_filters(brands, sizes)
+            | internal_links.exclude_for_path(request.path)))
+    texts = dict(texts, faq_html=render_template('Client/components/page_faq.html', faq=faq) if faq else '')
+    return texts
+
+
+_XSIZE_ARG_RE = re.compile(r'^(\d{2})x(\d{1,2})[-.](\d)[-/ ]*r?(\d{2})(c?)$', re.IGNORECASE)
+
+
+def _size_category_slug(size_arg):
+    """Slug of the Tyres > Tyre Size category for a size filter value:
+    '195-55-15' -> '19555-r15', '165-r13c' -> '165-r13c', '31x10-5-r15' -> '31x105-r15'. None when not a size."""
+    value = (size_arg or '').strip().lower()
+    m = _SIZE_ARG_RE.match(value)
+    if m:
+        return f"{m.group(1)}{m.group(2) or ''}-r{m.group(3).replace('.', '')}{m.group(4).lower()}"
+    m = _XSIZE_ARG_RE.match(value)
+    if m:
+        return f"{m.group(1)}x{m.group(2)}{m.group(3)}-r{m.group(4)}{m.group(5).lower()}"
+    return None
+
+
+def _category_seo(slug, locale, parent_slug):
+    """A category's SEO fields (admin Catalog > Categories): {'title': Meta Title, 'description': Meta Description,
+    'name': category name}, '' when empty. parent_slug limits the lookup to one branch ('brand' or 'tyre-size')."""
+    import db
+    from i18n import get_translated_value, parse_json_dict
+    out = {'title': '', 'description': '', 'name': ''}
+    try:
+        conn = db.get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("""SELECT c.name, c.meta_title, c.meta_desc FROM categories c
+                               JOIN categories p ON p.id = c.parent_id AND p.slug = %s
+                               WHERE c.slug = %s AND c.deleted_at IS NULL LIMIT 1""", [parent_slug, slug])
+                row = cur.fetchone()
+        finally:
+            conn.close()
+        for key, col in (('title', 'meta_title'), ('description', 'meta_desc'), ('name', 'name')):
+            value = parse_json_dict(row[col]) if row and row.get(col) else {}
+            if isinstance(value, dict) and value:
+                out[key] = (get_translated_value(value, locale) or get_translated_value(value, 'en') or '').strip()
+    except Exception:
+        logger.exception('SEO fields of category %s could not be read', slug)
+    return out
+
+
+def _listing_category_seo(args, locale, is_staggered=False, is_ev=False):
+    """SEO fields for the tyres listing from its category, following the same filters as _listing_category_texts:
+    one brand -> Tyres > Brand > <brand>, otherwise one size -> Tyres > Tyre Size > <size>.
+    Returns {'kind': 'brand' | 'size' | None, 'title', 'description', 'name'}; empty strings when the category
+    has no SEO text, so the caller keeps its default."""
+    out = {'kind': None, 'title': '', 'description': '', 'name': ''}
+    if is_staggered or is_ev or args.getlist('rear'):
+        return out
+    brands = {b.strip().lower() for b in (args.getlist('brand') or args.getlist('brands')) if b and b.strip()}
+    sizes = {s.strip().lower() for s in (args.getlist('size') or args.getlist('sizes')) if s and s.strip()}
+    if len(brands) == 1 and not sizes:
+        out.update(_category_seo(next(iter(brands)), locale, 'brand'), kind='brand')
+    elif len(sizes) == 1 and not brands:
+        slug = _size_category_slug(next(iter(sizes)))
+        if slug:
+            out.update(_category_seo(slug, locale, 'tyre-size'), kind='size')
+    return out
+
+
+def _render_size_page(locale):
+    sizes = _load_size_directory()
+    rim_counts = {}
+    for s in sizes:
+        rim_counts[s['rim']] = rim_counts.get(s['rim'], 0) + 1
+    rims = [{'rim': r, 'count': rim_counts[r]} for r in sorted(rim_counts, key=float)]
+    prefix = f"/{locale}" if locale and locale != 'en' else ''
+    canonical_url = f"{seo_builder.SITE_URL}{prefix}/tyres/size"
+    title = 'Buy Tyres by Size Online in UAE | TyresVision'
+    description = ('Find your tyre size and see every brand we stock in it, with prices. Genuine tyres with free fitting '
+                   'in Dubai, Abu Dhabi and across the UAE, or mobile van fitting at your door.')
+    seo = seo_builder.build_collection_page_seo(
+        canonical_url, title, description,
+        breadcrumb_items=[{"label": "Home", "url": "/"}, {"label": "Tyres", "url": "/tyres"}, {"label": "Tyre Size"}],
+        list_items=[{'name': s['display'], 'url': f"{prefix}/tyres/size/{s['slug']}"} for s in sizes],
+    )
+    category_texts = _category_texts('tyre-size', locale)
+    if category_texts.get('description'):
+        from services import internal_links   # brands / sizes in the text become links to their pages
+        category_texts['description'] = internal_links.add_links(category_texts['description'], exclude={'/tyres/size'})
+    resp = make_response(render_template('Client/TyreSize.html', sizes=sizes, rims=rims, size_prefix=f"{prefix}/tyres/size",
+                                         total_tyres=sum(s['count'] for s in sizes), locale=locale,
+                                         page_title=title, page_description=description,
+                                         category_texts=category_texts, **seo))
+    resp.set_cookie('site_locale', locale, max_age=31536000, path='/')
+    return resp
+
+
+@site_bp.route('/tyres/size', strict_slashes=False)
+def tyre_size_directory():
+    return _render_size_page(_get_locale())
+
+
+@site_bp.route('/<string(length=2):lang_code>/tyres/size', strict_slashes=False)
+def tyre_size_directory_locale(lang_code):
+    code = lang_code.lower()
+    session['site_locale'] = code
+    return _render_size_page(code)
+
+
+# ============================================================================
 # TYRE SIZES DEDICATED CATALOG ROUTE
 # ============================================================================
 @site_bp.route('/tyres/size/<path:size_slug>', strict_slashes=False)
 def tyre_size_listing(size_slug):
     locale = _get_locale()
     clean_size = (size_slug or '').strip('/').lower()
+    query_url = _filter_path_to_query_url('/tyres', f"size-{clean_size}") if '/' in clean_size else None
+    if query_url:
+        return redirect(query_url, code=301)
     return _render_product_listing(locale, filter_path=f"size-{clean_size}")
 
 
@@ -5015,6 +5573,9 @@ def tyre_size_listing_locale(lang_code, size_slug):
     code = lang_code.lower()
     session['site_locale'] = code
     clean_size = (size_slug or '').strip('/').lower()
+    query_url = _filter_path_to_query_url(f'/{code}/tyres', f"size-{clean_size}") if '/' in clean_size else None
+    if query_url:
+        return redirect(query_url, code=301)
     return _render_product_listing(code, filter_path=f"size-{clean_size}")
 
 
@@ -5090,6 +5651,9 @@ def car_tyres_listing_slug(filter_path):
         prefix = '/tyres'
         query_str = f"?{request.query_string.decode('utf-8')}" if request.query_string else ""
         return redirect(f"{prefix}/{clean_path.lower()}{query_str}", code=301)
+    query_url = _filter_path_to_query_url('/tyres', clean_path)
+    if query_url:
+        return redirect(query_url, code=301)
     locale = _get_locale()
     return _render_product_listing(locale, filter_path=clean_path)
 
@@ -5167,6 +5731,9 @@ def car_tyres_listing_locale_slug(lang_code, filter_path):
         query_str = f"?{request.query_string.decode('utf-8')}" if request.query_string else ""
         return redirect(f"{prefix}/{clean_path.lower()}{query_str}", code=301)
 
+    query_url = _filter_path_to_query_url(f'/{code}/tyres', clean_path)
+    if query_url:
+        return redirect(query_url, code=301)
     return _render_product_listing(code, filter_path=clean_path)
 
 
@@ -5993,7 +6560,7 @@ def api_brand_size_products():
                     'url': f"/tyres/{p['slug']}"
                 })
 
-            catalog_url = f"/tyres/brand-{brand_slug_res}/size-{width}-{profile}-{rim_with_r}"
+            catalog_url = f"/tyres?brand={brand_slug_res}&size={width}-{profile}-{rim_with_r}".lower()
             return jsonify({
                 'status': 'success',
                 'data': products,
@@ -6451,9 +7018,8 @@ def _send_contact_enquiry_email(flask_app, name, email, phone, subject, message,
             if not email_subject or email_subject.strip() == 'Customer Enquiry':
                 email_subject = fallback_subject
 
-            # Clean up any static href attributes in template
-            if clean_phone:
-                html_body = html_body.replace('href="tel:+971505069575"', f'href="tel:{clean_phone}"').replace('href="tel:+971506515269"', f'href="tel:{clean_phone}"')
+            # The template's "Call us" link is the company number (Company Info); the customer's
+            # number is {{client number}} in the template, so no tel: link is rewritten here.
             if display_product:
                 encoded_prod = urllib.parse.quote(display_product)
                 html_body = html_body.replace('Continental%20Tyres', encoded_prod)
@@ -6500,6 +7066,19 @@ IP Address: {client_ip}
                 flask_app.logger.warning(f"Failed to send contact enquiry to {primary_to}: {send_err}")
         except Exception as mail_err:
             flask_app.logger.warning(f"Failed to send email notification for contact enquiry #{enquiry_id}: {mail_err}", exc_info=True)
+
+
+@site_bp.route('/api/pages/<slug>/content')
+def api_page_content(slug):
+    """An active CMS page's HTML content and title (admin > Pages), e.g. the Terms & Conditions the
+    checkout's T&C drawer shows (templates/Client/components/terms_drawer.html)."""
+    page = Page.find_by_slug(slug)
+    if not page:
+        return jsonify({'success': False, 'message': 'Page not found'}), 404
+    locale = _get_locale()
+    resp = jsonify({'success': True, 'title': page.get_title(locale) or '', 'html': page.get_content(locale) or ''})
+    resp.headers['Cache-Control'] = 'public, max-age=300'
+    return resp
 
 
 @site_bp.route('/page/<slug>')
@@ -6598,3 +7177,91 @@ def page_detail(slug):
 @site_bp.route('/sample-shop-page')
 def sample_shop_page():
     return render_template('Client/sample-shop-page.html')
+
+
+@site_bp.route('/sample-page')
+def sample_page():
+    return render_template('Client/sample-page.html')
+
+
+def _service_list(text):
+    """storelocator.service_included (a JSON list, or one service per line / comma) -> ['Wheel Balancing', ...]."""
+    text = (text or '').strip()
+    if not text:
+        return []
+    try:
+        value = json.loads(text)
+        if isinstance(value, list):
+            return [str(v).strip() for v in value if str(v).strip()]
+    except ValueError:
+        pass
+    return [s.strip() for s in re.split(r'[\n,;]+', re.sub(r'<[^>]+>', '\n', text)) if s.strip()]
+
+
+def _without_cloudflare_rewrites(html):
+    """Keep Cloudflare from slowing a page down: data-cfasync="false" makes Rocket Loader leave a script alone
+    (it otherwise holds back every script, Alpine included) and email_off stops the email hiding, with its
+    email-decode.min.js. Every script is marked, so they still run in their normal order."""
+    html = re.sub(r'<script(?![^>]*\bdata-cfasync=)', '<script data-cfasync="false"', html)
+    html = re.sub(r'(<body\b(?:"[^"]*"|[^">])*>)', r'\1<!--email_off-->', html, count=1)
+    return html.replace('</body>', '<!--/email_off--></body>')
+
+
+@site_bp.route('/storelocator')
+def storelocator():
+    """Store Locator page: the fitting partner workshops from admin Store Locator (storelocator table, the
+    same rows checkout offers: active, not deleted, not "coming soon", shown on this store), with each
+    one's fitting dates and time slots (services/fitting_schedule.py). Mobile vans are not listed."""
+    from db import get_connection
+    from services import fitting_schedule, installer_sync
+    from services.orders import TIME_SLOTS
+    stores = []
+    try:
+        installer_sync.ensure_columns()
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                view_ids = _storefront_view_ids(cur)
+                cur.execute("""
+                    SELECT id, name, city, region, address, latitude, longitude, phone, service_included,
+                           opening_hours_one, opening_hours_two, store_views, skip_days, cutoff_time, skip_hours,
+                           tyrescart_id, schedule_json
+                    FROM storelocator
+                    WHERE status = 1 AND is_deleted = 0 AND coming_soon = 0 AND allow_checkout = 1
+                      AND is_mobile_van = 0 AND (fitting_type IS NULL OR fitting_type = 'outlet')
+                    ORDER BY installer_sort_order ASC, name ASC, id ASC
+                """)
+                rows = cur.fetchall() or []
+        finally:
+            conn.close()
+        for r in rows:
+            if not _shown_on_storefront(r.get('store_views'), view_ids):
+                continue
+            stores.append({
+                'id': r['id'],
+                'name': r.get('name') or '',
+                'city': (r.get('city') or r.get('region') or '').strip(),
+                'address': (r.get('address') or '').strip(),
+                'lat': _to_float(r.get('latitude')),
+                'lng': _to_float(r.get('longitude')),
+                'phone': r.get('phone') or '',
+                'services': _service_list(r.get('service_included')),
+                'availability': fitting_schedule.availability(r),
+            })
+    except Exception:
+        logger.exception('Store locator page: fitting partners could not be loaded')
+    cities = sorted({s['city'] for s in stores if s['city']})
+    return _without_cloudflare_rewrites(render_template(
+        'Client/storelocator.html', stores=stores, cities=cities, time_slots=TIME_SLOTS))
+
+@site_bp.route('/contact')
+def contact():
+    return render_template('Client/contact.html')
+
+# /special-offers and /special-offers/<url_key>: siteapp/offer_pages.py (Offer Banners)
+
+@site_bp.route('/sitemap')
+def sitemap_page():
+    return render_template('Client/sitemap.html')
+
+

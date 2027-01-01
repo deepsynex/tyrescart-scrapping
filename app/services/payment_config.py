@@ -59,6 +59,10 @@ CREATE TABLE IF NOT EXISTS `payment_gateway_config` (
 # Checkout group of each gateway, and the keys it needs before it can be enabled.
 CHECKOUT_GROUP = {'cod': 'cod_checkout', 'stripe': 'stripe_checkout', 'totalpay': 'totalpay_checkout',
                   'tabby': 'tabby_split4', 'tamara': 'tamara_checkout'}
+# First title of each method, added to the table once when it has none. Checkout reads the table only.
+INITIAL_TITLES = {'cod': 'Cash on Delivery', 'stripe': 'Credit/Debit Card - Online Payment',
+                  'totalpay': 'Credit/Debit Card - Online Payment', 'tabby': 'Tabby - Pay in installments',
+                  'tamara': 'Tamara - Pay in 4 installments'}
 BADGE = {'stripe': 'card', 'totalpay': 'card', 'tabby': 'tabby', 'tamara': 'tamara'}
 
 _key_lock = threading.Lock()
@@ -141,6 +145,9 @@ def ensure_table():
     try:
         with conn.cursor() as cur:
             cur.execute(CREATE_TABLE_SQL)
+            cur.executemany('INSERT IGNORE INTO payment_gateway_config (path, scope, scope_id, value) VALUES (%s, %s, %s, %s)',
+                            [(_path(gid, CHECKOUT_GROUP[gid], 'title'), SCOPE, SCOPE_ID, title)
+                             for gid, title in INITIAL_TITLES.items()])
         conn.commit()
         _ready = True
     finally:
@@ -182,6 +189,13 @@ def _plain_values():
 
 def get(gid, group_id, key):
     return _plain_values().get(group_id, {}).get(key, '')
+
+
+def title(gid):
+    """The method's saved title (Payment Gateways > Title), or '' for an unknown method."""
+    if gid not in CHECKOUT_GROUP:
+        return ''
+    return (_rows().get(_path(gid, CHECKOUT_GROUP[gid], 'title')) or ('', False))[0] or ''
 
 
 def credentials(gid):
@@ -250,6 +264,8 @@ def _clean(f, value, gateway_name):
     label = f"{gateway_name} > {f['label']}"
     value = '' if value is None else str(value).strip()
     t = f['type']
+    if f.get('required') and not value:
+        raise ValueError(f'{label}: this cannot be empty.')
     if t == 'select':
         if value not in [o[0] for o in f['options']]:
             raise ValueError(f'{label}: choose one of the options.')

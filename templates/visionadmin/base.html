@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/static/assets/images/logo/favicon-16x16.webp">
   <link rel="apple-touch-icon" href="/static/assets/images/logo/apple-touch-icon-180x180.webp">
 
-  <link rel="stylesheet" href="/static/css/tailwind.css?v=20261204b">
+  <link rel="stylesheet" href="/static/css/tailwind.css?v=20261221a">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
@@ -283,7 +283,7 @@
       <div class="space-y-2 text-xs sm:text-sm font-semibold">
 
         <!-- 0. KLEVER SETTINGS (ACCORDION, PINNED TO TOP - BLOG CONFIG & MARGIN CONFIG) -->
-        {% set is_klever = page in ['blog_config', 'margin_config', 'auto_sync_config', 'payment_config', 'checkout_config', 'shipping_config', 'installer_sync_config'] %}
+        {% set is_klever = page in ['blog_config', 'margin_config', 'auto_sync_config', 'payment_config', 'checkout_config', 'shipping_config', 'installer_sync_config', 'customers_config'] %}
         <div class="space-y-1">
           <button type="button" onclick="toggleSidebarAccordion('klever')"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_klever %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
@@ -338,6 +338,11 @@
               class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'payment_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
               <span>Payment Gateways</span>
               {% if page == 'payment_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+            <a href="/visionadmin/settings/customers"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'customers_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Customers</span>
+              {% if page == 'customers_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
             </a>
           </div>
         </div>
@@ -490,8 +495,8 @@
           </div>
         </div>
 
-        <!-- 3. MARKETING (ACCORDION - CART PRICE RULES, EMAIL TEMPLATES) -->
-        {% set is_marketing = page in ['cart_price_rules', 'marketing', 'email_templates', 'email_template_form'] %}
+        <!-- 3. MARKETING (ACCORDION - CART PRICE RULES, EMAIL TEMPLATES, OFFER BANNERS) -->
+        {% set is_marketing = page in ['cart_price_rules', 'marketing', 'email_templates', 'email_template_form', 'offer_banners'] %}
         <div class="space-y-1">
           <button type="button" onclick="toggleSidebarAccordion('marketing')"
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_marketing %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
@@ -521,6 +526,11 @@
               class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page in ['email_templates', 'email_template_form'] %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
               <span>Email Templates</span>
               {% if page in ['email_templates', 'email_template_form'] %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+            </a>
+            <a href="/visionadmin/marketing/offer-banners"
+              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'offer_banners' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+              <span>Offer Banners</span>
+              {% if page == 'offer_banners' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
             </a>
           </div>
         </div>

@@ -182,10 +182,10 @@ def inject_page_seo():
 def add_performance_headers(response):
     """Adds caching headers for static assets, enables keep-alive, and injects API version headers."""
     if request.path.startswith('/static/visionadmin/') or request.path in (
-        '/static/css/client.css', '/static/js/client.js', '/static/js/client-page-sections.js'
+        '/static/css/client.css', '/static/js/client.js'
     ):
-        # VisionAdmin's own CSS/JS, and the storefront's client.css/client.js/
-        # client-page-sections.js, are actively developed and re-deployed
+        # VisionAdmin's own CSS/JS, and the storefront's client.css/client.js,
+        # are actively developed and re-deployed
         # constantly — a 7-day browser/CDN cache was serving stale code long
         # after a fresh deploy (query-string cache-busting isn't reliable
         # against Cloudflare, which can cache each distinct ?v= value forever
@@ -202,6 +202,11 @@ def add_performance_headers(response):
         response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, private, max-age=0'
         response.headers['Pragma'] = 'no-cache'
         response.headers['Expires'] = '0'
+    elif response.mimetype == 'text/html' and (session.get('customer_id') or g.get('account_csrf_in_response')):
+        # A signed-in customer's page carries their account, and every storefront page carries the visitor's
+        # sign-in CSRF token (layout.html window.TV_ACCOUNT, the /login form): never cache it, in the browser
+        # or at Cloudflare (a cached /login served one session's token to everyone -> "Your session expired").
+        response.headers['Cache-Control'] = 'private, no-store, max-age=0'
     return inject_api_version_headers(response)
 
 
@@ -217,6 +222,8 @@ def add_performance_headers(response):
 
 register_tcsadmin_routes(app)
 register_visionadmin_routes(app)
+from siteapp.graphql_routes import graphql_bp
+app.register_blueprint(graphql_bp)      # before site_bp: its /<slug> route takes every one-word path
 app.register_blueprint(site_bp)
 app.register_blueprint(account_bp)
 app.register_blueprint(checkout_bp)

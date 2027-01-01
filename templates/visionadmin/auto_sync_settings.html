@@ -25,7 +25,7 @@
     <div class="absolute -right-8 -top-8 w-64 h-64 bg-[#f7f4fd]/50 rounded-full blur-3xl pointer-events-none"></div>
     <div class="space-y-2 relative z-10">
       <h1 class="text-2xl sm:text-3xl font-black text-[#0E1108] tracking-tight">Auto Product Sync</h1>
-      <p class="text-xs sm:text-sm text-slate-500 font-medium max-w-xl">Keep the catalog in step with Tyrescart on a timer: add new products, update changed ones and delete the ones Tyrescart no longer lists. You can also run it yourself at any time.</p>
+      <p class="text-xs sm:text-sm text-slate-500 font-medium max-w-xl">Keep the catalog in step with Tyrescart on a timer: add new products, update changed ones and disable the ones Tyrescart no longer lists. You can also run it yourself at any time.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2 shrink-0 relative z-10">
       <button type="button" class="{{ btn_ghost }}" @click="runNow(true)" :disabled="!canEdit || running || starting"
@@ -75,7 +75,7 @@
             <span>Fetched <b class="text-slate-900" x-text="num(last.fetched)"></b></span>
             <span>Added <b class="text-emerald-700" x-text="num(last.created)"></b></span>
             <span>Updated <b class="text-blue-700" x-text="num(last.updated)"></b></span>
-            <span>Deleted <b class="text-rose-700" x-text="num(last.deleted)"></b></span>
+            <span>Disabled <b class="text-rose-700" x-text="num(last.deleted)"></b></span>
             <span x-show="last.failed">Failed <b class="text-rose-700" x-text="num(last.failed)"></b></span>
           </div>
           <ul x-show="(last.details.warnings || []).length" class="space-y-1 rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-xs font-semibold text-amber-900 list-disc pl-7">
@@ -170,15 +170,15 @@
           <div class="flex items-start gap-3">
             <input id="del" type="checkbox" class="{{ check_box }} mt-0.5" x-model="form.delete_missing" :disabled="!canEdit">
             <div class="space-y-2">
-              <label for="del" class="cursor-pointer"><span class="block text-sm font-bold text-slate-800">Delete products Tyrescart no longer lists</span>
-                <span class="block text-xs text-slate-500 font-medium">Permanently. Each one is checked on Tyrescart again first, and products used in orders are always kept.</span></label>
+              <label for="del" class="cursor-pointer"><span class="block text-sm font-bold text-slate-800">Disable products Tyrescart no longer lists</span>
+                <span class="block text-xs text-slate-500 font-medium">Set to disabled, never deleted. Each one is checked on Tyrescart again first; one that comes back on Tyrescart is enabled again when Enable Product is ticked below.</span></label>
               <div x-show="form.delete_missing" class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-600">
-                <label for="limit">Skip deleting when more than</label>
+                <label for="limit">Skip disabling when more than</label>
                 <input id="limit" type="number" min="0" step="1" x-model.number="form.delete_limit" :disabled="!canEdit"
                        class="w-24 px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
                 <span>products would go in one category</span>
               </div>
-              <p x-show="form.delete_missing" class="text-[11px] text-slate-400 font-medium">A safety limit: a big drop usually means a Tyrescart problem. When it's hit, nothing is deleted and the run shows a warning so you can review them in Product Sync.</p>
+              <p x-show="form.delete_missing" class="text-[11px] text-slate-400 font-medium">A safety limit: a big drop usually means a Tyrescart problem. When it's hit, nothing is disabled and the run shows a warning so you can review them in Product Sync.</p>
             </div>
           </div>
         </div>
@@ -302,7 +302,7 @@
                   <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Fetched <b x-text="num(r.fetched)"></b></span>
                   <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Added <b class="text-emerald-700" x-text="num(r.created)"></b></span>
                   <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Updated <b class="text-blue-700" x-text="num(r.updated)"></b></span>
-                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Deleted <b class="text-rose-700" x-text="num(r.deleted)"></b></span>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Disabled <b class="text-rose-700" x-text="num(r.deleted)"></b></span>
                   <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">Took <b x-text="duration(r.duration_s)"></b></span>
                 </div>
                 <ul x-show="(r.details.warnings || []).length" class="list-disc pl-5 space-y-1 font-semibold text-amber-800">

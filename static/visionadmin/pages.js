@@ -14,13 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const saveBtn = document.getElementById('btn-save-page');
   const saveBtnText = document.getElementById('save-btn-text');
 
-  const bannerFileInput = document.getElementById('banner_file_input');
-  const bannerImageInput = document.getElementById('banner_image');
-  const bannerPreviewImg = document.getElementById('banner-preview-img');
-  const bannerPlaceholderIcon = document.getElementById('banner-placeholder-icon');
-  const bannerRemoveBtn = document.getElementById('btn-remove-banner');
-  const bannerStatusText = document.getElementById('banner-file-status');
-
   // ---------------------------------------------------------------------------
   // 1. Flask-CKEditor Helper Functions
   // ---------------------------------------------------------------------------
@@ -132,67 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. Banner Image File Upload Handler
-  // ---------------------------------------------------------------------------
-  function setBannerPreview(url) {
-    const bannerBox = document.getElementById('banner-preview-box');
-    const previewImg = document.getElementById('banner-preview-img');
-    if (url) {
-      if (bannerImageInput) bannerImageInput.value = url;
-      if (previewImg) previewImg.src = url;
-      if (bannerBox) bannerBox.classList.remove('hidden');
-      if (bannerStatusText) bannerStatusText.textContent = url.split('/').pop();
-    } else {
-      if (bannerImageInput) bannerImageInput.value = '';
-      if (previewImg) previewImg.src = '';
-      if (bannerBox) bannerBox.classList.add('hidden');
-      if (bannerFileInput) bannerFileInput.value = '';
-      if (bannerStatusText) bannerStatusText.textContent = 'PNG, JPG, WEBP, SVG or AVIF up to 10MB.';
-    }
-  }
-
-  bannerFileInput?.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (bannerStatusText) bannerStatusText.textContent = `Uploading "${file.name}"…`;
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      const res = await fetch('/visionadmin/api/upload-banner', {
-        method: 'POST',
-        body: formData
-      });
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.error || 'Failed to upload banner');
-
-      setBannerPreview(data.url);
-      window.vaShowToast('Banner image uploaded successfully!');
-    } catch (err) {
-      alert(`Upload error: ${err.message}`);
-      setBannerPreview('');
-    }
-  });
-
-  bannerImageInput?.addEventListener('input', () => {
-    const val = bannerImageInput.value.trim();
-    if (val) {
-      const previewImg = document.getElementById('banner-preview-img');
-      const bannerBox = document.getElementById('banner-preview-box');
-      if (previewImg) previewImg.src = val;
-      if (bannerBox) bannerBox.classList.remove('hidden');
-    } else {
-      const bannerBox = document.getElementById('banner-preview-box');
-      if (bannerBox) bannerBox.classList.add('hidden');
-    }
-  });
-
-  bannerRemoveBtn?.addEventListener('click', () => setBannerPreview(''));
-
-  // ---------------------------------------------------------------------------
-  // 3. Fetch & Render Pages Table
+  // 2. Fetch & Render Pages Table
   // ---------------------------------------------------------------------------
   async function loadPages() {
     try {
@@ -211,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateMetrics(data.metrics || {});
       renderTable(pagesData);
     } catch (err) {
-      tableBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-rose-500 font-bold">Error loading pages: ${err.message}</td></tr>`;
+      tableBody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-rose-500 font-bold">Error loading pages: ${err.message}</td></tr>`;
     }
   }
 
@@ -234,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!pages.length) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="5" class="py-14 text-center text-slate-400">
+          <td colspan="4" class="py-14 text-center text-slate-400">
             <svg class="w-10 h-10 mx-auto text-slate-300 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             <p class="font-bold text-sm text-[#0E1108]">No static pages found</p>
             <p class="text-xs text-slate-400 mt-0.5">${currentFilter === 'trash' ? 'Trash is empty.' : 'Click "+ Create New Page" to add one.'}</p>
@@ -302,28 +235,18 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </td>
 
-          <!-- 2. Banner Asset -->
-          <td class="py-4 px-4">
-            ${p.banner_image ? `
-              <div class="flex items-center gap-2.5">
-                <img src="${escapeHtml(p.banner_image)}" alt="Banner" class="w-10 h-7 object-cover rounded-lg border border-[#E8EDE4] shadow-2xs shrink-0" />
-                <a href="${escapeHtml(p.banner_image)}" target="_blank" class="px-3 py-1 rounded-xl bg-white hover:bg-slate-50 border border-[#E8EDE4] text-xs font-bold text-slate-700 hover:text-[#1D4ED8] hover:border-[#2563FF] shadow-2xs transition">View</a>
-              </div>
-            ` : '<span class="text-xs text-slate-400 font-medium">None</span>'}
-          </td>
-
-          <!-- 3. Live Status -->
+          <!-- 2. Live Status -->
           <td class="py-4 px-4">
             ${statusBadge}
           </td>
 
-          <!-- 4. Last Updated -->
+          <!-- 3. Last Updated -->
           <td class="py-4 px-4 text-xs">
             <p class="font-bold text-[#0E1108]">${displayDate}</p>
             ${displayTime ? `<p class="text-[11px] text-slate-400 font-medium">${displayTime}</p>` : ''}
           </td>
 
-          <!-- 5. Quick Actions (Matching Image) -->
+          <!-- 4. Quick Actions (Matching Image) -->
           <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-2">
               ${!isTrash ? `
@@ -392,7 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Filter Tabs & Search Handler
+  // 3. Filter Tabs & Search Handler
   // ---------------------------------------------------------------------------
   document.querySelectorAll('.tab-filter').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -417,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Multi-Locale Tab Switcher
+  // 4. Multi-Locale Tab Switcher
   // ---------------------------------------------------------------------------
   document.querySelectorAll('.locale-tab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -450,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ---------------------------------------------------------------------------
-  // 6. Modal Open / Close & Auto Slugify
+  // 5. Modal Open / Close & Auto Slugify
   // ---------------------------------------------------------------------------
   function setVal(id, v) {
     const el = document.getElementById(id);
@@ -481,8 +404,6 @@ document.addEventListener('DOMContentLoaded', () => {
       setVal('seo_title_en', seoTitle);
       setVal('meta_description_en', metaDesc);
 
-      setBannerPreview(page.banner_image || '');
-
       const contentEnVal = (typeof page.content === 'object' ? (page.content?.[currLang] || page.display_content || page.content?.en) : page.content) || '';
       setEditorContent('content_en', contentEnVal);
 
@@ -490,8 +411,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (document.getElementById('is_active')) {
         document.getElementById('is_active').checked = true;
       }
-      setBannerPreview('');
-
       setEditorContent('content_en', '');
       setEditorContent('content_ar', '');
     }
@@ -536,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ---------------------------------------------------------------------------
-  // 7. Submit Form (Create / Update)
+  // 6. Submit Form (Create / Update)
   // ---------------------------------------------------------------------------
   saveBtn?.addEventListener('click', async () => {
     const editId = editIdInput?.value || '';
@@ -567,7 +486,6 @@ document.addEventListener('DOMContentLoaded', () => {
       title: { [currLang]: title_en },
       content: { [currLang]: content_en },
       slug: slug,
-      banner_image: bannerImageInput ? bannerImageInput.value.trim() || null : null,
       is_active: document.getElementById('is_active') ? document.getElementById('is_active').checked : true,
       seo_title: { [currLang]: seo_title },
       meta_description: { [currLang]: meta_desc }
@@ -603,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ---------------------------------------------------------------------------
-  // 8. Global Action Helpers
+  // 7. Global Action Helpers
   // ---------------------------------------------------------------------------
   window.editPage = async function(id) {
     try {

@@ -1,8 +1,9 @@
 {% extends 'Client/layout.html' %}
 
-{% block title %}Shop Tyres by Car Make in Dubai & Abu Dhabi | TyresVision{% endblock %}
+{#- Title / description: the SEO fields of the admin page (clientroute.py), else these defaults. -#}
+{% block title %}{{ hub_title or 'Shop Tyres by Car Make in Dubai & Abu Dhabi | TyresVision' }}{% endblock %}
 
-{% block meta_description %}Choose your car make, such as Toyota, Nissan, BMW or Mercedes-Benz, then your model to find tyres that fit. Buy online with free fitting at a partner centre.{% endblock %}
+{% block meta_description %}{{ hub_desc or 'Choose your car make, such as Toyota, Nissan, BMW or Mercedes-Benz, then your model to find tyres that fit. Buy online with free fitting at a partner centre.' }}{% endblock %}
 
 {% block canonical_url %}https://www.tyresvision.com/tyres/cars{% endblock %}
 

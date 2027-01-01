@@ -826,6 +826,8 @@ class Product:
 
                 brand_id = cls._safe_int(data.get('brand_id'))
                 category_id = cls._safe_int(data.get('category_id'))
+                if not category_id and data.get('category_ids'):
+                    category_id = cls._safe_int(data['category_ids'][0])   # the main category, as on update
 
                 image_path = (data.get('image_path') or '').strip() or None
                 image_alt = (data.get('image_alt') or display_name).strip() or None

@@ -19,7 +19,7 @@ except Exception:
 # SMTP configuration. SMTP_USER/SMTP_PASS/SMTP_FROM are the current names;
 # the GMAIL_* names are still honoured so an older .env keeps working.
 SMTP_USER = (os.environ.get('SMTP_USER')
-             or os.environ.get('GMAIL_USER', 'info@tyrescart.ae'))
+             or os.environ.get('GMAIL_USER', 'care@tyresvision.com'))
 SMTP_PASS = (os.environ.get('SMTP_PASS')
              or os.environ.get('GMAIL_APP_PASSWORD', ''))
 SMTP_HOST = os.environ.get('SMTP_HOST', 'smtp.office365.com')
@@ -69,7 +69,8 @@ def _addr_list(raw):
 _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_INLINE_IMAGES = {
     'tyresvision_logo': os.path.join(
-        _PROJECT_ROOT, 'static', 'assets', 'images', 'logo', 'tyresvision-logo-white.png'),
+        _PROJECT_ROOT, 'static', 'assets', 'images', 'logo', 'tyresvision-logo-email.png'),   # 360x46: twice the shown size, so a
+        # mail app that drops the <img> size (Gmail, when an email is forwarded) can't blow it up
 }
 
 

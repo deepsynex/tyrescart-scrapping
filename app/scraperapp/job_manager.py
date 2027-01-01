@@ -259,13 +259,15 @@ def get_job_by_id(job_id):
 def _close_stale_log_row(log_id):
     try:
         conn = get_connection()
-        with conn.cursor() as cursor:
-            cursor.execute(
-                "UPDATE logTbl SET status='FAIL', end_time=NOW(), "
-                "error_message='Process terminated unexpectedly.' WHERE id=%s",
-                (log_id,)
-            )
-        conn.close()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE logTbl SET status='FAIL', end_time=NOW(), "
+                    "error_message='Process terminated unexpectedly.' WHERE id=%s",
+                    (log_id,)
+                )
+        finally:
+            conn.close()
     except Exception:
         pass
 
@@ -381,20 +383,22 @@ def _build_sse_status(state):
 def _sync_counters_to_db(job_id, state):
     try:
         conn = get_connection()
-        with conn.cursor() as cursor:
-            cursor.execute("""
-                UPDATE logTbl SET
-                    no_of_url_found=%s, total_success_url=%s, total_block_url=%s, data_scraped=%s,
-                    total_products=%s, pending_urls=%s, running_urls=%s, completed_urls=%s,
-                    blocked_urls=%s, main_url_done=%s, product_url_done=%s, progress_percent=%s
-                WHERE job_id=%s
-            """, (
-                state['total_urls'], state['completed'], state['blocked'], state['written_to_xlsx'],
-                state['total_products'], state['pending'], state['running'], state['completed'],
-                state['blocked'], state['main_url_done'], state['product_url_done'],
-                state['progress_percent'], job_id
-            ))
-        conn.close()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE logTbl SET
+                        no_of_url_found=%s, total_success_url=%s, total_block_url=%s, data_scraped=%s,
+                        total_products=%s, pending_urls=%s, running_urls=%s, completed_urls=%s,
+                        blocked_urls=%s, main_url_done=%s, product_url_done=%s, progress_percent=%s
+                    WHERE job_id=%s
+                """, (
+                    state['total_urls'], state['completed'], state['blocked'], state['written_to_xlsx'],
+                    state['total_products'], state['pending'], state['running'], state['completed'],
+                    state['blocked'], state['main_url_done'], state['product_url_done'],
+                    state['progress_percent'], job_id
+                ))
+        finally:
+            conn.close()
     except Exception:
         logger.exception('Counter sync failed for job_id=%s', job_id)
 

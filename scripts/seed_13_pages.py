@@ -36,10 +36,10 @@ PAGES_DATA = [
     <p>Share your vehicle make, model, or tyre sidewall size on WhatsApp. We confirm compatible EV-rated options and same-day fitting across the UAE.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%20electric%20car." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%20electric%20car." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp for EV Quote
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -70,61 +70,61 @@ PAGES_DATA = [
         <td><strong>Tesla Model 3</strong></td>
         <td>235/45 R18, 235/40 R19, 235/35 R20</td>
         <td>EV-rated, acoustic foam lining, low rolling resistance</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Tesla%20Model%203%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Tesla%20Model%203%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Tesla Model Y</strong></td>
         <td>255/45 R19, 255/40 R20, 275/35 R21</td>
         <td>High Load (XL/HL), reinforced sidewall, EV compound</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Tesla%20Model%20Y%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Tesla%20Model%20Y%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>BYD Atto 3</strong></td>
         <td>215/60 R17, 235/50 R18</td>
         <td>EV-rated, comfort-biased silica compound</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20BYD%20Atto%203%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20BYD%20Atto%203%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>BYD Seal</strong></td>
         <td>235/45 R19, 245/45 R19</td>
         <td>Low rolling resistance, high-speed rating (W/Y)</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20BYD%20Seal%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20BYD%20Seal%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Hyundai Ioniq 5</strong></td>
         <td>235/55 R19, 255/45 R20</td>
         <td>Heavy load rating, sound-absorbing foam lining</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Hyundai%20Ioniq%205%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Hyundai%20Ioniq%205%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Kia EV6</strong></td>
         <td>235/55 R19, 255/45 R20</td>
         <td>EV-rated, quiet compound, high wear resistance</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Kia%20EV6%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Kia%20EV6%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Polestar 2</strong></td>
         <td>245/45 R19, 245/40 R20</td>
         <td>Performance EV compound, high cornering stiffness</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Polestar%202%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Polestar%202%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Mercedes EQE / EQS</strong></td>
         <td>255/45 R19, 265/40 R20, 265/35 R21</td>
         <td>XL/HL load index, MO-E (Mercedes Original Extended EV)</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Mercedes%20EQ%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Mercedes%20EQ%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Audi e-tron / Q8 e-tron</strong></td>
         <td>255/55 R19, 265/45 R21, 285/40 R22</td>
         <td>High Load index, acoustic foam, AO (Audi Original)</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Audi%20e-tron%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Audi%20e-tron%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Toyota &amp; Lexus Hybrids</strong></td>
         <td>215/55 R17, 235/45 R18</td>
         <td>Low rolling resistance fuel saver compounds</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Toyota%20Hybrid%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Toyota%20Hybrid%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
     </tbody>
   </table>
@@ -225,10 +225,10 @@ PAGES_DATA = [
     <p>Message our specialists on WhatsApp with your vehicle model or tyre size. We provide upfront pricing with free fitting across partner centres or mobile van dispatch.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%204x4%20and%20SUV%20tyre%20prices." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%204x4%20and%20SUV%20tyre%20prices." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp for 4x4 Quote
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -271,55 +271,55 @@ PAGES_DATA = [
         <td><strong>Toyota Land Cruiser (LC200 / LC300)</strong></td>
         <td>285/65 R17, 285/60 R18, 275/60 R20</td>
         <td>Highway (H/T) for daily use; A/T for dune touring</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Land%20Cruiser%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Land%20Cruiser%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Nissan Patrol (Y61 / Y62)</strong></td>
         <td>275/70 R16, 265/70 R18, 275/60 R20</td>
         <td>Highway (H/T) for daily use; A/T for sand driving</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Nissan%20Patrol%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Nissan%20Patrol%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Toyota Prado</strong></td>
         <td>265/65 R17, 265/60 R18, 265/55 R19</td>
         <td>H/T or balanced A/T</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Toyota%20Prado%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Toyota%20Prado%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Mitsubishi Pajero</strong></td>
         <td>265/70 R16, 265/60 R18</td>
         <td>Highway (H/T) gives best comfort and longevity</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Pajero%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Pajero%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Toyota Fortuner / Hilux</strong></td>
         <td>265/65 R17, 265/60 R18</td>
         <td>A/T or rugged H/T</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Fortuner%20Hilux%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Fortuner%20Hilux%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Jeep Wrangler (JK / JL)</strong></td>
         <td>255/75 R17, 285/70 R17, 33x12.5 R17</td>
         <td>A/T or M/T with 3-ply sidewall</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Jeep%20Wrangler%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Jeep%20Wrangler%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Ford Explorer / Expedition</strong></td>
         <td>255/50 R20, 275/55 R20</td>
         <td>Highway (H/T) comfort specification</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Ford%20SUV%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Ford%20SUV%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Chevrolet Tahoe / Suburban</strong></td>
         <td>265/65 R18, 275/55 R20, 275/50 R22</td>
         <td>Highway H/T with high load index</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20Tahoe%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20Tahoe%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
       <tr>
         <td><strong>Mercedes G-Class (G63 / G500)</strong></td>
         <td>275/50 R20, 295/40 R22</td>
         <td>High-performance H/T or dedicated A/T</td>
-        <td><a href="https://wa.me/971505069575?text=Quote%20for%20G-Class%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
+        <td><a href="https://wa.me/971553859285?text=Quote%20for%20G-Class%20tyres" class="tv-table-link">Price Quote &rarr;</a></td>
       </tr>
     </tbody>
   </table>
@@ -403,10 +403,10 @@ PAGES_DATA = [
     <p>Tell us your size or car make on WhatsApp. We provide instant side-by-side quotes for premium, mid-range, and value options with official manufacturer warranty.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20please%20compare%20tyre%20brand%20prices%20for%20my%20size." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20please%20compare%20tyre%20brand%20prices%20for%20my%20size." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp for Brand Comparison
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -562,10 +562,10 @@ PAGES_DATA = [
     <p>Snap a quick photo of your tyre sidewall or tell us your car model on WhatsApp. We verify the correct size and send back immediate brand and price options.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20here%20is%20my%20tyre%20size%2C%20please%20send%20prices." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20here%20is%20my%20tyre%20size%2C%20please%20send%20prices." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp Your Tyre Size
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -615,20 +615,20 @@ PAGES_DATA = [
       </tr>
     </thead>
     <tbody>
-      <tr><td><strong>195/65 R15</strong></td><td>Toyota Corolla, Honda Civic, Hyundai Elantra</td><td>From 175 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20195/65R15%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>205/55 R16</strong></td><td>Golf, Corolla, Civic, Mazda 3</td><td>From 195 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20205/55R16%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>215/60 R16</strong></td><td>Toyota Camry, Nissan Altima</td><td>From 225 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20215/60R16%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>225/65 R17</strong></td><td>Toyota RAV4, Nissan X-Trail, Honda CR-V</td><td>From 260 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20225/65R17%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>265/65 R17</strong></td><td>Toyota Prado, Fortuner, Hilux, Pajero</td><td>From 340 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20265/65R17%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>235/45 R18</strong></td><td>Tesla Model 3, Camry Grande, Accord</td><td>From 290 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20235/45R18%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>265/60 R18</strong></td><td>Land Cruiser, Patrol, Pajero, Prado</td><td>From 375 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20265/60R18%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>285/60 R18</strong></td><td>Toyota Land Cruiser V8 / V6</td><td>From 420 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20285/60R18%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>235/55 R19</strong></td><td>Hyundai Santa Fe, Kia Sorento, Lexus RX</td><td>From 330 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20235/55R19%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>255/45 R19</strong></td><td>Tesla Model Y, Audi A6, BMW 5-Series</td><td>From 390 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20255/45R19%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>275/60 R20</strong></td><td>Nissan Patrol Platinum, Land Cruiser LC300</td><td>From 480 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20275/60R20%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>285/50 R20</strong></td><td>Land Cruiser LC200, Patrol, Lexus LX570</td><td>From 490 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20285/50R20%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>275/40 R21</strong></td><td>Range Rover Sport, BMW X5 / X6, Porsche Cayenne</td><td>From 580 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20275/40R21%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
-      <tr><td><strong>285/45 R22</strong></td><td>Cadillac Escalade, GMC Yukon Denali, Tahoe</td><td>From 590 AED</td><td><a href="https://wa.me/971505069575?text=Price%20for%20285/45R22%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>195/65 R15</strong></td><td>Toyota Corolla, Honda Civic, Hyundai Elantra</td><td>From 175 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20195/65R15%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>205/55 R16</strong></td><td>Golf, Corolla, Civic, Mazda 3</td><td>From 195 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20205/55R16%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>215/60 R16</strong></td><td>Toyota Camry, Nissan Altima</td><td>From 225 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20215/60R16%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>225/65 R17</strong></td><td>Toyota RAV4, Nissan X-Trail, Honda CR-V</td><td>From 260 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20225/65R17%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>265/65 R17</strong></td><td>Toyota Prado, Fortuner, Hilux, Pajero</td><td>From 340 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20265/65R17%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>235/45 R18</strong></td><td>Tesla Model 3, Camry Grande, Accord</td><td>From 290 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20235/45R18%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>265/60 R18</strong></td><td>Land Cruiser, Patrol, Pajero, Prado</td><td>From 375 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20265/60R18%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>285/60 R18</strong></td><td>Toyota Land Cruiser V8 / V6</td><td>From 420 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20285/60R18%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>235/55 R19</strong></td><td>Hyundai Santa Fe, Kia Sorento, Lexus RX</td><td>From 330 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20235/55R19%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>255/45 R19</strong></td><td>Tesla Model Y, Audi A6, BMW 5-Series</td><td>From 390 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20255/45R19%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>275/60 R20</strong></td><td>Nissan Patrol Platinum, Land Cruiser LC300</td><td>From 480 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20275/60R20%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>285/50 R20</strong></td><td>Land Cruiser LC200, Patrol, Lexus LX570</td><td>From 490 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20285/50R20%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>275/40 R21</strong></td><td>Range Rover Sport, BMW X5 / X6, Porsche Cayenne</td><td>From 580 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20275/40R21%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
+      <tr><td><strong>285/45 R22</strong></td><td>Cadillac Escalade, GMC Yukon Denali, Tahoe</td><td>From 590 AED</td><td><a href="https://wa.me/971553859285?text=Price%20for%20285/45R22%20tyres" class="tv-table-link">Check Stock &rarr;</a></td></tr>
     </tbody>
   </table>
 </div>
@@ -702,10 +702,10 @@ PAGES_DATA = [
     <p>Tell us your vehicle make, year, and model on WhatsApp. We instantly match your factory size options across leading brands with free installation.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20what%20tyres%20fit%20my%20car%20model%3F" target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20what%20tyres%20fit%20my%20car%20model%3F" target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp Your Car Model
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -721,26 +721,26 @@ PAGES_DATA = [
       </tr>
     </thead>
     <tbody>
-      <tr><td>Toyota Corolla</td><td>195/65 R15, 205/55 R16</td><td>Fuel economy &amp; comfort</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Toyota%20Corolla" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Toyota Camry</td><td>215/60 R16, 215/55 R17, 235/45 R18</td><td>Touring comfort &amp; low noise</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Toyota%20Camry" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Nissan Sunny</td><td>185/65 R15, 195/55 R16</td><td>Value durability</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Nissan%20Sunny" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Nissan Altima</td><td>215/60 R16, 215/55 R17, 235/40 R19</td><td>Highway touring comfort</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Nissan%20Altima" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Honda Civic</td><td>215/55 R16, 215/50 R17</td><td>Responsive handling &amp; braking</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Honda%20Civic" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Honda Accord</td><td>225/50 R17, 235/45 R18, 235/40 R19</td><td>Acoustic refinement</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Honda%20Accord" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Hyundai Elantra</td><td>195/65 R15, 205/55 R16, 225/45 R17</td><td>Balanced ride &amp; long wear</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Hyundai%20Elantra" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Kia Cerato / Forte</td><td>195/65 R15, 205/55 R16, 225/45 R17</td><td>Value &amp; comfort</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Kia%20Cerato" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Toyota RAV4</td><td>225/65 R17, 225/60 R18, 235/55 R19</td><td>All-round highway crossover</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Toyota%20RAV4" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Nissan X-Trail</td><td>225/65 R17, 225/60 R18, 235/55 R19</td><td>Family touring H/T</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Nissan%20X-Trail" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Toyota Land Cruiser</td><td>285/65 R17, 285/60 R18, 275/60 R20</td><td>High load rating (H/T or A/T)</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Land%20Cruiser" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Nissan Patrol</td><td>265/70 R18, 275/60 R20</td><td>Heavy SUV reinforced carcass</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Nissan%20Patrol" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Toyota Prado</td><td>265/65 R17, 265/60 R18</td><td>Durable H/T or versatile A/T</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Toyota%20Prado" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Mitsubishi Pajero</td><td>265/70 R16, 265/60 R18</td><td>Rugged highway touring</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Mitsubishi%20Pajero" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Tesla Model 3</td><td>235/45 R18, 235/40 R19</td><td>Acoustic foam, EV rating</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Tesla%20Model%203" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Tesla Model Y</td><td>255/45 R19, 255/40 R20</td><td>High load (XL/HL), EV compound</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Tesla%20Model%20Y" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Ford Explorer</td><td>255/50 R20, 265/45 R21</td><td>Highway SUV quiet ride</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Ford%20Explorer" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Chevrolet Tahoe</td><td>265/65 R18, 275/55 R20, 275/50 R22</td><td>High load touring stability</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Chevrolet%20Tahoe" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>BMW 5-Series / 7-Series</td><td>245/45 R18, 245/40 R19 (F), 275/35 R19 (R)</td><td>Run-flat (RFT) or high-perf touring</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20BMW" class="tv-table-link">Get Quote &rarr;</a></td></tr>
-      <tr><td>Mercedes E-Class / S-Class</td><td>245/45 R18, 245/40 R19, 275/35 R19</td><td>MO / MOE acoustic luxury touring</td><td><a href="https://wa.me/971505069575?text=Tyres%20for%20Mercedes" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Toyota Corolla</td><td>195/65 R15, 205/55 R16</td><td>Fuel economy &amp; comfort</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Toyota%20Corolla" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Toyota Camry</td><td>215/60 R16, 215/55 R17, 235/45 R18</td><td>Touring comfort &amp; low noise</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Toyota%20Camry" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Nissan Sunny</td><td>185/65 R15, 195/55 R16</td><td>Value durability</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Nissan%20Sunny" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Nissan Altima</td><td>215/60 R16, 215/55 R17, 235/40 R19</td><td>Highway touring comfort</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Nissan%20Altima" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Honda Civic</td><td>215/55 R16, 215/50 R17</td><td>Responsive handling &amp; braking</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Honda%20Civic" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Honda Accord</td><td>225/50 R17, 235/45 R18, 235/40 R19</td><td>Acoustic refinement</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Honda%20Accord" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Hyundai Elantra</td><td>195/65 R15, 205/55 R16, 225/45 R17</td><td>Balanced ride &amp; long wear</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Hyundai%20Elantra" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Kia Cerato / Forte</td><td>195/65 R15, 205/55 R16, 225/45 R17</td><td>Value &amp; comfort</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Kia%20Cerato" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Toyota RAV4</td><td>225/65 R17, 225/60 R18, 235/55 R19</td><td>All-round highway crossover</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Toyota%20RAV4" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Nissan X-Trail</td><td>225/65 R17, 225/60 R18, 235/55 R19</td><td>Family touring H/T</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Nissan%20X-Trail" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Toyota Land Cruiser</td><td>285/65 R17, 285/60 R18, 275/60 R20</td><td>High load rating (H/T or A/T)</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Land%20Cruiser" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Nissan Patrol</td><td>265/70 R18, 275/60 R20</td><td>Heavy SUV reinforced carcass</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Nissan%20Patrol" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Toyota Prado</td><td>265/65 R17, 265/60 R18</td><td>Durable H/T or versatile A/T</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Toyota%20Prado" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Mitsubishi Pajero</td><td>265/70 R16, 265/60 R18</td><td>Rugged highway touring</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Mitsubishi%20Pajero" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Tesla Model 3</td><td>235/45 R18, 235/40 R19</td><td>Acoustic foam, EV rating</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Tesla%20Model%203" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Tesla Model Y</td><td>255/45 R19, 255/40 R20</td><td>High load (XL/HL), EV compound</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Tesla%20Model%20Y" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Ford Explorer</td><td>255/50 R20, 265/45 R21</td><td>Highway SUV quiet ride</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Ford%20Explorer" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Chevrolet Tahoe</td><td>265/65 R18, 275/55 R20, 275/50 R22</td><td>High load touring stability</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Chevrolet%20Tahoe" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>BMW 5-Series / 7-Series</td><td>245/45 R18, 245/40 R19 (F), 275/35 R19 (R)</td><td>Run-flat (RFT) or high-perf touring</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20BMW" class="tv-table-link">Get Quote &rarr;</a></td></tr>
+      <tr><td>Mercedes E-Class / S-Class</td><td>245/45 R18, 245/40 R19, 275/35 R19</td><td>MO / MOE acoustic luxury touring</td><td><a href="https://wa.me/971553859285?text=Tyres%20for%20Mercedes" class="tv-table-link">Get Quote &rarr;</a></td></tr>
     </tbody>
   </table>
 </div>
@@ -803,10 +803,10 @@ PAGES_DATA = [
     <p>Message your tyre size and preferred Dubai area. We confirm stock, transparent all-inclusive prices, and book your fitting slot within minutes.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Dubai." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Dubai." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp Dubai Team
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -907,10 +907,10 @@ PAGES_DATA = [
     <p>Message your tyre size and location in Abu Dhabi on WhatsApp. We provide upfront pricing across leading brands with same-day fitting options.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Abu%20Dhabi." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Abu%20Dhabi." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp Abu Dhabi Team
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -979,10 +979,10 @@ PAGES_DATA = [
     <p>Share your tyre dimensions or car model. We confirm pricing, stock, and immediate fitting booking across Sharjah.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Sharjah." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Sharjah." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp Sharjah Team
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -1043,10 +1043,10 @@ PAGES_DATA = [
     <p>Message your tyre size on WhatsApp for verified stock, competitive prices, and fast same-day fitting.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Ajman." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Ajman." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp Ajman Team
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -1102,10 +1102,10 @@ PAGES_DATA = [
     <p>Message your vehicle model or tyre size on WhatsApp for transparent quotes, reinforced sidewall options, and fast fitting in RAK.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Ras%20Al%20Khaimah." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Ras%20Al%20Khaimah." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp RAK Team
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -1168,10 +1168,10 @@ PAGES_DATA = [
     <p>Message your tyre size and east coast location on WhatsApp. We provide instant brand recommendations and arrange fitting near you.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Fujairah." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20Fujairah." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp Fujairah Team
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 
@@ -1233,10 +1233,10 @@ PAGES_DATA = [
     <p>Message your tyre size on WhatsApp. We confirm exact pricing, GCC warranty, and arrange fast fitting in Umm Al Quwain.</p>
   </div>
   <div class="tv-cta-actions">
-    <a href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20UAQ." target="_blank" rel="noopener" class="btn btn-wa">
+    <a href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20UAQ." target="_blank" rel="noopener" class="btn btn-wa">
       WhatsApp UAQ Team
     </a>
-    <a href="tel:+971505069575" class="btn btn-call">+971 50 506 9575</a>
+    <a href="tel:+971553859285" class="btn btn-call">+971 55 385 9285</a>
   </div>
 </div>
 

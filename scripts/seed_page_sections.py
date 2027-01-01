@@ -30,7 +30,7 @@ SECTIONS_DATA = [
                 'section_subtitle': {'en': 'ELECTRIC MOBILITY SPECIALISTS'},
                 'content': {'en': 'High-load rated (HL/XL), low rolling resistance tyres engineered for instantaneous electric torque and quiet cabin acoustics. Fitted free at a partner centre or doorstep mobile van across the UAE.'},
                 'button_text': {'en': 'WhatsApp for EV Tyre Quote'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%20electric%20car.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%20electric%20car.',
                 'section_data': {
                     'badges': [
                         {'title': 'HL & XL High Load Rated'},
@@ -38,8 +38,8 @@ SECTIONS_DATA = [
                         {'title': 'Low Rolling Resistance (Longer Range)'},
                         {'title': 'Safe Doorstep Mobile Jacking'}
                     ],
-                    'phone': '+971505069575',
-                    'phone_display': '+971 50 506 9575'
+                    'phone': '+971553859285',
+                    'phone_display': '+971 55 385 9285'
                 }
             },
             {
@@ -166,10 +166,10 @@ SECTIONS_DATA = [
                 'section_title': {'en': 'Ready to Fit the Right Tyres on Your EV?'},
                 'content': {'en': 'Send your tyre size or car model on WhatsApp. Our specialists confirm EV-rated options and book free mobile van fitting today.'},
                 'button_text': {'en': 'WhatsApp for EV Tyre Quote'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%20electric%20car.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%20electric%20car.',
                 'section_data': {
-                    'call_button_text': {'en': 'Call +971 50 506 9575'},
-                    'call_button_url': 'tel:+971505069575',
+                    'call_button_text': {'en': 'Call +971 55 385 9285'},
+                    'call_button_url': 'tel:+971553859285',
                     'footer_note': {'en': 'Mobile fitting vans and partner workshops active daily across Dubai, Abu Dhabi, and all Emirates.'}
                 }
             }
@@ -189,7 +189,7 @@ SECTIONS_DATA = [
                 'section_subtitle': {'en': 'DESERT DUNES & HIGHWAY PERFORMANCE'},
                 'content': {'en': 'All-Terrain (A/T), Mud-Terrain (M/T), and Highway-Terrain (H/T) tyres engineered for desert dune bashing, wadi rock trails, and smooth high-speed highway cruising. 100% GCC spec with free local fitting.'},
                 'button_text': {'en': 'WhatsApp for 4x4 Tyre Quote'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%204x4.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%204x4.',
                 'section_data': {
                     'badges': [
                         {'title': 'Dune Bashing Sand Grip'},
@@ -197,8 +197,8 @@ SECTIONS_DATA = [
                         {'title': 'BFGoodrich, Cooper, Michelin & Falken'},
                         {'title': 'Mobile Van or Workshop Fitting'}
                     ],
-                    'phone': '+971505069575',
-                    'phone_display': '+971 50 506 9575'
+                    'phone': '+971553859285',
+                    'phone_display': '+971 55 385 9285'
                 }
             },
             {
@@ -320,10 +320,10 @@ SECTIONS_DATA = [
                 'section_title': {'en': 'Ready to Equip Your 4x4 for the Desert?'},
                 'content': {'en': 'WhatsApp our off-road specialists. We recommend the optimal All-Terrain or Mud-Terrain fitment and schedule free workshop or mobile fitting.'},
                 'button_text': {'en': 'WhatsApp for 4x4 Tyre Quote'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%204x4.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20my%204x4.',
                 'section_data': {
-                    'call_button_text': {'en': 'Call +971 50 506 9575'},
-                    'call_button_url': 'tel:+971505069575',
+                    'call_button_text': {'en': 'Call +971 55 385 9285'},
+                    'call_button_url': 'tel:+971553859285',
                     'footer_note': {'en': 'Free delivery & fitting across Dubai, Abu Dhabi, Sharjah, and all Emirates.'}
                 }
             }
@@ -343,7 +343,7 @@ SECTIONS_DATA = [
                 'section_subtitle': {'en': 'OFFICIAL DISTRIBUTOR SOURCED'},
                 'content': {'en': 'From world-renowned premium manufacturers to dependable value tiers. Every tyre is 100% genuine, date-fresh, and backed by official GCC warranty with free fitting across the UAE.'},
                 'button_text': {'en': 'Compare Brand Prices on WhatsApp'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20compare%20tyre%20brands.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20compare%20tyre%20brands.',
                 'section_data': {
                     'badges': [
                         {'title': '60+ International Brands'},
@@ -351,8 +351,8 @@ SECTIONS_DATA = [
                         {'title': 'Direct Manufacturer Warranty'},
                         {'title': 'Fresh Production Dates'}
                     ],
-                    'phone': '+971505069575',
-                    'phone_display': '+971 50 506 9575'
+                    'phone': '+971553859285',
+                    'phone_display': '+971 55 385 9285'
                 }
             },
             {
@@ -481,10 +481,10 @@ SECTIONS_DATA = [
                 'section_title': {'en': 'Need Help Choosing the Best Brand for Your Car?'},
                 'content': {'en': 'WhatsApp our specialists with your tyre size and budget. We quote verified options across premium, mid-range, and value brands.'},
                 'button_text': {'en': 'WhatsApp for Brand Recommendations'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20compare%20tyre%20brands.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%27d%20like%20to%20compare%20tyre%20brands.',
                 'section_data': {
-                    'call_button_text': {'en': 'Call +971 50 506 9575'},
-                    'call_button_url': 'tel:+971505069575',
+                    'call_button_text': {'en': 'Call +971 55 385 9285'},
+                    'call_button_url': 'tel:+971553859285',
                     'footer_note': {'en': 'All 60+ brands delivered and fitted free across Dubai, Abu Dhabi, Sharjah, and all Emirates.'}
                 }
             }
@@ -504,7 +504,7 @@ SECTIONS_DATA = [
                 'section_subtitle': {'en': 'FIND YOUR EXACT FITMENT'},
                 'content': {'en': 'In-stock inventory for every rim size from 14-inch to 24-inch. Learn how to decode your sidewall markings, check vehicle compatibility, and get instant pricing across 60+ brands.'},
                 'button_text': {'en': 'WhatsApp Your Tyre Size'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20quote%20for%20my%20tyre%20size.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20quote%20for%20my%20tyre%20size.',
                 'section_data': {
                     'badges': [
                         {'title': 'R14 to R24 Rim Sizes'},
@@ -512,8 +512,8 @@ SECTIONS_DATA = [
                         {'title': 'Accurate Load & Speed Indexes'},
                         {'title': 'Free Local Installation'}
                     ],
-                    'phone': '+971505069575',
-                    'phone_display': '+971 50 506 9575'
+                    'phone': '+971553859285',
+                    'phone_display': '+971 55 385 9285'
                 }
             },
             {
@@ -607,7 +607,7 @@ SECTIONS_DATA = [
                         },
                         {
                             'question': {'en': 'If I send a photo of my tyre on WhatsApp, can you confirm the size?'},
-                            'answer': {'en': 'Absolutely! Just snap a photo of the raised lettering on your tyre sidewall and message it to our WhatsApp team at +971 50 506 9575. We will reply in minutes with exact prices.'}
+                            'answer': {'en': 'Absolutely! Just snap a photo of the raised lettering on your tyre sidewall and message it to our WhatsApp team at +971 55 385 9285. We will reply in minutes with exact prices.'}
                         }
                     ]
                 }
@@ -618,10 +618,10 @@ SECTIONS_DATA = [
                 'section_title': {'en': 'Not Sure About Your Exact Tyre Size?'},
                 'content': {'en': 'Send us your car model or a quick photo of your tyre sidewall on WhatsApp. We find your exact fitment instantly.'},
                 'button_text': {'en': 'WhatsApp for Tyre Size Check'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20quote%20for%20my%20tyre%20size.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20quote%20for%20my%20tyre%20size.',
                 'section_data': {
-                    'call_button_text': {'en': 'Call +971 50 506 9575'},
-                    'call_button_url': 'tel:+971505069575',
+                    'call_button_text': {'en': 'Call +971 55 385 9285'},
+                    'call_button_url': 'tel:+971553859285',
                     'footer_note': {'en': 'Free fitting, computerized wheel balancing, and new valves included with all sizes.'}
                 }
             }
@@ -641,7 +641,7 @@ SECTIONS_DATA = [
                 'section_subtitle': {'en': 'VEHICLE FITMENT DIRECTORY'},
                 'content': {'en': 'Exact manufacturer-matched tyre fitments for Toyota, Nissan, Mercedes, BMW, Ford, Tesla, Lexus, and Porsche. Guaranteed load and speed ratings with free local fitting across the Emirates.'},
                 'button_text': {'en': 'WhatsApp for Car Model Quote'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote%20for%20my%20car.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote%20for%20my%20car.',
                 'section_data': {
                     'badges': [
                         {'title': 'Original Equipment (OE) Approvals'},
@@ -649,8 +649,8 @@ SECTIONS_DATA = [
                         {'title': 'Exact Factory Fitments'},
                         {'title': 'Doorstep Mobile Van Installation'}
                     ],
-                    'phone': '+971505069575',
-                    'phone_display': '+971 50 506 9575'
+                    'phone': '+971553859285',
+                    'phone_display': '+971 55 385 9285'
                 }
             },
             {
@@ -741,10 +741,10 @@ SECTIONS_DATA = [
                 'section_title': {'en': 'Need the Exact Tyres for Your Car Make?'},
                 'content': {'en': 'Share your vehicle make, model, and year on WhatsApp. We reply with verified fitment options and schedule free local installation.'},
                 'button_text': {'en': 'WhatsApp Your Car Details'},
-                'button_url': 'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote%20for%20my%20car.',
+                'button_url': 'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%27d%20like%20a%20tyre%20quote%20for%20my%20car.',
                 'section_data': {
-                    'call_button_text': {'en': 'Call +971 50 506 9575'},
-                    'call_button_url': 'tel:+971505069575',
+                    'call_button_text': {'en': 'Call +971 55 385 9285'},
+                    'call_button_url': 'tel:+971553859285',
                     'footer_note': {'en': 'Free fitting across Dubai, Abu Dhabi, Sharjah, and all Emirates.'}
                 }
             }
@@ -839,7 +839,7 @@ for cfg in EMIRATES_CONFIG:
                 'section_subtitle': {'en': cfg['hero_sub']},
                 'content': {'en': cfg['hero_lead']},
                 'button_text': {'en': f'WhatsApp for {name} Tyre Quote'},
-                'button_url': f'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20{name}.',
+                'button_url': f'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20{name}.',
                 'section_data': {
                     'badges': [
                         {'title': f'Free Fitting in {name}'},
@@ -847,8 +847,8 @@ for cfg in EMIRATES_CONFIG:
                         {'title': 'Fresh Production Dates'},
                         {'title': 'Doorstep Mobile Van Service'}
                     ],
-                    'phone': '+971505069575',
-                    'phone_display': '+971 50 506 9575'
+                    'phone': '+971553859285',
+                    'phone_display': '+971 55 385 9285'
                 }
             },
             {
@@ -974,10 +974,10 @@ for cfg in EMIRATES_CONFIG:
                 'section_title': {'en': f'Ready to Get New Tyres in {name}?'},
                 'content': {'en': f'Message our tyre specialists on WhatsApp with your tyre size. We reply in minutes with verified quotes and book your fitting in {name}.'},
                 'button_text': {'en': f'WhatsApp Us for {name} Tyres'},
-                'button_url': f'https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20{name}.',
+                'button_url': f'https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20in%20{name}.',
                 'section_data': {
-                    'call_button_text': {'en': 'Call +971 50 506 9575'},
-                    'call_button_url': 'tel:+971505069575',
+                    'call_button_text': {'en': 'Call +971 55 385 9285'},
+                    'call_button_url': 'tel:+971553859285',
                     'footer_note': {'en': f'Open daily — fast doorstep mobile vans and partner centres active across {name}.'}
                 }
             }

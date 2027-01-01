@@ -47,8 +47,12 @@ def _conn():
     global _TABLE_READY
     conn = get_connection()
     if not _TABLE_READY:
-        with conn.cursor() as cur:
-            cur.execute(_CREATE)
+        try:
+            with conn.cursor() as cur:
+                cur.execute(_CREATE)
+        except Exception:
+            conn.close()
+            raise
         _TABLE_READY = True
     return conn
 

@@ -320,6 +320,7 @@
               <td class="py-3 px-4">
                 <div class="font-bold text-slate-900 text-sm" x-text="c.name_en"></div>
                 <div class="text-[11px] text-slate-400" x-text="c.slug"></div>
+                <div x-show="c.short_description_en" class="mt-0.5 max-w-[22rem] truncate text-[11px] text-slate-500" :title="c.short_description_en" x-text="c.short_description_en"></div>
               </td>
 
               <!-- Parent Category -->

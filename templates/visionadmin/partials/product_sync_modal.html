@@ -102,6 +102,15 @@
       <button type="button" class="psync-btn is-ghost" @click="deleteResult = null">Dismiss</button>
     </div>
 
+    <div class="psync-alert is-success" x-show="disableResult" x-cloak>
+      <span x-text="disableResult ? [
+          disableResult.disabled.length + ' disabled (hidden from the website)',
+          disableResult.already_disabled.length ? disableResult.already_disabled.length + ' were already disabled' : '',
+          disableResult.kept_on_tyrescart.length ? disableResult.kept_on_tyrescart.length + ' left active because Tyrescart lists them again' : ''
+        ].filter(Boolean).join(', ') + '.' : ''"></span>
+      <button type="button" class="psync-btn is-ghost" @click="disableResult = null">Dismiss</button>
+    </div>
+
     <div class="psync-toolbar">
       <div class="psync-tabs" role="tablist">
         <button type="button" role="tab" :aria-selected="tab === 'new'" :class="tab === 'new' && 'is-active'" @click="setTab('new')" :disabled="busy">
@@ -142,8 +151,9 @@
 
     <p class="psync-note" x-show="tab === 'missing'">
       These SKUs are in your catalog but Tyrescart no longer lists them: they were deleted, disabled or hidden there.
-      Open a product to edit it, or tick products and use <strong>Delete permanently</strong> to remove them from TyresVision.
-      Before deleting, each SKU is checked against Tyrescart again; products still listed there or used in orders are kept.
+      Open a product to edit it, or tick products and use <strong>Disable</strong> to hide them from the website (nothing is deleted; you can enable them again later),
+      or <strong>Delete permanently</strong> to remove them from TyresVision.
+      Before either, each SKU is checked against Tyrescart again; products still listed there are kept, and products used in orders are never deleted.
     </p>
 
     <div class="psync-table-wrap">
@@ -240,6 +250,10 @@
         <span>Importing <span x-text="importProgress.done"></span> of <span x-text="importProgress.total"></span>…</span>
         <div class="psync-bar"><div class="psync-bar-fill" :style="`width: ${importProgress.total ? Math.round(importProgress.done / importProgress.total * 100) : 0}%`"></div></div>
       </div>
+      <div class="psync-foot-progress" x-show="phase === 'disabling'">
+        <span>Disabling <span x-text="disableProgress.done"></span> of <span x-text="disableProgress.total"></span>…</span>
+        <div class="psync-bar"><div class="psync-bar-fill is-warn" :style="`width: ${disableProgress.total ? Math.round(disableProgress.done / disableProgress.total * 100) : 0}%`"></div></div>
+      </div>
       <div class="psync-foot-progress" x-show="phase === 'deleting'">
         <span>Deleting <span x-text="deleteProgress.done"></span> of <span x-text="deleteProgress.total"></span>…</span>
         <div class="psync-bar"><div class="psync-bar-fill is-danger" :style="`width: ${deleteProgress.total ? Math.round(deleteProgress.done / deleteProgress.total * 100) : 0}%`"></div></div>
@@ -265,12 +279,28 @@
         x-text="category === syncedCategory ? 'Fetch again' : 'Fetch ' + categoryLabel(category)"></button>
       <button type="button" class="psync-btn is-ghost" @click="runReindex()" :disabled="busy || reindex.state === 'running'"
         title="Re-index every product into Elasticsearch so storefront search matches the database">Reindex search</button>
+      <button type="button" class="psync-btn is-warn" x-show="selectedMissing" @click="openDisableConfirm()" :disabled="busy"
+        title="Set the ticked products to inactive: they disappear from the website but are not deleted"
+        x-text="'Disable (' + selectedMissing.toLocaleString() + ')'"></button>
       <button type="button" class="psync-btn is-danger" x-show="selectedMissing" @click="openDeleteConfirm()" :disabled="busy"
         x-text="'Delete permanently (' + selectedMissing.toLocaleString() + ')'"></button>
       <button type="button" class="psync-btn is-primary" @click="importSelected()" :disabled="!selectedCount || phase === 'importing'"
         x-text="phase === 'importing' ? 'Importing…' : 'Import selected (' + selectedCount.toLocaleString() + ')'"></button>
     </div>
   </footer>
+  <!-- Bulk disable confirmation -->
+  <div class="psync-confirm" x-show="confirmDisableOpen" x-cloak @keydown.escape.stop="confirmDisableOpen = false">
+    <div class="psync-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="psync-disable-title">
+      <h3 id="psync-disable-title" x-text="'Disable ' + selectedMissing.toLocaleString() + ' product' + (selectedMissing === 1 ? '' : 's') + '?'"></h3>
+      <p>They are set to <strong>Inactive</strong>: hidden from the website and storefront search. Their details, prices and order history stay, and you can enable them again from the product list.</p>
+      <p class="psync-muted">Each SKU is checked against Tyrescart first. Products Tyrescart lists again are left active.</p>
+      <div class="psync-confirm-actions">
+        <button type="button" class="psync-btn is-ghost" @click="confirmDisableOpen = false">Cancel</button>
+        <button type="button" class="psync-btn is-warn" @click="disableSelected()"
+          x-text="'Disable ' + selectedMissing.toLocaleString()"></button>
+      </div>
+    </div>
+  </div>
   <!-- Permanent delete confirmation -->
   <div class="psync-confirm" x-show="confirmDeleteOpen" x-cloak @keydown.escape.stop="confirmDeleteOpen = false">
     <div class="psync-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="psync-confirm-title">

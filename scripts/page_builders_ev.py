@@ -32,7 +32,7 @@ def build_page_ev():
               <td style="color:#475569; font-size:0.92rem;">{size}</td>
               <td style="color:#2563FF; font-weight:600; font-size:0.92rem;">{guidance}</td>
               <td style="text-align:right;">
-                <a class="tv-ev-btn-quote" href="https://wa.me/971505069575?text={wa_enc}" target="_blank" rel="noopener">
+                <a class="tv-ev-btn-quote" href="https://wa.me/971553859285?text={wa_enc}" target="_blank" rel="noopener">
                   <span>Price Quote</span> &rarr;
                 </a>
               </td>
@@ -267,13 +267,13 @@ def build_page_ev():
 
     <!-- Centered WhatsApp Consultation -->
     <div style="display:flex; justify-content:center; align-items:center; gap:16px; flex-wrap:wrap; margin-top:40px;">
-      <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20please%20verify%20the%20HL%20load%20rating%20for%20my%20electric%20car." target="_blank" rel="noopener">
+      <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20please%20verify%20the%20HL%20load%20rating%20for%20my%20electric%20car." target="_blank" rel="noopener">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
         <span>Ask Our Tyre Specialists on WhatsApp</span>
       </a>
-      <a class="tv-btn-white-pill" href="tel:+971505069575">
+      <a class="tv-btn-white-pill" href="tel:+971553859285">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-        <span>+971 50 506 9575</span>
+        <span>+971 55 385 9285</span>
       </a>
     </div>
   </div>
@@ -304,13 +304,13 @@ def build_page_ev():
       <p style="font-size:1.08rem; line-height:1.75; color:rgba(255,255,255,0.92); margin:0 0 28px 0; max-width:620px; text-shadow:0 1px 4px rgba(0,0,0,0.25);">Send your tyre size or car model on WhatsApp. Our specialists confirm EV-rated options and book free mobile van fitting today.</p>
       
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-        <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20an%20exact%20tyre%20quote%20for%20my%20electric%20vehicle." target="_blank" rel="noopener">
+        <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20an%20exact%20tyre%20quote%20for%20my%20electric%20vehicle." target="_blank" rel="noopener">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
           <span>WhatsApp for EV Tyre Quote</span>
         </a>
-        <a class="tv-btn-white-pill" href="tel:+971505069575">
+        <a class="tv-btn-white-pill" href="tel:+971553859285">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span>Call +971 50 506 9575</span>
+          <span>Call +971 55 385 9285</span>
         </a>
       </div>
 

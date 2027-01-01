@@ -30,6 +30,7 @@ class Category:
         loc = locale or StoreContext.get_current_language()
         r['name'] = parse_json_dict(r.get('name'))
         r['description'] = parse_json_dict(r.get('description'))
+        r['short_description'] = parse_json_dict(r.get('short_description'))
         r['meta_title'] = parse_json_dict(r.get('meta_title'))
         r['meta_desc'] = parse_json_dict(r.get('meta_desc'))
         r['display_name'] = get_translated_value(r['name'], loc)
@@ -38,6 +39,8 @@ class Category:
         r['name_ar'] = get_translated_value(r['name'], 'ar')
         r['description_en'] = get_translated_value(r['description'], 'en')
         r['description_ar'] = get_translated_value(r['description'], 'ar')
+        r['short_description_en'] = get_translated_value(r['short_description'], 'en') if r['short_description'] else ''
+        r['short_description_ar'] = get_translated_value(r['short_description'], 'ar') if r['short_description'] else ''
         r['meta_title_en'] = get_translated_value(r['meta_title'], 'en')
         r['meta_title_ar'] = get_translated_value(r['meta_title'], 'ar')
         r['meta_desc_en'] = get_translated_value(r['meta_desc'], 'en')
@@ -199,6 +202,7 @@ class Category:
                     desc_dict['ar'] = str(data['description_ar']).strip()
                 desc_dict = {k: v for k, v in desc_dict.items() if v}
                 desc_json = dump_json_dict(desc_dict) if desc_dict else None
+                short_json = cls._short_description_json(data, None)
 
                 meta_t_input = data.get('meta_title') or data.get('meta_title_en')
                 meta_t_dict = meta_t_input if isinstance(meta_t_input, dict) else parse_json_dict(meta_t_input)
@@ -234,13 +238,13 @@ class Category:
 
                 cursor.execute("""
                     INSERT INTO categories (
-                        name, slug, parent_id, image, description, sort_order,
+                        name, slug, parent_id, image, description, short_description, sort_order,
                         status, meta_title, meta_desc, default_attribute_set_id,
                         include_in_menu, is_anchor, display_mode, use_in_search, display_in_autocomplete,
                         created_by, created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, (
-                    name_json, slug, parent_id, image, desc_json, sort_order,
+                    name_json, slug, parent_id, image, desc_json, short_json, sort_order,
                     status, meta_t_json, meta_d_json, default_attr_set_id,
                     include_in_menu, is_anchor, display_mode, use_in_search, display_in_autocomplete,
                     user_id, now, now
@@ -249,6 +253,27 @@ class Category:
                 return cursor.lastrowid
         finally:
             conn.close()
+
+    SHORT_DESCRIPTION_MAX = 300
+
+    @classmethod
+    def _short_description_json(cls, data: dict, existing):
+        """short_description as stored ({"en": ..., "ar": ...} JSON, or None). Accepts short_description (a
+        dict or text) and/or short_description_en / short_description_ar; an empty value clears that language.
+        Keys not sent keep their existing value."""
+        current = parse_json_dict(existing) if existing else {}
+        if not isinstance(current, dict):
+            current = {}
+        sent = data.get('short_description')
+        if isinstance(sent, dict):
+            current.update(sent)
+        elif sent is not None:
+            current[DEFAULT_LOCALE] = sent
+        for lang in ('en', 'ar'):
+            if f'short_description_{lang}' in data:
+                current[lang] = data.get(f'short_description_{lang}')
+        clean = {k: str(v).strip()[:cls.SHORT_DESCRIPTION_MAX] for k, v in current.items() if v and str(v).strip()}
+        return dump_json_dict(clean) if clean else None
 
     @classmethod
     def update(cls, cat_id: int, data: dict, user_id: int = None):
@@ -324,6 +349,7 @@ class Category:
                     desc_json = dump_json_dict(clean_dict) if clean_dict else None
                 else:
                     desc_json = existing.get('description')
+                short_json = cls._short_description_json(data, existing.get('short_description'))
 
                 meta_t_input = data.get('meta_title') or data.get('meta_title_en')
                 if meta_t_input is not None or 'meta_title' in data or 'meta_title_en' in data or 'meta_title_ar' in data:
@@ -404,6 +430,7 @@ class Category:
                         parent_id = %s,
                         image = %s,
                         description = %s,
+                        short_description = %s,
                         sort_order = %s,
                         status = %s,
                         meta_title = %s,
@@ -418,7 +445,7 @@ class Category:
                         updated_at = %s
                     WHERE id = %s AND deleted_at IS NULL
                 """, (
-                    name_json, slug, parent_id, image, desc_json, sort_order,
+                    name_json, slug, parent_id, image, desc_json, short_json, sort_order,
                     status, meta_t_json, meta_d_json, default_attr_set_id,
                     include_in_menu, is_anchor, display_mode, use_in_search, display_in_autocomplete,
                     user_id, now, cat_id

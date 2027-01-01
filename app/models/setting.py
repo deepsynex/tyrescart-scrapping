@@ -4,10 +4,10 @@ from db import get_connection
 
 DEFAULT_COMPANY_INFO = {
     "company_name": "TyresVision",
-    "phone_number": "+971 50 506 9575",
-    "phone_call_number": "+971505069575",
-    "whatsapp_number": "971505069575",
-    "whatsapp_display_number": "+971 50 506 9575",
+    "phone_number": "+971 55 385 9285",
+    "phone_call_number": "+971553859285",
+    "whatsapp_number": "971553859285",
+    "whatsapp_display_number": "+971 55 385 9285",
     "email": "care@tyresvision.com",
     "address": "Dubai, United Arab Emirates",
     "working_hours": "Mon - Sat: 8:00 AM - 8:00 PM"
@@ -37,7 +37,11 @@ MARGIN_PERCENT_MAX = 500.0
 # Klever Settings > Checkout Config: where the storefront checkout runs.
 #   drawer = all four steps in the cart side panel; page = cart review in the drawer, then /checkout.
 CHECKOUT_TYPES = ("drawer", "page")
-DEFAULT_CHECKOUT_SETTINGS = {"checkout_type": "drawer", "google_maps_key": ""}
+# Which button(s) product cards / product pages / Quick View show:
+#   cart = quantity + Add to Cart; whatsapp = WhatsApp enquiry; enquiry = Contact Us (product enquiry form);
+#   both = WhatsApp + Contact Us.
+PRODUCT_BUTTONS = ("cart", "whatsapp", "enquiry", "both")
+DEFAULT_CHECKOUT_SETTINGS = {"checkout_type": "drawer", "google_maps_key": "", "product_button": "cart"}
 
 
 class Setting:
@@ -173,19 +177,26 @@ class Setting:
         data = cls.get("checkout_settings", DEFAULT_CHECKOUT_SETTINGS)
         data = data if isinstance(data, dict) else {}
         kind = data.get("checkout_type")
+        button = data.get("product_button")
         return {"checkout_type": kind if kind in CHECKOUT_TYPES else DEFAULT_CHECKOUT_SETTINGS["checkout_type"],
-                "google_maps_key": str(data.get("google_maps_key") or "").strip()}
+                "google_maps_key": str(data.get("google_maps_key") or "").strip(),
+                "product_button": button if button in PRODUCT_BUTTONS else DEFAULT_CHECKOUT_SETTINGS["product_button"]}
 
     @classmethod
-    def set_checkout_settings(cls, checkout_type, google_maps_key=None) -> dict:
+    def set_checkout_settings(cls, checkout_type, google_maps_key=None, product_button=None) -> dict:
         if checkout_type not in CHECKOUT_TYPES:
             raise ValueError("Choose Cart Drawer or Checkout Page.")
+        current = cls.get_checkout_settings()
+        if product_button is None:    # not sent: keep the saved choice
+            product_button = current["product_button"]
+        if product_button not in PRODUCT_BUTTONS:
+            raise ValueError("Choose Add to Cart, WhatsApp, Contact Us or WhatsApp + Contact Us.")
         if google_maps_key is None:   # not sent: keep the saved key
-            google_maps_key = cls.get_checkout_settings()["google_maps_key"]
+            google_maps_key = current["google_maps_key"]
         google_maps_key = str(google_maps_key).strip()
         if google_maps_key and not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", google_maps_key):
             raise ValueError("That doesn't look like a Google Maps API key (it usually starts with AIza).")
-        clean = {"checkout_type": checkout_type, "google_maps_key": google_maps_key}
+        clean = {"checkout_type": checkout_type, "google_maps_key": google_maps_key, "product_button": product_button}
         cls.set("checkout_settings", clean, group="checkout")
         return clean
 
@@ -201,12 +212,12 @@ class Setting:
         raw_call = str(data.get("phone_call_number") or phone_number or DEFAULT_COMPANY_INFO["phone_call_number"]).strip()
         phone_call_number = ("+" if raw_call.startswith("+") else "") + re.sub(r"[^\d]", "", raw_call)
         if not phone_call_number:
-            phone_call_number = "+971505069575"
+            phone_call_number = "+971553859285"
 
         raw_wa = str(data.get("whatsapp_number") or DEFAULT_COMPANY_INFO["whatsapp_number"]).strip()
         whatsapp_number = re.sub(r"[^\d]", "", raw_wa)
         if not whatsapp_number:
-            whatsapp_number = "971505069575"
+            whatsapp_number = "971553859285"
 
         whatsapp_display = str(data.get("whatsapp_display_number") or f"+{whatsapp_number}").strip()
         email = str(data.get("email") or DEFAULT_COMPANY_INFO["email"]).strip()
@@ -239,10 +250,10 @@ class Setting:
             existing = DEFAULT_COMPANY_INFO.copy()
         clean_data = {
             "company_name": str(payload.get("company_name") or existing.get("company_name") or "TyresVision").strip(),
-            "phone_number": str(payload.get("phone_number") or existing.get("phone_number") or "+971 50 506 9575").strip(),
-            "phone_call_number": str(payload.get("phone_call_number") or existing.get("phone_call_number") or "+971505069575").strip(),
-            "whatsapp_number": str(payload.get("whatsapp_number") or existing.get("whatsapp_number") or "971505069575").strip(),
-            "whatsapp_display_number": str(payload.get("whatsapp_display_number") or existing.get("whatsapp_display_number") or "+971 50 506 9575").strip(),
+            "phone_number": str(payload.get("phone_number") or existing.get("phone_number") or "+971 55 385 9285").strip(),
+            "phone_call_number": str(payload.get("phone_call_number") or existing.get("phone_call_number") or "+971553859285").strip(),
+            "whatsapp_number": str(payload.get("whatsapp_number") or existing.get("whatsapp_number") or "971553859285").strip(),
+            "whatsapp_display_number": str(payload.get("whatsapp_display_number") or existing.get("whatsapp_display_number") or "+971 55 385 9285").strip(),
             "email": str(payload.get("email") or existing.get("email") or "care@tyresvision.com").strip(),
             "address": str(payload.get("address") or existing.get("address") or "Dubai, United Arab Emirates").strip(),
             "working_hours": str(payload.get("working_hours") or existing.get("working_hours") or "Mon - Sat: 8:00 AM - 8:00 PM").strip()

@@ -26,15 +26,15 @@ import os
 BRAND_NAME = "TyresVision"
 LEGAL_NAME = "DSP Trade Hub FZ-LLC"
 SITE_URL = "https://www.tyresvision.com"
-PHONE = "+971505069575"
+PHONE = "+971553859285"
 WHATSAPP_URL = "https://wa.me/971553859285"
 EMAIL = ""  # not supplied
 REGISTERED_ADDRESS = ""  # not supplied
 LOGO_URL = f"{SITE_URL}/static/assets/images/logo/tyresvision-logo-clean.webp"
-DEFAULT_OG_IMAGE = f"{SITE_URL}/static/assets/images/og-tyresvision-1200x630.jpg"
+DEFAULT_OG_IMAGE = f"{SITE_URL}/static/assets/images/og-tyresvision-1200x630.webp"
 DEFAULT_OG_IMAGE_ALT = "TyresVision – buy tyres online with fitting in Dubai, Abu Dhabi and across the UAE"
-DEFAULT_OG_IMAGE_WIDTH = 1200
-DEFAULT_OG_IMAGE_HEIGHT = 630
+DEFAULT_OG_IMAGE_WIDTH = 1000
+DEFAULT_OG_IMAGE_HEIGHT = 525
 DEFAULT_OG_IMAGE_TYPE = "image/jpeg"
 
 ORG_ID = f"{SITE_URL}/#organization"
@@ -160,7 +160,7 @@ ABOUT_US_FAQS = [
     },
     {
         'question': 'How do I get a tyre price or book a fitting?',
-        'answer_html': 'Send your tyre size (for example 245/45 R19) or vehicle make and model on WhatsApp to +971 50 506 9575. Our tyre advisors reply with budget, mid-range and premium options within minutes.',
+        'answer_html': 'Send your tyre size (for example 245/45 R19) or vehicle make and model on WhatsApp to +971 55 385 9285. Our tyre advisors reply with budget, mid-range and premium options within minutes.',
     },
 ]
 
@@ -339,14 +339,14 @@ def build_organization_node():
                 "@type": "ContactPoint",
                 "telephone": current_phone,
                 "contactType": "sales",
-                "availableLanguage": ["English", "Arabic"],
+                "availableLanguage": "English",
                 "areaServed": "AE",
             },
             {
                 "@type": "ContactPoint",
                 "telephone": current_phone,
                 "contactType": "customer support",
-                "availableLanguage": ["English", "Arabic"],
+                "availableLanguage": "English",
                 "areaServed": "AE",
             },
         ],

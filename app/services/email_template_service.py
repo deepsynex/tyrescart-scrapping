@@ -26,6 +26,42 @@ def _serialize_row(row):
     return res
 
 
+# One variable per order detail, for {{var order.<name>}} in the order email: (name, label, example for the preview).
+# Filled by email_details() in services/orders.py; listed in the admin editor by seed_order_email_variables (init_db.py).
+ORDER_VARIABLES = (
+    ('created_at', 'Order Date', 'Nov 26, 2026, 3:16:36 PM'),
+    ('billing_name', 'Billing Name', 'Ahmed Al Mansoori'),
+    ('billing_company', 'Billing Company', 'Sample Trading LLC'),
+    ('billing_trn', 'Billing TRN', '100000000000000'),
+    ('billing_address', 'Billing Address', 'Al Quoz Industrial Area 4'),
+    ('billing_city', 'Billing City', 'Dubai'),
+    ('billing_phone', 'Billing Phone', '+971 55 385 9285'),
+    ('billing_email', 'Billing Email', 'ahmed@example.com'),
+    ('shipping_method', 'Shipping Method', 'Install at Outlet'),
+    ('installer_name', 'Installer Name', 'Sample Auto Care - Dubai'),
+    ('installer_phone', 'Installer Phone', '+971 55 385 9285'),
+    ('shipping_address', 'Shipping / Installer Address', 'Al Quoz Industrial Area 4'),
+    ('shipping_city', 'Shipping / Installer City', 'Dubai'),
+    ('appointment_date', 'Appointment Date', 'Mon 30 Nov 2026'),
+    ('appointment_time', 'Appointment Time', '10:00 AM - 11:00 AM'),
+    ('payment_method', 'Payment Method', 'Cash On Delivery'),
+    ('vehicle_plate', 'Vehicle Plate', '100'),
+    ('vehicle_make', 'Vehicle Make', 'BMW'),
+    ('vehicle_model', 'Vehicle Model', 'I4'),
+    ('vehicle_year', 'Vehicle Year', '2026'),
+    ('subtotal', 'Subtotal', 'AED 1,480.00'),
+    ('discount', 'Discount', 'AED 0.00'),
+    ('shipping_fee', 'Shipping Fee', 'AED 0.00'),
+    ('tax', 'VAT (included)', 'AED 70.48'),
+    ('notes', 'Customer Notes', 'Please call before arriving'),
+    ('billing_html', 'Billing Block', 'Ahmed Al Mansoori<br>Dubai<br>United Arab Emirates<br>T: +971 55 385 9285'),
+    ('shipping_html', 'Shipping Block', 'Install at Outlet<br>Sample Auto Care - Dubai<br>Al Quoz Industrial Area 4<br>'
+                                        'Dubai<br>United Arab Emirates<br>Appointment: Mon 30 Nov 2026, 10:00 AM - 11:00 AM'),
+    ('vehicle_html', 'Vehicle Block', 'Plate: 100<br>Make: BMW<br>Model: I4<br>Year: 2026'),
+    ('items_table_html', 'Order Items Table', '4x Michelin Primacy 4 225/55 R17'),
+)
+
+
 class EmailTemplateService:
 
     @staticmethod
@@ -304,13 +340,13 @@ class EmailTemplateService:
         store_name = ctx.get('store_name') or _cinfo.get('company_name') or 'TyresVision'
         base_url = ctx.get('base_url') or ctx.get('assets_url') or 'https://tyresvision.com'
         secure_base_url = ctx.get('secure_base_url') or base_url
-        support_email = ctx.get('support_email') or _cinfo.get('email') or 'support@tyresvision.com'
+        support_email = ctx.get('support_email') or _cinfo.get('email') or 'care@tyresvision.com'
         support_name = ctx.get('support_name') or f"{store_name} Customer Care"
-        sales_email = ctx.get('sales_email') or 'sales@tyresvision.com'
+        sales_email = ctx.get('sales_email') or 'care@tyresvision.com'
         sales_name = ctx.get('sales_name') or f"{store_name} Sales"
-        general_email = ctx.get('general_email') or _cinfo.get('email') or 'info@tyresvision.com'
+        general_email = ctx.get('general_email') or _cinfo.get('email') or 'care@tyresvision.com'
         general_name = ctx.get('general_name') or store_name
-        phone_number = ctx.get('phone_number') or ctx.get('store_phone') or _cinfo.get('phone_number') or '+971 50 506 9575'
+        phone_number = ctx.get('phone_number') or ctx.get('store_phone') or _cinfo.get('phone_number') or '+971 55 385 9285'
         order_id = ctx.get('order_id') or ctx.get('order_number') or 'ORD-1001'
         order_total = ctx.get('order_total') or ctx.get('grand_total') or 'AED 0.00'
         order_items = ctx.get('order_items_html') or ctx.get('order_items') or ''
@@ -333,9 +369,13 @@ class EmailTemplateService:
             "{{var store.country}}": ctx.get('store_country', 'United Arab Emirates'),
             "{{var store.region}}": ctx.get('store_region', 'Dubai'),
             "{{var store.postal_code}}": ctx.get('store_postcode', '00000'),
+            "{{var store.postcode}}": ctx.get('store_postcode', '00000'),
             "{{var store.city}}": ctx.get('store_city', 'Dubai'),
             "{{var store.street_address}}": ctx.get('store_street', 'Al Quoz Industrial Area 3'),
             "{{var store.street_address_2}}": ctx.get('store_street_2', 'Behind Times Square Center'),
+            # the names the admin variable list shows for the two address lines
+            "{{var store.street}}": ctx.get('store_street', 'Al Quoz Industrial Area 3'),
+            "{{var store.street_line2}}": ctx.get('store_street_2', 'Behind Times Square Center'),
             "{{var store.vat_number}}": ctx.get('vat_number', '100234567890003'),
             "{{var trans_email.ident_general.name}}": general_name,
             "{{var trans_email.ident_general.email}}": general_email,
@@ -347,6 +387,7 @@ class EmailTemplateService:
             "{{var order.grand_total}}": order_total,
             "{{var order.total}}": order_total,
             "{{var order.items_html}}": order_items,
+            **{"{{var order.%s}}" % name: (ctx.get('order_vars') or {}).get(name) or '' for name, _, _ in ORDER_VARIABLES},
             # Also handle simple Jinja placeholders if present in raw content
             "{{ user_name }}": user_name,
             "{{ user_email }}": user_email,
@@ -428,7 +469,7 @@ class EmailTemplateService:
             'user_email': 'ahmed@example.com',
             'customer_name': 'Ahmed Al Mansoori',
             'customer_email': 'ahmed@example.com',
-            'customer_phone': '+971 50 506 9575',
+            'customer_phone': '+971 55 385 9285',
             'reset_link': 'https://tyresvision.com/visionadmin/reset-password?token=sample_token_12345',
             'login_link': 'https://tyresvision.com/visionadmin/login?email=ahmed@example.com',
             'expires_minutes': 30,
@@ -436,17 +477,18 @@ class EmailTemplateService:
             'store_name': 'TyresVision UAE',
             'base_url': 'https://tyresvision.com',
             'secure_base_url': 'https://tyresvision.com',
-            'support_email': 'support@tyresvision.com',
+            'support_email': 'care@tyresvision.com',
             'support_name': 'TyresVision Customer Care',
-            'sales_email': 'sales@tyresvision.com',
+            'sales_email': 'care@tyresvision.com',
             'sales_name': 'TyresVision Sales',
-            'general_email': 'info@tyresvision.com',
+            'general_email': 'care@tyresvision.com',
             'general_name': 'TyresVision',
-            'phone_number': '+971 50 506 9575',
+            'phone_number': '+971 55 385 9285',
             'order_id': 'ORD-2026-8941',
             'order_total': 'AED 1,480.00',
             'order_items': '4x Michelin Primacy 4 225/55 R17',
             'order_items_html': '4x Michelin Primacy 4 225/55 R17',
+            'order_vars': {name: example for name, _, example in ORDER_VARIABLES},
             'store_hours': 'Mon - Sat: 8:00 AM - 10:00 PM',
             'store_country': 'United Arab Emirates',
             'store_region': 'Dubai',
@@ -456,8 +498,8 @@ class EmailTemplateService:
             'vat_number': '100234567890003',
             # Contact & Product Enquiry Variables
             'client name': 'Deep Patel',
-            'client mobile': '+971 50 506 9575',
-            'client number': '+971505069575',
+            'client mobile': '+971 55 385 9285',
+            'client number': '+971553859285',
             'client email': 'alice@klever.ae',
             'client Email': 'alice@klever.ae',
             'service': 'Product Enquiry • Tyres Catalog',

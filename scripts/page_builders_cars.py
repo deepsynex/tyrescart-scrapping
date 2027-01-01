@@ -88,7 +88,7 @@ def build_page_cars():
               <td style="font-weight:800; color:#0F172A; white-space:nowrap;">{car}</td>
               <td style="color:#475569; font-size:0.9rem;">{size}</td>
               <td style="color:#2563FF; font-weight:600; font-size:0.9rem;">{ttype}</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text={wa_enc}" target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text={wa_enc}" target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
 """
 
@@ -105,7 +105,7 @@ def build_page_cars():
         wa_v_msg = f"Hi TyresVision, I need a tyre quote for {v}."
         wa_v_enc = urllib.parse.quote(wa_v_msg)
         chips_html += f"""
-        <a class="svc chip-interactive" href="https://wa.me/971505069575?text={wa_v_enc}" target="_blank" rel="noopener">
+        <a class="svc chip-interactive" href="https://wa.me/971553859285?text={wa_v_enc}" target="_blank" rel="noopener">
           <span class="dot" aria-hidden="true"></span>
           <span class="chip-text">{v}</span>
           <svg class="chip-wa-arrow" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>

@@ -41,8 +41,6 @@ TIME_SLOTS = fitting_schedule.TIME_SLOTS   # the dates / slots each outlet / van
 STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded']
 STATUS_LABELS = {'pending': 'Pending', 'confirmed': 'Confirmed', 'processing': 'Processing', 'shipped': 'Shipped',
                  'delivered': 'Delivered', 'cancelled': 'Cancelled', 'refunded': 'Refunded'}
-PAYMENT_LABELS = {'cod': 'Cash on Delivery', 'tamara': 'Tamara - Pay in 4', 'tabby': 'Tabby - Pay in 4',
-                  'stripe': 'Credit/Debit Card', 'totalpay': 'Credit/Debit Card'}
 GATEWAY_NAMES = {'cod': 'Cash on Delivery', 'tamara': 'Tamara', 'tabby': 'Tabby', 'stripe': 'Stripe', 'totalpay': 'TotalPay'}
 ONLINE = {'tamara', 'tabby', 'stripe', 'totalpay'}   # online gateways (services/online_payments.py)
 INSTALMENT_METHODS = {'tamara', 'tabby'}
@@ -335,13 +333,13 @@ def place(payload, customer_id=None, ip=None):
     methods = {m['id']: m for m in payment_config.public_methods(goods, d['mode'], d['city'], [l['sku'] for l in lines])}
     method = methods.get(pay)
     if not method:
-        name = PAYMENT_LABELS.get(pay, 'This payment method')
+        name = payment_config.title(pay) or 'This payment method'
         raise OrderError(f'{name} is not available for this order. Choose another payment method, or contact us on WhatsApp.',
                          field='payment')
     if pay in ONLINE:
         from services import online_payments
         if not online_payments.configured(pay):
-            raise OrderError(f'{PAYMENT_LABELS[pay]} is not available right now. Please choose another payment method.',
+            raise OrderError(f'{method["label"]} is not available right now. Please choose another payment method.',
                              field='payment')
     fee = money(method.get('fee') or 0)
     # Outlet / mobile van price from storelocator.shipping_amount (looked up in _partner, VAT-inclusive);
@@ -352,9 +350,9 @@ def place(payload, customer_id=None, ip=None):
     if pay == 'cod':
         status = payment_config.get('cod', 'cod_checkout', 'order_status') or 'pending'
         status = status if status in STATUSES else 'pending'
-        placed_note = 'Order placed. Payment: Cash on Delivery.'
+        placed_note = f'Order placed. Payment: {method["label"]}.'
     else:   # the configured status is set once the payment goes through (mark_paid)
-        status, placed_note = 'pending', f'Order placed. Waiting for the {PAYMENT_LABELS[pay]} payment.'
+        status, placed_note = 'pending', f'Order placed. Waiting for the {method["label"]} payment.'
 
     billing = {'first_name': d['first_name'], 'last_name': d['last_name'], 'email': d['email'], 'phone': d['phone'],
                'city': d['city'], 'address': d['address'], 'company_name': d['company_name'], 'trn': d['trn'],
@@ -448,7 +446,7 @@ def _serialize(o, items, history):
         'id': o['id'], 'number': o['order_number'], 'status': o['status'],
         'status_label': STATUS_LABELS.get(o['status'], o['status'].title()),
         'payment_status': o['payment_status'], 'payment_method': o['payment_method'],
-        'payment_label': PAYMENT_LABELS.get(o['payment_method'], (o['payment_method'] or '').title()),
+        'payment_label': payment_config.title(o['payment_method']) or (o['payment_method'] or '').title(),
         'payment_reference': o.get('payment_reference') or '', 'payment_url': o.get('payment_url') or '',
         'online': o['payment_method'] in ONLINE, 'gateway_name': GATEWAY_NAMES.get(o['payment_method'], ''),
         'instalments': o['payment_method'] in INSTALMENT_METHODS,
@@ -614,7 +612,7 @@ def mark_paid(order, gateway_status=''):
     status = order_status_for(method)
     status = status if status in STATUSES else 'pending'
     name = GATEWAY_NAMES.get(method, method)
-    note = f"Paid with {PAYMENT_LABELS.get(method, method)} ({name} reference {order['payment_reference']}"
+    note = f"Paid with {payment_config.title(method) or method} ({name} reference {order['payment_reference']}"
     note += f", {gateway_status})." if gateway_status else ').'
     # 'failed' too: a customer who cancelled can still finish paying on the gateway's page later; the payment wins.
     return _settle(order['id'], 'paid', status, note, True, from_statuses=('pending', 'failed'))
@@ -627,27 +625,44 @@ def mark_payment_failed(order, reason):
 
 # ---------------------------------------------------------------------------- email
 
-def items_html(order):
-    """The order lines as a small HTML table for the {{var order.items_html}} email placeholder."""
+def items_html(order, with_fitting=True):
+    """The order lines as a small HTML table for the {{var order.items_html}} email placeholder.
+    with_fitting=False ({{var order.items_table_html}}): without the Fitting / Payment lines below the table, for a
+    template that shows them in its own blocks (email_details)."""
     from markupsafe import escape
-    cell = 'padding:8px 6px;border-bottom:1px solid #eee;font-size:14px;'
+    # Styled to match templates/Client/email-desing/new-order-confirmation (dark header row, #444 Montserrat text).
+    font = 'font-family:Montserrat,arial,tahoma;font-size:14px;line-height:1.5;color:#444444;'
+    th = 'font-family:Montserrat,arial,tahoma;font-size:14px;font-weight:400;color:#ffffff;padding:6px 9px;'
+    td = font + 'padding:6px 9px;vertical-align:top;'
+    p = font + 'margin:0;'
+
+    def money_cell(v, bold=False):
+        return (f'<td style="{td}text-align:right;white-space:nowrap;{"font-weight:700;color:#111111;" if bold else ""}">'
+                f'AED&nbsp;{v:,.2f}</td>')
+
     rows = ''.join(
-        f'<tr><td style="{cell}">{escape(i["name"])}<br><span style="color:#64748b;font-size:12px">'
-        f'{escape(i["size"])}{" &middot; " + str(escape(i["offer"])) if i["offer"] else ""}</span></td>'
-        f'<td style="{cell}text-align:center">{i["qty"]}</td>'
-        f'<td style="{cell}text-align:right;white-space:nowrap">AED {i["subtotal"]:,.2f}</td></tr>' for i in order['items'])
-    extra = ''
+        f'<tr><td style="{td}"><p style="{p}">{escape(i["name"])}</p>'
+        f'<p style="{p}">{escape(i["size"])}{" &middot; " + str(escape(i["offer"])) if i["offer"] else ""}</p>'
+        f'<p style="{p}">SKU: {escape(i["sku"])}</p></td>'
+        f'<td style="{td}text-align:center;white-space:nowrap">AED&nbsp;{i["price"]:,.2f}</td>'
+        f'<td style="{td}text-align:center">{i["qty"]}</td>'
+        f'{money_cell(i["subtotal"])}</tr>' for i in order['items'])
+
+    def total_row(label, value_cell):
+        return (f'<tr><th scope="row" colspan="3" style="{font}font-weight:700;color:#111111;text-align:right;padding:3px 9px;">'
+                f'{label}</th>{value_cell}</tr>')
+
+    extra = total_row('Subtotal', money_cell(order['subtotal']))
     if order['discount']:
-        extra += f'<tr><td colspan="2" style="{cell}">Discount</td><td style="{cell}text-align:right">-AED {order["discount"]:,.2f}</td></tr>'
+        extra += total_row('Discount', f'<td style="{td}text-align:right;white-space:nowrap">-AED&nbsp;{order["discount"]:,.2f}</td>')
     if order.get('shipping_fee'):
-        extra += (f'<tr><td colspan="2" style="{cell}">Shipping fee ({escape(order["shipping_fee_label"])})</td>'
-                  f'<td style="{cell}text-align:right">AED {order["shipping_fee"]:,.2f}</td></tr>')
+        extra += total_row(f'Shipping fee ({escape(order["shipping_fee_label"])})', money_cell(order['shipping_fee']))
+    else:
+        extra += total_row('Shipping &amp; Handling', money_cell(0))
     if order['fee']:
-        extra += (f'<tr><td colspan="2" style="{cell}">{escape(order["fee_label"] or "COD fee")}</td>'
-                  f'<td style="{cell}text-align:right">AED {order["fee"]:,.2f}</td></tr>')
-    extra += (f'<tr><td colspan="2" style="{cell}">VAT (5%, included)</td><td style="{cell}text-align:right">AED {order["tax"]:,.2f}</td></tr>'
-              f'<tr><td colspan="2" style="{cell}font-weight:700">Grand Total</td>'
-              f'<td style="{cell}text-align:right;font-weight:700">AED {order["total"]:,.2f}</td></tr>')
+        extra += total_row(escape(order['fee_label'] or 'COD fee'), money_cell(order['fee']))
+    extra += total_row('VAT (5%, included)', money_cell(order['tax']))
+    extra += total_row('Grand Total', money_cell(order['total'], bold=True))
     fitting = order['fitting_label']
     if order['partner']:
         fitting += f' - {escape(order["partner"]["name"])}'
@@ -657,11 +672,63 @@ def items_html(order):
     if ship.get('lat') and ship.get('lng'):
         fitting += (f'<br><strong>Pickup point:</strong> <a href="https://www.google.com/maps?q={ship["lat"]},{ship["lng"]}">'
                     'Open in Google Maps</a>')
-    return ('<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">'
-            f'<tr><th align="left" style="{cell}">Tyre</th><th style="{cell}">Qty</th><th align="right" style="{cell}">Total</th></tr>'
-            f'{rows}{extra}</table>'
-            f'<p style="font-size:14px;margin:12px 0 0"><strong>Fitting:</strong> {fitting}<br>'
-            f'<strong>Payment:</strong> {escape(order["payment_label"])}</p>')
+    table = ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+            'style="width:100%;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;background-color:#ffffff;">'
+            '<thead><tr bgcolor="#2c2c34" style="background-color:#2c2c34;">'
+            f'<th scope="col" style="{th}text-align:left;">Items</th>'
+            f'<th scope="col" style="{th}text-align:center;">Price</th>'
+            f'<th scope="col" style="{th}text-align:center;">Qty</th>'
+            f'<th scope="col" style="{th}text-align:right;">Total</th></tr></thead>'
+            f'<tbody>{rows}</tbody><tfoot>{extra}</tfoot></table>')
+    if not with_fitting:
+        return table
+    return (table +
+            f'<p style="{font}margin:12px 0 0 0;color:#555555;"><strong style="color:#111111;">Fitting:</strong> {fitting}<br>'
+            f'<strong style="color:#111111;">Payment:</strong> {escape(order["payment_label"])}</p>')
+
+
+def email_details(order):
+    """{name: value} for every ORDER_VARIABLES entry of the order email (services/email_template_service.py), e.g.
+    {{var order.vehicle_plate}}. A detail the order doesn't have is ''. Everything a customer typed is escaped here."""
+    from markupsafe import escape
+    link = 'font-family:Montserrat,arial,tahoma;color:#170147;font-weight:700;text-decoration:underline;'
+    country = 'United Arab Emirates'
+
+    def tel(v):
+        return f'T: <a href="tel:{escape(re.sub(r"[^0-9+]", "", v))}" style="{link}">{escape(v)}</a>' if v else ''
+
+    def lines(*parts):
+        return '<br>'.join(str(x) for x in parts if x)
+
+    b, ship, partner = order['billing'], order.get('shipping') or {}, order['partner'] or {}
+    billing = lines(escape(f"{b.get('first_name', '')} {b.get('last_name', '')}".strip()), escape(b.get('company_name') or ''),
+                    f"TRN: {escape(b['trn'])}" if b.get('trn') else '', escape(b.get('address') or ''),
+                    escape(b.get('city') or ''), country, tel(b.get('phone') or order['phone'] or ''))
+    pickup = ''
+    if ship.get('lat') and ship.get('lng'):
+        pickup = f'<a href="https://www.google.com/maps?q={ship["lat"]},{ship["lng"]}" style="{link}">Open pickup point in Google Maps</a>'
+    appointment = ', '.join(x for x in (order['date'], order['slot']) if x)
+    shipping = lines(escape(order['fitting_label']), escape(partner.get('name') or ''), escape(ship.get('address') or ''),
+                     escape(ship.get('city') or ''), country, tel(partner.get('phone') or ''), pickup,
+                     f'Appointment: {escape(appointment)}' if appointment else '')
+    v = order.get('vehicle') or {}
+    vehicle = lines(*(f'{label}: {escape(v[k])}' for k, label in
+                      (('plate', 'Plate'), ('make', 'Make'), ('model', 'Model'), ('year', 'Year')) if v.get(k)))
+    created = datetime.fromisoformat(order['created_raw']) if order.get('created_raw') else None
+    text = {
+        'billing_name': f"{b.get('first_name', '')} {b.get('last_name', '')}".strip(), 'billing_company': b.get('company_name'),
+        'billing_trn': b.get('trn'), 'billing_address': b.get('address'), 'billing_city': b.get('city'),
+        'billing_phone': b.get('phone') or order['phone'], 'billing_email': b.get('email') or order['email'],
+        'shipping_method': order['fitting_label'], 'installer_name': partner.get('name'),
+        'installer_phone': partner.get('phone'), 'shipping_address': ship.get('address'), 'shipping_city': ship.get('city'),
+        'appointment_date': order['date'], 'appointment_time': order['slot'], 'payment_method': order['payment_label'],
+        **{f'vehicle_{key}': v.get(key) for key in ('plate', 'make', 'model', 'year')}, 'notes': order.get('notes'),
+        **{key: f"AED {order.get(key) or 0:,.2f}" for key in ('subtotal', 'discount', 'shipping_fee', 'tax')},
+    }
+    return {**{key: str(escape(value or '')) for key, value in text.items()},
+            'created_at': f'{created:%b} {created.day}, {created.year}, {created.hour % 12 or 12}:{created:%M:%S %p}' if created else '',
+            'billing_html': billing, 'shipping_html': shipping, 'vehicle_html': vehicle or 'Not provided',
+            'items_table_html': items_html(order, with_fitting=False)}
 
 
 def send_confirmation(order, base_url):
@@ -674,7 +741,8 @@ def send_confirmation(order, base_url):
             'sales_order_new',
             context={'customer_name': name, 'customer_email': order['email'], 'customer_phone': order['phone'],
                      'order_id': order['number'], 'order_total': f"AED {order['total']:,.2f}",
-                     'order_items_html': items_html(order), 'base_url': base_url, 'assets_url': base_url},
+                     'order_items_html': items_html(order), 'order_vars': email_details(order),
+                     'base_url': base_url, 'assets_url': base_url},
             default_subject=f"Your TyresVision order {order['number']}")
         send_email(order['email'], subject, html)
     except Exception:

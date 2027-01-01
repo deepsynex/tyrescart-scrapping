@@ -34,6 +34,7 @@ from flask import Response, jsonify, render_template, request, send_file, send_f
 from openpyxl import Workbook, load_workbook
 import pymysql
 from werkzeug.utils import secure_filename
+from werkzeug.http import http_date
 
 from auth import (
     VALID_ROLES,
@@ -387,7 +388,6 @@ def register_tcsadmin_api_routes(app):
         return jsonify({'success': True})
 
     @app.route('/visionadmin/api/change-password', methods=['POST'])
-    @app.route('/visonadmin/api/change-password', methods=['POST'])
     @app.route('/tcsadmin/api/change-password', methods=['POST'])
     @app.route('/api/change-password', methods=['POST'])
     @require_csrf
@@ -2122,7 +2122,8 @@ def register_visionadmin_api_routes(app):
         from models.setting import Setting
         data = request.get_json(silent=True) or {}
         try:
-            saved = Setting.set_checkout_settings(data.get('checkout_type'), data.get('google_maps_key'))
+            saved = Setting.set_checkout_settings(data.get('checkout_type'), data.get('google_maps_key'),
+                                                   data.get('product_button'))
         except ValueError as e:
             return jsonify({'success': False, 'error': str(e)}), 400
         return jsonify({'success': True, 'settings': saved,
@@ -2366,7 +2367,10 @@ def register_visionadmin_api_routes(app):
         matched_blogs = []
         for b in all_blogs:
             slug = b.slug or ''
-            cat_name = b.category_name or ''
+            # category_name is per language ({"en": "Tyre Tips"}) like the title, or plain text
+            cat_raw = b.category_name or ''
+            cat_vals = [str(v) for v in (cat_raw.values() if isinstance(cat_raw, dict) else [cat_raw]) if v]
+            cat_name = (localize_value(cat_raw, locale) if isinstance(cat_raw, dict) else str(cat_raw)) or (cat_vals[0] if cat_vals else '')
             title_vals = [str(v) for v in (b.title.values() if isinstance(b.title, dict) else [b.title]) if v]
             content_vals = [clean_html(str(v)) for v in (b.content.values() if isinstance(b.content, dict) else [b.content]) if v]
             display_title = b.get_title(locale) or (title_vals[0] if title_vals else slug)
@@ -2381,7 +2385,7 @@ def register_visionadmin_api_routes(app):
             if not match_found and q_lower in slug.lower():
                 match_found = True
                 snippet = f"/blog/{slug}"
-            if not match_found and q_lower in cat_name.lower():
+            if not match_found and any(q_lower in v.lower() for v in cat_vals):
                 match_found = True
                 snippet = f"Category: {cat_name}"
             if not match_found:
@@ -2572,8 +2576,6 @@ def register_visionadmin_api_routes(app):
 
     @app.route('/visionadmin/api/enquiries/<int:enquiry_id>', methods=['DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/<int:enquiry_id>', methods=['DELETE'])
-    @app.route('/visonadmin/api/enquiries/<int:enquiry_id>', methods=['DELETE'])
-    @app.route('/visonadmin/api/v1/enquiries/<int:enquiry_id>', methods=['DELETE'])
     @app.route('/visionadmin/api/enquiries/<int:enquiry_id>/delete', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/<int:enquiry_id>/delete', methods=['POST', 'DELETE'])
     def visionadmin_delete_enquiry(enquiry_id):
@@ -2600,8 +2602,6 @@ def register_visionadmin_api_routes(app):
 
     @app.route('/visionadmin/api/enquiries/truncate', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/truncate', methods=['POST', 'DELETE'])
-    @app.route('/visonadmin/api/enquiries/truncate', methods=['POST', 'DELETE'])
-    @app.route('/visonadmin/api/v1/enquiries/truncate', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/enquiries/bulk-delete', methods=['POST', 'DELETE'])
     @app.route('/visionadmin/api/v1/enquiries/bulk-delete', methods=['POST', 'DELETE'])
     def visionadmin_bulk_delete_or_truncate_enquiries():
@@ -2630,7 +2630,6 @@ def register_visionadmin_api_routes(app):
     # =========================================================================
 
     @app.route('/visionadmin/api/users', methods=['GET'])
-    @app.route('/visonadmin/api/users', methods=['GET'])
     def visionadmin_api_list_users():
         from visionadmin.admin_auth import list_admin_users, get_admin_user_metrics
         is_trash = request.args.get('trash') in ('1', 'true', 'yes')
@@ -2651,7 +2650,6 @@ def register_visionadmin_api_routes(app):
         })
 
     @app.route('/visionadmin/api/users', methods=['POST'])
-    @app.route('/visonadmin/api/users', methods=['POST'])
     def visionadmin_api_create_user():
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2706,7 +2704,7 @@ def register_visionadmin_api_routes(app):
                     'assets_url': assets_url,
                     'base_url': assets_url,
                     'store_name': 'TyresVision',
-                    'support_email': 'support@tyresvision.com',
+                    'support_email': 'care@tyresvision.com',
                     'phone_number': '+971 55 385 9285'
                 }
                 subject, html_body = EmailTemplateService.render_template_by_code(
@@ -2731,7 +2729,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to create admin user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>', methods=['GET'])
-    @app.route('/visonadmin/api/users/<int:user_id>', methods=['GET'])
     def visionadmin_api_get_user(user_id):
         from visionadmin.admin_auth import get_admin_user_by_id, serialize_admin_user
         user = get_admin_user_by_id(user_id)
@@ -2740,7 +2737,6 @@ def register_visionadmin_api_routes(app):
         return jsonify({'success': True, 'user': serialize_admin_user(user)})
 
     @app.route('/visionadmin/api/users/<int:user_id>', methods=['PUT'])
-    @app.route('/visonadmin/api/users/<int:user_id>', methods=['PUT'])
     def visionadmin_api_update_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2791,7 +2787,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to update user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>', methods=['DELETE'])
-    @app.route('/visonadmin/api/users/<int:user_id>', methods=['DELETE'])
     def visionadmin_api_delete_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2820,7 +2815,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to move user to trash: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>/restore', methods=['POST'])
-    @app.route('/visonadmin/api/users/<int:user_id>/restore', methods=['POST'])
     def visionadmin_api_restore_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2842,7 +2836,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to restore user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>/purge', methods=['DELETE', 'POST'])
-    @app.route('/visonadmin/api/users/<int:user_id>/purge', methods=['DELETE', 'POST'])
     def visionadmin_api_purge_user(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -2868,7 +2861,6 @@ def register_visionadmin_api_routes(app):
             return jsonify({'error': f"Failed to permanently delete user: {err}"}), 500
 
     @app.route('/visionadmin/api/users/<int:user_id>/toggle-status', methods=['POST'])
-    @app.route('/visonadmin/api/users/<int:user_id>/toggle-status', methods=['POST'])
     def visionadmin_api_toggle_user_status(user_id):
         role_norm = str(session.get('role') or '').strip().lower().replace('-', '_').replace(' ', '_')
         if role_norm not in ('super_admin', 'superadmin') and session.get('role') != 'SuperAdmin':
@@ -4856,6 +4848,19 @@ def register_visionadmin_api_routes(app):
             if not has_name:
                 return jsonify({'success': False, 'error': 'Category name is required'}), 400
 
+            # Stale-save guard: the admin form sends the updated_at it loaded; if the category was saved
+            # since (another tab or person), refuse instead of silently overwriting the newer content.
+            if 'expected_updated_at' in data:
+                expected = str(data.pop('expected_updated_at') or '')
+                current = Category.find_by_id(cat_id)
+                if not current:
+                    return jsonify({'success': False, 'error': 'Category not found'}), 404
+                cur_ts = current.get('updated_at')
+                cur_ts = http_date(cur_ts) if isinstance(cur_ts, datetime) else str(cur_ts or '')
+                if cur_ts != expected:
+                    return jsonify({'success': False, 'error': 'Not saved: this category was changed after you opened it '
+                                    '(in another tab or by someone else). Copy your changes, reload the page, then save again.'}), 409
+
             user_id = session.get('user_id')
             success = Category.update(cat_id, data, user_id=user_id)
             if not success:
@@ -5167,6 +5172,33 @@ def register_visionadmin_api_routes(app):
         if result['deleted']:
             log_activity(entity_type='product', entity_id=0, action='sync_purge',
                          old_values={'skus': result['deleted']}, user_id=user_id)
+        return jsonify({'success': True, **result})
+
+    @app.route('/visionadmin/api/products/sync/disable', methods=['POST'])
+    @require_csrf
+    def visionadmin_api_product_sync_disable():
+        """
+        Body: {"ids": [...]} (max 100). Disables (status 'inactive') products Tyrescart no longer
+        lists: they stop showing on the site but keep their details and order history.
+        SKUs still on Tyrescart are left as they are.
+        """
+        from services import product_sync
+        ids = (request.get_json(silent=True) or {}).get('ids')
+        if not isinstance(ids, list) or not ids:
+            return jsonify({'success': False, 'error': 'Body must be {"ids": [...]} with at least one id.'}), 400
+        if len(ids) > 100:
+            return jsonify({'success': False, 'error': 'Send at most 100 ids per request.'}), 400
+        user_id = session.get('admin_user_id') or session.get('user_id')
+        try:
+            result = product_sync.disable_products(ids, user_id=user_id)
+        except product_sync.SyncError as e:
+            return jsonify({'success': False, 'error': str(e)}), 502
+        except Exception as e:
+            app.logger.exception(f"Product sync disable failed: {e}")
+            return jsonify({'success': False, 'error': f'Disable failed: {e}'}), 500
+        if result['disabled']:
+            log_activity(entity_type='product', entity_id=0, action='sync_disable',
+                         old_values={'skus': result['disabled']}, user_id=user_id)
         return jsonify({'success': True, **result})
 
     @app.route('/visionadmin/api/products/sync/reindex', methods=['POST'])
@@ -5735,96 +5767,17 @@ def register_client_api_routes(app):
         search, and category filtering.
         """
         locale = request.args.get('locale') or request.args.get('lang') or get_locale()
-        query = (request.args.get('q') or '').strip().lower()
-        cat_filter = (request.args.get('category') or '').strip().lower()
-
-        try:
-            page_num = max(1, int(request.args.get('page', 1)))
-        except (ValueError, TypeError):
-            page_num = 1
-
-        try:
-            per_page = int(request.args.get('per_page', request.args.get('limit', 12)))
-            if per_page not in (4, 6, 8, 12, 16, 24):
-                per_page = 12
-        except (ValueError, TypeError):
-            per_page = 12
-
-        db_blogs = Blog.published()
-        formatted_blogs = []
-
-        if db_blogs:
-            for b in db_blogs:
-                title = b.get_title(locale)
-                short_desc = b.get_short_desc(locale)
-                content = b.get_content(locale)
-
-                cat_name = b.get_category_name(locale) or translate('Blog', locale)
-
-                prefix = f'/{locale}' if locale and locale != 'en' else ''
-                blog_url = f'{prefix}/blog/{b.slug}'
-
-                formatted_blogs.append({
-                    'id': b.id,
-                    'slug': b.slug,
-                    'title': title,
-                    'short_description': short_desc or '',
-                    'excerpt': short_desc or '',
-                    'content': content or '',
-                    'image': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'cover_image_url': b.image or '/static/assets/images/online-tyres-shop-dubai.webp',
-                    'published_at': b.published_at.strftime('%d-%m-%Y') if b.published_at else (b.created_at.strftime('%d-%m-%Y') if b.created_at else '2026'),
-                    'published_at_raw': b.published_at.isoformat() if b.published_at else (b.created_at.isoformat() if b.created_at else None),
-                    'category': cat_name,
-                    'thumb_class': 't-buying' if 'choose' in (b.slug or '') else 't-maint',
-                    'read_time': translate('4 min read', locale),
-                    'url': blog_url
-                })
-
-        # Filter by search keyword
-        if query:
-            formatted_blogs = [
-                b for b in formatted_blogs
-                if query in b['title'].lower() or query in b['short_description'].lower()
-            ]
-
-        # Filter by category
-        if cat_filter:
-            formatted_blogs = [
-                b for b in formatted_blogs
-                if cat_filter == (b.get('category') or '').strip().lower()
-                or cat_filter in (b.get('category') or '').strip().lower()
-                or cat_filter == Blog.slugify(b.get('category') or '')
-            ]
-
-        total_count = len(formatted_blogs)
-        num_pages = max(1, math.ceil(total_count / per_page))
-        if page_num > num_pages:
-            page_num = num_pages
-
-        start_idx = (page_num - 1) * per_page
-        end_idx = min(start_idx + per_page, total_count)
-        page_blogs = formatted_blogs[start_idx:end_idx]
-
-        pagination = {
-            'page': page_num,
-            'per_page': per_page,
-            'total': total_count,
-            'num_pages': num_pages,
-            'start': start_idx + 1 if total_count > 0 else 0,
-            'end': end_idx,
-            'has_prev': page_num > 1,
-            'has_next': page_num < num_pages,
-            'prev_num': page_num - 1,
-            'next_num': page_num + 1
-        }
-
+        from services import blog_listing   # same listing the /blog page renders server-side
+        data = blog_listing.listing(
+            locale, page=request.args.get('page', 1),
+            per_page=request.args.get('per_page', request.args.get('limit', blog_listing.DEFAULT_PER_PAGE)),
+            query=request.args.get('q'), category=request.args.get('category'))
         return jsonify({
             'success': True,
             'locale': locale,
-            'blogs': page_blogs,
-            'count': len(page_blogs),
-            'pagination': pagination
+            'blogs': data['blogs'],
+            'count': len(data['blogs']),
+            'pagination': data['pagination']
         })
 
     @app.route('/api/blogs/<slug>', methods=['GET'])

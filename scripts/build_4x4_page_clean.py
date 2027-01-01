@@ -41,13 +41,13 @@ def build_hero_section(title, eyebrow, lead, wa_text, wa_msg, breadcrumb_label="
       <h1>{title}</h1>
       <p class="lead">{lead}</p>
       <div class="cta-row">
-        <a class="btn btn-wa" href="https://wa.me/971505069575?text={wa_encoded}" target="_blank" rel="noopener">
+        <a class="btn btn-wa" href="https://wa.me/971553859285?text={wa_encoded}" target="_blank" rel="noopener">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
           <span>{wa_text}</span>
         </a>
-        <a class="btn btn-ghost-light" href="tel:+971505069575">
+        <a class="btn btn-ghost-light" href="tel:+971553859285">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-          <span>+971 50 506 9575</span>
+          <span>+971 55 385 9285</span>
         </a>
       </div>
       <div class="hero-badges">
@@ -140,13 +140,13 @@ def build_bottom_cta(heading, lead, wa_msg, wa_btn_text="WhatsApp Our Specialist
         <h2 style="font-size:clamp(1.9rem, 3.4vw, 2.6rem); font-weight:800; color:#ffffff; margin:0 0 14px 0; letter-spacing:-0.02em;">{heading}</h2>
         <p style="font-size:1.05rem; line-height:1.7; color:rgba(255,255,255,0.92); margin:0 0 28px 0; max-width:620px;">{lead}</p>
         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-          <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text={wa_encoded}" target="_blank" rel="noopener">
+          <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text={wa_encoded}" target="_blank" rel="noopener">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
             <span>{wa_btn_text}</span>
           </a>
-          <a class="tv-btn-white-pill" href="tel:+971505069575">
+          <a class="tv-btn-white-pill" href="tel:+971553859285">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-            <span>Call +971 50 506 9575</span>
+            <span>Call +971 55 385 9285</span>
           </a>
         </div>
       </div>
@@ -383,61 +383,61 @@ def build_page_off_road_4x4():
               <td style="font-weight:700; color:#0F172A;">Toyota Land Cruiser</td>
               <td style="color:#475569;">285/60 R18, 275/60 R20</td>
               <td style="color:#2563FF; font-weight:600;">Highway, A/T if you drive in sand</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Land%20Cruiser." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Land%20Cruiser." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Nissan Patrol</td>
               <td style="color:#475569;">285/50 R20, 275/60 R20</td>
               <td style="color:#2563FF; font-weight:600;">Highway, A/T if you drive in sand</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Nissan%20Patrol." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Nissan%20Patrol." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Toyota Prado</td>
               <td style="color:#475569;">265/65 R17, 265/60 R18</td>
               <td style="color:#2563FF; font-weight:600;">Highway or A/T</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Prado." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Prado." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Mitsubishi Pajero</td>
               <td style="color:#475569;">265/60 R18</td>
               <td style="color:#2563FF; font-weight:600;">Highway</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Mitsubishi%20Pajero." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Mitsubishi%20Pajero." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Toyota Fortuner</td>
               <td style="color:#475569;">265/65 R17</td>
               <td style="color:#2563FF; font-weight:600;">Highway or A/T</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Fortuner." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Fortuner." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Toyota Hilux</td>
               <td style="color:#475569;">265/65 R17, 265/60 R18</td>
               <td style="color:#2563FF; font-weight:600;">A/T</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Hilux." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Toyota%20Hilux." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Ford Explorer</td>
               <td style="color:#475569;">255/50 R20, 235/55 R19</td>
               <td style="color:#2563FF; font-weight:600;">Highway</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Ford%20Explorer." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Ford%20Explorer." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Chevrolet Tahoe</td>
               <td style="color:#475569;">275/60 R20</td>
               <td style="color:#2563FF; font-weight:600;">Highway</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Chevrolet%20Tahoe." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Chevrolet%20Tahoe." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Jeep Wrangler</td>
               <td style="color:#475569;">255/75 R17, 285/70 R17</td>
               <td style="color:#2563FF; font-weight:600;">A/T or M/T</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Jeep%20Wrangler." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Jeep%20Wrangler." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
             <tr>
               <td style="font-weight:700; color:#0F172A;">Mercedes G-Class</td>
               <td style="color:#475569;">275/50 R20</td>
               <td style="color:#2563FF; font-weight:600;">Highway or A/T</td>
-              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Mercedes%20G-Class." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
+              <td style="text-align:right;"><a class="get-quote-link" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20a%20tyre%20quote%20for%20Mercedes%20G-Class." target="_blank" rel="noopener"><span>Get Quote</span> &rarr;</a></td>
             </tr>
           </tbody>
         </table>
@@ -483,7 +483,7 @@ def build_page_off_road_4x4():
             </div>
           </div>
           <div style="margin-top:8px;">
-            <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20please%20verify%20the%20load%20index%20for%20my%204x4." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:clamp(0.82rem, 2.5vw, 0.9rem); white-space:normal; text-align:center; line-height:1.35;">
+            <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20please%20verify%20the%20load%20index%20for%20my%204x4." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:clamp(0.82rem, 2.5vw, 0.9rem); white-space:normal; text-align:center; line-height:1.35;">
               <span>Check My 4x4 Load Rating on WhatsApp</span>
             </a>
           </div>
@@ -545,13 +545,13 @@ def build_page_off_road_4x4():
         </div>
 
         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:24px;">
-          <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20have%20a%20question%20about%20desert%204x4%20tyres." target="_blank" rel="noopener">
+          <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20have%20a%20question%20about%20desert%204x4%20tyres." target="_blank" rel="noopener">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
             <span>Ask Our Off-Road Team on WhatsApp</span>
           </a>
-          <a class="tv-btn-white-pill" href="tel:+971505069575">
+          <a class="tv-btn-white-pill" href="tel:+971553859285">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-            <span>+971 50 506 9575</span>
+            <span>+971 55 385 9285</span>
           </a>
         </div>
       </div>
@@ -578,7 +578,7 @@ def build_page_off_road_4x4():
         </div>
         <div>
           <div style="font-size:1.5rem; font-weight:800; color:#0F172A; margin-bottom:10px;">AED 280 &ndash; 450 <span style="font-size:0.85rem; font-weight:500; color:#64748B;">/ tyre</span></div>
-          <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20budget%204x4%20tyre%20options." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
+          <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20budget%204x4%20tyre%20options." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
             <span>WhatsApp for Value Options</span>
           </a>
         </div>
@@ -592,7 +592,7 @@ def build_page_off_road_4x4():
         </div>
         <div>
           <div style="font-size:1.5rem; font-weight:800; color:#0F172A; margin-bottom:10px;">AED 460 &ndash; 720 <span style="font-size:0.85rem; font-weight:500; color:#64748B;">/ tyre</span></div>
-          <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20mid-range%20All-Terrain%20tyre%20options." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
+          <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20mid-range%20All-Terrain%20tyre%20options." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
             <span>WhatsApp for Mid-Range</span>
           </a>
         </div>
@@ -606,7 +606,7 @@ def build_page_off_road_4x4():
         </div>
         <div>
           <div style="font-size:1.5rem; font-weight:800; color:#0F172A; margin-bottom:10px;">AED 750 &ndash; 1,250+ <span style="font-size:0.85rem; font-weight:500; color:#64748B;">/ tyre</span></div>
-          <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20need%20premium%204x4%20tyre%20options." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
+          <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20need%20premium%204x4%20tyre%20options." target="_blank" rel="noopener" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
             <span>WhatsApp for Premium</span>
           </a>
         </div>
@@ -748,13 +748,13 @@ def build_page_off_road_4x4():
         <h2 style="font-size:clamp(1.9rem, 3.4vw, 2.6rem); font-weight:800; color:#ffffff; margin:0 0 14px 0; letter-spacing:-0.02em;">Ready to Equip Your 4x4 for the Desert?</h2>
         <p style="font-size:1.05rem; line-height:1.7; color:rgba(255,255,255,0.92); margin:0 0 28px 0; max-width:620px;">WhatsApp our off-road specialists. We recommend the optimal All-Terrain or Mud-Terrain fitment and schedule free workshop or mobile fitting.</p>
         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-          <a class="tv-btn-wa-green" href="https://wa.me/971505069575?text=Hi%20TyresVision%2C%20I%20am%20ready%20to%20equip%20my%204x4%20for%20the%20desert." target="_blank" rel="noopener">
+          <a class="tv-btn-wa-green" href="https://wa.me/971553859285?text=Hi%20TyresVision%2C%20I%20am%20ready%20to%20equip%20my%204x4%20for%20the%20desert." target="_blank" rel="noopener">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.31-1.96 1.36-.54.05-1.04.24-3.52-.73-2.99-1.18-4.86-4.29-5.01-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37s.39 0 .56.01c.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.07.15.12.32.02.51-.1.2-.15.32-.29.5s-.3.4-.43.53c-.15.15-.3.31-.13.6.17.29.76 1.25 1.62 2.02 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.13.07.75-.17 1.43z"/></svg>
             <span>WhatsApp for 4x4 Quote</span>
           </a>
-          <a class="tv-btn-white-pill" href="tel:+971505069575">
+          <a class="tv-btn-white-pill" href="tel:+971553859285">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.4 21 3 13.6 3 4.5 3 3.95 3.45 3.5 4 3.5h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-            <span>Call +971 50 506 9575</span>
+            <span>Call +971 55 385 9285</span>
           </a>
         </div>
       </div>

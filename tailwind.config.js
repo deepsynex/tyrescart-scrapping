@@ -7,6 +7,9 @@ module.exports = {
     // Classes used in CMS HTML stored in the DB (pages, sections, blogs): app/export_cms_classes.py
     "./static/css/tw-src/cms-classes.txt",
   ],
+  // Used in product category descriptions (categories.description in the DB), which
+  // export_cms_classes.py does not scan.
+  safelist: ["border-gray-200", "text-gray-700"],
   theme: {
     extend: {
            screens: {

@@ -1057,7 +1057,7 @@ document.addEventListener('DOMContentLoaded', () => {
       newBlock.image = '';
       newBlock.image_position = 'right';
       newBlock.button_text = 'Chat on WhatsApp';
-      newBlock.button_url = 'https://wa.me/971505069575';
+      newBlock.button_url = 'https://wa.me/971553859285';
     } else if (bType === 'pricing_matrix') {
       newBlock.heading = 'Tyre Starting Prices';
       newBlock.items = [
@@ -1066,8 +1066,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ];
     } else if (bType === 'cta_actions') {
       newBlock.buttons = [
-        { text: 'WhatsApp for Quote', url: 'https://wa.me/971505069575', variant: 'whatsapp' },
-        { text: 'Call Tyre Expert', url: 'tel:+971505069575', variant: 'phone' }
+        { text: 'WhatsApp for Quote', url: 'https://wa.me/971553859285', variant: 'whatsapp' },
+        { text: 'Call Tyre Expert', url: 'tel:+971553859285', variant: 'phone' }
       ];
       newBlock.note = 'Instant response within minutes • Open 7 days a week';
     }
@@ -1290,7 +1290,7 @@ document.addEventListener('DOMContentLoaded', () => {
           composableBlocks[bIdx].items.push({ icon: 'shield', tag: 'FEATURE', title: { en: 'New Feature', ar: 'ميزة جديدة' }, description: { en: 'Description text...', ar: 'وصف...' } });
         } else if (subType === 'button') {
           if (!composableBlocks[bIdx].buttons) composableBlocks[bIdx].buttons = [];
-          composableBlocks[bIdx].buttons.push({ text: 'New Button', url: 'https://wa.me/971505069575', variant: 'whatsapp' });
+          composableBlocks[bIdx].buttons.push({ text: 'New Button', url: 'https://wa.me/971553859285', variant: 'whatsapp' });
         }
         renderComposableBlocks();
       });
