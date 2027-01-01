@@ -5206,7 +5206,7 @@ def _render_vehicle_page(slug_path, locale):
     if level == 2:
         from services import model_sizes
         stored = model_sizes.cached(make_slug, model_slug)
-        model_size_cards = model_sizes.with_stock(stored) if stored is not None else None
+        model_size_cards = model_sizes.cards(stored) if stored is not None else None
 
     resp = make_response(render_template(
         'Client/VehiclePage.html',
@@ -5855,6 +5855,7 @@ def api_store_locator():
         logger.exception('store locator query failed')
         return jsonify({'success': False, 'message': 'Fitting partners are unavailable right now.'}), 500
 
+    blocked = fitting_schedule.blocked_days()   # read once for all outlets / vans
     for r in rows:
         if not _shown_on_storefront(r.get('store_views'), view_ids):
             continue
@@ -5871,7 +5872,7 @@ def api_store_locator():
             'installer_type': r.get('category') or ('Mobile Van' if is_van else ''),
             'openingHoursByDay': _hours_rows(r.get('opening_hours_one'), r.get('opening_hours_two')),
             # Dates it can fit, each with its time slots (indexes into timeSlots): services/fitting_schedule.py
-            'availability': fitting_schedule.availability(r),
+            'availability': fitting_schedule.availability(r, blocked=blocked),
         }
         # Price of this outlet / van (storelocator.shipping_amount, VAT-inclusive); 0 = free. The order adds it to
         # the total on the server (services/orders.py looks it up again), the cart only shows it.
@@ -6122,6 +6123,9 @@ def api_cart():
         delivery_mode = installer_data.get('deliveryMode') or 'install_outlet'
         delivery_date = installer_data.get('pickupDate') or None
         time_slot = installer_data.get('pickupTime') or None
+        from services import fitting_schedule
+        if delivery_date and str(delivery_date)[:10] in fitting_schedule.blocked_days():
+            return jsonify({'success': False, 'error': "Fitting isn't available on that date. Choose another date."}), 400
         pickup_store = installer_data.get('storeId') or None
 
         # Persist to database if tables exist
@@ -6707,7 +6711,7 @@ def vs_model_sizes():
     make = request.args.get('make', '').strip().lower()
     model = request.args.get('model', '').strip().lower()
     try:
-        sizes = model_sizes.with_stock(model_sizes.get(make, model))
+        sizes = model_sizes.cards(model_sizes.get(make, model))
     except Exception as e:
         current_app.logger.warning(f"vs_model_sizes {make}/{model}: {e}")
         return '', 502
@@ -7273,6 +7277,7 @@ def storelocator():
                 rows = cur.fetchall() or []
         finally:
             conn.close()
+        blocked = fitting_schedule.blocked_days()
         for r in rows:
             if not _shown_on_storefront(r.get('store_views'), view_ids):
                 continue
@@ -7285,7 +7290,7 @@ def storelocator():
                 'lng': _to_float(r.get('longitude')),
                 'phone': r.get('phone') or '',
                 'services': _service_list(r.get('service_included')),
-                'availability': fitting_schedule.availability(r),
+                'availability': fitting_schedule.availability(r, blocked=blocked),
             })
     except Exception:
         logger.exception('Store locator page: fitting partners could not be loaded')

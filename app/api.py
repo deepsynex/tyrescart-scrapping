@@ -3740,9 +3740,10 @@ def register_visionadmin_api_routes(app):
     # Klever Settings > Auto Installer Sync: the cron's state, schedule, Run now and run history
     @app.route('/visionadmin/api/storelocator/sync/auto', methods=['GET'])
     def visionadmin_api_installer_auto_sync_status():
-        from services import installer_auto_sync
+        from services import fitting_schedule, installer_auto_sync
         try:
             data = installer_auto_sync.status()
+            data['settings'] = {**data['settings'], 'blocked_dates': fitting_schedule.get_blocked_dates()}
         except Exception as e:
             app.logger.exception(f"Auto installer sync status failed: {e}")
             return jsonify({'success': False, 'error': f'Could not load the sync status: {e}'}), 500
@@ -3751,13 +3752,19 @@ def register_visionadmin_api_routes(app):
     @app.route('/visionadmin/api/storelocator/sync/auto/settings', methods=['POST'])
     @require_csrf
     def visionadmin_api_installer_auto_sync_settings():
-        from services import installer_auto_sync
+        from services import fitting_schedule, installer_auto_sync
         if session.get('role') not in ('SuperAdmin', 'Admin'):
             return jsonify({'success': False, 'error': 'Only Admin and Super Admin users can change Auto Installer Sync.'}), 403
         try:
-            saved = installer_auto_sync.save_settings(request.get_json(silent=True) or {})
+            data = request.get_json(silent=True) or {}
+            # Blocked Pickup Dates are checked before anything is saved; not sent = left as they are
+            blocked = fitting_schedule.clean_blocked_dates(data['blocked_dates']) if 'blocked_dates' in data else None
+            saved = installer_auto_sync.save_settings(data)
         except ValueError as e:
             return jsonify({'success': False, 'error': str(e)}), 400
+        if blocked is not None:
+            fitting_schedule.save_blocked_dates(blocked)
+        saved = {**saved, 'blocked_dates': fitting_schedule.get_blocked_dates() if blocked is None else blocked}
         user_id = session.get('admin_user_id') or session.get('user_id')
         log_activity(entity_type='setting', entity_id=0, action='update', new_values={'installer_auto_sync': saved}, user_id=user_id)
         if not saved['enabled']:

@@ -8,12 +8,17 @@ From its Store Locator settings (storelocator table, admin form):
   cutoff_time               "HH:MM": after this (UAE time) today can't be booked; only when skip_days = 0
   skip_hours                "2 Hours": today's slots must start at least this long from now; only when skip_days = 0
 
+Blocked pickup dates (Klever Settings > Auto Installer Sync, e.g. public holidays) are closed for every outlet and van.
+
 A slot is offered when it fits wholly inside an opening interval of that day. Used by the store-locator API
 (the Preferred Date / Time dropdowns, static/js/cart.js) and again by services/orders.py when the order is
 placed, so the two always agree.
 """
+import logging
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+
+log = logging.getLogger(__name__)
 
 UAE_TZ = timezone(timedelta(hours=4))
 TIME_SLOTS = ['09:00 AM - 11:00 AM', '11:00 AM - 01:00 PM', '02:00 PM - 04:00 PM',
@@ -137,8 +142,58 @@ def _int(value, default=0):
     return int(m.group()) if m else default
 
 
-def slots_for(row, day, now=None):
-    """The TIME_SLOTS this outlet / van offers on `day` (a date), given its storelocator row."""
+BLOCKED_KEY = 'blocked_pickup_dates'      # settings table: [{"date": "YYYY-MM-DD", "note": "New Year"}, ...]
+MAX_BLOCKED, MAX_NOTE = 200, 100
+
+
+def clean_blocked_dates(rows):
+    """The admin's rows as [{"date", "note"}], sorted, or ValueError. Rows left completely empty are dropped."""
+    if not isinstance(rows, list):
+        raise ValueError('Blocked Pickup Dates: send a list of dates.')
+    out = {}
+    for r in rows:
+        r = r if isinstance(r, dict) else {}
+        raw, note = str(r.get('date') or '').strip(), ' '.join(str(r.get('note') or '').split())[:MAX_NOTE]
+        if not raw and not note:
+            continue
+        try:
+            day = datetime.strptime(raw, '%Y-%m-%d').date().isoformat()
+        except ValueError:
+            raise ValueError(f'Blocked Pickup Dates: choose a date for "{note}".' if not raw
+                             else f'Blocked Pickup Dates: "{raw}" is not a valid date.')
+        if day in out:
+            raise ValueError(f'Blocked Pickup Dates: {date.fromisoformat(day):%d %b %Y} is in the list twice.')
+        out[day] = {'date': day, 'note': note}
+    if len(out) > MAX_BLOCKED:
+        raise ValueError(f'Blocked Pickup Dates: up to {MAX_BLOCKED} dates.')
+    return [out[d] for d in sorted(out)]
+
+
+def get_blocked_dates():
+    from models.setting import Setting
+    rows = Setting.get(BLOCKED_KEY, [])
+    return rows if isinstance(rows, list) else []
+
+
+def save_blocked_dates(clean):
+    from models.setting import Setting
+    Setting.set(BLOCKED_KEY, clean, group='installer_sync')
+
+
+def blocked_days():
+    """{'YYYY-MM-DD', ...}: days no outlet or van can be booked."""
+    try:
+        return {r['date'] for r in get_blocked_dates() if isinstance(r, dict) and r.get('date')}
+    except Exception:
+        log.exception('blocked pickup dates could not be read')
+        return set()
+
+
+def slots_for(row, day, now=None, blocked=None):
+    """The TIME_SLOTS this outlet / van offers on `day` (a date), given its storelocator row.
+    blocked: blocked_days(), when the caller already has it."""
+    if day.isoformat() in (blocked_days() if blocked is None else blocked):
+        return []
     now = now or datetime.now(UAE_TZ)
     today = now.date()
     skip_days = min(max(_int(row.get('skip_days')), 0), DAYS_AHEAD_MAX)
@@ -161,13 +216,14 @@ def slots_for(row, day, now=None):
     return slots
 
 
-def availability(row, now=None, days=DAYS_SHOWN):
+def availability(row, now=None, days=DAYS_SHOWN, blocked=None):
     """[[ 'YYYY-MM-DD', [slot index, ...] ], ...] for the next `days` days that have at least one slot."""
     now = now or datetime.now(UAE_TZ)
+    blocked = blocked_days() if blocked is None else blocked
     out = []
     for i in range(days + 1):
         day = now.date() + timedelta(days=i)
-        slots = slots_for(row, day, now)
+        slots = slots_for(row, day, now, blocked)
         if slots:
             out.append([day.isoformat(), [TIME_SLOTS.index(s) for s in slots]])
     return out

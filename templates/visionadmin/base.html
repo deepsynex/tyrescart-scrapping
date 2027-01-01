@@ -282,71 +282,6 @@
       <!-- Main Navigation Menu -->
       <div class="space-y-2 text-xs sm:text-sm font-semibold">
 
-        <!-- 0. KLEVER SETTINGS (ACCORDION, PINNED TO TOP - BLOG CONFIG & MARGIN CONFIG) -->
-        {% set is_klever = page in ['blog_config', 'margin_config', 'auto_sync_config', 'payment_config', 'checkout_config', 'shipping_config', 'installer_sync_config', 'customers_config'] %}
-        <div class="space-y-1">
-          <button type="button" onclick="toggleSidebarAccordion('klever')"
-            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_klever %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
-          <div class="flex items-center gap-3">
-            <svg class="w-4 h-4 {% if is_klever %}text-[#4B237B]{% else %}text-slate-500{% endif %}"
-              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-            <span>Klever Settings</span>
-          </div>
-            <svg id="va-chevron-klever"
-              class="w-4 h-4 transition-transform duration-200 {% if is_klever %}rotate-180 text-[#4B237B]{% else %}text-slate-400{% endif %}"
-              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </button>
-
-          <div id="va-menu-klever" class="{% if not is_klever %}hidden{% endif %} pl-9 pr-2 py-1 space-y-1">
-            <a href="/visionadmin/settings/blog"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'blog_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Blog Config</span>
-              {% if page == 'blog_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/settings/margin"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'margin_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Margin Config</span>
-              {% if page == 'margin_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/settings/product-sync"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'auto_sync_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Auto Product Sync</span>
-              {% if page == 'auto_sync_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/settings/installer-sync"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'installer_sync_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Auto Installer Sync</span>
-              {% if page == 'installer_sync_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/settings/checkout"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'checkout_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Checkout Config</span>
-              {% if page == 'checkout_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/settings/shipping"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'shipping_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Shipping Config</span>
-              {% if page == 'shipping_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/settings/payments"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'payment_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Payment Gateways</span>
-              {% if page == 'payment_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-            <a href="/visionadmin/settings/customers"
-              class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'customers_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
-              <span>Customers</span>
-              {% if page == 'customers_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
-            </a>
-          </div>
-        </div>
-
         <!-- SALES (ACCORDION - ORDERS FROM THE WEBSITE CART) -->
         {% set is_sales = page in ['sales_orders'] %}
         <div class="space-y-1">
@@ -577,6 +512,71 @@
         <div class="pt-3 border-t border-slate-100 space-y-1">
           <span class="px-3 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block mb-1">System &amp;
             Settings</span>
+
+          <!-- KLEVER SETTINGS (ACCORDION) -->
+          {% set is_klever = page in ['blog_config', 'margin_config', 'auto_sync_config', 'payment_config', 'checkout_config', 'shipping_config', 'installer_sync_config', 'customers_config'] %}
+          <div class="space-y-1">
+            <button type="button" onclick="toggleSidebarAccordion('klever')"
+              class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold transition-all duration-200 {% if is_klever %}bg-[#f7f4fd] text-[#4B237B]{% else %}text-slate-700 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4 {% if is_klever %}text-[#4B237B]{% else %}text-slate-500{% endif %}"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span>Klever Settings</span>
+            </div>
+              <svg id="va-chevron-klever"
+                class="w-4 h-4 transition-transform duration-200 {% if is_klever %}rotate-180 text-[#4B237B]{% else %}text-slate-400{% endif %}"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <div id="va-menu-klever" class="{% if not is_klever %}hidden{% endif %} pl-9 pr-2 py-1 space-y-1">
+              <a href="/visionadmin/settings/blog"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'blog_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Blog Config</span>
+                {% if page == 'blog_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+              <a href="/visionadmin/settings/margin"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'margin_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Margin Config</span>
+                {% if page == 'margin_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+              <a href="/visionadmin/settings/product-sync"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'auto_sync_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Auto Product Sync</span>
+                {% if page == 'auto_sync_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+              <a href="/visionadmin/settings/installer-sync"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'installer_sync_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Auto Installer Sync</span>
+                {% if page == 'installer_sync_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+              <a href="/visionadmin/settings/checkout"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'checkout_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Checkout Config</span>
+                {% if page == 'checkout_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+              <a href="/visionadmin/settings/shipping"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'shipping_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Shipping Config</span>
+                {% if page == 'shipping_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+              <a href="/visionadmin/settings/payments"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'payment_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Payment Gateways</span>
+                {% if page == 'payment_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+              <a href="/visionadmin/settings/customers"
+                class="flex items-center justify-between py-1.5 px-2.5 rounded-lg text-xs font-semibold transition {% if page == 'customers_config' %}text-[#4B237B] font-extrabold bg-[#f7f4fd]/60{% else %}text-slate-600 hover:text-slate-950 hover:bg-slate-50{% endif %}">
+                <span>Customers</span>
+                {% if page == 'customers_config' %}<span class="w-1.5 h-1.5 rounded-full bg-[#4B237B]"></span>{% endif %}
+              </a>
+            </div>
+          </div>
 
           <!-- Staff Users -->
           <a href="/visionadmin/users"

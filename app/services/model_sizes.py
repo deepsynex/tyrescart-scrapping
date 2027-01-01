@@ -3,7 +3,7 @@
 The Wheel-API answers one make + model + year + engine version at a time, so a model takes many calls. The result is
 kept in memory only (no file, no table): the first visit after a restart collects it (the page asks for the cards
 after it has loaded, /api/vehicle-search/model-sizes), later visits get the cards with the page.
-Stock is never kept: with_stock() reads it live.
+cards() keeps the ones in stock now, read live, and turns them into what the template shows.
 """
 
 import logging
@@ -125,40 +125,58 @@ def year_text(years):
     return ', '.join(str(a) if a == b else f'{a}–{b}' for a, b in runs)
 
 
-def with_stock(sizes):
-    """The sizes ready for the template: labels, year texts, and whether each tyre size is in stock now."""
+def _stock(keys):
+    """{size: {(brand id, pattern), ...}} of the tyres in stock in these sizes."""
     import db
     from siteapp.clientroute import _listed_sql
-    keys = {k for s in sizes for k in (s['front'], s['rear']) if k}
-    in_stock = set()
-    if keys:
-        prefixes = sorted({'{}/{}%'.format(*k.split('-')) for k in keys})
-        try:
-            conn = db.get_connection()
-            try:
-                with conn.cursor() as cur:
-                    # _listed_sql() holds literal values only; its % signs are doubled because parameters are used.
-                    cur.execute(
-                        "SELECT DISTINCT p.tire_size_label AS label FROM products p "
-                        "WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.stock_status = 'in_stock' "
-                        f"AND {_listed_sql().replace('%', '%%')} "
-                        f"AND ({' OR '.join(['p.tire_size_label LIKE %s'] * len(prefixes))})",
-                        prefixes)
-                    in_stock = {size_key(r['label']) for r in cur.fetchall()} & keys
-            finally:
-                conn.close()
-        except Exception as e:
-            log.warning('stock of model sizes not read: %s', e)
+    prefixes = sorted({'{}/{}%'.format(*k.split('-')) for k in keys})
+    found = {}
+    conn = db.get_connection()
+    try:
+        with conn.cursor() as cur:
+            # _listed_sql() holds literal values only; its % signs are doubled because parameters are used.
+            cur.execute(
+                "SELECT DISTINCT p.tire_size_label AS label, p.brand_id, p.tire_pattern FROM products p "
+                "WHERE p.deleted_at IS NULL AND p.status = 'active' AND p.stock_status = 'in_stock' "
+                f"AND {_listed_sql().replace('%', '%%')} "
+                f"AND ({' OR '.join(['p.tire_size_label LIKE %s'] * len(prefixes))})", prefixes)
+            for r in cur.fetchall():
+                key = size_key(r['label'])
+                if key in keys:
+                    found.setdefault(key, set()).add((r['brand_id'], (r['tire_pattern'] or '').strip().lower()))
+    finally:
+        conn.close()
+    return found
 
+
+def _available(sizes):
+    """The sizes that can be bought now. A front + rear size needs a set: the same brand and pattern in both, a missing
+    pattern matching any (the rule of the /tyres/<front>/<rear> listing). All sizes when the stock cannot be read."""
+    if not sizes:
+        return []
+    try:
+        stock = _stock({k for s in sizes for k in (s['front'], s['rear']) if k})
+    except Exception as e:
+        log.warning('stock of model sizes not read: %s', e)
+        return sizes
+
+    def has_set(front, rear):
+        return any(b1 == b2 and (p1 == p2 or not p1 or not p2)
+                   for b1, p1 in stock.get(front, ()) for b2, p2 in stock.get(rear, ()))
+    return [s for s in sizes if (has_set(s['front'], s['rear']) if s['rear'] else s['front'] in stock)]
+
+
+def cards(sizes):
+    """The available sizes ready for the template: labels, year texts and the link of the card's button."""
     def tyre(key):
         w, h, rim = key.split('-')
-        return {'base': f'{w}/{h}', 'rim': f'R{rim}', 'label': f'{w}/{h} R{rim}', 'url': f'/tyres/size/{w}-{h}-r{rim}',
-                'in_stock': key in in_stock}
+        return {'base': f'{w}/{h}', 'rim': f'R{rim}', 'label': f'{w}/{h} R{rim}'}
 
     return [{
-        # Different front and rear tyres: the listing of front + rear sets, also when no set is in stock.
-        'set_url': f"/tyres/{s['front']}/{s['rear']}" if s['rear'] else None,
         'stock': s['stock'], 'front': tyre(s['front']), 'rear': tyre(s['rear']) if s['rear'] else None,
+        # Different front and rear tyres open the listing of front + rear sets.
+        'url': (f"/tyres/{s['front']}/{s['rear']}" if s['rear']
+                else '/tyres/size/{}-{}-r{}'.format(*s['front'].split('-'))),
         'years': year_text(s['years']),
         'engines': [{**e, 'years': year_text(e['years'])} for e in s['engines']],
-    } for s in sizes]
+    } for s in _available(sizes)]

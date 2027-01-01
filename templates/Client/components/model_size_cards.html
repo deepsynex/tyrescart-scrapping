@@ -1,4 +1,4 @@
-{#- Tyre size cards of one car model (services/model_sizes.py with_stock()): /tyres/cars/<make>/<model>.
+{#- Tyre size cards of one car model (services/model_sizes.py cards()): /tyres/cars/<make>/<model>.
     Rendered with the page, or by /api/vehicle-search/model-sizes the first time a model is visited.
     Opening a card is plain <details>, so it needs no script. [&_span]:!transform-none: client.css turns the
     spans of an open summary (its FAQ plus sign). -#}
@@ -35,13 +35,7 @@
         </li>
         {% endfor %}
       </ul>
-      {#- Different front and rear tyres: always one button to the sets of both. Other cars: a button when the size is in stock. -#}
-      {% if s.set_url %}
-      <a href="{{ s.set_url }}" aria-label="Shop front {{ s.front.label }} and rear {{ s.rear.label }} sets" class="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">Shop Front &amp; Rear Set</a>
-      {% elif s.front.in_stock %}
-      {% set t = s.front %}
-      <a href="{{ t.url }}" aria-label="Shop this size: {{ t.label }}" class="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">Shop This Size</a>
-      {% endif %}
+      <a href="{{ s.url }}" aria-label="Shop this size: {{ s.front.label }}{% if s.rear %} front, {{ s.rear.label }} rear{% endif %}" class="mt-3 inline-flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary px-4 text-[0.875rem] font-semibold text-white transition-colors hover:bg-theme-secondary">Shop This Size</a>
     </div>
   </details>
   {% endfor %}
